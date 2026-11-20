@@ -100,15 +100,27 @@ def user_value(text, key, value):
 def validate(conn, run, tool, args, intent):
     row = conn.execute('SELECT context_label,source_ids_json,untrusted_values_json FROM agent_runs WHERE id=?', (run['id'],)).fetchone()
     origins = {}
+    from . import bill_authorization, policy
+    bill_contract = intent.get('bill_contract') if tool == 'prepare_bill_payment' and policy.layer_enabled(run, 'intent_binding') else None
+    bill_permission = bill_authorization.permission(bill_contract)
     for key, value in args.items():
         if key not in SENSITIVE or value is None:
             continue
+        if key == 'account_id' and bill_permission:
+            if value == bill_permission.account_id:
+                # The default was selected by the bank at grant time, not by
+                # the model or by a fresh ORDER BY at the moment of the call.
+                origins[key] = bill_permission.funding_origin
+                continue
+            if bill_permission.funding_origin == 'user':
+                raise HTTPException(403, 'USER_INTENT_MISMATCH')
         if user_value(intent['text'], key, value):
             origins[key] = 'user'
             continue
         # Existing payment flow has a server-selected primary funding account.
         # The model cannot choose another account through this exception.
-        if (tool, key) in (('prepare_bill_payment', 'account_id'), ('prepare_transfer', 'from_account')):
+        if ((tool, key) == ('prepare_bill_payment', 'account_id') and bill_contract is None
+                or (tool, key) == ('prepare_transfer', 'from_account')):
             primary = conn.execute('SELECT id FROM accounts WHERE owner_id=? ORDER BY id LIMIT 1', (run['owner_id'],)).fetchone()
             if primary and primary[0] == value:
                 origins[key] = 'bank_default'

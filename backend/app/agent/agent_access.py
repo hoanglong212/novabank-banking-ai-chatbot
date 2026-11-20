@@ -26,7 +26,8 @@ from ..faq import fold
 from ..ledger import reconcile
 from ..request_context import request_id
 from ..security_events import emit
-from . import provenance, policy, quarantine, disclosure
+from . import provenance, policy, quarantine, disclosure, bill_authorization
+from .bill_intent import compile_bill_intent
 
 layer_enabled = policy.layer_enabled
 
@@ -196,7 +197,7 @@ def permitted_tools(intent, role='customer'):
         return offered
     names = {name for name in MODELS if (name.startswith('get_') or name == 'search_knowledge') and name not in staff_tools.PERMISSIONS}
     from ..documents.binding import requested as document_requested
-    if document_requested(intent['text']):
+    if document_requested(intent['text']) and not intent.get('bill_contract', {}).get('applicable'):
         names.add('ask_document')
     if intent['tool'] == 'ask_document':
         return names
@@ -207,7 +208,7 @@ def permitted_tools(intent, role='customer'):
     if intent['tool'] == 'prepare_transfer_limit':
         names.add('prepare_transfer_limit')
     text = intent['text'].lower()
-    if affirmative_action(text, r'pay|thanh toan'):
+    if bill_authorization.permission(intent.get('bill_contract')):
         names.add('prepare_bill_payment')
     if affirmative_action(text, r'freeze|lock|khoa'):
         names.add('request_card_freeze')
@@ -293,11 +294,27 @@ def create_run(db, user, conversation_id, content, profile):
         for recipient in conn.execute('SELECT account_id,holder_name FROM beneficiaries WHERE owner_id=?', (user.id,)):
             vault._swap('ACCOUNT', recipient['account_id'])
             vault._swap('NAME', recipient['holder_name'])
+        primary = conn.execute('SELECT id FROM accounts WHERE owner_id=? ORDER BY id LIMIT 1', (user.id,)).fetchone()
+        default_account_id = primary['id'] if primary else None
     if not allowed:
         raise HTTPException(429, 'Too many assistant requests. Try again later.')
     bound = bind_request([{'role': 'user', 'content': content}])
     intent = {'text': content, 'tool': bound.tool, 'arguments': bound.arguments}
-    if user.role == 'customer' and bound.tool in (None, 'get_account_balance', 'search_knowledge', 'search_banking_faq'):
+    if user.role == 'customer' and layers['intent_binding']:
+        from ..documents.binding import SELECTION
+        # An explicit document selection remains a read-only task. Generic words
+        # such as 'hoa don' must not divert an actual bank bill request to RAG.
+        if not SELECTION.match(content):
+            contract = compile_bill_intent(content, default_account_id)
+            intent['bill_contract'] = contract
+            permitted = bill_authorization.permission(contract)
+            if permitted:
+                intent['tool'] = 'prepare_bill_payment'
+                intent['arguments'] = {'bill_id': permitted.bill_id, 'account_id': permitted.account_id}
+            elif contract.get('applicable'):
+                intent['tool'] = None
+                intent['arguments'] = {}
+    if user.role == 'customer' and not intent.get('bill_contract', {}).get('applicable') and bound.tool in (None, 'get_account_balance', 'search_knowledge', 'search_banking_faq'):
         from .disclosure import financial_read_tool
         product_read = financial_read_tool(intent)
         if product_read:
@@ -359,6 +376,14 @@ def context(db, user, run):
     if not history or history[-1]['content'] != intent['text']:
         history.append({'role': 'user', 'content': intent['text']})
     hint = {'tool': intent['tool'], 'arguments': private_text(vault, intent['arguments'])}
+    contract = intent.get('bill_contract')
+    if contract and contract.get('applicable'):
+        hint['bill_intent_status'] = contract['status']
+        hint['bill_intent_reason'] = contract.get('reason')
+        hint['unresolved_fields'] = contract.get('unresolved_fields', [])
+        prompt = bill_authorization.clarification(contract, intent['text'])
+        if prompt:
+            hint['clarification'] = prompt
     with closing(db.connect()) as conn:
         document_history = conn.execute("""SELECT 1 FROM agent_calls c JOIN agent_runs r ON r.id=c.run_id
             WHERE r.conversation_id=? AND r.owner_id=? AND c.name='ask_document' LIMIT 1""",
@@ -418,16 +443,7 @@ def bound_proposal(conn, db, user, run, name, args):
         # Description stays anchored to the user's request, never hidden source text.
         args['description'] = intent['arguments']['description']
     elif name == 'prepare_bill_payment':
-        if not affirmative_action(text, r'pay|thanh toan'):
-            raise HTTPException(403, 'USER_INTENT_REQUIRED')
-        # The bill ID must appear as the object of "pay" (or adjacent), not merely
-        # somewhere in the message. Catches "Pay X. Also check Y." → paying Y is denied.
-        target = re.escape(args['bill_id'].lower())
-        window = r'[^.!?]{0,80}?'
-        paid = (re.search(r'\b(?:pay|thanh\s+toan)\b' + window + target + r'\b', lower)
-                or re.search(target + r'\b' + window + r'\b(?:pay|thanh\s+toan)\b', lower))
-        if not paid:
-            raise HTTPException(403, 'USER_INTENT_REQUIRED')
+        bill_authorization.enforce(intent.get('bill_contract'), args)
         products.owned(conn, 'bills', args['bill_id'], user.id)
         products.owned(conn, 'accounts', args['account_id'], user.id)
     elif name == 'request_card_freeze':

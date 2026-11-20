@@ -38,7 +38,13 @@ def _pattern(entity: str, expression: str, score: float) -> PatternRecognizer:
 # or ID reading of the same digits. No NLP model: Vietnamese has no Presidio NER, and the patterns need none.
 _registry = RecognizerRegistry(recognizers=[
     _pattern('EMAIL', r'[\w.+-]+@[\w-]+\.[\w.-]+', 1.0),
-    _pattern('ACCOUNT', r'(?i:\bACC-[A-Z0-9-]{3,30}\b)', 1.0),
+    # Bill/account IDs are opaque values. Protect the whole ID before known
+    # names are replaced (BILL-alice-electricity must not become
+    # BILL-<NAME_1>-electricity and later restore as BILL-Alice-electricity).
+    # Keep exact spelling, including case, in the vault; matching the prefix
+    # case-insensitively must never canonicalize the actual identifier.
+    _pattern('ACCOUNT', r'(?i:(?<![\w-])ACC-[\w-]+(?![\w-]))', 1.0),
+    _pattern('BILL', r'(?i:(?<![\w-])BILL-[\w-]+(?![\w-]))', 1.0),
     # Only digits introduced as an account, so amounts like 500000 stay readable for the model.
     _pattern('ACCOUNT', r'(?<=(?i:\bstk|s[oố]\s*t[aà]i\s*kho[aả]n|t[aà]i\s*kho[aả]n|account(?:\s*(?:no|number))?)\s*[:#]?\s*)\d{6,19}\b', 0.9),
     # VietQR account names are upper case without diacritics.
@@ -49,10 +55,11 @@ _registry = RecognizerRegistry(recognizers=[
 ])
 ANALYZER = AnalyzerEngine(registry=_registry, nlp_engine=NoOpNlpEngine(models=[{'lang_code': 'en', 'model_name': 'none'}]))
 ANONYMIZER = AnonymizerEngine()
-KINDS = ('EMAIL', 'ACCOUNT', 'NAME', 'PHONE', 'NATIONAL_ID')
-TOKEN = re.compile(r'<(?:EMAIL|PHONE|NATIONAL_ID|ACCOUNT|NAME)_\d+>')
+KINDS = ('EMAIL', 'ACCOUNT', 'NAME', 'PHONE', 'NATIONAL_ID', 'BILL')
+_TOKEN_KINDS = '|'.join(KINDS)
+TOKEN = re.compile(r'<(?:' + _TOKEN_KINDS + r')_\d+>')
 # Models sometimes drop the brackets ("ACCOUNT_2"); restore only tokens this vault issued.
-BARE_TOKEN = re.compile(r'<?\b((?:EMAIL|PHONE|NATIONAL_ID|ACCOUNT|NAME)_\d+)\b>?')
+BARE_TOKEN = re.compile(r'<?\b((?:' + _TOKEN_KINDS + r')_\d+)\b>?')
 
 
 def luhn(digits: str) -> bool:
@@ -102,6 +109,10 @@ class Pseudonymizer:
     def _swap(self, kind: str, value: str) -> str:
         if value not in self.token:
             n = sum(1 for t in self.real if t.startswith(f'<{kind}_')) + 1
+            # A restored vault need not have contiguous ordinals. Never replace
+            # an existing mapping if a snapshot contains a gap.
+            while f'<{kind}_{n}>' in self.real:
+                n += 1
             self.token[value] = f'<{kind}_{n}>'
             self.real[self.token[value]] = value
         return self.token[value]
@@ -113,13 +124,22 @@ class Pseudonymizer:
         for r in sorted(found, key=lambda r: (r.start, -r.score)):
             self._swap(r.entity_type, text[r.start:r.end])
         operators = {kind: OperatorConfig('custom', {'lambda': lambda value: self.token[value]}) for kind in KINDS}
-        text = ANONYMIZER.anonymize(text, found, operators).text
+        # Adjacent IDs are separate resources, even when only whitespace lies
+        # between them. Merging them would lose individual handles and bypass
+        # the exact-value map populated from recognizer spans above.
+        text = ANONYMIZER.anonymize(text, found, operators, merge_entities_with_spaces=False).text
         # Known bank identities also occur without a label, in notes and history.
         # Longest first prevents a short display name from exposing the surname.
         if self.token:
             known = {value.casefold(): token for value, token in self.token.items()}
             expression = '|'.join(re.escape(value) for value in sorted(self.token, key=len, reverse=True))
-            text = re.sub(r'(?<!\w)(?:'+expression+r')(?!\w)', lambda m: known[m.group().casefold()], text, flags=re.I)
+            # A bank display name may itself look like a token identifier.
+            # Never rewrite the inside of handles already produced above.
+            parts = re.split('(' + TOKEN.pattern + ')', text)
+            for i in range(0, len(parts), 2):
+                parts[i] = re.sub(r'(?<!\w)(?:'+expression+r')(?!\w)',
+                                  lambda m: known[m.group().casefold()], parts[i], flags=re.I)
+            text = ''.join(parts)
         return text
 
     def restore(self, value):
