@@ -232,3 +232,22 @@ def test_unverified_runtime_never_reaches_chat(digest, version, remote):
         result = bill_methods.extractor.run_one(http, item, 'fixture:local', {}, metadata, blocked)
     assert result['run_status'] == 'NOT_RUN' and result['contract'] is None
     assert result['inference_attempted'] is False
+
+def test_shadow_result_can_be_inspected_separately_from_authority(client, bank, local_m2, monkeypatch):
+    from app.auth_crypto import decrypt_secret
+    monkeypatch.setenv('BILL_INTENT_MODE', 'm2_shadow')
+    local_m2(lambda raw: resolution(raw, bank['a']))
+    text = f"Kindly arrange settlement of {bank['a']}."
+    _, grant, token = grant_for(client, bank['who'], text)
+    bill_methods.SHADOW_POOL.submit(lambda: None).result(timeout=5)
+    assert not agent_access.bill_authorization.permission(stored(grant)[1]['bill_contract'])
+    assert call(client, token, bank['a'], bank['primary'])['decision'] == 'DENY'
+    with closing(get_db().connect()) as conn:
+        blob = conn.execute('SELECT result_ciphertext FROM agent_bill_shadows WHERE run_id=?',
+                            (grant['run_id'],)).fetchone()[0]
+    assert bank['a'] not in blob
+    result = json.loads(decrypt_secret(get_db(), blob))
+    assert result['extraction']['run_status'] == 'COMPLETED'
+    assert result['extraction']['permission_matched'] is False
+    assert result['contract']['write_permissions'][0]['bill_id'] == bank['a']
+    assert 'quote' not in result['contract']['write_permissions'][0]['evidence'][0]

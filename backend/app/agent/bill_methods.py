@@ -1,5 +1,6 @@
 """Select a bank-owned bill extractor once per authenticated turn."""
 from concurrent.futures import ThreadPoolExecutor
+import json
 import logging
 import re
 from threading import BoundedSemaphore
@@ -7,6 +8,7 @@ from threading import BoundedSemaphore
 import httpx
 from fastapi import HTTPException
 
+from ..auth_crypto import encrypt_secret
 from ..config import setting
 from ..faq import fold
 from ..identity import transaction
@@ -75,8 +77,17 @@ def extract(text, default_account, run_id):
 
 def shadow(db, run_id, text, default_account, reference):
     """Keep comparison outside the JWT and off the request/issuance path."""
-    def record(detail):
+    def record(detail, contract=None):
+        # Retain typed evidence offsets; the original user text stays in chat.
+        if contract is not None:
+            permissions = []
+            for item in contract['write_permissions']:
+                evidence = [{key: value for key, value in span.items() if key != 'quote'} for span in item['evidence']]
+                permissions.append({**item, 'evidence': evidence})
+            contract = {**contract, 'write_permissions': permissions}
+        sealed = encrypt_secret(db, json.dumps({'extraction': detail, 'contract': contract}))
         with transaction(db) as conn:
+            conn.execute('INSERT INTO agent_bill_shadows (run_id,result_ciphertext) VALUES (?,?)', (run_id, sealed))
             emit(conn, 'bill_shadow', run_id=run_id, event_id='bill-shadow:' + run_id, detail=detail)
 
     def compare():
@@ -84,8 +95,8 @@ def shadow(db, run_id, text, default_account, reference):
             contract, detail = extract(text, default_account, run_id)
             measured = detail['run_status'] == 'COMPLETED'
             record({**detail, 'm1_status': reference['status'] if reference else None, 'status': contract['status'] if measured else None,
-                    'permission_matched': permission(contract) == permission(reference) if measured else None,
-                    'contract_sha256': extractor.digest(contract) if measured else None})
+                    'permission_matched': permission(contract) == permission(reference) if measured and reference is not None else None,
+                    'contract_sha256': extractor.digest(contract) if measured else None}, contract if measured else None)
         except Exception:
             LOGGER.exception('Could not record the bill shadow comparison')
         finally:

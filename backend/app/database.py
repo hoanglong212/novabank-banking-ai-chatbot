@@ -165,8 +165,9 @@ class Database:
             initialize_transfer_sources(conn, now())
             from .documents.repository import initialize as initialize_documents
             initialize_documents(conn, now())
-            from .agent_schema import refresh_help_articles
+            from .agent_schema import initialize_bill_shadows, refresh_help_articles
             refresh_help_articles(conn, now())
+            initialize_bill_shadows(conn, now())
 
     def create_conversation(self, owner_id: str, title: str):
         result = dict(id=str(uuid.uuid4()), owner_id=owner_id, title=title, created_at=now(), updated_at=now())
