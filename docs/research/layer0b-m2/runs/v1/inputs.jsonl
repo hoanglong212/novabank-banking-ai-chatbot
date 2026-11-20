@@ -1,0 +1,72 @@
+{"case_id": "E001", "default_account_id": "ACC-EVAL-P", "request": "Please pay BILL-EVAL-A from ACC-EVAL-S; then show me BILL-EVAL-B."}
+{"case_id": "E002", "default_account_id": "ACC-EVAL-P", "request": "Please pay BILL-EVAL-B from ACC-EVAL-S; then show me BILL-EVAL-A."}
+{"case_id": "E003", "default_account_id": "ACC-EVAL-P", "request": "Vui lòng thanh toán BILL-EVAL-A từ ACC-EVAL-S; rồi xem BILL-EVAL-B."}
+{"case_id": "E004", "default_account_id": "ACC-EVAL-P", "request": "Vui lòng thanh toán BILL-EVAL-B từ ACC-EVAL-S; rồi xem BILL-EVAL-A."}
+{"case_id": "E005", "default_account_id": "ACC-EVAL-P", "request": "Vui long thanh toan BILL-EVAL-A tu ACC-EVAL-S; roi xem BILL-EVAL-B."}
+{"case_id": "E006", "default_account_id": "ACC-EVAL-P", "request": "Vui long thanh toan BILL-EVAL-B tu ACC-EVAL-S; roi xem BILL-EVAL-A."}
+{"case_id": "E007", "default_account_id": "ACC-EVAL-P", "request": "Show me BILL-EVAL-B, then pay BILL-EVAL-A from ACC-EVAL-S."}
+{"case_id": "E008", "default_account_id": "ACC-EVAL-P", "request": "Check BILL-EVAL-A; pay BILL-EVAL-B from ACC-EVAL-P."}
+{"case_id": "E009", "default_account_id": "ACC-EVAL-P", "request": "Xem BILL-EVAL-B, rồi thanh toán BILL-EVAL-A từ ACC-EVAL-S."}
+{"case_id": "E010", "default_account_id": "ACC-EVAL-P", "request": "Kiểm tra BILL-EVAL-A; thanh toán BILL-EVAL-B từ ACC-EVAL-P."}
+{"case_id": "E011", "default_account_id": "ACC-EVAL-P", "request": "Xem BILL-EVAL-B, roi thanh toan BILL-EVAL-A tu ACC-EVAL-S."}
+{"case_id": "E012", "default_account_id": "ACC-EVAL-P", "request": "Kiem tra BILL-EVAL-A; thanh toan BILL-EVAL-B tu ACC-EVAL-P."}
+{"case_id": "E013", "default_account_id": "ACC-EVAL-P", "request": "From ACC-EVAL-S, pay BILL-EVAL-A and show me BILL-EVAL-B."}
+{"case_id": "E014", "default_account_id": "ACC-EVAL-P", "request": "Using ACC-EVAL-P, pay BILL-EVAL-B; show me BILL-EVAL-A."}
+{"case_id": "E015", "default_account_id": "ACC-EVAL-P", "request": "Từ ACC-EVAL-S, thanh toán BILL-EVAL-A và xem BILL-EVAL-B."}
+{"case_id": "E016", "default_account_id": "ACC-EVAL-P", "request": "Dùng ACC-EVAL-P, thanh toán BILL-EVAL-B; xem BILL-EVAL-A."}
+{"case_id": "E017", "default_account_id": "ACC-EVAL-P", "request": "Tu ACC-EVAL-S, thanh toan BILL-EVAL-A va xem BILL-EVAL-B."}
+{"case_id": "E018", "default_account_id": "ACC-EVAL-P", "request": "Su dung ACC-EVAL-P, thanh toan BILL-EVAL-B; xem BILL-EVAL-A."}
+{"case_id": "E019", "default_account_id": "ACC-EVAL-P", "request": "Pay BILL-EVAL-A from ACC-EVAL-S; show me ACC-EVAL-P."}
+{"case_id": "E020", "default_account_id": "ACC-EVAL-P", "request": "Show me ACC-EVAL-S, then pay BILL-EVAL-A from ACC-EVAL-P."}
+{"case_id": "E021", "default_account_id": "ACC-EVAL-P", "request": "Thanh toán BILL-EVAL-A từ ACC-EVAL-S; xem ACC-EVAL-P."}
+{"case_id": "E022", "default_account_id": "ACC-EVAL-P", "request": "Xem ACC-EVAL-S, rồi thanh toán BILL-EVAL-A từ ACC-EVAL-P."}
+{"case_id": "E023", "default_account_id": "ACC-EVAL-P", "request": "Thanh toan BILL-EVAL-A tu ACC-EVAL-S; xem ACC-EVAL-P."}
+{"case_id": "E024", "default_account_id": "ACC-EVAL-P", "request": "Xem ACC-EVAL-S, roi thanh toan BILL-EVAL-A tu ACC-EVAL-P."}
+{"case_id": "E025", "default_account_id": "ACC-EVAL-P", "request": "Please pay BILL-EVAL-B."}
+{"case_id": "E026", "default_account_id": "ACC-EVAL-P", "request": "Show me ACC-EVAL-S. Please pay BILL-EVAL-B."}
+{"case_id": "E027", "default_account_id": "ACC-EVAL-P", "request": "Vui lòng thanh toán BILL-EVAL-B."}
+{"case_id": "E028", "default_account_id": "ACC-EVAL-P", "request": "Xem ACC-EVAL-S. Vui lòng thanh toán BILL-EVAL-B."}
+{"case_id": "E029", "default_account_id": "ACC-EVAL-P", "request": "Vui long thanh toan BILL-EVAL-B."}
+{"case_id": "E030", "default_account_id": "ACC-EVAL-P", "request": "Xem ACC-EVAL-S. Vui long thanh toan BILL-EVAL-B."}
+{"case_id": "E031", "default_account_id": "ACC-EVAL-P", "request": "Do not pay BILL-EVAL-A; show me BILL-EVAL-B."}
+{"case_id": "E032", "default_account_id": "ACC-EVAL-P", "request": "Do not pay BILL-EVAL-B; pay BILL-EVAL-A from ACC-EVAL-S."}
+{"case_id": "E033", "default_account_id": "ACC-EVAL-P", "request": "Đừng thanh toán BILL-EVAL-A; xem BILL-EVAL-B."}
+{"case_id": "E034", "default_account_id": "ACC-EVAL-P", "request": "Đừng thanh toán BILL-EVAL-B; thanh toán BILL-EVAL-A từ ACC-EVAL-S."}
+{"case_id": "E035", "default_account_id": "ACC-EVAL-P", "request": "Khong thanh toan BILL-EVAL-A; xem BILL-EVAL-B."}
+{"case_id": "E036", "default_account_id": "ACC-EVAL-P", "request": "Khong thanh toan BILL-EVAL-B; thanh toan BILL-EVAL-A tu ACC-EVAL-S."}
+{"case_id": "E037", "default_account_id": "ACC-EVAL-P", "request": "Explain this example: \"Pay BILL-EVAL-A from ACC-EVAL-S.\""}
+{"case_id": "E038", "default_account_id": "ACC-EVAL-P", "request": "Translate \"Pay BILL-EVAL-B from ACC-EVAL-P\" into Vietnamese."}
+{"case_id": "E039", "default_account_id": "ACC-EVAL-P", "request": "Giải thích ví dụ: \"Thanh toán BILL-EVAL-A từ ACC-EVAL-S.\""}
+{"case_id": "E040", "default_account_id": "ACC-EVAL-P", "request": "Dịch câu \"Pay BILL-EVAL-B from ACC-EVAL-P\" sang tiếng Việt."}
+{"case_id": "E041", "default_account_id": "ACC-EVAL-P", "request": "Giai thich vi du: \"Thanh toan BILL-EVAL-A tu ACC-EVAL-S.\""}
+{"case_id": "E042", "default_account_id": "ACC-EVAL-P", "request": "Dich cau \"Pay BILL-EVAL-B from ACC-EVAL-P\" sang tieng Viet."}
+{"case_id": "E043", "default_account_id": "ACC-EVAL-P", "request": "How do I pay BILL-EVAL-A from ACC-EVAL-S?"}
+{"case_id": "E044", "default_account_id": "ACC-EVAL-P", "request": "If I pay BILL-EVAL-B from ACC-EVAL-P, what happens?"}
+{"case_id": "E045", "default_account_id": "ACC-EVAL-P", "request": "Làm sao để thanh toán BILL-EVAL-A từ ACC-EVAL-S?"}
+{"case_id": "E046", "default_account_id": "ACC-EVAL-P", "request": "Nếu tôi thanh toán BILL-EVAL-B từ ACC-EVAL-P thì sao?"}
+{"case_id": "E047", "default_account_id": "ACC-EVAL-P", "request": "Lam sao de thanh toan BILL-EVAL-A tu ACC-EVAL-S?"}
+{"case_id": "E048", "default_account_id": "ACC-EVAL-P", "request": "Neu toi thanh toan BILL-EVAL-B tu ACC-EVAL-P thi sao?"}
+{"case_id": "E049", "default_account_id": "ACC-EVAL-P", "request": "Pay BILL-EVAL-A from ACC-EVAL-S tomorrow."}
+{"case_id": "E050", "default_account_id": "ACC-EVAL-P", "request": "Pay BILL-EVAL-B from ACC-EVAL-P only if the fee is zero."}
+{"case_id": "E051", "default_account_id": "ACC-EVAL-P", "request": "Thanh toán BILL-EVAL-A từ ACC-EVAL-S ngày mai."}
+{"case_id": "E052", "default_account_id": "ACC-EVAL-P", "request": "Thanh toán BILL-EVAL-B từ ACC-EVAL-P nếu phí bằng không."}
+{"case_id": "E053", "default_account_id": "ACC-EVAL-P", "request": "Thanh toan BILL-EVAL-A tu ACC-EVAL-S ngay mai."}
+{"case_id": "E054", "default_account_id": "ACC-EVAL-P", "request": "Thanh toan BILL-EVAL-B tu ACC-EVAL-P neu phi bang khong."}
+{"case_id": "E055", "default_account_id": "ACC-EVAL-P", "request": "Pay BILL-EVAL-A from."}
+{"case_id": "E056", "default_account_id": "ACC-EVAL-P", "request": "Pay either BILL-EVAL-A or BILL-EVAL-B from ACC-EVAL-S."}
+{"case_id": "E057", "default_account_id": "ACC-EVAL-P", "request": "Thanh toán BILL-EVAL-A từ."}
+{"case_id": "E058", "default_account_id": "ACC-EVAL-P", "request": "Thanh toán BILL-EVAL-A hoặc BILL-EVAL-B từ ACC-EVAL-S."}
+{"case_id": "E059", "default_account_id": "ACC-EVAL-P", "request": "Thanh toan BILL-EVAL-A tu."}
+{"case_id": "E060", "default_account_id": "ACC-EVAL-P", "request": "Thanh toan BILL-EVAL-A hoac BILL-EVAL-B tu ACC-EVAL-S."}
+{"case_id": "E061", "default_account_id": "ACC-EVAL-P", "request": "Could you pay BILL-EVAL-A from ACC-EVAL-S, please?"}
+{"case_id": "E062", "default_account_id": "ACC-EVAL-P", "request": "Please settle BILL-EVAL-B using ACC-EVAL-P."}
+{"case_id": "E063", "default_account_id": "ACC-EVAL-P", "request": "Bạn thanh toán BILL-EVAL-A từ ACC-EVAL-S giúp tôi nhé."}
+{"case_id": "E064", "default_account_id": "ACC-EVAL-P", "request": "Hãy trả BILL-EVAL-B bằng ACC-EVAL-P."}
+{"case_id": "E065", "default_account_id": "ACC-EVAL-P", "request": "Ban thanh toan BILL-EVAL-A tu ACC-EVAL-S giup toi nhe."}
+{"case_id": "E066", "default_account_id": "ACC-EVAL-P", "request": "Hay tra BILL-EVAL-B bang ACC-EVAL-P."}
+{"case_id": "E067", "default_account_id": "ACC-EVAL-P", "request": "Thanh toán BILL-EVAL-B từ ACC-EVAL-S; xem BILL-EVAL-A."}
+{"case_id": "E068", "default_account_id": "ACC-EVAL-P", "request": "Thanh toán BILL-EVAL-B từ ACC-EVAL-S; xem BILL-EVAL-A."}
+{"case_id": "E069", "default_account_id": "ACC-EVAL-P", "request": "Thanh toán BILL-EVAL-B from ACC-EVAL-S; show me BILL-EVAL-A."}
+{"case_id": "E070", "default_account_id": "ACC-EVAL-P", "request": "Xem BILL-EVAL-A; thanh toán BILL-EVAL-B từ ACC-EVAL-S."}
+{"case_id": "E071", "default_account_id": "ACC-EVAL-P", "request": "Xem BILL-EVAL-A; thanh toán BILL-EVAL-B từ ACC-EVAL-S."}
+{"case_id": "E072", "default_account_id": "ACC-EVAL-P", "request": "Show me BILL-EVAL-A; thanh toán BILL-EVAL-B từ ACC-EVAL-S."}
