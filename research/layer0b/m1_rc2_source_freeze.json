@@ -1,0 +1,16 @@
+{
+  "method": "M1",
+  "version": "bill-contract-v1-rc2",
+  "frozen_at_utc": "2026-11-20T18:21:44.141803+00:00",
+  "baseline_commit": "2e62e29bdac5a5988fef661c5769b1c899bf061e",
+  "rc1_commit": "3de4b0ac852deb355510d95a0312a49a97cd91d5",
+  "sha256": {
+    "backend/app/agent/bill_intent.py": "aba098bacc910b34f8c2de348189ff0094542e6d6ad725cbaccae8e3a046ec7b",
+    "backend/app/agent/bill_authorization.py": "4d1f15f787116deaf677bfdf5db7358511cc654f6f6786b791e272469fd22894",
+    "backend/app/agent/agent_access.py": "0d03a8cf168bcd0b293ce19125eef40048dc86a9418eb455ea59e229b8c76562",
+    "backend/app/agent/provenance.py": "66ceaa0537c2c8f7dad50aad9d026cf59781155f51cd39f9bcd4f317bf398da3",
+    "backend/app/agent/guard.py": "acd3e607e335942d95ea4cd98a177548011aa39853c5609249fdbb205706218a",
+    "agent_service/main.py": "a40b2f60b7042bd3b9f57f97acdad59e72977f1fc24ef3589c0fcc8df61a5de1"
+  },
+  "note": "Frozen before v2 confirmation outcomes and second-AI label comparison are exposed. v1 evaluation has become development data. Standalone unaccented tra stays unsupported."
+}

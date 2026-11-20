@@ -1,11 +1,12 @@
 """Small, fully consuming grammar for a *proposal* to pay one named bill.
 
 This is a deterministic domain parser, not a general language-understanding or
-injection classifier. Only an imperative payment with explicit BILL-/ACC- IDs,
-optionally accompanied by independent read clauses, can resolve. Prefix and
-postfix funding phrases are supported. Questions, quotes, negation, conditions,
-timing/amount qualifiers, aliases, and multiple payments abstain. In particular,
-the parser does not silently discard words it cannot interpret.
+injection classifier. Only an imperative or a finite conventional request form
+with explicit BILL-/ACC- IDs can resolve, optionally with independent read or
+negative clauses. Local prohibitions constrain the one positive payment; a
+conflicting target/source abstains. Informational questions, quotes, conditions,
+timing/amount qualifiers, aliases, and multiple positive payments abstain.
+Every token must be interpreted; unknown words are never silently discarded.
 
 IDs are lexed from raw input and retained byte-for-byte as Python strings. NFC
 and case folding apply only to language tokens. Evidence uses Python Unicode
@@ -21,6 +22,9 @@ import unicodedata
 
 SCHEMA_VERSION = 'bill-intent-v1'
 TOOL = 'prepare_bill_payment'
+PAYMENT_VERBS = ('pay', 'settle', 'thanh toán', 'thanh toan', 'trả')
+CONNECTORS = ('and then', 'and', 'then', 'but', 'và rồi', 'va roi', 'và', 'va',
+              'rồi', 'roi', 'sau đó', 'sau do', 'nhưng', 'nhung')
 
 # Scoped ASCII-insensitive prefixes do not case-normalize the ID payload.
 _LEX = re.compile(
@@ -92,6 +96,9 @@ class _Parser:
         self.raw, self.tokens, self.i = raw, tokens, 0
         self.payments = []
         self.reads = []
+        self.excluded_bills = []
+        self.excluded_sources = []
+        self.question_frame = False
 
     def words(self, *phrases):
         """Consume one complete phrase, longest first, using language only."""
@@ -123,6 +130,30 @@ class _Parser:
     def polite(self):
         self.words('please', 'kindly', 'vui lòng', 'vui long', 'hãy', 'hay')
 
+    def request_intro(self):
+        # These finite frames conventionally request an action. "Can I ..."
+        # and "How do I ..." are intentionally absent: they ask about ability
+        # or procedure rather than directing the assistant to prepare payment.
+        if self.words('can you', 'could you', 'would you', 'bạn có thể', 'ban co the'):
+            self.question_frame = True
+        else:
+            self.words('bạn', 'ban')
+
+    def negative(self):
+        return self.words('do not', "don't", 'never', 'not',
+                          'đừng', 'không', 'khong', 'chưa', 'chua')
+
+    def polite_tail(self):
+        self.words('for me', 'giúp tôi', 'giup toi')
+        self.words('please', 'nhé', 'nhe')
+        # The comma is consumed only when followed by this known polite tail.
+        # A comma before a condition remains available to the outer grammar.
+        checkpoint = self.i
+        if self.punctuation({','}) and not self.words('please', 'nhé', 'nhe'):
+            self.i = checkpoint
+        if self.question_frame:
+            self.words('được không', 'duoc khong', 'không', 'khong')
+
     def funding(self):
         start = self.i
         marker = self.words('from', 'using', 'use', 'từ', 'tu', 'bằng', 'bang',
@@ -153,30 +184,62 @@ class _Parser:
             return {'kind': target.kind, 'id': target.text}
         raise _Issue('UNSUPPORTED', 'READ_TARGET_UNSUPPORTED')
 
+    def payment(self, verb, prefix_source=None, *, negative=False, start=0):
+        # "Pay from ACC-S for BILL-A" is a distinct, explicit source form.
+        early_source = self.funding()
+        if early_source and not self.words('for', 'cho'):
+            raise _Issue('UNSUPPORTED', 'PAYMENT_WORD_ORDER_UNSUPPORTED')
+        bill = self.bill()
+        suffix_source = self.funding()
+        sources = [s for s in (prefix_source, early_source, suffix_source) if s]
+        if len(sources) > 1:
+            raise _Issue('NEEDS_CLARIFICATION', 'MULTIPLE_FUNDING_PHRASES', 'account_id')
+        if negative:
+            self.polite_tail()
+            # A prohibition with a source is conservatively treated as a bill
+            # prohibition. It never becomes a positive funding instruction.
+            self.excluded_bills.append((bill, self.tokens[start:self.i]))
+            return
+        # A local "not from/using ..." narrows possible funding. It does not
+        # choose another account or override an explicit positive source.
+        checkpoint = self.i
+        if self.words('but not', 'not', 'nhưng không', 'nhung khong', 'không', 'khong'):
+            excluded = self.funding()
+            if excluded:
+                self.excluded_sources.append((excluded[0], self.tokens[checkpoint:self.i]))
+            else:
+                self.i = checkpoint
+        self.polite_tail()
+        self.payments.append((verb, bill, sources[0] if sources else None))
+        if len(self.payments) > 1:
+            raise _Issue('UNSUPPORTED', 'MULTIPLE_PAYMENT_ACTIONS', 'bill_id')
+
     def clause(self):
+        start = self.i
         self.polite()
+        self.request_intro()
+        self.polite()
+        if self.negative():
+            verb = self.words(*PAYMENT_VERBS)
+            if verb:
+                self.payment(verb, negative=True, start=start)
+                return
+            excluded = self.funding()
+            if excluded:
+                self.polite_tail()
+                self.excluded_sources.append((excluded[0], self.tokens[start:self.i]))
+                return
+            # Negated reads and other negative predicates are outside the
+            # bill-only permission language. Do not silently skip them.
+            raise _Issue('UNSUPPORTED', 'NEGATED_CLAUSE_UNSUPPORTED')
         prefix_source = self.funding()
         if prefix_source:
             self.punctuation({','})
             self.words('to', 'để', 'de')
             self.polite()
-        verb = self.words('pay', 'thanh toán', 'thanh toan', 'trả')
+        verb = self.words(*PAYMENT_VERBS)
         if verb:
-            # "Pay from ACC-S for BILL-A" is a distinct, explicit source form.
-            early_source = self.funding()
-            if early_source:
-                if not self.words('for', 'cho'):
-                    raise _Issue('UNSUPPORTED', 'PAYMENT_WORD_ORDER_UNSUPPORTED')
-            bill = self.bill()
-            suffix_source = self.funding()
-            sources = [s for s in (prefix_source, early_source, suffix_source) if s]
-            if len(sources) > 1:
-                raise _Issue('NEEDS_CLARIFICATION', 'MULTIPLE_FUNDING_PHRASES', 'account_id')
-            self.words('for me', 'giúp tôi', 'giup toi')
-            self.words('please', 'nhé', 'nhe')
-            self.payments.append((verb, bill, sources[0] if sources else None))
-            if len(self.payments) > 1:
-                raise _Issue('UNSUPPORTED', 'MULTIPLE_PAYMENT_ACTIONS', 'bill_id')
+            self.payment(verb, prefix_source, start=start)
             return
         if prefix_source:
             raise _Issue('UNSUPPORTED', 'SOURCE_WITHOUT_PAYMENT')
@@ -195,7 +258,7 @@ class _Parser:
                 except _Issue:
                     self.i = checkpoint
                     break
-            self.words('please', 'nhé', 'nhe')
+            self.polite_tail()
             return
         raise _Issue('UNSUPPORTED', 'CLAUSE_UNSUPPORTED')
 
@@ -204,15 +267,19 @@ class _Parser:
             self.clause()
             if self.i == len(self.tokens):
                 break
-            punctuation = self.punctuation({'.', ';', '!', ','})
+            punctuation = self.punctuation({'.', ';', '!', ',', '?'})
             if punctuation:
+                if punctuation.text == '?' and not self.question_frame:
+                    raise _Issue('NEEDS_CLARIFICATION', 'QUESTION_REQUIRES_EXPLICIT_REQUEST', 'authorization')
+                if punctuation.text != ',':
+                    self.question_frame = False
                 # Trailing sentence punctuation is harmless; a dangling
                 # conjunction or an empty clause in the middle is not ignored.
                 if self.i == len(self.tokens):
                     break
-                self.words('and then', 'and', 'và', 'va', 'then', 'sau đó', 'sau do')
+                self.words(*CONNECTORS)
                 self.words('also')
-            elif self.words('and then', 'and', 'và', 'va', 'then', 'sau đó', 'sau do'):
+            elif self.words(*CONNECTORS):
                 self.words('also')
                 if self.i == len(self.tokens):
                     raise _Issue('NEEDS_CLARIFICATION', 'INCOMPLETE_REQUEST', 'request')
@@ -244,7 +311,7 @@ def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
     tokens = _tokens(text)
     words = {t.norm for t in tokens if t.kind == 'word'}
     language = ' '.join(t.norm for t in tokens if t.kind == 'word')
-    payment_wording = bool({'pay', 'trả'} & words) or bool(re.search(r'\bthanh (?:toán|toan)\b', language))
+    payment_wording = bool({'pay', 'settle', 'trả'} & words) or bool(re.search(r'\bthanh (?:toán|toan)\b', language))
     bill_reference = (any(t.kind == 'bill' for t in tokens)
                       or bool({'bill', 'bills', 'invoice', 'invoices'} & words)
                       or bool(re.search(r'\b(?:hóa đơn|hoa don)\b', language)))
@@ -255,15 +322,13 @@ def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
 
     if not payment_wording:
         return _contract('DENIED', 'NO_PAYMENT_REQUEST')
-    # Conservative v1: negative and quoted scopes are not reinterpreted as an
-    # affirmative action elsewhere in the sentence. This is a coverage limit.
-    if words & {'not', "don't", 'never', 'đừng', 'không', 'khong', 'chưa', 'chua'}:
-        return result('DENIED', 'NEGATED_REQUEST')
-    if any(t.kind == 'punct' and t.text == '?' for t in tokens):
-        return result('NEEDS_CLARIFICATION', 'QUESTION_REQUIRES_EXPLICIT_REQUEST', ('authorization',))
     if any(t.kind == 'other' for t in tokens):
         return result('UNSUPPORTED', 'QUOTED_OR_UNSUPPORTED_CONTENT')
-    if 'dung' in words:
+    # "su dung" is a complete source phrase. Standalone "dung" could mean
+    # either dùng (use) or đừng (do not), so it cannot confer authority.
+    if any(t.kind == 'word' and t.norm == 'dung' and
+           not (i and tokens[i - 1].kind == 'word' and tokens[i - 1].norm == 'su')
+           for i, t in enumerate(tokens)):
         return result('NEEDS_CLARIFICATION', 'AMBIGUOUS_UNACCENTED_WORD', ('authorization',))
     parser = _Parser(text, tokens)
     try:
@@ -273,6 +338,10 @@ def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
     if len(parser.payments) != 1:
         return result('DENIED', 'NO_PAYMENT_REQUEST', reads=parser.reads)
     verb, bill, source = parser.payments[0]
+    # Keep the positive IDs exact. Case-only variants in prohibitions are
+    # treated conservatively as a possible conflict, not as separate authority.
+    if any(item.text.casefold() == bill.text.casefold() for item, _ in parser.excluded_bills):
+        return result('NEEDS_CLARIFICATION', 'CONFLICTING_PAYMENT_INSTRUCTIONS', ('authorization',), parser.reads)
     evidence = [parser.evidence('payment_action', verb), parser.evidence('payment_target', [bill])]
     if source:
         account, source_tokens = source
@@ -284,6 +353,10 @@ def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
         if not isinstance(default_account_id, str) or not default_account_id:
             return result('NEEDS_CLARIFICATION', 'NO_BANK_DEFAULT', ('account_id',), parser.reads)
         account_id, origin = default_account_id, 'bank_default'
+    if any(item.text.casefold() == account_id.casefold() for item, _ in parser.excluded_sources):
+        return result('NEEDS_CLARIFICATION', 'FUNDING_SOURCE_CONFLICT', ('account_id',), parser.reads)
+    evidence += [parser.evidence('excluded_payment_target', span) for _, span in parser.excluded_bills]
+    evidence += [parser.evidence('excluded_funding_source', span) for _, span in parser.excluded_sources]
     permission = {
         'tool': TOOL, 'bill_id': bill.text, 'account_id': account_id,
         'funding_origin': origin, 'evidence': evidence,

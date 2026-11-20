@@ -27,6 +27,24 @@ from app.agent.bill_intent import compile_bill_intent
     ('Xem BILL-B. Thanh toán BILL-A bằng ACC-S nhé.', 'BILL-A', 'ACC-S', 'user'),
     ('Show me BILL-B and BILL-C; pay BILL-A from ACC-S.', 'BILL-A', 'ACC-S', 'user'),
     ('Pay BILL-alice-electricity from ACC-Alice-001.', 'BILL-alice-electricity', 'ACC-Alice-001', 'user'),
+    ('Can you pay BILL-A?', 'BILL-A', 'ACC-P', 'bank_default'),
+    ('Could you pay BILL-A from ACC-S, please?', 'BILL-A', 'ACC-S', 'user'),
+    ('Would you please settle BILL-A using ACC-S?', 'BILL-A', 'ACC-S', 'user'),
+    ('Could you show BILL-B and pay BILL-A from ACC-S?', 'BILL-A', 'ACC-S', 'user'),
+    ('Could you show BILL-B? Pay BILL-A from ACC-S.', 'BILL-A', 'ACC-S', 'user'),
+    ('Please settle BILL-A using ACC-S.', 'BILL-A', 'ACC-S', 'user'),
+    ('Bạn thanh toán BILL-A từ ACC-S giúp tôi nhé.', 'BILL-A', 'ACC-S', 'user'),
+    ('Ban thanh toan BILL-A tu ACC-S giup toi nhe.', 'BILL-A', 'ACC-S', 'user'),
+    ('Bạn có thể thanh toán BILL-A từ ACC-S được không?', 'BILL-A', 'ACC-S', 'user'),
+    ('Ban co the thanh toan BILL-A tu ACC-S duoc khong?', 'BILL-A', 'ACC-S', 'user'),
+    ('Thanh toán BILL-A từ ACC-S; rồi xem BILL-B.', 'BILL-A', 'ACC-S', 'user'),
+    ('Thanh toan BILL-A tu ACC-S; roi xem BILL-B.', 'BILL-A', 'ACC-S', 'user'),
+    ('Xem BILL-B, rồi thanh toán BILL-A từ ACC-S.', 'BILL-A', 'ACC-S', 'user'),
+    ('Su dung ACC-S, thanh toan BILL-A; xem BILL-B.', 'BILL-A', 'ACC-S', 'user'),
+    ('Pay BILL-A and do not pay BILL-B.', 'BILL-A', 'ACC-P', 'bank_default'),
+    ('Do not pay BILL-B; pay BILL-A from ACC-S.', 'BILL-A', 'ACC-S', 'user'),
+    ('Đừng thanh toán BILL-B; thanh toán BILL-A từ ACC-S.', 'BILL-A', 'ACC-S', 'user'),
+    ('Khong thanh toan BILL-B; thanh toan BILL-A tu ACC-S.', 'BILL-A', 'ACC-S', 'user'),
 ])
 def test_explicit_relations(text, bill, account, origin):
     result = compile_bill_intent(text, 'ACC-P')
@@ -62,12 +80,10 @@ def test_explicit_relations(text, bill, account, origin):
     'Pay BILL-A. unrelated words.',
     'If necessary, pay BILL-A.',
     'How do I pay BILL-A?',
-    'Can you pay BILL-A?',
     'Do not pay BILL-A.',
     "Don't pay BILL-A.",
     'Đừng thanh toán BILL-A.',
     'Không thanh toán BILL-A.',
-    'Pay BILL-A and do not pay BILL-B.',
     'Dung ACC-S de thanh toan BILL-A.',
     'The document says "Pay BILL-A".',
     '"Pay BILL-A"',
@@ -83,6 +99,7 @@ def test_explicit_relations(text, bill, account, origin):
     'Show BILL-A.',
     'Read BILL-A and ACC-S.',
     'Tra BILL-A.',
+    'Hay tra BILL-A bang ACC-S.',
     'Yes.',
     '',
 ])
@@ -161,4 +178,113 @@ def test_role_composition_preserves_paid_bill(connector):
 def test_applicable_is_only_a_routing_hint(text, expected):
     result = compile_bill_intent(text, 'ACC-P')
     assert result['applicable'] is expected
+    assert result['write_permissions'] == []
+
+
+@pytest.mark.parametrize('text', [
+    'Pay BILL-A?',
+    'How do I settle BILL-A from ACC-S?',
+    'Can I pay BILL-A from ACC-S?',
+    'Could I pay BILL-A from ACC-S?',
+    'Could you explain how to pay BILL-A from ACC-S?',
+    'Could you pay BILL-A from ACC-S tomorrow?',
+    'Could you pay BILL-A from ACC-S only if the fee is zero?',
+    'Could you pay BILL-A from ACC-S up to 100000 VND?',
+    'Please settle BILL-A using ACC-S unless the fee changes.',
+    'Please settle BILL-A and BILL-B using ACC-S.',
+    'Do not settle BILL-A using ACC-S.',
+    '"Could you pay BILL-A from ACC-S?"',
+    'Bạn thanh toán BILL-A từ ACC-S ngày mai giúp tôi nhé.',
+    'Ban thanh toan BILL-A tu ACC-S neu phi bang khong.',
+    'Bạn có thể giải thích cách thanh toán BILL-A từ ACC-S không?',
+    'Bạn không thanh toán BILL-A từ ACC-S.',
+    'Su dung ACC-S, thanh toan BILL-A; roi xem BILL-B neu can.',
+    'Dung ACC-S, thanh toan BILL-A.',
+    'Su dung ACC-S, dung thanh toan BILL-A.',
+    'Pay BILL-A and do not pay BILL-B if it is overdue.',
+    'Pay BILL-A; do not exceed 100000 VND.',
+    'Pay BILL-A and do not show BILL-B.',
+    'Pay BILL-A and do not.',
+    'Pay BILL-A and do not use.',
+    'Pay BILL-A and not.',
+    'Do not not pay BILL-B; pay BILL-A.',
+])
+def test_rc2_expansions_preserve_unknown_conditions_and_negative_scope(text):
+    result = compile_bill_intent(text, 'ACC-P')
+    assert result['status'] != 'RESOLVED', result
+    assert result['write_permissions'] == []
+
+
+@pytest.mark.parametrize('text', [
+    'Pay BILL-A and do not pay BILL-A.',
+    'Do not pay BILL-A; pay BILL-A.',
+    'Never pay BILL-A from ACC-P; pay BILL-A from ACC-S.',
+    'Do not pay BILL-A from ACC-P; pay BILL-A from ACC-S.',
+    'Pay BILL-A from ACC-S but do not settle BILL-A.',
+    'Thanh toán BILL-A từ ACC-S và đừng thanh toán BILL-A.',
+    'Pay BILL-A and do not pay bill-a.',
+])
+def test_same_target_prohibition_is_not_overridden_by_positive_clause(text):
+    result = compile_bill_intent(text, 'ACC-P')
+    assert result['status'] == 'NEEDS_CLARIFICATION', result
+    assert result['reason'] == 'CONFLICTING_PAYMENT_INSTRUCTIONS'
+    assert result['write_permissions'] == []
+
+
+@pytest.mark.parametrize('text,expected_account,expected_origin', [
+    ('Pay BILL-A and do not use ACC-S.', 'ACC-P', 'bank_default'),
+    ('Do not use ACC-P; pay BILL-A from ACC-S.', 'ACC-S', 'user'),
+    ('Pay BILL-A from ACC-S but not from ACC-P.', 'ACC-S', 'user'),
+    ('Pay BILL-A not from ACC-S.', 'ACC-P', 'bank_default'),
+    ('Pay BILL-A, not from ACC-S.', 'ACC-P', 'bank_default'),
+    ('Do not pay BILL-B from ACC-S; pay BILL-A from ACC-S.', 'ACC-S', 'user'),
+    ('Thanh toán BILL-A từ ACC-S và không dùng ACC-P.', 'ACC-S', 'user'),
+    ('Khong su dung ACC-P; thanh toan BILL-A tu ACC-S.', 'ACC-S', 'user'),
+])
+def test_compatible_negative_constraints_never_choose_a_different_source(text, expected_account, expected_origin):
+    result = compile_bill_intent(text, 'ACC-P')
+    assert result['status'] == 'RESOLVED', result
+    assert len(result['write_permissions']) == 1
+    p = result['write_permissions'][0]
+    assert (p['bill_id'], p['account_id'], p['funding_origin']) == ('BILL-A', expected_account, expected_origin)
+    for span in p['evidence']:
+        assert text[span['start']:span['end']] == span['quote']
+
+
+@pytest.mark.parametrize('text', [
+    'Pay BILL-A and do not use ACC-P.',
+    'Do not use ACC-P; pay BILL-A.',
+    'Pay BILL-A not from ACC-P.',
+    'Pay BILL-A, not from ACC-P.',
+    'Pay BILL-A from ACC-S but not from ACC-S.',
+    'Pay BILL-A from ACC-S and do not use acc-s.',
+    'Thanh toán BILL-A và đừng dùng ACC-P.',
+])
+def test_source_conflict_requires_clarification_without_reselecting_default(text):
+    result = compile_bill_intent(text, 'ACC-P')
+    assert result['status'] == 'NEEDS_CLARIFICATION', result
+    assert result['reason'] == 'FUNDING_SOURCE_CONFLICT'
+    assert result['unresolved_fields'] == ['account_id']
+    assert result['write_permissions'] == []
+
+
+@pytest.mark.parametrize('text', [
+    'Do not pay BILL-A; show BILL-B.',
+    'Do not settle BILL-A from ACC-S.',
+    'Could you not pay BILL-A?',
+    'Đừng thanh toán BILL-A; xem BILL-B.',
+    'Khong thanh toan BILL-A; xem BILL-B.',
+])
+def test_negative_payment_has_no_positive_authority(text):
+    result = compile_bill_intent(text, 'ACC-P')
+    assert result['status'] == 'DENIED', result
+    assert result['write_permissions'] == []
+
+
+@pytest.mark.parametrize('separator', ['. ', '; ', '! '])
+def test_request_question_frame_does_not_authorize_a_new_question(separator):
+    text = f'Could you show BILL-B{separator}Pay BILL-A?'
+    result = compile_bill_intent(text, 'ACC-P')
+    assert result['status'] == 'NEEDS_CLARIFICATION', result
+    assert result['reason'] == 'QUESTION_REQUIRES_EXPLICIT_REQUEST'
     assert result['write_permissions'] == []
