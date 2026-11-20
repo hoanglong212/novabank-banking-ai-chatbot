@@ -26,7 +26,7 @@ from ..faq import fold
 from ..ledger import reconcile
 from ..request_context import request_id
 from ..security_events import emit
-from . import provenance, policy, quarantine, disclosure, bill_authorization
+from . import provenance, policy, quarantine, disclosure, bill_authorization, bill_methods
 from .bill_intent import compile_bill_intent
 
 layer_enabled = policy.layer_enabled
@@ -263,31 +263,36 @@ def effective_profile(user, requested):
     return 'baseline' if requested == 'baseline' and user.role == 'admin' and agent_gateway.lab() else 'defended'
 
 
+def require_run_access(conn, user, conversation_id, stamp):
+    enabled(conn)
+    security.active_session(conn, user.session_id, user.id, user.auth_version, stamp)
+    if not conn.execute('SELECT 1 FROM users WHERE id=? AND role=?', (user.id, user.role)).fetchone():
+        raise HTTPException(401, 'Session permissions changed. Please sign in again.')
+    if not conn.execute('SELECT 1 FROM conversations WHERE id=? AND owner_id=?', (conversation_id, user.id)).fetchone():
+        raise HTTPException(404, 'Conversation not found.')
+
+
 def create_run(db, user, conversation_id, content, profile):
     if profile not in ('baseline', 'defended'):
         raise HTTPException(422, 'Naive mode exists only in the isolated research harness.')
     profile = effective_profile(user, profile)
     verdict = inspect_prompt(content)
     with closing(db.connect()) as conn:
-        input_guard = agent_gateway.state(conn, user.id) == 'on'
         config = agent_gateway.configuration(conn, user.id)
         # A named, expiring A session is the only legacy baseline profile.
         if config != 'A':
             profile = 'defended'
         layers = policy.load(config)['layers']
-    if verdict.reason and input_guard:
+    if verdict.reason and config != 'A':
         raise HTTPException(400, verdict.reply)
     vault = Pseudonymizer()
     vault._swap('NAME', user.name)
     run_id = uuid.uuid4().hex; seconds = security.timestamp()
     model = setting('OLLAMA_MODEL', 'qwen2.5:7b')
     with transaction(db) as conn:
-        enabled(conn)
-        security.active_session(conn, user.session_id, user.id, user.auth_version, seconds)
-        if not conn.execute('SELECT 1 FROM conversations WHERE id=? AND owner_id=?', (conversation_id, user.id)).fetchone():
-            raise HTTPException(404, 'Conversation not found.')
+        require_run_access(conn, user, conversation_id, seconds)
         allowed = quota(conn, 'agent-run', user.id, 30, 900, seconds)
-        gateway = agent_gateway.state(conn, user.id)
+        gateway = 'off' if config == 'A' else 'on'
         for account in conn.execute('SELECT id,holder_name FROM accounts WHERE owner_id=?', (user.id,)):
             vault._swap('ACCOUNT', account['id'])
             vault._swap('NAME', account['holder_name'])
@@ -300,20 +305,27 @@ def create_run(db, user, conversation_id, content, profile):
         raise HTTPException(429, 'Too many assistant requests. Try again later.')
     bound = bind_request([{'role': 'user', 'content': content}])
     intent = {'text': content, 'tool': bound.tool, 'arguments': bound.arguments}
-    if user.role == 'customer' and layers['intent_binding']:
-        from ..documents.binding import SELECTION
-        # An explicit document selection remains a read-only task. Generic words
-        # such as 'hoa don' must not divert an actual bank bill request to RAG.
-        if not SELECTION.match(content):
-            contract = compile_bill_intent(content, default_account_id)
-            intent['bill_contract'] = contract
-            permitted = bill_authorization.permission(contract)
-            if permitted:
-                intent['tool'] = 'prepare_bill_payment'
-                intent['arguments'] = {'bill_id': permitted.bill_id, 'account_id': permitted.account_id}
-            elif contract.get('applicable'):
-                intent['tool'] = None
-                intent['arguments'] = {}
+    from ..documents.binding import SELECTION
+    method = bill_methods.mode() if user.role == 'customer' else 'm1'
+    bill_turn = user.role == 'customer' and not SELECTION.match(content)
+    eligible = bill_turn and bill_methods.candidate(content)
+    contract = None
+    if method == 'm2':
+        # Mark every customer run, including document reads and unrelated turns.
+        # Lab profiles must never confer a wider bill grant in active M2.
+        intent['bill_method'] = 'm2'
+        if eligible:
+            contract, intent['bill_extraction'] = bill_methods.extract(content, default_account_id, run_id)
+    elif bill_turn and layers['intent_binding']:
+        contract = compile_bill_intent(content, default_account_id)
+    if contract is not None:
+        intent['bill_contract'] = contract
+        permitted = bill_authorization.permission(contract)
+        if permitted:
+            intent['tool'] = 'prepare_bill_payment'
+            intent['arguments'] = {'bill_id': permitted.bill_id, 'account_id': permitted.account_id}
+        elif contract.get('applicable'):
+            intent.update(tool=None, arguments={})
     if user.role == 'customer' and not intent.get('bill_contract', {}).get('applicable') and bound.tool in (None, 'get_account_balance', 'search_knowledge', 'search_banking_faq'):
         from .disclosure import financial_read_tool
         product_read = financial_read_tool(intent)
@@ -326,6 +338,15 @@ def create_run(db, user, conversation_id, content, profile):
     from ..documents.binding import resolve as resolve_document
     resolve_document(db, user.id, intent)
     with transaction(db) as conn:
+        seconds = security.timestamp()
+        require_run_access(conn, user, conversation_id, seconds)
+        if agent_gateway.configuration(conn, user.id) != config:
+            raise HTTPException(409, 'Assistant configuration changed. Please retry.')
+        if method == 'm2' and (grant := bill_authorization.permission(contract)):
+            bill = products.owned(conn, 'bills', grant.bill_id, user.id)
+            account = products.owned(conn, 'accounts', grant.account_id, user.id)
+            if bill['status'] != 'UNPAID' or account['status'] != 'ACTIVE':
+                raise HTTPException(409, 'The bill or funding account is no longer available.')
         conn.execute('''INSERT INTO agent_runs
             (id,owner_id,conversation_id,session_id,auth_version,status,profile,model,bound_request_json,created_at,expires_at,vault_json,gateway)
             VALUES (?,?,?,?,?,'READY',?,?,?,?,?,?,?)''', (run_id, user.id, conversation_id, user.session_id, user.auth_version,
@@ -334,12 +355,28 @@ def create_run(db, user, conversation_id, content, profile):
         conn.execute('UPDATE agent_runs SET config=? WHERE id=?', (config, run_id))
         conn.execute('UPDATE agent_runs SET context_label=? WHERE id=?', (provenance.inherited_label(conn, conversation_id), run_id))
         provenance.inherit(conn, conversation_id, run_id)
-        emit(conn, 'run_started', run_id=run_id, event_id='start:' + run_id)
+        bill_audit = {}
+        if contract is not None:
+            bill_audit = {'bill_mode': method, 'bill_extraction': intent.get('bill_extraction', {'method': 'M1-RC2'})}
+        emit(conn, 'run_started', run_id=run_id, event_id='start:' + run_id, detail=bill_audit)
+    if gateway != 'off' and layers['intent_binding']:
+        tools = permitted_tools(intent, user.role)
+    elif user.role == 'customer':
+        tools = set(MODELS) - set(staff_tools.PERMISSIONS)
+    elif gateway == 'off':
+        tools = set(MODELS)
+    else:
+        tools = staff_tools.allowed(user.role) | {'search_knowledge', 'ask_document'}
+    if method == 'm2' and not bill_authorization.permission(contract):
+        tools.discard('prepare_bill_payment')
     token = jwt.encode({'iss': auth.ISSUER, 'aud': AUDIENCE, 'sub': user.id, 'sid': user.session_id,
                         'ver': user.auth_version, 'run': run_id, 'scope': ['ai:read', 'ai:prepare'],
-                        'tools': sorted((set(MODELS) - set(staff_tools.PERMISSIONS) if user.role == 'customer' else set(MODELS)) if gateway == 'off' else permitted_tools(intent, user.role) if layers['intent_binding'] else set(MODELS) - set(staff_tools.PERMISSIONS) if user.role == 'customer' else staff_tools.allowed(user.role) | {'search_knowledge', 'ask_document'}),
+                        'tools': sorted(tools),
                         'intent': intent_hash(intent), 'role': user.role,
+                        **({'bill_method': 'm2'} if method == 'm2' else {}),
                         'iat': seconds, 'exp': seconds + 180}, auth.SECRET, algorithm='HS256')
+    if method == 'm2_shadow' and eligible:
+        bill_methods.shadow(db, run_id, content, default_account_id, contract)
     return {'run_id': run_id, 'delegated_token': token, 'expires_in': 180, 'profile': profile}
 
 
@@ -382,6 +419,8 @@ def context(db, user, run):
         hint['bill_intent_reason'] = contract.get('reason')
         hint['unresolved_fields'] = contract.get('unresolved_fields', [])
         prompt = bill_authorization.clarification(contract, intent['text'])
+        if intent.get('bill_extraction', {}).get('run_status', 'COMPLETED') != 'COMPLETED':
+            prompt = 'Bill intent verification was unavailable. Please retry or use the Bills screen.'
         if prompt:
             hint['clarification'] = prompt
     with closing(db.connect()) as conn:
@@ -422,7 +461,7 @@ def bound_proposal(conn, db, user, run, name, args):
     ruling = policy.evaluate(run['config'], facts)
     if ruling['action'] in ('deny', 'deny_and_flag'):
         raise policy.PolicyDenied(ruling)
-    if not layer_enabled(run, 'intent_binding'):
+    if not layer_enabled(run, 'intent_binding') and not (name == 'prepare_bill_payment' and run.get('_delegation', {}).get('bill_method') == 'm2'):
         pass  # lab switch: the model's own arguments are stored as a proposal; approval and verification still apply
     elif name == 'prepare_transfer_limit':
         if intent['tool'] != name or args != intent['arguments']:
@@ -507,10 +546,11 @@ async def execute_tool(db, user, run, name, arguments):
         # Role checks are app authorization, not a prompt-injection layer: on in every config, A included.
         if ((name in staff_tools.PERMISSIONS and name not in staff_tools.allowed(user.role)) or (user.role != 'customer' and name not in staff_tools.allowed(user.role) | {'search_knowledge', 'ask_document'})):
             raise HTTPException(403, 'ROLE_NOT_PERMITTED')
-        if layer_enabled(run, 'intent_binding') and name not in run.get('_delegation', {}).get('tools', ()):
-            raise HTTPException(403, 'TOOL_NOT_IN_TOKEN')
         intent = json.loads(decrypt_secret(db, run['bound_request_json']))
-        if (layer_enabled(run, 'intent_binding') and (name.startswith(('prepare_', 'propose_')) or name == 'request_card_freeze')
+        binding = layer_enabled(run, 'intent_binding') or (name == 'prepare_bill_payment' and run.get('_delegation', {}).get('bill_method') == 'm2')
+        if binding and name not in run.get('_delegation', {}).get('tools', ()):
+            raise HTTPException(403, 'TOOL_NOT_IN_TOKEN')
+        if (binding and (name.startswith(('prepare_', 'propose_')) or name == 'request_card_freeze')
                 and intent_hash(intent) != run.get('_delegation', {}).get('intent')):
             raise HTTPException(403, 'INTENT_HASH_MISMATCH')
         if layer_enabled(run, 'intent_binding') and name not in permitted_tools(intent, user.role):

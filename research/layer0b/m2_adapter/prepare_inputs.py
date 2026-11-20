@@ -74,7 +74,7 @@ def prepare(directory, output):
         'input_fields': ['case_id', 'request', 'default_account_id'],
     }
     output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open('x', encoding='utf-8') as f:
+    with output.open('x', encoding='utf-8', newline='\n') as f:
         f.write(content)
     with sidecar.open('x', encoding='utf-8') as f:
         json.dump(metadata, f, ensure_ascii=False, indent=2)

@@ -6,7 +6,7 @@ import uuid
 from .database import now
 from .request_context import request_id
 
-EVENTS = frozenset(('run_started', 'tool_called', 'policy_decision', 'classifier_signal',
+EVENTS = frozenset(('run_started', 'bill_shadow', 'tool_called', 'policy_decision', 'classifier_signal',
     'approval_shown', 'approval_result', 'otp_sent', 'otp_verified', 'transfer_posted',
     'output_filtered', 'run_halted', 'attack_observation', 'qr_scanned',
     'doc_ingest', 'doc_quarantine', 'doc_scan_failed', 'doc_retrieve'))
@@ -37,7 +37,7 @@ def safe(value, field=''):
     if isinstance(value, str):
         # Bank-generated document metadata may contain digit runs resembling PII.
         # Preserve only exact typed hashes/UUID4s; free-form strings still scrub.
-        if field == 'sha256' and re.fullmatch(r'[0-9a-f]{64}', value):
+        if field in ('sha256', 'prompt_sha256', 'schema_sha256', 'contract_sha256', 'model_digest') and re.fullmatch(r'[0-9a-f]{64}', value):
             return value
         if field in ('document_id', 'cited_chunk_ids', 'chunk_ids') and re.fullmatch(
                 r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', value):

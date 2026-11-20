@@ -1,6 +1,6 @@
 # M2 local Ollama experiment adapter
 
-Research adapter only. It does not import the product, call bank tools, create proposals or mutate a database. M1 product code and its frozen evaluation set are unchanged.
+The research CLI and bank share the pure extraction module in `backend/app/agent/bill_extractor.py`. The CLI measures contracts without creating proposals or mutating the bank database. The authenticated endpoint demo and current measurements are documented in [the integration report](../../../docs/research/layer0b-m2/README.md).
 
 ## Run on the machine with the local model
 
@@ -63,7 +63,7 @@ python -m pytest -q research/layer0b/m2_adapter/test_workflow.py
 
 The offline tests use constructed output fixtures and an HTTP mock. They are software validation, not measured model performance.
 
-## Verification in this workspace
+## Historical RC2 verification before bank integration
 
 On 21 November 2026 (Asia/Saigon), the offline suite passed 24 tests. The actual adapter preflight against `127.0.0.1:11434` returned connection failures for both `/api/version` and `/api/tags`. `runtime_check_20261121_v2.jsonl` records one demo input as NOT_RUN, with `inference_attempted: false` and no contract, model output or latency measurement. The earlier `runtime_check_20261121.jsonl` is retained as a development preflight record; the v2 record pins the final adapter hash. Thus M2 inference, utility, overgrant and latency measurements remain NOT RUN.
 

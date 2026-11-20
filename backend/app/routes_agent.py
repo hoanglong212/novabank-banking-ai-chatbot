@@ -5,6 +5,7 @@ import time
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from pydantic import Field
 from . import agent_access
 from .auth_crypto import decrypt_secret
@@ -230,7 +231,7 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
             yield sse('complete', {'message': answer, 'response_source': source,
                                    'tool_events': db.list_events(conversation_id)[-12:]})
         return StreamingResponse(verified_answer(), media_type='text/event-stream', headers={'Cache-Control': 'no-store'})
-    grant = agent_access.create_run(db, user, conversation_id, payload.content, payload.profile)
+    grant = await run_in_threadpool(agent_access.create_run, db, user, conversation_id, payload.content, payload.profile)
     db.append_message(conversation_id, 'user', verdict.text)
     async def events():
         yield sse('run', {'run_id': grant['run_id'], 'status': 'RUNNING', 'profile': grant['profile']})

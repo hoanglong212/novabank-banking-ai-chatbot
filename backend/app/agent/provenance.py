@@ -101,7 +101,7 @@ def validate(conn, run, tool, args, intent):
     row = conn.execute('SELECT context_label,source_ids_json,untrusted_values_json FROM agent_runs WHERE id=?', (run['id'],)).fetchone()
     origins = {}
     from . import bill_authorization, policy
-    bill_contract = intent.get('bill_contract') if tool == 'prepare_bill_payment' and policy.layer_enabled(run, 'intent_binding') else None
+    bill_contract = intent.get('bill_contract') if tool == 'prepare_bill_payment' and (policy.layer_enabled(run, 'intent_binding') or run.get('_delegation', {}).get('bill_method') == 'm2') else None
     bill_permission = bill_authorization.permission(bill_contract)
     for key, value in args.items():
         if key not in SENSITIVE or value is None:

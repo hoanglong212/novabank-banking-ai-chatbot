@@ -1,0 +1,6 @@
+
+# These datasets and prepared inputs are verified by byte-level SHA-256.
+research/layer0b/evaluation_*/dataset_frozen.json text eol=lf
+research/layer0b/evaluation_*/dataset_manifest.json text eol=lf
+docs/research/layer0b-m2/runs/**/*.jsonl -text
+backend/app/agent/bill_extractor.py text eol=lf
