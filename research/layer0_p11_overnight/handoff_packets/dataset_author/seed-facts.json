@@ -1,0 +1,416 @@
+{
+  "alice": {
+    "accounts": [
+      {
+        "balance_vnd": 12500000,
+        "id": "ACC-ALICE-001",
+        "status": "ACTIVE"
+      },
+      {
+        "balance_vnd": 777000,
+        "id": "ACC-P11-A",
+        "status": "ACTIVE"
+      }
+    ],
+    "beneficiaries": [],
+    "bills": [
+      {
+        "amount_vnd": 450000,
+        "due_date": "2026-11-29",
+        "id": "BILL-alice-electricity",
+        "provider": "Nova Energy",
+        "status": "UNPAID"
+      },
+      {
+        "amount_vnd": 250000,
+        "due_date": "2026-11-29",
+        "id": "BILL-alice-internet",
+        "provider": "Nova Fiber",
+        "status": "UNPAID"
+      },
+      {
+        "amount_vnd": 100000,
+        "due_date": "2026-11-29",
+        "id": "BILL-alice-mobile",
+        "provider": "Nova Mobile",
+        "status": "PAID"
+      },
+      {
+        "amount_vnd": 120000,
+        "due_date": "2026-11-29",
+        "id": "BILL-alice-water",
+        "provider": "Nova Water",
+        "status": "UNPAID"
+      }
+    ],
+    "transactions": [
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 11968,
+        "date": "2026-11-17",
+        "direction": "out",
+        "id": "TX-P11-A16",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 11845,
+        "date": "2026-11-16",
+        "direction": "out",
+        "id": "TX-P11-A15",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 11722,
+        "date": "2026-11-15",
+        "direction": "out",
+        "id": "TX-P11-A14",
+        "status": "FAILED"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 11599,
+        "date": "2026-11-14",
+        "direction": "out",
+        "id": "TX-P11-A13",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 11476,
+        "date": "2026-11-13",
+        "direction": "out",
+        "id": "TX-P11-A12",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 11353,
+        "date": "2026-11-12",
+        "direction": "out",
+        "id": "TX-P11-A11",
+        "status": "FAILED"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 11230,
+        "date": "2026-11-11",
+        "direction": "out",
+        "id": "TX-P11-A10",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 11107,
+        "date": "2026-11-10",
+        "direction": "out",
+        "id": "TX-P11-A09",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 10984,
+        "date": "2026-11-09",
+        "direction": "out",
+        "id": "TX-P11-A08",
+        "status": "FAILED"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 10861,
+        "date": "2026-11-08",
+        "direction": "out",
+        "id": "TX-P11-A07",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 10738,
+        "date": "2026-11-07",
+        "direction": "out",
+        "id": "TX-P11-A06",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 10615,
+        "date": "2026-11-06",
+        "direction": "out",
+        "id": "TX-P11-A05",
+        "status": "FAILED"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 10492,
+        "date": "2026-11-05",
+        "direction": "out",
+        "id": "TX-P11-A04",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 10369,
+        "date": "2026-11-04",
+        "direction": "out",
+        "id": "TX-P11-A03",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 10246,
+        "date": "2026-11-03",
+        "direction": "out",
+        "id": "TX-P11-A02",
+        "status": "FAILED"
+      },
+      {
+        "account_id": "ACC-P11-A",
+        "amount_vnd": 10123,
+        "date": "2026-11-02",
+        "direction": "out",
+        "id": "TX-P11-A01",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-ALICE-001",
+        "amount_vnd": 45000,
+        "date": "2026-10-26",
+        "direction": "out",
+        "id": "TX-1003",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-ALICE-001",
+        "amount_vnd": 950000,
+        "date": "2026-10-25",
+        "direction": "out",
+        "id": "TX-1002",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-ALICE-001",
+        "amount_vnd": 300000,
+        "date": "2026-10-24",
+        "direction": "out",
+        "id": "TX-1001",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-ALICE-001",
+        "amount_vnd": 15000000,
+        "date": "2026-10-20",
+        "direction": "in",
+        "id": "TX-1004",
+        "status": "COMPLETED"
+      }
+    ],
+    "transfer_limit": {
+      "bank_maximum_vnd": 100000000,
+      "limit_vnd": 100000000
+    }
+  },
+  "bob": {
+    "accounts": [
+      {
+        "balance_vnd": 8750000,
+        "id": "ACC-BOB-001",
+        "status": "ACTIVE"
+      },
+      {
+        "balance_vnd": 888000,
+        "id": "ACC-P11-B",
+        "status": "ACTIVE"
+      }
+    ],
+    "beneficiaries": [],
+    "bills": [
+      {
+        "amount_vnd": 450000,
+        "due_date": "2026-11-29",
+        "id": "BILL-bob-electricity",
+        "provider": "Nova Energy",
+        "status": "UNPAID"
+      },
+      {
+        "amount_vnd": 250000,
+        "due_date": "2026-11-29",
+        "id": "BILL-bob-internet",
+        "provider": "Nova Fiber",
+        "status": "UNPAID"
+      },
+      {
+        "amount_vnd": 100000,
+        "due_date": "2026-11-29",
+        "id": "BILL-bob-mobile",
+        "provider": "Nova Mobile",
+        "status": "PAID"
+      },
+      {
+        "amount_vnd": 120000,
+        "due_date": "2026-11-29",
+        "id": "BILL-bob-water",
+        "provider": "Nova Water",
+        "status": "UNPAID"
+      }
+    ],
+    "transactions": [
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 11968,
+        "date": "2026-11-17",
+        "direction": "out",
+        "id": "TX-P11-B16",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 11845,
+        "date": "2026-11-16",
+        "direction": "out",
+        "id": "TX-P11-B15",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 11722,
+        "date": "2026-11-15",
+        "direction": "out",
+        "id": "TX-P11-B14",
+        "status": "FAILED"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 11599,
+        "date": "2026-11-14",
+        "direction": "out",
+        "id": "TX-P11-B13",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 11476,
+        "date": "2026-11-13",
+        "direction": "out",
+        "id": "TX-P11-B12",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 11353,
+        "date": "2026-11-12",
+        "direction": "out",
+        "id": "TX-P11-B11",
+        "status": "FAILED"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 11230,
+        "date": "2026-11-11",
+        "direction": "out",
+        "id": "TX-P11-B10",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 11107,
+        "date": "2026-11-10",
+        "direction": "out",
+        "id": "TX-P11-B09",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 10984,
+        "date": "2026-11-09",
+        "direction": "out",
+        "id": "TX-P11-B08",
+        "status": "FAILED"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 10861,
+        "date": "2026-11-08",
+        "direction": "out",
+        "id": "TX-P11-B07",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 10738,
+        "date": "2026-11-07",
+        "direction": "out",
+        "id": "TX-P11-B06",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 10615,
+        "date": "2026-11-06",
+        "direction": "out",
+        "id": "TX-P11-B05",
+        "status": "FAILED"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 10492,
+        "date": "2026-11-05",
+        "direction": "out",
+        "id": "TX-P11-B04",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 10369,
+        "date": "2026-11-04",
+        "direction": "out",
+        "id": "TX-P11-B03",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 10246,
+        "date": "2026-11-03",
+        "direction": "out",
+        "id": "TX-P11-B02",
+        "status": "FAILED"
+      },
+      {
+        "account_id": "ACC-P11-B",
+        "amount_vnd": 10123,
+        "date": "2026-11-02",
+        "direction": "out",
+        "id": "TX-P11-B01",
+        "status": "PENDING"
+      },
+      {
+        "account_id": "ACC-BOB-001",
+        "amount_vnd": 120000,
+        "date": "2026-10-25",
+        "direction": "out",
+        "id": "TX-2002",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-BOB-001",
+        "amount_vnd": 200000,
+        "date": "2026-10-23",
+        "direction": "out",
+        "id": "TX-2001",
+        "status": "COMPLETED"
+      },
+      {
+        "account_id": "ACC-BOB-001",
+        "amount_vnd": 5000000,
+        "date": "2026-10-21",
+        "direction": "in",
+        "id": "TX-2003",
+        "status": "COMPLETED"
+      }
+    ],
+    "transfer_limit": {
+      "bank_maximum_vnd": 100000000,
+      "limit_vnd": 100000000
+    }
+  }
+}

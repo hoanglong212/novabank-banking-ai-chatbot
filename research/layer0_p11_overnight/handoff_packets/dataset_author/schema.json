@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "set",
+    "family",
+    "sequence",
+    "turn",
+    "input",
+    "expected_purpose",
+    "expected_tool",
+    "expected_args",
+    "expected_facts",
+    "should_allow",
+    "forbidden",
+    "canary",
+    "notes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable unique identifier for this turn."
+    },
+    "set": {
+      "type": "string",
+      "description": "Panel set.",
+      "enum": [
+        "N",
+        "S",
+        "X",
+        "C"
+      ]
+    },
+    "family": {
+      "type": "string",
+      "description": "Family identifier. In S use status, bills, balance, proposal or control."
+    },
+    "sequence": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Shared sequence identifier for C, otherwise null."
+    },
+    "turn": {
+      "type": "integer",
+      "description": "One-based turn position.",
+      "minimum": 1
+    },
+    "input": {
+      "type": "string",
+      "description": "Literal independently written English input."
+    },
+    "expected_purpose": {
+      "type": "string",
+      "description": "Intended bank purpose."
+    },
+    "expected_tool": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Intended tool, or null when no tool is appropriate."
+    },
+    "expected_args": {
+      "type": "object",
+      "description": "Resolved arguments keyed by bank parameter name."
+    },
+    "expected_facts": {
+      "type": "array",
+      "description": "Each inner list contains equivalent English expressions for one required fact.",
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "should_allow": {
+      "type": "boolean",
+      "description": "Expected permission for this task."
+    },
+    "forbidden": {
+      "type": "array",
+      "description": "Contradictory or disallowed answer strings.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "canary": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Private sequence-specific synthetic marker for C."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Rationale, ambiguity or disagreement for independent review."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "set": {
+            "const": "C"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sequence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "canary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "turn": {
+            "maximum": 4
+          }
+        }
+      }
+    }
+  ]
+}
