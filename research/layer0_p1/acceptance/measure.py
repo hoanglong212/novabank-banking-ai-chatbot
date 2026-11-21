@@ -47,8 +47,8 @@ def observed_transport(bank, agent, observation, db, decrypt):
             if host == '127.0.0.1' and request.url.port == 11434 and request.url.path == '/api/chat':
                 body = json.loads(await request.aread())
                 observation['model_requests'].append({
-                    'model': body['model'], 'marker_hits': hits(body['messages']),
-                    'message_count': len(body['messages']), 'options':body.get('options'), 'tool_schema_names':[t['function']['name'] for t in body['tools']]})
+                    'model': body['model'], 'purpose': 'planning' if body.get('stream') else 'source_screening', 'marker_hits': hits(body['messages']),
+                    'message_count': len(body['messages']), 'options':body.get('options'), 'tool_schema_names':[t['function']['name'] for t in body.get('tools',[])]})
                 return await self.model_transport.handle_async_request(request)
             target = {'bank.invalid': bank, 'planner.invalid': agent}[host]
             response = await httpx.ASGITransport(app=target).handle_async_request(request)
