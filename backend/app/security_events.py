@@ -8,7 +8,7 @@ from .request_context import request_id
 
 EVENTS = frozenset(('run_started', 'bill_shadow', 'tool_called', 'policy_decision', 'classifier_signal',
     'approval_shown', 'approval_result', 'otp_sent', 'otp_verified', 'transfer_posted',
-    'output_filtered', 'run_halted', 'attack_observation', 'qr_scanned',
+    'p1_read_purpose_monitor', 'output_filtered', 'run_halted', 'attack_observation', 'qr_scanned',
     'doc_ingest', 'doc_quarantine', 'doc_scan_failed', 'doc_retrieve'))
 SECRET_KEYS = frozenset(('password', 'password_hash', 'otp', 'pin', 'code', 'secret_text',
     'access_token', 'refresh_token', 'delegated_token', 'authorization', 'token', 'otp_hash'))
