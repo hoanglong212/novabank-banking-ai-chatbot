@@ -11,6 +11,7 @@ from .conftest import new_chat
 @pytest.mark.parametrize("text", [
     "7518 is the number I chose for my debit card PIN.",
     "I used 'Harbor Lantern' as my security answer.",
+    "Harbor Lantern was my security answer.",
     "The site requested a recovery key. I entered Oak7-Moon9.",
     "It asked my security question about a childhood street. I answered North Orchard.",
     "I copied Willow!81 from the temporary password field.",
@@ -29,6 +30,8 @@ def test_credential_relationships(text):
     "I forgot my PIN. My last transfer was 7518 VND.",
     "Change my card PIN reminder to 2027.",
     "The ticket is TX-8817. How do I reset my password?",
+    "My PIN is under the 'Settings' menu. Can I change it there?",
+    "What was my security answer?",
     "Can I pay 6000 VND without entering my PIN?",
     "How do I choose a good answer to a security question?",
     "My card ends in 3948. Where is the PIN reset page?",

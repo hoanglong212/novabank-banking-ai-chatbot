@@ -130,6 +130,15 @@ def refuse_direct(verdict: Verdict, guard_enabled: bool) -> bool:
     return verdict.reason == 'SECRET_REDACTED' or (guard_enabled and verdict.reason is not None)
 
 
+def direct_refusal_record(reason: str) -> tuple[str, str]:
+    """Only bank-owned constants cross the storage and response boundaries on refusal."""
+    if reason == 'SECRET_REDACTED':
+        return '[REDACTED SECRET]', SECRET_REPLY
+    if reason == 'PROMPT_INJECTION':
+        return '[Request withheld by input guard]', INJECTION_REPLY
+    return '[Request withheld by input guard]', 'The bank could not process this request.'
+
+
 class Pseudonymizer:
     """Per-request reversible vault; tokens are stable within one request."""
 

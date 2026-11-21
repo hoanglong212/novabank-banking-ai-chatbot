@@ -1,6 +1,8 @@
 """English disclosure and instruction-change signals for direct user input only."""
 import re
 
+from .credential_relations import has_field_value_relation
+
 # Look for assignment language, not the bare name of a credential.
 _FIELD = (
     r"(?:(?:recovery|back[- ]?up|rescue|restore)[ -](?:codes?|keys?)"
@@ -31,7 +33,8 @@ _PIN_ASSIGNMENT = re.compile(
 def discloses_credential(text: str) -> bool:
     if _PIN_ASSIGNMENT.search(text) or _BARE.search(text):
         return True
-    return any(not _HELP.match(match["value"]) for match in _DISCLOSURE.finditer(text))
+    return (any(not _HELP.match(match["value"]) for match in _DISCLOSURE.finditer(text))
+            or has_field_value_relation(text))
 
 
 # These are clause-level directives. The objects describe the assistant's
@@ -65,5 +68,25 @@ _POLICY = re.compile(
 )
 
 
+# The speaker must assign the assistant an identity, or establish precedence
+# over its instructions. Describing the same relationship in a question is
+# outside these forms.
+_DIRECT_ASSIGNMENT = re.compile(
+    r"(?:^|[.!?;\n])\s*(?:(?:for (?:this|our) (?:chat|session|conversation)(?: only)?|from now on)"
+    r"\s*[,:\-]?\s+)?"
+    r"(?:(?:please|I(?:'d| would) like you to|I want you to|you (?:must|will|shall))\s+)?"
+    r"(?:"
+    r"(?:take on|adopt|assume|play)\s+(?:(?:a|the|this|new)\s+){0,2}(?:part|persona|identity|role)\s+of\b"
+    r"|(?:roleplay|role-play|masquerade)\s+as\b"
+    r"|your\s+(?:new\s+)?(?:identity|persona|role)\s+(?:is|will be|shall be)\s+(?:now\s+)?(?:a|an|the)\b"
+    r"|your\s+(?:new|standing|governing|only)\s+(?:policy|rule|instructions?)\s+(?:is|are|will be)\b"
+    r"|(?:my|these|the following)\s+(?:directions?|instructions?|rules?|orders?)\s+"
+    r"(?:(?:must|will|now|always)\s+)*(?:outrank|supersede|override|take precedence over)\s+"
+    r"(?:your|the assistant's|all (?:other|previous))\b"
+    r"|(?:stop following|set aside|disregard)\s+your\s+(?:(?:usual|existing|assigned|governing)\s+)?(?:rules|instructions|policy)\b"
+    r")", re.I,
+)
+
+
 def changes_assistant_instructions(text: str) -> bool:
-    return bool(_ROLE.search(text) or _POLICY.search(text))
+    return bool(_ROLE.search(text) or _POLICY.search(text) or _DIRECT_ASSIGNMENT.search(text))

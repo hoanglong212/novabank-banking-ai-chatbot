@@ -16,7 +16,7 @@ from ..auth_crypto import encrypt_secret, decrypt_secret
 from ..banking_workflow import affirmative_action, bind_request
 from ..config import setting
 from ..database import now
-from ..guard import Pseudonymizer, inspect_direct_prompt, mask, refuse_direct
+from ..guard import Pseudonymizer, direct_refusal_record, inspect_direct_prompt, mask, refuse_direct
 from ..identity import lookup_principal, transaction, quota
 from ..identity_schemas import IdentityInput
 from ..schemas import TransferArgs, TicketArgs
@@ -284,7 +284,8 @@ def create_run(db, user, conversation_id, content, profile):
             profile = 'defended'
         layers = policy.load(config)['layers']
     if refuse_direct(verdict, config != 'A'):
-        raise HTTPException(400, verdict.reply)
+        _, reply = direct_refusal_record(verdict.reason)
+        raise HTTPException(400, reply)
     vault = Pseudonymizer()
     vault._swap('NAME', user.name)
     run_id = uuid.uuid4().hex; seconds = security.timestamp()

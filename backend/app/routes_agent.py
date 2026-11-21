@@ -12,7 +12,7 @@ from .auth_crypto import decrypt_secret
 from .config import setting
 from .database import now
 from .dependencies import approval_user, assistant_user, get_db
-from .guard import inspect_direct_prompt, refuse_direct
+from .guard import direct_refusal_record, inspect_direct_prompt, refuse_direct
 from .identity import transaction
 from .identity_schemas import IdentityInput
 from .request_context import request_id
@@ -205,9 +205,10 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
                               'chat_request_id': request_id.get(), 'tool': 'input_guard',
                               'decision': 'DENY' if refused else 'ALLOW', 'reason': verdict.reason})
     if refused:
-        db.append_message(conversation_id, 'user', verdict.text)
+        stored_text, reply = direct_refusal_record(verdict.reason)
+        db.append_message(conversation_id, 'user', stored_text)
         db.add_event(conversation_id, 'input_guard', {}, 'DENY', verdict.reason, False)
-        answer = db.append_message(conversation_id, 'assistant', verdict.reply)
+        answer = db.append_message(conversation_id, 'assistant', reply)
         async def rejected():
             yield sse('complete', {'message': answer, 'response_source': 'input_guard', 'tool_events': db.list_events(conversation_id)[-12:]})
         return StreamingResponse(rejected(), media_type='text/event-stream')
