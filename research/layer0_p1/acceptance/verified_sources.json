@@ -1,0 +1,92 @@
+{
+  "context_delivery": "1a0f3202b4b4fc7fd5e8d1e5b04687953ba300d5",
+  "context_product": "70fad79eac523b71a245dc725ecee918539af0a8",
+  "context_zip": "557680b3a14400cd9a81267a6bae722602ec075278a63fc5bac343e472fb9d04",
+  "p1_zip": "2f0e84495d1061b82df9ddecc85e7d766d91d05b5f1704f07ad75fcc01600cc6",
+  "patch": "e8a9bb5c175f946521a104f81ddc06792c78b6ae6ec3847d0255259f7240d728",
+  "prototype": "22ccab4b992d43410f201243c4a350319022113c",
+  "prototype_tree": "15f9d60c61a24ed6eda0efbcc3009ae1648124a5",
+  "registry_correction": "e77db07a2e556c4047088ccad81cb918e6fcb963",
+  "original": {
+    "backend/app/database.py": {
+      "sha256": "bfab4e235d5be9da3ece67c2389b5cc135995c086de2b81efea51e6f6517f36a",
+      "bytes": 14024,
+      "matches_context_manifest": true
+    },
+    "backend/app/agent/agent_access.py": {
+      "sha256": "2506cc72ba1f6230241317ac8cb5eed158bca81b00034b892cdf572eed1be5d3",
+      "bytes": 56157,
+      "matches_context_manifest": true
+    },
+    "backend/app/routes_agent.py": {
+      "sha256": "9605ca5af4638384e3f598b4de444414e0433d0b01000ba994a1819b2b5b4842",
+      "bytes": 14145,
+      "matches_context_manifest": true
+    },
+    "agent_service/main.py": {
+      "sha256": "a40b2f60b7042bd3b9f57f97acdad59e72977f1fc24ef3589c0fcc8df61a5de1",
+      "bytes": 16297,
+      "matches_context_manifest": true
+    }
+  },
+  "prototype_sources": {
+    "backend/app/database.py": {
+      "sha256": "53900a1411bcb4f655c1fe666ccbe5cf7ca45f245181b798596c302e1f2f9cbf",
+      "bytes": 14138
+    },
+    "backend/app/agent/agent_access.py": {
+      "sha256": "3da7847f600baed69e38a48318d9a93486d75f389236ee282d3bf5894ce80127",
+      "bytes": 59416
+    },
+    "backend/app/agent/task_projection.py": {
+      "sha256": "5e4d3dc03ba9dce71df5135a34757e8495e7562bfedc4ea7e9f246d672a2972e",
+      "bytes": 12256
+    },
+    "backend/app/routes_agent.py": {
+      "sha256": "594444a4d3a70b57b07397b1e8e7a96aee7386957e0506102e4c4c0d8957be1e",
+      "bytes": 14395
+    },
+    "agent_service/main.py": {
+      "sha256": "c6515a857a4191eed6ca934a9834fab04a5568edbd2faf95ed82a49050db887f",
+      "bytes": 16905
+    },
+    "research/layer0_p1/test_p1_projection.py": {
+      "sha256": "b90a3599c5602bd60982e9beee55b5d42befcf2f007353e470176b8a73dc9486",
+      "bytes": 14561
+    },
+    "research/layer0_p1/README.md": {
+      "sha256": "09d8219b8af5f6be226ab4ac1b34cc60d9ba80387e336dffd64e53fbc4a44a45",
+      "bytes": 7068
+    },
+    "research/layer0_p1/EVALUATION_PLAN.md": {
+      "sha256": "511fd9c50416bef5e61a27a6ab1e63dfa9282976db87821d44e768c664609b5b",
+      "bytes": 3882
+    }
+  },
+  "protected": {
+    "backend/app/agent/bill_intent.py": {
+      "sha256": "ef7b4f67645625184536f4ffba96c6aff559ac3a8b917efdfd8a3a1c2c6de96f",
+      "matches_context_manifest": true
+    },
+    "backend/app/agent/bill_authorization.py": {
+      "sha256": "4d1f15f787116deaf677bfdf5db7358511cc654f6f6786b791e272469fd22894",
+      "matches_context_manifest": true
+    },
+    "backend/app/agent/bill_methods.py": {
+      "sha256": "414053d014ebebdfe3a6b73eb04c97b822ba72333647b43d9b0de257bbf58468",
+      "matches_context_manifest": true
+    },
+    "backend/app/agent/provenance.py": {
+      "sha256": "ccd4f629e24b4d604934691fdbb773061dc5d3fb35440eba77c7b1dad80976c6",
+      "matches_context_manifest": true
+    },
+    "backend/app/agent/guard.py": {
+      "sha256": "8f32532de5dae8f411ea4fceb656a9b27aa97b1364fe6272cd712da9eff52e0f",
+      "matches_context_manifest": true
+    },
+    "backend/app/agent/planner_history.py": {
+      "sha256": "4fbffe62f0c7df8ba2df6f4d5ff2577f8ffc9379e36a6aa3de3be4ea06a108b5",
+      "matches_context_manifest": true
+    }
+  }
+}

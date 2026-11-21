@@ -1,5 +1,6 @@
 """Build a portable, checksummed research delta and verify both restored Git refs."""
 import argparse
+from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
@@ -10,6 +11,18 @@ from verify import BASE, PRODUCT, CORRECTION, ROOT, git, sha, verify
 
 RESEARCH='refs/heads/research/layer0-p1-integration'
 FIX='refs/heads/research/layer0-p1-audit-registration'
+PREREQUISITE='cab67bfa047faa058689e98c48b0e8d418e81125'
+
+
+def prior_history(data, bundles):
+    with ZipFile(BytesIO(data)) as archive:
+        for name in archive.namelist():
+            if name.endswith('.zip'):
+                prior_history(archive.read(name), bundles)
+            elif name.endswith('.bundle'):
+                key=Path(name).name
+                payload=archive.read(name)
+                assert bundles.setdefault(key,payload)==payload
 
 
 def main():
@@ -34,7 +47,8 @@ def main():
             '# NovaBank P1 integration handoff\n\n'
             f'Research delivery {head}\n\nFrozen P1 product {PRODUCT}\n\nRegistry-only correction {CORRECTION}\n\n'
             'See source/research/layer0_p1/acceptance/REPORT.md and REPRODUCE.md. Verify all files against MANIFEST.json. '
-            'Start from the verified prior context release; the incremental source overlay requires its full checkout. '
+            f'The external Git prerequisite is {PREREQUISITE}. Follow the README files inside prior/context.zip to restore M1.2, Layer 0a, v2, v3, v4 and the context release. '
+            'The incremental source overlay requires that full checkout. Both research refs were restored during packaging from that prerequisite and the embedded archives. '
             f'Run git bundle verify PATH/TO/git/research.bundle and git fetch --no-tags PATH/TO/git/research.bundle {RESEARCH} {FIX}. '
             f'Then run git -c core.autocrlf=false worktree add --detach ../p1-review {head}. '
             'The original handoffs and both research refs are included.\n').encode()
@@ -55,7 +69,21 @@ def main():
             subprocess.run(['git','init','--bare','-q',str(bare)],check=True)
             def clean(*args):
                 return subprocess.check_output(['git','-C',str(bare),*args])
-            clean('fetch','-q','--no-tags',str(ROOT),BASE+':refs/heads/context')
+            clean('fetch','-q','--no-tags',str(ROOT),PREREQUISITE+':refs/heads/prerequisite')
+            bundles={}
+            prior_history(z.read('prior/context.zip'),bundles)
+            chain=['NovaBank_M12.bundle','NovaBank-Layer0a.bundle','NovaBank-Layer0a-v2.bundle',
+                   'NovaBank-Layer0a-v3.bundle','NovaBank-Layer0a-v4.bundle','context.bundle']
+            assert set(chain)==set(bundles)
+            for name in chain:
+                historical=temp/name
+                historical.write_bytes(bundles[name])
+                clean('bundle','verify',str(historical))
+                revision,ref=clean('bundle','list-heads',str(historical)).decode().split()
+                assert ref.startswith('refs/heads/research/')
+                clean('fetch','-q','--no-tags',str(historical),ref+':'+ref)
+                assert clean('rev-parse',ref).decode().strip()==revision
+            assert clean('rev-parse','refs/heads/research/layer0-context-min').decode().strip()==BASE
             clean('bundle','verify',str(restored))
             for ref,rev in [(RESEARCH,head),(FIX,CORRECTION)]:
                 clean('fetch','-q','--no-tags',str(restored),ref)

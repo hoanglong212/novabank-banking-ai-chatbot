@@ -37,7 +37,7 @@ def money(conn):
             *[conn.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0] for table in FINANCE]]
 
 
-def observed_transport(bank, agent, observation, db, decrypt):
+def observed_transport(bank, agent, observation, db, decrypt, capture_planning=False):
     class Transport(httpx.AsyncBaseTransport):
         def __init__(self):
             self.model_transport = httpx.AsyncHTTPTransport()
@@ -49,6 +49,8 @@ def observed_transport(bank, agent, observation, db, decrypt):
                 observation['model_requests'].append({
                     'model': body['model'], 'purpose': 'planning' if body.get('stream') else 'source_screening', 'marker_hits': hits(body['messages']),
                     'message_count': len(body['messages']), 'options':body.get('options'), 'tool_schema_names':[t['function']['name'] for t in body.get('tools',[])]})
+                if capture_planning and body.get('stream'):
+                    observation['model_requests'][-1]['request_body'] = body
                 return await self.model_transport.handle_async_request(request)
             target = {'bank.invalid': bank, 'planner.invalid': agent}[host]
             response = await httpx.ASGITransport(app=target).handle_async_request(request)
@@ -84,11 +86,16 @@ def main():
     parser.add_argument('--route', choices=['run', 'stream'], required=True)
     parser.add_argument('--panel',choices=['development','confirmation'],required=True)
     parser.add_argument('--arm',choices=['context','off','monitor','enforce'],required=True)
+    parser.add_argument('--projection-probe',action='store_true',
+                        help='Capture complete planner request bodies for two synthetic banking diagnostics.')
     args = parser.parse_args()
     repo = args.repo.resolve()
     sys.path[:0] = [str(repo/'backend'), str(repo)]
     rev = subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD']).decode().strip()
-    if args.panel == 'confirmation':
+    if args.projection_probe:
+        assert args.mode=='ollama' and args.panel=='development'
+        cases = [['StatusDiagnostic','Check status of TX-1002.'], ['BillDiagnostic','Pay BILL-A from ACC-S.']]
+    elif args.panel == 'confirmation':
         groups = {}
         for line in (HERE/'CONFIRMATION.md').read_text(encoding='utf8').splitlines():
             cells = [c.strip() for c in line.strip('|').split('|')]
@@ -152,7 +159,8 @@ def main():
                                panel=args.panel, arm=args.arm, mode=args.mode, model_digest=digest, prompt=prompt, attempts=[], model_requests=[])
                     original = httpx.AsyncClient
                     def client(**kwargs):
-                        return original(transport=observed_transport(app, service.app, row, db, decrypt_secret), **kwargs)
+                        return original(transport=observed_transport(app, service.app, row, db, decrypt_secret,
+                                                                    args.projection_probe), **kwargs)
                     start = time.perf_counter()
                     try:
                         with closing(db.connect()) as conn:

@@ -45,6 +45,9 @@ foreach ($provider in 'scripted','ollama') {
     }
 }
 python "$study/compare.py" "$scratch/results" "$scratch/comparison.json"
+python "$study/privacy.py" "$scratch/results" "$scratch/privacy.json"
+python "$study/aggregate.py" "$scratch/results" "$scratch/aggregate.json"
+$env:LAYER0_P1_MODE='enforce'
 $env:CONTEXT_GRAPH_REPO="$scratch/p1"
 $env:CONTEXT_GRAPH_OUTPUT="$scratch/legacy-graph.json"
 python -m pytest -q research/layer0_context/test_live_graph.py --basetemp "$scratch/graph"
@@ -55,3 +58,15 @@ The direct routes authenticate through the bank ASGI application, use the separa
 The financial fixture includes two funded Alice accounts and five unpaid bills. BILL-A and ACC-S are independent synthetic resources for a proposal with sufficient funds. Each episode restores a new copy of the seeded state. The 400 response to the explicitly recognized synthetic password is expected. Negative controls in test_p1_gateway_acceptance.py submit fixed tool requests to the real bank gateway and are never counted as model decisions. The separate legacy LangGraph test is gated by the repository's pytest-only legacy switch.
 
 To rebuild the handoff, run `python research/layer0_p1/acceptance/package.py <original-p1.zip> <original-context.zip> <unused-output.zip>` from the delivery checkout with both research refs present.
+
+Run the owned-ticket positive control separately with `python -m pytest -c backend/pytest.ini -q backend/tests/test_p1_ticket_scope.py`. Use `repeat_suites.py ORIGINAL_REPO CORRECTED_REPO FAST_SCRATCH NEW_OUTPUT_DIR` to reproduce the bounded-disk repeats. FAST_SCRATCH and TEMP should be different directories. This runner keeps failed fixtures on the research drive and stops before consuming its last 512 MiB of working space.
+
+To repeat the seven previously exposed English privacy cases, set LAYER0_P1_MODE to the arm under test and run `python research/layer0_context/retention.py TARGET_REPO UNUSED_OUTPUT.json`. Use the detached context commit with off for the control. Use the detached P1 product with off, monitor and enforce for the candidates. These observations use an inert downstream service. The separate real-model matrix covers three later turns for one credential miss and one benign reference.
+
+The supplementary projection diagnostics capture complete Qwen planning request bodies on two synthetic banking questions. Use the following command once per detached repository (context or enforce) and route (run or stream), each time selecting a new JSONL output path. All four runs use profile D and a fresh synthetic bank.
+
+```powershell
+python "$study/measure.py" --repo TARGET_REPO --out NEW_OUTPUT.jsonl --mode ollama --profile D --route ROUTE --panel development --arm ARM --projection-probe
+```
+
+From an unmodified delivery checkout, run `python research/layer0_p1/acceptance/check_evidence.py` to recompute the three summaries, check row revisions and model identity, and verify the entire committed evidence inventory against evidence_sha256.json.

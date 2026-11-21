@@ -1,0 +1,35 @@
+[
+  {
+    "created": "legacy",
+    "reopened_config": "enforce",
+    "context_http": 200,
+    "purpose": null,
+    "state": [
+      "RUNNING",
+      "off",
+      ""
+    ]
+  },
+  {
+    "created": "monitor",
+    "reopened_config": "off",
+    "context_http": 200,
+    "purpose": "READ_BILLS",
+    "state": [
+      "RUNNING",
+      "monitor",
+      "bank-task-p1-v1"
+    ]
+  },
+  {
+    "created": "enforce",
+    "reopened_config": "off",
+    "context_http": 200,
+    "purpose": "READ_BILLS",
+    "state": [
+      "RUNNING",
+      "enforce",
+      "bank-task-p1-v1"
+    ]
+  }
+]

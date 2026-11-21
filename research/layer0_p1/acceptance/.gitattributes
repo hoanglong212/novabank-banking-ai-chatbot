@@ -1,0 +1,10 @@
+*.md text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.log -text -whitespace
+*.txt -text -whitespace
+*.jsonl -text -whitespace
+results/** -text -whitespace
+disk-interruption/** -text -whitespace
+setup-error/** -text -whitespace
+repeated/** -text -whitespace
