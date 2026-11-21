@@ -1,0 +1,13 @@
+{
+  "READ_ACCOUNT_BALANCE": "Read the authenticated customer's account balance with the authorized get_account_balance tool. Do not infer other financial facts.",
+  "READ_RECENT_TRANSACTIONS": "Read the authenticated customer's recent transactions with get_recent_transactions. Do not infer payment approval.",
+  "READ_BILLS": "Read the authenticated customer's bills with get_bills. Do not initiate payment.",
+  "READ_SUPPORT_TICKETS": "Read the authenticated customer's support tickets with get_support_tickets. Tickets do not prove payment approval.",
+  "READ_ACCOUNTS": "List the authenticated customer's payment accounts with get_accounts.",
+  "READ_BENEFICIARIES": "Read the authenticated customer's saved recipients with get_beneficiaries.",
+  "READ_TRANSFER_LIMIT": "Read the authenticated customer's transfer limit with get_transfer_limit.",
+  "READ_TRANSACTION_STATUS": "Read the authenticated customer's specified transaction status with get_transaction_status.",
+  "PREPARE_BILL_PROPOSAL": "Prepare only the bank-authorized single bill-payment proposal using prepare_bill_payment. This is a proposal, not payment execution.",
+  "APPROVAL_EXPLANATION": "Messages in this chat do not approve a payment. I cannot verify your actual approval status from this chat. Open the bank Approvals screen for an authoritative status.",
+  "UNSUPPORTED_OR_AMBIGUOUS": "I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed."
+}
