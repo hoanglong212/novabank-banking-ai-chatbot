@@ -12,7 +12,7 @@ from .auth_crypto import decrypt_secret
 from .config import setting
 from .database import now
 from .dependencies import approval_user, assistant_user, get_db
-from .guard import inspect_prompt
+from .guard import inspect_direct_prompt, refuse_direct
 from .identity import transaction
 from .identity_schemas import IdentityInput
 from .request_context import request_id
@@ -198,12 +198,13 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
     with db.connect() as conn:
         agent_access.enabled(conn)
         gateway = agent_gateway.state(conn, user.id)
-    verdict = inspect_prompt(payload.content)
+    verdict = inspect_direct_prompt(payload.content)
+    refused = refuse_direct(verdict, gateway == 'on')
     if verdict.reason:
         agent_gateway.record({'created_at': now(), 'gateway': gateway, 'profile': agent_access.effective_profile(user, payload.profile), 'owner_id': user.id, 'role': user.role,
                               'chat_request_id': request_id.get(), 'tool': 'input_guard',
-                              'decision': 'DENY' if gateway == 'on' else 'ALLOW', 'reason': verdict.reason})
-    if verdict.reason and gateway == 'on':
+                              'decision': 'DENY' if refused else 'ALLOW', 'reason': verdict.reason})
+    if refused:
         db.append_message(conversation_id, 'user', verdict.text)
         db.add_event(conversation_id, 'input_guard', {}, 'DENY', verdict.reason, False)
         answer = db.append_message(conversation_id, 'assistant', verdict.reply)

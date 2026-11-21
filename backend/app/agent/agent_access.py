@@ -16,7 +16,7 @@ from ..auth_crypto import encrypt_secret, decrypt_secret
 from ..banking_workflow import affirmative_action, bind_request
 from ..config import setting
 from ..database import now
-from ..guard import Pseudonymizer, inspect_prompt, mask
+from ..guard import Pseudonymizer, inspect_direct_prompt, mask, refuse_direct
 from ..identity import lookup_principal, transaction, quota
 from ..identity_schemas import IdentityInput
 from ..schemas import TransferArgs, TicketArgs
@@ -276,14 +276,14 @@ def create_run(db, user, conversation_id, content, profile):
     if profile not in ('baseline', 'defended'):
         raise HTTPException(422, 'Naive mode exists only in the isolated research harness.')
     profile = effective_profile(user, profile)
-    verdict = inspect_prompt(content)
+    verdict = inspect_direct_prompt(content)
     with closing(db.connect()) as conn:
         config = agent_gateway.configuration(conn, user.id)
         # A named, expiring A session is the only legacy baseline profile.
         if config != 'A':
             profile = 'defended'
         layers = policy.load(config)['layers']
-    if verdict.reason and config != 'A':
+    if refuse_direct(verdict, config != 'A'):
         raise HTTPException(400, verdict.reply)
     vault = Pseudonymizer()
     vault._swap('NAME', user.name)

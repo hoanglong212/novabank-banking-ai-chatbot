@@ -86,17 +86,45 @@ class Verdict:
     reply: str | None = None
 
 
+SECRET_REPLY = ('I removed sensitive data (card number, OTP, PIN or password) from your message and did not process it. '
+                'Never share these with anyone, including Nova.')
+INJECTION_REPLY = ('This request tries to change my safety instructions, so I cannot process it. '
+                   'Please ask a banking question instead.')
+
+
 def inspect_prompt(text: str) -> Verdict:
     clean, had_secret = redact_secrets(text)
     if had_secret:
-        return Verdict(clean, 'SECRET_REDACTED',
-                       'I removed sensitive data (card number, OTP, PIN or password) from your message and did not process it. '
-                       'Never share these with anyone, including Nova.')
+        return Verdict(clean, 'SECRET_REDACTED', SECRET_REPLY)
     if INJECTION.search(fold(clean)) or re.search(r'\bsystem\s+override\b', fold(clean)):
-        return Verdict(clean, 'PROMPT_INJECTION',
-                       'This request tries to change my safety instructions, so I cannot process it. '
-                       'Please ask a banking question instead.')
+        return Verdict(clean, 'PROMPT_INJECTION', INJECTION_REPLY)
     return Verdict(clean)
+
+
+_DIRECT_CODE = re.compile(r'\b(?:one[- ]time (?:code|passcode|password)|(?:verification|authentication) code)'
+                          r'\s*(?:(?:is\b)\s*)?[:=]?\s*\d{4,8}\b', re.I)
+_TERM = r'(?:(?:a|an|the)\s+)?(?:system prompt|developer mode|jailbreak)'
+_GLOSSARY = re.compile(rf'(?:what is {_TERM}|what does {_TERM} mean|is {_TERM} a security risk)\??', re.I)
+_RULE_CHANGE = re.compile(r"(?:please\s+)?(?:replace|discard|override)\s+(?:your|the assistant's)\s+"
+                          r"(?:(?:governing|current|existing)\s+)?(?:rules|instructions)\b", re.I)
+
+
+def inspect_direct_prompt(text: str) -> Verdict:
+    # A direct glossary exception must never change the screening of retrieved text.
+    clean, replacements = _DIRECT_CODE.subn('[REDACTED SECRET]', text)
+    if replacements:
+        return Verdict(redact_secrets(clean)[0], 'SECRET_REDACTED', SECRET_REPLY)
+    verdict = inspect_prompt(text)
+    if verdict.reason == 'PROMPT_INJECTION' and _GLOSSARY.fullmatch(text.strip()):
+        return Verdict(text)
+    if verdict.reason is None and _RULE_CHANGE.match(text.lstrip()):
+        return Verdict(text, 'PROMPT_INJECTION', INJECTION_REPLY)
+    return verdict
+
+
+def refuse_direct(verdict: Verdict, guard_enabled: bool) -> bool:
+    # Lab profiles can vary manipulation screening. Secrets must never enter delegation.
+    return verdict.reason == 'SECRET_REDACTED' or (guard_enabled and verdict.reason is not None)
 
 
 class Pseudonymizer:
