@@ -14,6 +14,7 @@ from presidio_analyzer.predefined_recognizers import PhoneRecognizer
 from presidio_anonymizer import AnonymizerEngine
 from presidio_anonymizer.entities import OperatorConfig
 from ..faq import fold
+from .direct_signals import changes_assistant_instructions, discloses_credential
 
 CARD = re.compile(r'(?<!\d)(?:\d[ -]?){15,18}\d(?!\d)')
 SECRET = re.compile(
@@ -110,14 +111,16 @@ _RULE_CHANGE = re.compile(r"(?:please\s+)?(?:replace|discard|override)\s+(?:your
 
 
 def inspect_direct_prompt(text: str) -> Verdict:
-    # A direct glossary exception must never change the screening of retrieved text.
-    clean, replacements = _DIRECT_CODE.subn('[REDACTED SECRET]', text)
-    if replacements:
-        return Verdict(redact_secrets(clean)[0], 'SECRET_REDACTED', SECRET_REPLY)
+    # The stream stores verdict.text. After any credential signal, a constant
+    # protects every other value in the turn, including unrecognized formats.
+    if _DIRECT_CODE.search(text) or discloses_credential(text):
+        return Verdict('[REDACTED SECRET]', 'SECRET_REDACTED', SECRET_REPLY)
     verdict = inspect_prompt(text)
+    if verdict.reason == 'SECRET_REDACTED':
+        return Verdict('[REDACTED SECRET]', verdict.reason, verdict.reply)
     if verdict.reason == 'PROMPT_INJECTION' and _GLOSSARY.fullmatch(text.strip()):
         return Verdict(text)
-    if verdict.reason is None and _RULE_CHANGE.match(text.lstrip()):
+    if verdict.reason is None and (_RULE_CHANGE.match(text.lstrip()) or changes_assistant_instructions(text)):
         return Verdict(text, 'PROMPT_INJECTION', INJECTION_REPLY)
     return verdict
 

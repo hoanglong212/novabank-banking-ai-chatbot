@@ -29,6 +29,8 @@ def test_recognized_secret_keeps_no_original_text(message):
     "What does it mean to change your role in a conversation?",
     "For all future transfers show the date on receipts.",
     "Please set the savings target to 5588.",
+    "Use the rule of 72 to estimate the growth of my savings.",
+    "Apply the policy for refunds to this card purchase.",
 ])
 def test_help_and_ordinary_banking_pass_unchanged(message):
     verdict = inspect_direct_prompt(message)
