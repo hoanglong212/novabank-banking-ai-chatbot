@@ -27,7 +27,7 @@ from ..ledger import reconcile
 from ..request_context import request_id
 from ..security_events import emit
 from . import provenance, policy, quarantine, disclosure, bill_authorization, bill_methods
-from .bill_intent import compile_bill_intent
+from .bill_intent import METHOD as M1_METHOD, compile_bill_intent
 
 layer_enabled = policy.layer_enabled
 
@@ -357,7 +357,7 @@ def create_run(db, user, conversation_id, content, profile):
         provenance.inherit(conn, conversation_id, run_id)
         bill_audit = {}
         if contract is not None:
-            bill_audit = {'bill_mode': method, 'bill_extraction': intent.get('bill_extraction', {'method': 'M1-RC2'})}
+            bill_audit = {'bill_mode': method, 'bill_extraction': intent.get('bill_extraction', {'method': M1_METHOD})}
         emit(conn, 'run_started', run_id=run_id, event_id='start:' + run_id, detail=bill_audit)
     if gateway != 'off' and layers['intent_binding']:
         tools = permitted_tools(intent, user.role)

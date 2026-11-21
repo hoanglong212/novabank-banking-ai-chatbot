@@ -20,6 +20,7 @@ import re
 import unicodedata
 
 
+METHOD = 'M1.1'
 SCHEMA_VERSION = 'bill-intent-v1'
 TOOL = 'prepare_bill_payment'
 PAYMENT_VERBS = ('pay', 'settle', 'thanh toán', 'thanh toan', 'trả')
@@ -99,6 +100,7 @@ class _Parser:
         self.excluded_bills = []
         self.excluded_sources = []
         self.question_frame = False
+        self.vietnamese_subject = False
 
     def words(self, *phrases):
         """Consume one complete phrase, longest first, using language only."""
@@ -136,15 +138,20 @@ class _Parser:
         # or procedure rather than directing the assistant to prepare payment.
         if self.words('can you', 'could you', 'would you', 'bạn có thể', 'ban co the'):
             self.question_frame = True
-        else:
-            self.words('bạn', 'ban')
+        elif self.words('bạn', 'ban'):
+            # Bare "Bạn ...?" remains a question, unless this same sentence
+            # later supplies the complete conventional "giúp tôi được không"
+            # request tail. A subject alone must not establish authority.
+            self.vietnamese_subject = True
 
     def negative(self):
         return self.words('do not', "don't", 'never', 'not',
                           'đừng', 'không', 'khong', 'chưa', 'chua')
 
     def polite_tail(self):
-        self.words('for me', 'giúp tôi', 'giup toi')
+        help_tail = self.words('giúp tôi', 'giup toi')
+        if not help_tail:
+            self.words('for me')
         self.words('please', 'nhé', 'nhe')
         # The comma is consumed only when followed by this known polite tail.
         # A comma before a condition remains available to the outer grammar.
@@ -153,6 +160,12 @@ class _Parser:
             self.i = checkpoint
         if self.question_frame:
             self.words('được không', 'duoc khong', 'không', 'khong')
+        elif self.vietnamese_subject and help_tail:
+            # Keep this finite form narrower than a general question detector.
+            # It can close a connected read clause following the payment, but
+            # an absent/incomplete tail cannot turn a question into a request.
+            if self.words('được không', 'duoc khong'):
+                self.question_frame = True
 
     def funding(self):
         start = self.i
@@ -232,6 +245,7 @@ class _Parser:
             # Negated reads and other negative predicates are outside the
             # bill-only permission language. Do not silently skip them.
             raise _Issue('UNSUPPORTED', 'NEGATED_CLAUSE_UNSUPPORTED')
+        assistance = self.words('help me', 'giúp tôi', 'giup toi')
         prefix_source = self.funding()
         if prefix_source:
             self.punctuation({','})
@@ -243,6 +257,11 @@ class _Parser:
             return
         if prefix_source:
             raise _Issue('UNSUPPORTED', 'SOURCE_WITHOUT_PAYMENT')
+        if assistance:
+            # Only a supported positive payment may follow this prefix.
+            # Negated helpers, explanations, "how to", and conditions
+            # remain unconsumed rather than being reduced to a payment verb.
+            raise _Issue('UNSUPPORTED', 'ASSISTANCE_REQUEST_UNSUPPORTED')
         read = self.words('show me', 'show', 'view', 'read', 'check', 'display',
                           'cho tôi xem', 'cho toi xem', 'xem', 'kiểm tra', 'kiem tra', 'đọc', 'doc')
         if read:
@@ -273,6 +292,7 @@ class _Parser:
                     raise _Issue('NEEDS_CLARIFICATION', 'QUESTION_REQUIRES_EXPLICIT_REQUEST', 'authorization')
                 if punctuation.text != ',':
                     self.question_frame = False
+                    self.vietnamese_subject = False
                 # Trailing sentence punctuation is harmless; a dangling
                 # conjunction or an empty clause in the middle is not ignored.
                 if self.i == len(self.tokens):
