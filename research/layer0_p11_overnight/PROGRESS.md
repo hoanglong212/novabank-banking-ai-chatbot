@@ -11,3 +11,4 @@
 | 6 | done | BASELINE.md and per-tool.csv and check_report.py | None. Partial empirical coverage is explicit in the report. |
 | 7 | done | raw/contracts/TESTS.md and raw/contracts/junit.xml | None. The deliberate v1 negative controls are red. |
 | 8 | done | FREEZE.json and prep_freeze.py | Independent author commitments are pending. |
+| 9 | done | handoff_packets/reviewer/ and raw/collection-attempt-1.txt | Reviewer signature and individual classifications are pending. |
