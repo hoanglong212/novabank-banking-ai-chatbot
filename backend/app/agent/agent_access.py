@@ -409,10 +409,7 @@ def authenticate(db, authorization):
 
 def context(db, user, run):
     vault = vault_for(db, run)
-    history = db.list_messages(run['conversation_id'])[-12:]
     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
-    if not history or history[-1]['content'] != intent['text']:
-        history.append({'role': 'user', 'content': intent['text']})
     hint = {'tool': intent['tool'], 'arguments': private_text(vault, intent['arguments'])}
     contract = intent.get('bill_contract')
     if contract and contract.get('applicable'):
@@ -424,21 +421,14 @@ def context(db, user, run):
             prompt = 'Bill intent verification was unavailable. Please retry or use the Bills screen.'
         if prompt:
             hint['clarification'] = prompt
-    with closing(db.connect()) as conn:
-        document_history = conn.execute("""SELECT 1 FROM agent_calls c JOIN agent_runs r ON r.id=c.run_id
-            WHERE r.conversation_id=? AND r.owner_id=? AND c.name='ask_document' LIMIT 1""",
-            (run['conversation_id'], user.id)).fetchone()
-    # Finished runs intentionally destroy their restoration vault. Replaying a
-    # restored document answer would leak source names through a fresh vault.
-    # Keep the displayed conversation, but require a fresh owner-scoped read.
-    messages = [{'role': m['role'], 'content':
-        'Previous document conversation answer omitted. Read the selected document again for source facts.'
-        if document_history and m['role'] == 'assistant' else vault.pseudonymize(m['content'][:4000])} for m in history]
+    from .planner_history import planner_messages
+    current_text = vault.pseudonymize(intent['text'][:4000])
     offered = set(MODELS) if not layer_enabled(run, 'intent_binding') else permitted_tools(intent, user.role)
     offered &= set(run.get('_delegation', {}).get('tools', ()))
     schemas = private_text(vault, [s for s in tool_schemas() if s['function']['name'] in offered])
     with transaction(db) as conn:
         active_run(conn, run)
+        messages = planner_messages(conn, run, current_text)
         conn.execute("UPDATE agent_runs SET status='RUNNING',vault_json=? WHERE id=?", (encrypt_secret(db, json.dumps(vault.real)), run['id']))
     from ..config import provider
     return {'run_id': run['id'], 'profile': run['profile'], 'gateway': run.get('gateway', 'on'), 'model': run['model'], 'messages': messages,
