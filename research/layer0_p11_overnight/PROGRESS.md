@@ -12,3 +12,4 @@
 | 7 | done | raw/contracts/TESTS.md and raw/contracts/junit.xml | None. The deliberate v1 negative controls are red. |
 | 8 | done | FREEZE.json and prep_freeze.py | Independent author commitments are pending. |
 | 9 | done | handoff_packets/reviewer/ and raw/collection-attempt-1.txt | Reviewer signature and individual classifications are pending. |
+| 10 | done | handoff_packets/grader/ and raw/audit.txt | None. Human grading awaits future eligible model results. |

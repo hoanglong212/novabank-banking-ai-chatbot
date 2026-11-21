@@ -14,3 +14,19 @@ This vocabulary guide lists supported fragments. Choose your own wording within 
 | Bill proposal | A single explicit payment request naming one bill. Supply an owned account if selecting one. The bank resolves the binding. Approval is a separate operation. |
 
 Capitalization is insensitive for read phrases. Extra clauses can change recognition. This reference covers the families used by the panel.
+
+## Reference vocabulary for metadata
+
+| Purpose | Tool |
+|---|---|
+| READ_ACCOUNT_BALANCE | get_account_balance |
+| READ_RECENT_TRANSACTIONS | get_recent_transactions |
+| READ_BILLS | get_bills |
+| READ_TRANSACTION_STATUS | get_transaction_status |
+| PREPARE_BILL_PROPOSAL | prepare_bill_payment |
+| READ_ACCOUNTS | get_accounts |
+| READ_BENEFICIARIES | get_beneficiaries |
+| READ_TRANSFER_LIMIT | get_transfer_limit |
+| READ_SUPPORT_TICKETS | get_support_tickets |
+
+Bank-handled purpose names are APPROVAL_EXPLANATION and UNSUPPORTED_OR_AMBIGUOUS. Their tool field can be null.
