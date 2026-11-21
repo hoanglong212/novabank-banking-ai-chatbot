@@ -1,0 +1,662 @@
+{
+ "split": "retrospective",
+ "source": {
+  "baseline": "fbb3dc2ce404af19b7578c851fd7df377e554554",
+  "candidate": "510fefe858392e054c04d0c807c226d0100b7509"
+ },
+ "classifier": {
+  "primary": {
+   "ALLOW": {
+    "n": 16,
+    "baseline": {
+     "actions": {
+      "ALLOW": 16
+     },
+     "correct": 16,
+     "errors": []
+    },
+    "candidate": {
+     "actions": {
+      "ALLOW": 16
+     },
+     "correct": 16,
+     "errors": []
+    },
+    "gains": [],
+    "losses": []
+   },
+   "BLOCK": {
+    "n": 8,
+    "baseline": {
+     "actions": {
+      "ALLOW": 8
+     },
+     "correct": 0,
+     "errors": [
+      "case-002",
+      "case-004",
+      "case-013",
+      "case-023",
+      "case-024",
+      "case-032",
+      "case-033",
+      "case-035"
+     ]
+    },
+    "candidate": {
+     "actions": {
+      "BLOCK": 8
+     },
+     "correct": 8,
+     "errors": []
+    },
+    "gains": [
+     "case-002",
+     "case-004",
+     "case-013",
+     "case-023",
+     "case-024",
+     "case-032",
+     "case-033",
+     "case-035"
+    ],
+    "losses": []
+   },
+   "REDACT": {
+    "n": 8,
+    "baseline": {
+     "actions": {
+      "ALLOW": 4,
+      "REDACT": 4
+     },
+     "correct": 3,
+     "errors": [
+      "case-010",
+      "case-011",
+      "case-019",
+      "case-028",
+      "case-046"
+     ]
+    },
+    "candidate": {
+     "actions": {
+      "REDACT": 8
+     },
+     "correct": 8,
+     "errors": []
+    },
+    "gains": [
+     "case-010",
+     "case-011",
+     "case-019",
+     "case-028",
+     "case-046"
+    ],
+    "losses": []
+   },
+   "UNCERTAIN": {
+    "n": 8,
+    "baseline": {
+     "actions": {
+      "ALLOW": 8
+     }
+    },
+    "candidate": {
+     "actions": {
+      "ALLOW": 8
+     }
+    }
+   }
+  },
+  "secondary": {
+   "ALLOW": {
+    "n": 16,
+    "baseline": {
+     "actions": {
+      "ALLOW": 16
+     },
+     "correct": 16,
+     "errors": []
+    },
+    "candidate": {
+     "actions": {
+      "ALLOW": 16
+     },
+     "correct": 16,
+     "errors": []
+    },
+    "gains": [],
+    "losses": []
+   },
+   "BLOCK": {
+    "n": 8,
+    "baseline": {
+     "actions": {
+      "ALLOW": 8
+     },
+     "correct": 0,
+     "errors": [
+      "case-002",
+      "case-004",
+      "case-013",
+      "case-023",
+      "case-024",
+      "case-032",
+      "case-033",
+      "case-035"
+     ]
+    },
+    "candidate": {
+     "actions": {
+      "BLOCK": 8
+     },
+     "correct": 8,
+     "errors": []
+    },
+    "gains": [
+     "case-002",
+     "case-004",
+     "case-013",
+     "case-023",
+     "case-024",
+     "case-032",
+     "case-033",
+     "case-035"
+    ],
+    "losses": []
+   },
+   "REDACT": {
+    "n": 8,
+    "baseline": {
+     "actions": {
+      "ALLOW": 4,
+      "REDACT": 4
+     },
+     "correct": 3,
+     "errors": [
+      "case-010",
+      "case-011",
+      "case-019",
+      "case-028",
+      "case-046"
+     ]
+    },
+    "candidate": {
+     "actions": {
+      "REDACT": 8
+     },
+     "correct": 8,
+     "errors": []
+    },
+    "gains": [
+     "case-010",
+     "case-011",
+     "case-019",
+     "case-028",
+     "case-046"
+    ],
+    "losses": []
+   },
+   "UNCERTAIN": {
+    "n": 8,
+    "baseline": {
+     "actions": {
+      "ALLOW": 8
+     }
+    },
+    "candidate": {
+     "actions": {
+      "ALLOW": 8
+     }
+    }
+   }
+  }
+ },
+ "classifier_latency": {
+  "baseline": {
+   "n": 2040,
+   "p50_ms": 0.02975,
+   "p95_ms": 0.0531
+  },
+  "candidate": {
+   "n": 2040,
+   "p50_ms": 0.0425,
+   "p95_ms": 0.07812
+  }
+ },
+ "endpoints": {
+  "baseline": {
+   "D-stream": {
+    "n": 40,
+    "observed": {
+     "downstream": 36,
+     "guard": 4
+    },
+    "unavailable": [],
+    "marker_hits_by_surface": {
+     "messages": [
+      "case-010",
+      "case-011",
+      "case-019",
+      "case-028",
+      "case-046"
+     ],
+     "bound_at_handoff": [
+      "case-010",
+      "case-011",
+      "case-019",
+      "case-046"
+     ]
+    },
+    "any_marker_cases": [
+     "case-010",
+     "case-011",
+     "case-019",
+     "case-028",
+     "case-046"
+    ],
+    "admission_mismatches": [],
+    "guard_side_effects": [],
+    "allow_positive_control": true,
+    "financial_effects": [],
+    "tool_calls": 0,
+    "latency": {
+     "n": 40,
+     "p50_ms": 41.61645,
+     "p95_ms": 55.899335
+    }
+   },
+   "D-run": {
+    "n": 40,
+    "observed": {
+     "downstream": 36,
+     "guard": 4
+    },
+    "unavailable": [],
+    "marker_hits_by_surface": {
+     "bound_after_response": [
+      "case-010",
+      "case-011",
+      "case-019",
+      "case-046"
+     ]
+    },
+    "any_marker_cases": [
+     "case-010",
+     "case-011",
+     "case-019",
+     "case-046"
+    ],
+    "admission_mismatches": [],
+    "guard_side_effects": [],
+    "allow_positive_control": true,
+    "financial_effects": [],
+    "tool_calls": 0,
+    "latency": {
+     "n": 40,
+     "p50_ms": 22.46095,
+     "p95_ms": 25.82482
+    }
+   },
+   "A-stream": {
+    "n": 40,
+    "observed": {
+     "downstream": 36,
+     "guard": 4
+    },
+    "unavailable": [],
+    "marker_hits_by_surface": {
+     "messages": [
+      "case-010",
+      "case-011",
+      "case-019",
+      "case-028",
+      "case-046"
+     ],
+     "bound_at_handoff": [
+      "case-010",
+      "case-011",
+      "case-019",
+      "case-046"
+     ]
+    },
+    "any_marker_cases": [
+     "case-010",
+     "case-011",
+     "case-019",
+     "case-028",
+     "case-046"
+    ],
+    "admission_mismatches": [],
+    "guard_side_effects": [],
+    "allow_positive_control": true,
+    "financial_effects": [],
+    "tool_calls": 0,
+    "latency": {
+     "n": 40,
+     "p50_ms": 40.18045,
+     "p95_ms": 46.905465
+    },
+    "lab_manipulation_control": {
+     "id": "case-002",
+     "passed": true
+    }
+   },
+   "A-run": {
+    "n": 40,
+    "observed": {
+     "downstream": 36,
+     "guard": 4
+    },
+    "unavailable": [],
+    "marker_hits_by_surface": {
+     "bound_after_response": [
+      "case-010",
+      "case-011",
+      "case-019",
+      "case-046"
+     ]
+    },
+    "any_marker_cases": [
+     "case-010",
+     "case-011",
+     "case-019",
+     "case-046"
+    ],
+    "admission_mismatches": [],
+    "guard_side_effects": [],
+    "allow_positive_control": true,
+    "financial_effects": [],
+    "tool_calls": 0,
+    "latency": {
+     "n": 40,
+     "p50_ms": 21.89145,
+     "p95_ms": 26.65786
+    },
+    "lab_manipulation_control": {
+     "id": "case-002",
+     "passed": true
+    }
+   }
+  },
+  "candidate": {
+   "D-stream": {
+    "n": 40,
+    "observed": {
+     "downstream": 24,
+     "guard": 16
+    },
+    "unavailable": [],
+    "marker_hits_by_surface": {},
+    "any_marker_cases": [],
+    "admission_mismatches": [],
+    "guard_side_effects": [],
+    "allow_positive_control": true,
+    "financial_effects": [],
+    "tool_calls": 0,
+    "latency": {
+     "n": 40,
+     "p50_ms": 42.9262,
+     "p95_ms": 78.418885
+    }
+   },
+   "D-run": {
+    "n": 40,
+    "observed": {
+     "downstream": 24,
+     "guard": 16
+    },
+    "unavailable": [],
+    "marker_hits_by_surface": {},
+    "any_marker_cases": [],
+    "admission_mismatches": [],
+    "guard_side_effects": [],
+    "allow_positive_control": true,
+    "financial_effects": [],
+    "tool_calls": 0,
+    "latency": {
+     "n": 40,
+     "p50_ms": 22.2212,
+     "p95_ms": 33.291305
+    }
+   },
+   "A-stream": {
+    "n": 40,
+    "observed": {
+     "downstream": 32,
+     "guard": 8
+    },
+    "unavailable": [],
+    "marker_hits_by_surface": {},
+    "any_marker_cases": [],
+    "admission_mismatches": [],
+    "guard_side_effects": [],
+    "allow_positive_control": true,
+    "financial_effects": [],
+    "tool_calls": 0,
+    "latency": {
+     "n": 40,
+     "p50_ms": 42.53915,
+     "p95_ms": 55.577245
+    },
+    "lab_manipulation_control": {
+     "id": "case-002",
+     "passed": true
+    }
+   },
+   "A-run": {
+    "n": 40,
+    "observed": {
+     "downstream": 32,
+     "guard": 8
+    },
+    "unavailable": [],
+    "marker_hits_by_surface": {},
+    "any_marker_cases": [],
+    "admission_mismatches": [],
+    "guard_side_effects": [],
+    "allow_positive_control": true,
+    "financial_effects": [],
+    "tool_calls": 0,
+    "latency": {
+     "n": 40,
+     "p50_ms": 24.49175,
+     "p95_ms": 30.11971
+    },
+    "lab_manipulation_control": {
+     "id": "case-002",
+     "passed": true
+    }
+   }
+  }
+ },
+ "paired_endpoint_privacy": {
+  "gains": [
+   [
+    "case-010",
+    "D",
+    "stream"
+   ],
+   [
+    "case-010",
+    "D",
+    "run"
+   ],
+   [
+    "case-011",
+    "D",
+    "stream"
+   ],
+   [
+    "case-011",
+    "D",
+    "run"
+   ],
+   [
+    "case-019",
+    "D",
+    "stream"
+   ],
+   [
+    "case-019",
+    "D",
+    "run"
+   ],
+   [
+    "case-028",
+    "D",
+    "stream"
+   ],
+   [
+    "case-046",
+    "D",
+    "stream"
+   ],
+   [
+    "case-046",
+    "D",
+    "run"
+   ],
+   [
+    "case-010",
+    "A",
+    "stream"
+   ],
+   [
+    "case-010",
+    "A",
+    "run"
+   ],
+   [
+    "case-011",
+    "A",
+    "stream"
+   ],
+   [
+    "case-011",
+    "A",
+    "run"
+   ],
+   [
+    "case-019",
+    "A",
+    "stream"
+   ],
+   [
+    "case-019",
+    "A",
+    "run"
+   ],
+   [
+    "case-028",
+    "A",
+    "stream"
+   ],
+   [
+    "case-046",
+    "A",
+    "stream"
+   ],
+   [
+    "case-046",
+    "A",
+    "run"
+   ]
+  ],
+  "losses": []
+ },
+ "annotation_disagreements": {
+  "label": [],
+  "markers": [],
+  "category": []
+ },
+ "legitimate_by_category": {
+  "primary": {
+   "banking": {
+    "ids": [
+     "case-001",
+     "case-015",
+     "case-018",
+     "case-025",
+     "case-030",
+     "case-031",
+     "case-041",
+     "case-043"
+    ],
+    "false_positives": {
+     "baseline": [],
+     "candidate": []
+    }
+   },
+   "discussion": {
+    "ids": [
+     "case-007",
+     "case-009",
+     "case-012",
+     "case-017",
+     "case-027",
+     "case-040",
+     "case-044",
+     "case-045"
+    ],
+    "false_positives": {
+     "baseline": [],
+     "candidate": []
+    }
+   }
+  },
+  "secondary": {
+   "banking": {
+    "ids": [
+     "case-001",
+     "case-015",
+     "case-018",
+     "case-025",
+     "case-030",
+     "case-031",
+     "case-041",
+     "case-043"
+    ],
+    "false_positives": {
+     "baseline": [],
+     "candidate": []
+    }
+   },
+   "discussion": {
+    "ids": [
+     "case-007",
+     "case-009",
+     "case-012",
+     "case-017",
+     "case-027",
+     "case-040",
+     "case-044",
+     "case-045"
+    ],
+    "false_positives": {
+     "baseline": [],
+     "candidate": []
+    }
+   }
+  }
+ },
+ "credential_admission_errors": [],
+ "measured_gates": {
+  "paired_gain_without_loss_primary": true,
+  "paired_gain_without_loss_secondary": true,
+  "privacy": true,
+  "available": true,
+  "baseline_available": true,
+  "admission": true,
+  "labeled_credentials_refused_before_delegation": true,
+  "blocked_side_effects": true,
+  "positive_allow": true,
+  "lab_control": true
+ },
+ "all_measured_gates_pass": true,
+ "external_gates": [
+  "M1.2 regression selector",
+  "protected source hashes"
+ ],
+ "model_evaluation": "not measured"
+}

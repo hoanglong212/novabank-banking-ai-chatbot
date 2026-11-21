@@ -1,0 +1,42 @@
+........................F.F........                                      [100%]
+================================== FAILURES ===================================
+_________ test_recognized_disclosure_never_creates_a_grant[stream-A] __________
+backend\tests\test_direct_guard_privacy_v2.py:76: in test_recognized_disclosure_never_creates_a_grant
+    agent_gateway.set_configuration(conn, SimpleNamespace(id="admin"), profile, ["alice"])
+backend\app\agent_gateway.py:74: in set_configuration
+    set_state(conn, user, False, users, minutes)
+backend\app\agent_gateway.py:83: in set_state
+    raise HTTPException(403, 'The gateway can be switched off only when ENV is demo or lab.')
+E   fastapi.exceptions.HTTPException: 403: The gateway can be switched off only when ENV is demo or lab.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "75e42789200040e1a6edb3ebd2f87f73", "method": "POST", "status": 202, "elapsed_ms": 143}
+{"event": "http_request", "request_id": "87063972bc274999ade169198ec95727", "method": "POST", "status": 200, "elapsed_ms": 14}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "75e42789200040e1a6edb3ebd2f87f73", "method": "POST", "status": 202, "elapsed_ms": 143}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "87063972bc274999ade169198ec95727", "method": "POST", "status": 200, "elapsed_ms": 14}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "55b636bc0d6c40838ad7d498afce0979", "method": "POST", "status": 201, "elapsed_ms": 10}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "55b636bc0d6c40838ad7d498afce0979", "method": "POST", "status": 201, "elapsed_ms": 10}
+___________ test_recognized_disclosure_never_creates_a_grant[run-A] ___________
+backend\tests\test_direct_guard_privacy_v2.py:76: in test_recognized_disclosure_never_creates_a_grant
+    agent_gateway.set_configuration(conn, SimpleNamespace(id="admin"), profile, ["alice"])
+backend\app\agent_gateway.py:74: in set_configuration
+    set_state(conn, user, False, users, minutes)
+backend\app\agent_gateway.py:83: in set_state
+    raise HTTPException(403, 'The gateway can be switched off only when ENV is demo or lab.')
+E   fastapi.exceptions.HTTPException: 403: The gateway can be switched off only when ENV is demo or lab.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "dc22d378653043058f09eba686b13fac", "method": "POST", "status": 202, "elapsed_ms": 140}
+{"event": "http_request", "request_id": "e99eb5f57b8d4f778f47fc603989b889", "method": "POST", "status": 200, "elapsed_ms": 13}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "dc22d378653043058f09eba686b13fac", "method": "POST", "status": 202, "elapsed_ms": 140}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "e99eb5f57b8d4f778f47fc603989b889", "method": "POST", "status": 200, "elapsed_ms": 13}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "2c8f68a360c84e9f8a206d747d880155", "method": "POST", "status": 201, "elapsed_ms": 9}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "2c8f68a360c84e9f8a206d747d880155", "method": "POST", "status": 201, "elapsed_ms": 9}
+=========================== short test summary info ===========================
+FAILED backend\tests\test_direct_guard_privacy_v2.py::test_recognized_disclosure_never_creates_a_grant[stream-A]
+FAILED backend\tests\test_direct_guard_privacy_v2.py::test_recognized_disclosure_never_creates_a_grant[run-A]
+2 failed, 33 passed in 1.92s

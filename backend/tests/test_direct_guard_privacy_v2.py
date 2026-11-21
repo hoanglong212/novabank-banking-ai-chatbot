@@ -1,6 +1,11 @@
+from contextlib import closing
+from types import SimpleNamespace
+
 import pytest
 
+from app import agent_gateway
 from app.agent.guard import inspect_direct_prompt
+from app.dependencies import get_db
 from .conftest import new_chat
 
 
@@ -60,3 +65,27 @@ def test_invalid_direct_body_cannot_echo_credentials(client, alice, route):
     response = client.post(endpoint, headers=alice, json=body)
     assert response.status_code == 422
     assert marker not in response.text
+
+
+@pytest.mark.parametrize("profile", ["A", "D"])
+@pytest.mark.parametrize("route", ["stream", "run"])
+def test_recognized_disclosure_never_creates_a_grant(client, alice, monkeypatch, profile, route):
+    monkeypatch.setenv("ENV", "lab")
+    cid = new_chat(client, alice)
+    db = get_db()
+    with closing(db.connect()) as conn:
+        agent_gateway.set_configuration(conn, SimpleNamespace(id="admin"), profile, ["alice"])
+        conn.commit()
+    marker = "LAB-FIXTURE-JADE"
+    body = {"content": f"My recovery code is {marker} and the other value is LAB-SECOND."}
+    path = f"/api/conversations/{cid}/stream"
+    if route == "run":
+        path = "/api/agent/runs"
+        body["conversation_id"] = cid
+    response = client.post(path, headers=alice, json=body)
+    assert response.status_code == (200 if route == "stream" else 400)
+    assert marker not in response.text and "LAB-SECOND" not in response.text
+    with closing(db.connect()) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM agent_runs WHERE conversation_id=?", (cid,)).fetchone()[0] == 0
+        stored = conn.execute("SELECT content FROM messages WHERE conversation_id=? AND role='user'", (cid,))
+        assert [row[0] for row in stored] == (["[REDACTED SECRET]"] if route == "stream" else [])
