@@ -39,7 +39,7 @@ def test_new_polite_forms_bind_exactly_and_audit_current_method(client, bank, mo
             "SELECT detail_json FROM security_events WHERE run_id=? AND event='run_started'",
             (grant['run_id'],)).fetchone()[0])
     assert detail == {'bill_mode': mode, 'bill_extraction': {'method': METHOD}}
-    assert METHOD == 'M1.1'
+    assert METHOD == 'M1.2'
     assert shadows == ([(grant['run_id'], text, contract)] if mode == 'm2_shadow' else [])
     assert financial_state() == before
 

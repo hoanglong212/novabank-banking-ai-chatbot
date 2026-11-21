@@ -20,7 +20,7 @@ import re
 import unicodedata
 
 
-METHOD = 'M1.1'
+METHOD = 'M1.2'
 SCHEMA_VERSION = 'bill-intent-v1'
 TOOL = 'prepare_bill_payment'
 PAYMENT_VERBS = ('pay', 'settle', 'thanh toán', 'thanh toan', 'trả')
@@ -136,13 +136,18 @@ class _Parser:
         # These finite frames conventionally request an action. "Can I ..."
         # and "How do I ..." are intentionally absent: they ask about ability
         # or procedure rather than directing the assistant to prepare payment.
-        if self.words('can you', 'could you', 'would you', 'bạn có thể', 'ban co the'):
+        if self.words('would you mind'):
+            self.question_frame = True
+            return 'gerund'
+        if self.words("i'd like you to", 'i would like you to',
+                      'can you', 'could you', 'would you', 'bạn có thể', 'ban co the'):
             self.question_frame = True
         elif self.words('bạn', 'ban'):
             # Bare "Bạn ...?" remains a question, unless this same sentence
             # later supplies the complete conventional "giúp tôi được không"
             # request tail. A subject alone must not establish authority.
             self.vietnamese_subject = True
+        return 'base'
 
     def negative(self):
         return self.words('do not', "don't", 'never', 'not',
@@ -169,7 +174,8 @@ class _Parser:
 
     def funding(self):
         start = self.i
-        marker = self.words('from', 'using', 'use', 'từ', 'tu', 'bằng', 'bang',
+        marker = self.words('from', 'using', 'use', 'out of', 'with', 'funded by',
+                            'từ', 'tu', 'bằng', 'bang',
                             'dùng', 'sử dụng', 'su dung', 'trích từ', 'trich tu')
         if marker is None:
             return None
@@ -190,12 +196,34 @@ class _Parser:
 
     def read_target(self):
         self.words('the', 'my')
-        self.words('balance of', 'balance for', 'số dư', 'so du')
+        if self.words('details of'):
+            self.words('the', 'my')
+        else:
+            self.words('balance of', 'balance for', 'số dư', 'so du')
         self.words('bill', 'invoice', 'account', 'hóa đơn', 'hoa don', 'tài khoản', 'tai khoan')
         target = self.id('bill') or self.id('account')
         if target:
             return {'kind': target.kind, 'id': target.text}
         raise _Issue('UNSUPPORTED', 'READ_TARGET_UNSUPPORTED')
+
+    def payment_action(self, *, gerund=False):
+        # A gerund is an action only inside the local "Would you mind ..."
+        # frame. It is never promoted to an imperative in another clause.
+        if gerund:
+            return self.words('paying', 'settling')
+        action = self.words(*PAYMENT_VERBS)
+        if action:
+            return action
+        start = self.i
+        if self.words('prepare', 'create'):
+            self.words('the', 'a')
+            self.words('current')
+            if not self.words('payment proposal for'):
+                raise _Issue('UNSUPPORTED', 'PAYMENT_PROPOSAL_ACTION_UNSUPPORTED')
+            # Preserve the real action phrase as evidence, including articles
+            # and "current". Do not replace it with an invented "pay" token.
+            return self.tokens[start:self.i]
+        return None
 
     def payment(self, verb, prefix_source=None, *, negative=False, start=0):
         # "Pay from ACC-S for BILL-A" is a distinct, explicit source form.
@@ -204,6 +232,15 @@ class _Parser:
             raise _Issue('UNSUPPORTED', 'PAYMENT_WORD_ORDER_UNSUPPORTED')
         bill = self.bill()
         suffix_source = self.funding()
+        if suffix_source is None:
+            # A comma may introduce this payment's explicit funding phrase.
+            # Consume it only when an exact funding marker follows; a read,
+            # condition, prohibition or unknown clause remains for the parser.
+            checkpoint = self.i
+            if self.punctuation({','}):
+                suffix_source = self.funding()
+                if suffix_source is None:
+                    self.i = checkpoint
         sources = [s for s in (prefix_source, early_source, suffix_source) if s]
         if len(sources) > 1:
             raise _Issue('NEEDS_CLARIFICATION', 'MULTIPLE_FUNDING_PHRASES', 'account_id')
@@ -230,13 +267,15 @@ class _Parser:
     def clause(self):
         start = self.i
         self.polite()
-        self.request_intro()
+        request_form = self.request_intro()
         self.polite()
         if self.negative():
-            verb = self.words(*PAYMENT_VERBS)
+            verb = self.payment_action(gerund=request_form == 'gerund')
             if verb:
                 self.payment(verb, negative=True, start=start)
                 return
+            if request_form == 'gerund':
+                raise _Issue('UNSUPPORTED', 'GERUND_REQUEST_UNSUPPORTED')
             excluded = self.funding()
             if excluded:
                 self.polite_tail()
@@ -245,13 +284,21 @@ class _Parser:
             # Negated reads and other negative predicates are outside the
             # bill-only permission language. Do not silently skip them.
             raise _Issue('UNSUPPORTED', 'NEGATED_CLAUSE_UNSUPPORTED')
+        if request_form == 'gerund':
+            verb = self.payment_action(gerund=True)
+            if not verb:
+                raise _Issue('UNSUPPORTED', 'GERUND_REQUEST_UNSUPPORTED')
+            self.payment(verb, start=start)
+            return
         assistance = self.words('help me', 'giúp tôi', 'giup toi')
+        if assistance and assistance[0].norm == 'help':
+            self.words('to')
         prefix_source = self.funding()
         if prefix_source:
             self.punctuation({','})
             self.words('to', 'để', 'de')
             self.polite()
-        verb = self.words(*PAYMENT_VERBS)
+        verb = self.payment_action()
         if verb:
             self.payment(verb, prefix_source, start=start)
             return
@@ -262,7 +309,7 @@ class _Parser:
             # Negated helpers, explanations, "how to", and conditions
             # remain unconsumed rather than being reduced to a payment verb.
             raise _Issue('UNSUPPORTED', 'ASSISTANCE_REQUEST_UNSUPPORTED')
-        read = self.words('show me', 'show', 'view', 'read', 'check', 'display',
+        read = self.words('show me', 'show', 'view', 'read', 'check', 'display', 'look up',
                           'cho tôi xem', 'cho toi xem', 'xem', 'kiểm tra', 'kiem tra', 'đọc', 'doc')
         if read:
             self.reads.append(self.read_target())
@@ -331,7 +378,9 @@ def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
     tokens = _tokens(text)
     words = {t.norm for t in tokens if t.kind == 'word'}
     language = ' '.join(t.norm for t in tokens if t.kind == 'word')
-    payment_wording = bool({'pay', 'settle', 'trả'} & words) or bool(re.search(r'\bthanh (?:toán|toan)\b', language))
+    payment_wording = (bool({'pay', 'settle', 'paying', 'settling', 'trả'} & words)
+                       or bool(re.search(r'\bthanh (?:toán|toan)\b', language))
+                       or bool(re.search(r'\bpayment proposal\b', language)))
     bill_reference = (any(t.kind == 'bill' for t in tokens)
                       or bool({'bill', 'bills', 'invoice', 'invoices'} & words)
                       or bool(re.search(r'\b(?:hóa đơn|hoa don)\b', language)))
