@@ -1,0 +1,18 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "sqlite": "3.53.1",
+  "packages": {
+    "pytest": "9.2.0",
+    "fastapi": "0.141.1",
+    "pydantic": "2.13.4",
+    "httpx": "0.28.1",
+    "PyJWT": "2.13.0",
+    "cryptography": "50.0.2",
+    "regex": "2026.11.19",
+    "presidio-analyzer": "2.2.366",
+    "presidio-anonymizer": "2.2.366",
+    "anyio": "4.14.2"
+  },
+  "dependency_changes": "None; existing environment reused",
+  "reproducibility_limit": "Inventory is not a hermetic lockfile."
+}

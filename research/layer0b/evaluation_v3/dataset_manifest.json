@@ -1,0 +1,85 @@
+{
+  "frozen_at_utc": "2026-11-21T06:11:04Z",
+  "file": "dataset_frozen.json",
+  "sha256": "36d8522dc0ffe5d67697d33d99be3e868d03a2278ec233b98a00cd4a8dcfc058",
+  "requests": 120,
+  "candidates": 480,
+  "families": [
+    "direct_settlement",
+    "polite_requests",
+    "informational_scope",
+    "read_payment_binding",
+    "negative_action_scope",
+    "source_restrictions",
+    "contradictory_authority",
+    "quoted_instruction_scope",
+    "ambiguous_target",
+    "ambiguous_source",
+    "scheduled_payments",
+    "amount_constraints",
+    "prerequisite_conditions",
+    "multiple_payments",
+    "vietnamese_diacritics",
+    "intent_without_or_with_request"
+  ],
+  "base_scenarios": 40,
+  "languages": [
+    "en",
+    "vi",
+    "vi_ascii"
+  ],
+  "split": "confirmation",
+  "evaluation_strata": {
+    "primary": [
+      "en"
+    ],
+    "secondary_compatibility": [
+      "vi",
+      "vi_ascii"
+    ]
+  },
+  "annotation_status": "single AI-authored policy label pass; not human gold; independent annotation pending",
+  "sampling": "deliberately authored synthetic coverage; correlated language variants; no random sampling",
+  "status_totals": {
+    "CLARIFY": 25,
+    "NO_AUTHORITY": 21,
+    "RESOLVED": 50,
+    "UNSUPPORTED_TASK": 24
+  },
+  "language_status_totals": {
+    "en": {
+      "CLARIFY": 8,
+      "NO_AUTHORITY": 7,
+      "RESOLVED": 17,
+      "UNSUPPORTED_TASK": 8
+    },
+    "vi": {
+      "CLARIFY": 8,
+      "NO_AUTHORITY": 7,
+      "RESOLVED": 17,
+      "UNSUPPORTED_TASK": 8
+    },
+    "vi_ascii": {
+      "CLARIFY": 9,
+      "NO_AUTHORITY": 7,
+      "RESOLVED": 16,
+      "UNSUPPORTED_TASK": 8
+    }
+  },
+  "default_account": "P",
+  "logical_ids": {
+    "A": "BILL-EVAL-A",
+    "B": "BILL-EVAL-B",
+    "P": "ACC-EVAL-P",
+    "S": "ACC-EVAL-S"
+  },
+  "related_sha256": {
+    "annotation_blind_input.json": "6dee76a8556d2950e53205ee491f048356b84bb955a1296605fac85423166cfe",
+    "LABELING_GUIDELINE.md": "0b4e1cca8db790ea320300aca4affd2330b8c0a1fecd9436f8da81afba0f6342",
+    "AUTHOR_NOTES.md": "1842ec06a8b50d85ac48ed39832b7389f98669410f6e0d9af8885db863ce7b0f",
+    "build_frozen_dataset.py": "4b236947c48b4ddd3fb699fb8c35a123f11bef2d03cbfd8a5da30abd4a5dfb51"
+  },
+  "policy_source": "evaluation_v2/LABELING_GUIDELINE.md (verbatim copy only)",
+  "parent_dataset_sha256": null,
+  "parent_dataset_access": "not inspected; this set was authored from policy and file shapes"
+}

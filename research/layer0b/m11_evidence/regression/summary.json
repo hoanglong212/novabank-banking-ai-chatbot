@@ -1,0 +1,12 @@
+{
+  "tests": 554,
+  "unique_xml_identities": 554,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "expected_existing": 480,
+  "new_parser": 67,
+  "new_integration": 7,
+  "source_freeze": "research/layer0b/m11_source_freeze.json",
+  "warning": "Pre-existing AnyIO/pytest CallSpec2 deprecation"
+}

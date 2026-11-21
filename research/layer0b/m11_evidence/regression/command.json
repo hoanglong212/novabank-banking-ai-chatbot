@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "@backend/tests/layer0b_m11.args",
+    "--basetemp=/tmp/novabank-m11-regression-hdln9a3i/pytest",
+    "-o",
+    "cache_dir=/tmp/novabank-m11-regression-hdln9a3i/cache",
+    "--junitxml=/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m11_evidence/regression/tests.xml"
+  ],
+  "cwd": "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1",
+  "temp_directory": "/tmp/novabank-m11-regression-hdln9a3i",
+  "environment_overrides": {
+    "DB_PATH": "/tmp/novabank-m11-regression-hdln9a3i/baseline.sqlite3",
+    "BILL_INTENT_MODE": "m1",
+    "LLM_PROVIDER": "mock",
+    "BANK_WORKER_ENABLED": "false",
+    "GATEWAY_MODE": "local",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  }
+}
