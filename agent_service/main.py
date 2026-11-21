@@ -62,6 +62,15 @@ async def run_events(authorization, context):
             async with httpx.AsyncClient(timeout=httpx.Timeout(100, connect=5)) as client:
                 hint = context.get('bound_hint', {})
                 allowed = {tool['function']['name'] for tool in context['tools']}
+                if hint.get('p1_bank_reply'):
+                    # A bank-owned explanation or clarification. No planner
+                    # request, tool call, or raw customer text is necessary.
+                    response = await client.post(BANKING_URL + '/api/agent/finish',
+                        headers={'Authorization': authorization},
+                        json={'answer': hint['p1_bank_reply'], 'latency_ms': int((time.perf_counter() - started) * 1000)})
+                    response.raise_for_status()
+                    yield event('complete', response.json())
+                    return
                 if hint.get('clarification') and hint.get('bill_intent_status') != 'RESOLVED':
                     # Bank-authored preflight text. No model call or proposal is
                     # needed; the next full user request receives a new contract.

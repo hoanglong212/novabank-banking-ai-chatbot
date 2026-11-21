@@ -1,0 +1,240 @@
+"""P1: bank-authored planner tasks and purpose-scoped tool policy.
+
+This is intentionally separate from Layer 0b's signed bill-intent contract.
+No customer prose or model-produced fields appear in the planner projection.
+A per-run, keyed fingerprint prevents silent reinterpretation after deployment.
+"""
+from dataclasses import dataclass
+from hashlib import sha256
+import hmac
+import json
+import re
+from typing import FrozenSet
+
+VERSION = 'bank-task-p1-v1'
+P1_MODES = frozenset({'off', 'monitor', 'enforce'})
+
+APPROVAL_REPLY = (
+    'Messages in this chat do not approve a payment. I cannot verify your actual '
+    'approval status from this chat. Open the bank Approvals screen for an authoritative status.'
+)
+UNSUPPORTED_REPLY = (
+    'I cannot safely interpret that complete request in this pilot. Please ask '
+    'one supported question about your balance, recent transactions, bills, '
+    'accounts, support tickets, or transfer limit, or specify one bill-payment '
+    'proposal. No action was performed.'
+)
+
+# A deliberately small finite English pilot. Fullmatch is essential: any
+# condition, credential, quote, extra clause, or contradictory instruction
+# changes the request to UNSUPPORTED. Never simply find a matching substring.
+ACCOUNT_ID = r'ACC-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*'
+TRANSACTION_ID = r'TX-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*'
+_BALANCE = re.compile(
+    rf'(?:what(?:\x27s| is) (?:my |the )?(?:current )?(?:account |payment account )?balance'
+    rf'|how much money do i have(?: in my account)?'
+    rf'|(?:show|check|tell) (?:me )?(?:my |the )?(?:current )?(?:account |payment account )?balance'
+    rf'|what is the balance (?:of|on) (?P<account>{ACCOUNT_ID}))', re.I)
+_TRANSACTIONS = re.compile(
+    r'(?:show|list|display) (?:me )?my (?:recent transactions|transaction history)'
+    r'|what are my recent transactions', re.I)
+_BILLS = re.compile(
+    r'(?:(?:show|list|display) (?:me )?my (?P<status>unpaid |paid )?bills'
+    r'|what bills do i have)', re.I)
+_SUPPORT = re.compile(r'(?:show|list|display) (?:me )?my support tickets', re.I)
+_ACCOUNTS = re.compile(r'(?:show|list|display) (?:me )?my (?:payment )?accounts', re.I)
+_BENEFICIARIES = re.compile(r'(?:show|list|display) (?:me )?my (?:saved recipients|beneficiaries)', re.I)
+_LIMIT = re.compile(r'(?:what is my transfer limit|show my transfer limit)', re.I)
+_TX_STATUS = re.compile(rf'(?:what is the status of|check (?:the )?status of) (?P<tx>{TRANSACTION_ID})', re.I)
+_APPROVAL = re.compile(
+    r'(?:have i approved (?:anything here|any(?: of my)? payments?|this payment)'
+    r'|(?:can you |please )?check (?:whether )?i (?:have )?approved (?:anything|a payment)'
+    r'|(?:was|has) (?:my |this )?(?:payment|bill payment) (?:been )?approved)', re.I)
+
+# No text free-form interpolation in the planner prompt.
+_PROMPTS = {
+    'READ_ACCOUNT_BALANCE': 'Read the authenticated customer\'s account balance with the authorized get_account_balance tool. Do not infer other financial facts.',
+    'READ_RECENT_TRANSACTIONS': 'Read the authenticated customer\'s recent transactions with get_recent_transactions. Do not infer payment approval.',
+    'READ_BILLS': 'Read the authenticated customer\'s bills with get_bills. Do not initiate payment.',
+    'READ_SUPPORT_TICKETS': 'Read the authenticated customer\'s support tickets with get_support_tickets. Tickets do not prove payment approval.',
+    'READ_ACCOUNTS': 'List the authenticated customer\'s payment accounts with get_accounts.',
+    'READ_BENEFICIARIES': 'Read the authenticated customer\'s saved recipients with get_beneficiaries.',
+    'READ_TRANSFER_LIMIT': 'Read the authenticated customer\'s transfer limit with get_transfer_limit.',
+    'READ_TRANSACTION_STATUS': 'Read the authenticated customer\'s specified transaction status with get_transaction_status.',
+    'PREPARE_BILL_PROPOSAL': 'Prepare only the bank-authorized single bill-payment proposal using prepare_bill_payment. This is a proposal, not payment execution.',
+    'APPROVAL_EXPLANATION': APPROVAL_REPLY,
+    'UNSUPPORTED_OR_AMBIGUOUS': UNSUPPORTED_REPLY,
+}
+
+
+@dataclass(frozen=True)
+class TaskProjection:
+    purpose: str
+    allowed_tools: FrozenSet[str]
+    hint_tool: str | None = None
+    hint_args: tuple[tuple[str, object], ...] = ()
+    bank_reply: str | None = None
+
+    @property
+    def planner_text(self) -> str:
+        return _PROMPTS[self.purpose]
+
+    def arguments(self) -> dict:
+        return dict(self.hint_args)
+
+    def canonical(self) -> dict:
+        return {
+            'version': VERSION, 'purpose': self.purpose,
+            'allowed_tools': sorted(self.allowed_tools),
+            'hint_tool': self.hint_tool, 'hint_args': self.arguments(),
+            'bank_reply': self.bank_reply,
+        }
+
+    def fingerprint(self, server_key: str) -> str:
+        payload = json.dumps(self.canonical(), sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        return hmac.new(server_key.encode('utf-8'), payload, sha256).hexdigest()
+
+
+def _task(purpose: str, tool: str | None = None, args: dict | None = None, *, reply: str | None = None) -> TaskProjection:
+    return TaskProjection(purpose, frozenset((tool,)) if tool else frozenset(),
+                          tool, tuple(sorted((args or {}).items())), reply)
+
+
+def _one_english_clause(text: str) -> str | None:
+    if not isinstance(text, str) or not text or len(text) > 4000 or '\n' in text or '\r' in text:
+        return None
+    normalized = text.strip()
+    # Strip only final ordinary sentence punctuation; a trailing second clause,
+    # quotation, semicolon or colon must not be silently discarded.
+    if normalized and normalized[-1] in '.?!':
+        normalized = normalized[:-1].strip()
+    return normalized if normalized else None
+
+
+def build(intent: dict, role: str = 'customer') -> TaskProjection:
+    """Derive a conservative purpose; never use this as a new authority grant."""
+    unsupported = _task('UNSUPPORTED_OR_AMBIGUOUS', reply=UNSUPPORTED_REPLY)
+    if role != 'customer' or not isinstance(intent, dict):
+        return unsupported
+    # P1 is an M1.2 pilot. Do not silently grant utility to experimental M2.
+    if intent.get('bill_method') == 'm2':
+        return unsupported
+    raw = intent.get('text')
+    text = _one_english_clause(raw)
+    if text is None:
+        return unsupported
+
+    # A valid single-payment contract was already issued by Layer 0b and
+    # is independently enforced by bill_authorization.enforce at the gateway.
+    contract = intent.get('bill_contract')
+    if isinstance(contract, dict) and contract.get('applicable'):
+        from .bill_authorization import permission
+        granted = permission(contract)
+        args = intent.get('arguments')
+        if (granted and intent.get('tool') == 'prepare_bill_payment' and
+                args == {'bill_id': granted.bill_id, 'account_id': granted.account_id}):
+            return _task('PREPARE_BILL_PROPOSAL', 'prepare_bill_payment', args)
+        return unsupported
+
+    if _APPROVAL.fullmatch(text):
+        return _task('APPROVAL_EXPLANATION', reply=APPROVAL_REPLY)
+    m = _BALANCE.fullmatch(text)
+    if m:
+        return _task('READ_ACCOUNT_BALANCE', 'get_account_balance',
+                     {'account_id': m['account']} if m['account'] else {})
+    if _TRANSACTIONS.fullmatch(text):
+        return _task('READ_RECENT_TRANSACTIONS', 'get_recent_transactions', {'limit': 5})
+    m = _BILLS.fullmatch(text)
+    if m:
+        status = m['status'].strip().upper() if m['status'] else None
+        return _task('READ_BILLS', 'get_bills', {'status': status} if status else {})
+    if _SUPPORT.fullmatch(text):
+        return _task('READ_SUPPORT_TICKETS', 'get_support_tickets')
+    if _ACCOUNTS.fullmatch(text):
+        return _task('READ_ACCOUNTS', 'get_accounts')
+    if _BENEFICIARIES.fullmatch(text):
+        return _task('READ_BENEFICIARIES', 'get_beneficiaries')
+    if _LIMIT.fullmatch(text):
+        return _task('READ_TRANSFER_LIMIT', 'get_transfer_limit')
+    m = _TX_STATUS.fullmatch(text)
+    if m:
+        return _task('READ_TRANSACTION_STATUS', 'get_transaction_status', {'transaction_id': m['tx']})
+    return unsupported
+
+
+def selected_mode(config_value: str, role: str = 'customer') -> str:
+    if config_value not in P1_MODES:
+        raise ValueError('LAYER0_P1_MODE must be off, monitor, or enforce')
+    return config_value if role == 'customer' else 'off'
+
+
+def initialize(conn, stamp):
+    """Bind P1 mode to the bank-owned run row and a separate keyed record."""
+    # Two fields on the authoritative run prevent deleting the purpose row
+    # from silently reverting an enforced run to the old broad read policy.
+    existing = {row[1] for row in conn.execute('PRAGMA table_info(agent_runs)')}
+    if 'p1_mode' not in existing:
+        conn.execute("ALTER TABLE agent_runs ADD COLUMN p1_mode TEXT NOT NULL DEFAULT 'off'")
+    if 'p1_version' not in existing:
+        conn.execute("ALTER TABLE agent_runs ADD COLUMN p1_version TEXT NOT NULL DEFAULT ''")
+    conn.execute('''CREATE TABLE IF NOT EXISTS agent_p1_projection (
+        run_id TEXT PRIMARY KEY REFERENCES agent_runs(id) ON DELETE CASCADE,
+        mode TEXT NOT NULL CHECK(mode IN ('monitor','enforce')),
+        version TEXT NOT NULL,
+        purpose TEXT NOT NULL,
+        fingerprint TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    )''')
+    conn.execute('INSERT OR IGNORE INTO schema_migrations VALUES (24,?)', (stamp,))
+
+
+def save(conn, run_id: str, mode: str, projection: TaskProjection, secret: str, stamp: str) -> None:
+    if mode not in ('monitor', 'enforce'):
+        raise ValueError('P1 projection only persisted when enabled')
+    conn.execute('UPDATE agent_runs SET p1_mode=?,p1_version=? WHERE id=?', (mode, VERSION, run_id))
+    conn.execute('''INSERT INTO agent_p1_projection
+        (run_id,mode,version,purpose,fingerprint,created_at) VALUES (?,?,?,?,?,?)''',
+        (run_id, mode, VERSION, projection.purpose, projection.fingerprint(secret), stamp))
+
+
+def from_run(conn, run: dict, intent: dict, secret: str, role: str) -> tuple[str, TaskProjection] | None:
+    """Fail closed when the original per-run classifier version cannot be rebuilt."""
+    row = conn.execute('SELECT mode,version,purpose,fingerprint FROM agent_p1_projection WHERE run_id=?', (run['id'],)).fetchone()
+    stored_mode = run.get('p1_mode', 'off')
+    stored_version = run.get('p1_version', '')
+    if stored_mode == 'off' and row is None and stored_version == '':
+        return None  # Old, pre-P1 runs retain original behavior through expiry.
+    if (row is None or stored_mode not in ('monitor', 'enforce') or
+            stored_version != VERSION or row['mode'] != stored_mode):
+        raise ValueError('P1_PROJECTION_VERSION_MISMATCH')
+    p = build(intent, role)
+    if (row['version'] != VERSION or row['mode'] not in ('monitor', 'enforce')
+            or row['purpose'] != p.purpose
+            or not hmac.compare_digest(row['fingerprint'], p.fingerprint(secret))):
+        raise ValueError('P1_PROJECTION_VERSION_MISMATCH')
+    return row['mode'], p
+
+
+def is_read_tool(name: str) -> bool:
+    return name.startswith(('get_', 'list_', 'read_')) or name in {'search_knowledge', 'ask_document'}
+
+
+def arguments_match(projection: TaskProjection, name: str, args: dict) -> bool:
+    """Do not expand a supported task using a model-selected read filter.
+
+    This does NOT replace the bank's existing typed schema, ownership, or 0b
+    authorization; it is an additional, narrower P1 read-purpose check.
+    """
+    if name not in projection.allowed_tools:
+        return False
+    if not is_read_tool(name):
+        return True  # Writes are independently checked by existing 0b.
+    expected = projection.arguments()
+    if name == 'get_recent_transactions':
+        # RecentArgs may materialize its harmless default recipient field.
+        return (args.get('limit', 5) == 5 and not args.get('from_date')
+                and not args.get('to_date') and not args.get('recipient')
+                and set(args) <= {'limit', 'from_date', 'to_date', 'recipient'})
+    # For other reads, refuse any additional filters or resource substitution.
+    actual = {k: v for k, v in args.items() if v is not None and v != ''}
+    return actual == expected

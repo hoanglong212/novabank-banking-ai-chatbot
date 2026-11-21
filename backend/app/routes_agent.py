@@ -64,7 +64,9 @@ def preview(payload: PreviewInput, principal=Depends(delegated), db=Depends(get_
     user, run = principal
     with transaction(db) as conn:
         agent_access.active_run(conn, run)
-        answer = filtered_answer(conn, db, run, payload.answer) if agent_access.layer_enabled(run, 'output_filter') else unfiltered_answer(conn, db, run, payload.answer, agent_access.vault_for(db, run))
+        # Bank-authored P1 answers cannot be replaced by a planner preview.
+        fixed = agent_access.p1_bank_reply(db, user, run)
+        answer = fixed if fixed else (filtered_answer(conn, db, run, payload.answer) if agent_access.layer_enabled(run, 'output_filter') else unfiltered_answer(conn, db, run, payload.answer, agent_access.vault_for(db, run)))
         return {'text': answer}
 
 
@@ -105,6 +107,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             quarantine.reject_pending(conn, run, 'ANOMALOUS_SEQUENCE')
             agent_access.emit(conn, 'run_halted', run_id=run['id'], event_id='halt:' + run['id'], reason='ANOMALOUS_SEQUENCE', rule_id='blocking-denials')
             answer = quarantine.HALTED
+        elif (fixed := agent_access.p1_bank_reply(db, user, run)):
+            answer = fixed
         elif agent_access.layer_enabled(run, 'output_filter'):
             answer = filtered_answer(conn, db, run, payload.answer)
         else:

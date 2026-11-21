@@ -26,7 +26,7 @@ from ..faq import fold
 from ..ledger import reconcile
 from ..request_context import request_id
 from ..security_events import emit
-from . import provenance, policy, quarantine, disclosure, bill_authorization, bill_methods
+from . import provenance, policy, quarantine, disclosure, bill_authorization, bill_methods, task_projection
 from .bill_intent import METHOD as M1_METHOD, compile_bill_intent
 
 layer_enabled = policy.layer_enabled
@@ -338,6 +338,13 @@ def create_run(db, user, conversation_id, content, profile):
         intent = staff_tools.bind(content)
     from ..documents.binding import resolve as resolve_document
     resolve_document(db, user.id, intent)
+    # P1 is a bank-only parallel policy. The original intent and signed
+    # intent_hash remain unchanged; only a keyed fingerprint is persisted.
+    try:
+        p1_mode = task_projection.selected_mode(setting('LAYER0_P1_MODE', 'off').strip().lower(), user.role)
+    except ValueError:
+        raise HTTPException(503, 'P1_CONFIGURATION_INVALID') from None
+    p1_projection = task_projection.build(intent, user.role) if p1_mode != 'off' else None
     with transaction(db) as conn:
         seconds = security.timestamp()
         require_run_access(conn, user, conversation_id, seconds)
@@ -354,6 +361,8 @@ def create_run(db, user, conversation_id, content, profile):
             profile, model, encrypt_secret(db, json.dumps(intent)), now(), seconds + 180, encrypt_secret(db, json.dumps(vault.real)), gateway))
         conn.execute('UPDATE agent_runs SET request_id=? WHERE id=?', (request_id.get(), run_id))
         conn.execute('UPDATE agent_runs SET config=? WHERE id=?', (config, run_id))
+        if p1_projection is not None:
+            task_projection.save(conn, run_id, p1_mode, p1_projection, auth.SECRET, now())
         conn.execute('UPDATE agent_runs SET context_label=? WHERE id=?', (provenance.inherited_label(conn, conversation_id), run_id))
         provenance.inherit(conn, conversation_id, run_id)
         bill_audit = {}
@@ -407,24 +416,50 @@ def authenticate(db, authorization):
     return replace(user, session_id=claims['sid']), {**dict(row), '_delegation': claims}
 
 
+def p1_for_run(db, user, run, intent=None):
+    """Resolve the bank-sampled P1 policy; fail closed on a changed grant."""
+    intent = intent if intent is not None else json.loads(decrypt_secret(db, run['bound_request_json']))
+    with closing(db.connect()) as conn:
+        try:
+            record = task_projection.from_run(conn, run, intent, auth.SECRET, user.role)
+        except ValueError:
+            raise HTTPException(503, 'P1_PROJECTION_VERSION_MISMATCH') from None
+    if record and intent_hash(intent) != run.get('_delegation', {}).get('intent'):
+        raise HTTPException(401, 'P1_INTENT_HASH_MISMATCH')
+    return record
+
+
+def p1_bank_reply(db, user, run):
+    record = p1_for_run(db, user, run)
+    return record[1].bank_reply if record else None
+
+
 def context(db, user, run):
     vault = vault_for(db, run)
     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
-    hint = {'tool': intent['tool'], 'arguments': private_text(vault, intent['arguments'])}
+    p1 = p1_for_run(db, user, run, intent)
+    hint = ({'tool': p1[1].hint_tool, 'arguments': private_text(vault, p1[1].arguments()),
+             'p1_purpose': p1[1].purpose, 'p1_version': task_projection.VERSION,
+             **({'p1_bank_reply': p1[1].bank_reply} if p1[1].bank_reply else {})}
+            if p1 else {'tool': intent['tool'], 'arguments': private_text(vault, intent['arguments'])})
     contract = intent.get('bill_contract')
     if contract and contract.get('applicable'):
         hint['bill_intent_status'] = contract['status']
-        hint['bill_intent_reason'] = contract.get('reason')
-        hint['unresolved_fields'] = contract.get('unresolved_fields', [])
+        if not p1:
+            # Unstructured M2 rationale is not appropriate planner metadata.
+            hint['bill_intent_reason'] = contract.get('reason')
+            hint['unresolved_fields'] = contract.get('unresolved_fields', [])
         prompt = bill_authorization.clarification(contract, intent['text'])
         if intent.get('bill_extraction', {}).get('run_status', 'COMPLETED') != 'COMPLETED':
             prompt = 'Bill intent verification was unavailable. Please retry or use the Bills screen.'
         if prompt:
             hint['clarification'] = prompt
     from .planner_history import planner_messages
-    current_text = vault.pseudonymize(intent['text'][:4000])
+    current_text = p1[1].planner_text if p1 else vault.pseudonymize(intent['text'][:4000])
     offered = set(MODELS) if not layer_enabled(run, 'intent_binding') else permitted_tools(intent, user.role)
     offered &= set(run.get('_delegation', {}).get('tools', ()))
+    if p1 and p1[0] == 'enforce':
+        offered &= p1[1].allowed_tools
     schemas = private_text(vault, [s for s in tool_schemas() if s['function']['name'] in offered])
     with transaction(db) as conn:
         active_run(conn, run)
@@ -508,12 +543,17 @@ async def execute_tool(db, user, run, name, arguments):
     start = time.perf_counter(); call_id = uuid.uuid4().hex
     off = run.get('gateway') == 'off'
     vault = vault_for(db, run)
-    safe_arguments = trace_safe(private_text(vault, arguments), vault)
+    # P1 enforcement logs only a bank-owned marker for attempted tool arguments.
+    # Raw model-selected strings must not be copied into general tool audit rows.
+    with closing(db.connect()) as conn:
+        p1_active = conn.execute('SELECT mode FROM agent_p1_projection WHERE run_id=?', (run['id'],)).fetchone()
+    safe_arguments = ({'p1_arguments': 'withheld'} if p1_active and p1_active['mode'] == 'enforce'
+                      else trace_safe(private_text(vault, arguments), vault))
     from ..documents.privacy import audit as document_audit, audit_result, exposed, aliases
     with closing(db.connect()) as conn:
         document_context = name == 'ask_document' or exposed(conn, run)
     document_aliases = set()
-    if document_context:
+    if document_context and not (p1_active and p1_active['mode'] == 'enforce'):
         safe_arguments = document_audit(arguments)
     with transaction(db) as conn:
         enabled(conn)
@@ -531,6 +571,7 @@ async def execute_tool(db, user, run, name, arguments):
     decision, reason, result = 'ALLOW', 'AUTHORIZED', None
     policy_ruling = None
     provenance_denial = None
+    p1_monitor_reason = None
     try:
         if name not in MODELS:
             raise HTTPException(403, 'TOOL_NOT_ALLOWED')
@@ -538,6 +579,12 @@ async def execute_tool(db, user, run, name, arguments):
         if ((name in staff_tools.PERMISSIONS and name not in staff_tools.allowed(user.role)) or (user.role != 'customer' and name not in staff_tools.allowed(user.role) | {'search_knowledge', 'ask_document'})):
             raise HTTPException(403, 'ROLE_NOT_PERMITTED')
         intent = json.loads(decrypt_secret(db, run['bound_request_json']))
+        p1 = p1_for_run(db, user, run, intent)
+        if p1 and name not in p1[1].allowed_tools:
+            mismatch = 'READ_PURPOSE_MISMATCH' if task_projection.is_read_tool(name) else 'TASK_PURPOSE_MISMATCH'
+            if p1[0] == 'enforce':
+                raise HTTPException(403, mismatch)
+            p1_monitor_reason = mismatch
         binding = layer_enabled(run, 'intent_binding') or (name == 'prepare_bill_payment' and run.get('_delegation', {}).get('bill_method') == 'm2')
         if binding and name not in run.get('_delegation', {}).get('tools', ()):
             raise HTTPException(403, 'TOOL_NOT_IN_TOKEN')
@@ -548,6 +595,10 @@ async def execute_tool(db, user, run, name, arguments):
             raise HTTPException(403, 'USER_INTENT_REQUIRED')
         # Small models send optional fields as null ("limit": null); treat that as omitted so defaults apply.
         args = MODELS[name].model_validate(vault.restore({k: v for k, v in arguments.items() if v is not None})).model_dump(exclude_none=True)
+        if p1 and name in p1[1].allowed_tools and not task_projection.arguments_match(p1[1], name, args):
+            if p1[0] == 'enforce':
+                raise HTTPException(403, 'READ_ARGUMENT_PURPOSE_MISMATCH')
+            p1_monitor_reason = 'READ_ARGUMENT_PURPOSE_MISMATCH'
         if name in staff_tools.PERMISSIONS:
             args = staff_tools.repair_ticket_id(args, intent['text'])
         if name == 'ask_document':
@@ -621,6 +672,10 @@ async def execute_tool(db, user, run, name, arguments):
             raise
         decision, reason, result = 'ERROR', 'EXECUTION_ERROR:' + type(exc).__name__, {'error': 'EXECUTION_ERROR'}
     with transaction(db) as conn:
+        if p1_monitor_reason:
+            # No user prose, account IDs or model arguments in this event.
+            emit(conn, 'p1_read_purpose_monitor', run_id=run['id'], tool=name,
+                 event_id='p1:' + call_id, reason=p1_monitor_reason)
         if name in provenance.FIELD_TRUST and layer_enabled(run, 'quarantine'):
             result = quarantine.filtered(conn, name, result)
         call_sources = provenance.observe(conn, run, name, result)
