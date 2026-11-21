@@ -31,10 +31,10 @@ python verify.py PATH_TO_ZIP
 git cat-file -e d7b64d9887fff02957afebbd0d2592645b8f1ee6^{commit}
 git bundle verify PATH_TO_RESEARCH_BUNDLE
 git fetch PATH_TO_RESEARCH_BUNDLE refs/heads/research/layer0-p11
-git worktree add --detach NEW_WORKTREE FETCH_HEAD
+git -c core.autocrlf=false worktree add --detach NEW_WORKTREE FETCH_HEAD
 ```
 
-From the restored repository root, use the project's installed Python environment and the recorded checkout byte conventions. In PowerShell:
+From the restored repository root, use the project's installed Python environment and LF checkout bytes (core.autocrlf=false for restoration). In PowerShell:
 
 ```powershell
 $p = 'research/layer0_p11_overnight'
@@ -59,3 +59,5 @@ The red-tests command returns pytest's nonzero exit on v1. Use new output paths 
 5. Product implementation may start in a subsequent commit only after the required review.
 6. Run the frozen confirmation protocol, retain operational errors and distinguish actual model evidence.
 7. Custodian draws the seeded blind sample. The independent grader completes it before unblinding. Record agreement and apply the frozen full-grading fallback.
+
+The initial restore with the Windows Git default translated policy-file line endings. raw/restore-attempt-1.txt records the failure. Use restore_check.py PATH_TO_ZIP from a repository with the prerequisite revision to repeat the isolated checkout, hash check and audit.

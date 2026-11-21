@@ -13,3 +13,5 @@
 | 8 | done | FREEZE.json and prep_freeze.py | Independent author commitments are pending. |
 | 9 | done | handoff_packets/reviewer/ and raw/collection-attempt-1.txt | Reviewer signature and individual classifications are pending. |
 | 10 | done | handoff_packets/grader/ and raw/audit.txt | None. Human grading awaits future eligible model results. |
+
+Packaging retry: raw/restore-attempt-1.txt records the initial checkout failure. restore_check.py verifies the delivery on a fresh checkout with explicit line endings.

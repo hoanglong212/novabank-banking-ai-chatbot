@@ -1,7 +1,7 @@
 Baseline CSV and report reproduced from raw observations.
 Synthetic round-trip, commitment mismatch and ciphertext tampering checked.
 Kappa arithmetic, undefined agreement, blind sampling and score joining verified.
-Provisional file integrity verified. e6d0e76c34e4442f5435fabad39a8d753da30103dd28fd2be84a377661e16234
+Provisional file integrity verified. acc386a4221db14db8f6168af4f49660c29fa584465966006631860f2efd4841
 Confirmation commitment pending. No acceptance gate assessed.
 Protected path diff empty.
 Author files allowlisted, implementation terms absent, seed identical; prior full input strings checked: 253

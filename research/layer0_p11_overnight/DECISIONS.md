@@ -11,3 +11,4 @@
 - Step 8 — Preserve the historical manifest. Freeze preparation inputs provisionally and extend inventory as the subsequent packets are added.
 - Step 9 — Use pytest collection objects to retain module paths even for root-relative node IDs. Leave every historical judgment for the independent reviewer.
 - Step 10 — Reuse the original seeded selector and agreement statistic, keep private mapping with the custodian, and include both later packets in the provisional inventory.
+- Packaging retry — use the frozen LF checkout convention, normalize only preparation metadata and retain the first restore failure.
