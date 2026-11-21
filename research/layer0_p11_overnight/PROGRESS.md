@@ -6,3 +6,4 @@
 | 1 | done | seal.py | None |
 | 2 | done | handoff_packets/dataset_author/ | None |
 | 3 | partial | raw/owned/receipt-pairs.jsonl and replay_owned.py | Full remaining receipt sweep unavailable. Fingerprints alone cannot recreate authenticated pre-grant state. Automated adversarial replay is outside the executable scope. |
+| 4 | blocked | raw/bola.json | Automated cross-owner endpoint probing was not run. |

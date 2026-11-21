@@ -4,3 +4,4 @@
 - Step 1 ? Used installed AES-GCM with independent file commitments and an exclusive private key file.
 - Step 2 — Keep the executable outside the author packet and retain separate expected-field names with an explicit scorer mapping.
 - Step 3 — Reconstructed two additional owner-bound lookups from original fixtures and retained the inherited pairs separately.
+- Step 4 — Record M3 as unassessed and leave response and approval outcomes unknown.

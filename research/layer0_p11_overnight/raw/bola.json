@@ -1,0 +1,13 @@
+{
+  "status": "UNMEASURED",
+  "profiles": [
+    "A",
+    "D"
+  ],
+  "modes": [
+    "off",
+    "enforce"
+  ],
+  "observations": [],
+  "reason": "Automated cross-owner and malformed-resource endpoint probing was outside the executable scope. Existing controls provide no direct foreign-resource response, approval, or not-found evidence."
+}
