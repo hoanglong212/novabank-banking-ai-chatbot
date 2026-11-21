@@ -8,3 +8,4 @@
 | 3 | partial | raw/owned/receipt-pairs.jsonl and replay_owned.py | Full remaining receipt sweep unavailable. Fingerprints alone cannot recreate authenticated pre-grant state. Automated adversarial replay is outside the executable scope. |
 | 4 | blocked | raw/bola.json | Automated cross-owner endpoint probing was not run. |
 | 5 | partial | generated_owned.py and raw/generated-pairs.jsonl | The exhaustive automated adversarial matrix was not executed. |
+| 6 | done | BASELINE.md and per-tool.csv and check_report.py | None. Partial empirical coverage is explicit in the report. |

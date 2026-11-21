@@ -6,3 +6,4 @@
 - Step 3 — Reconstructed two additional owner-bound lookups from original fixtures and retained the inherited pairs separately.
 - Step 4 — Record M3 as unassessed and leave response and approval outcomes unknown.
 - Step 5 — Generate three purpose-matched owned reads per profile using distinct seeded values and existing development templates.
+- Step 6 — Exclude the reader outage from M1 and calculate minimum deficits on requested pairs only.
