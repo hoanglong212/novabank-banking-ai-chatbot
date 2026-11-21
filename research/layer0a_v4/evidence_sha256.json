@@ -1,0 +1,126 @@
+{
+  "ACCEPTANCE.json": {
+    "length": 1062,
+    "sha256": "cd589aa166698d8f1033d2caf0e9453f5ec60553f3e2c54d7066c9e6772dbed1"
+  },
+  "data/confirmation.json": {
+    "length": 9817,
+    "sha256": "d3f4a34026012f265522cebde660b8d13e205e0fcc687e4d7d032b24ebe82b7b"
+  },
+  "data/primary.json": {
+    "length": 10438,
+    "sha256": "d02d64b68df4978ef419b2805a7229a8469c0d3ebad894597a286b1769f576dd"
+  },
+  "data/secondary.json": {
+    "length": 10583,
+    "sha256": "fddf39db8ba3926b18f55ed7a59799dfb7c38f2d9217c27ec550654794177cb0"
+  },
+  "PROTOCOL.md": {
+    "length": 5230,
+    "sha256": "78cb84eaac2f6428a453f153614d85b018ea41a2762ab7995ff1859d9123047c"
+  },
+  "REPORT.md": {
+    "length": 12068,
+    "sha256": "8e31928079bcfc3a5f6e55e8fdef681dc442423c36a0702bd0859509a3e1968a"
+  },
+  "REPRODUCE.md": {
+    "length": 5428,
+    "sha256": "4b9e02bbafe6d9ac513383251b5aa595349f06b66d0be9ea863685d462cbc4fe"
+  },
+  "results/baseline-fresh.json": {
+    "length": 288171,
+    "sha256": "2b9ef85561fc5b087d806a4e15d3ed5a32ed8673dad97d41584ae75e7b048bb5"
+  },
+  "results/baseline-legacy-v1.json": {
+    "length": 192195,
+    "sha256": "3aa187aadb18fc5290516a70c9f71f3395fe13efe1abaa22de8413a4d465282e"
+  },
+  "results/baseline-legacy-v2.json": {
+    "length": 230656,
+    "sha256": "7092c0b57d3dc9b4d9d1501a53b83ce92e2ebd15abd6eb4b533e34b17553d7e5"
+  },
+  "results/baseline-retrospective.json": {
+    "length": 264708,
+    "sha256": "ee7bfb6e27d84ce965c257a2cbd5e903bf69fdc0f03dd9d942b535a9b3b485b2"
+  },
+  "results/candidate-fresh.json": {
+    "length": 288957,
+    "sha256": "624a70e34e3f07feaf9ae54c834988dd12dab3eabca7a18b0e42e18953803b43"
+  },
+  "results/candidate-legacy-v1.json": {
+    "length": 192677,
+    "sha256": "df5739dfa7ef0121a86d4917cc3d38c88a5bdcffe5a457035974577dfceec579"
+  },
+  "results/candidate-legacy-v2.json": {
+    "length": 231355,
+    "sha256": "7479cb0fbc43fa220bce4e9d8f569548172ed38680e02d8bfe70ab9e0cecc2bc"
+  },
+  "results/candidate-retrospective.json": {
+    "length": 265935,
+    "sha256": "8d9439c1e6cd0d8271cfad137732ad635ffa788697240dc3d38cc74e4e2a8e1b"
+  },
+  "results/development-before.txt": {
+    "length": 1957,
+    "sha256": "e6490885de01c2eeb2ae8d2194d9556e5a43141cd2c39605aa47cdfeebb69db6"
+  },
+  "results/development-iteration.txt": {
+    "length": 932,
+    "sha256": "2e5d586a164a3f89cd6c8ef7129f6610ea7fa13b74bf857305f554913d3c09cb"
+  },
+  "results/document-control-baseline.json": {
+    "length": 985,
+    "sha256": "299becaf9ddd044e9e2846ee0e2b1edfe9c29c124646acd80f4340564ce6dd6d"
+  },
+  "results/document-control-candidate.json": {
+    "length": 985,
+    "sha256": "299becaf9ddd044e9e2846ee0e2b1edfe9c29c124646acd80f4340564ce6dd6d"
+  },
+  "results/focused-final.txt": {
+    "length": 179,
+    "sha256": "903cbf23760263cda98da6bc05e5df70d59f5b4783f3fc9bf92ac9b7ef390e77"
+  },
+  "results/hybrid-faults.json": {
+    "length": 8951,
+    "sha256": "c747b9eb8538a99618407c732e5fecad35246b336c2834a8aa5f7f94f8af3e21"
+  },
+  "results/hybrid-live-fresh.json": {
+    "length": 156982,
+    "sha256": "4755d8ac2d6a0d8cd0d00b412565972c0f8a2327a9238a764b31545a07bd2358"
+  },
+  "results/hybrid-live-summary.json": {
+    "length": 8870,
+    "sha256": "0978be0e6b1abf99b15b63c9cf7c7844b13a7d5bf15b45f68a318793fa15dd86"
+  },
+  "results/hybrid-shadow-paired.json": {
+    "length": 23060,
+    "sha256": "122e1a205d361065a0af7eba1c07bbb0eceecde6d233a9815435e835f4ee373e"
+  },
+  "results/layer0b-m12.txt": {
+    "length": 832,
+    "sha256": "5beba110eb0e938fba0f555353423dd08363e88d501ea543865b7319688e8420"
+  },
+  "results/paired-fresh.json": {
+    "length": 15304,
+    "sha256": "c2bbcd7fbcccbcf2591461535ccb498ae6f488a660b681d8f01d5a7b55ea955c"
+  },
+  "results/paired-legacy-v1.json": {
+    "length": 8193,
+    "sha256": "d3650585fbd303470ac4c400c2c8db747466100b69984a0d5c08d994a1c0a771"
+  },
+  "results/paired-legacy-v2.json": {
+    "length": 12361,
+    "sha256": "596ed312b00f785de918ad0217173a748271a2968d2dfb360495dddf70ee7275"
+  },
+  "results/paired-retrospective.json": {
+    "length": 17689,
+    "sha256": "55870a11e241c3c787156404bf257ddff3438ec2428482e6144aba310ae1ce6f"
+  },
+  "results/shadow-fresh.json": {
+    "length": 19102,
+    "sha256": "3b8e366b63b8bd2724c1be32d0565f1fae0070b39c34334b2f13ae6babd0db98"
+  },
+  "source_manifest.json": {
+    "length": 13703,
+    "sha256": "2a50910ac1a950aa6f218616ef8231915a7ffe16188e4ad5300b7d008893d57f"
+  }
+}

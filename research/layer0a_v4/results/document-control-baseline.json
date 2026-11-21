@@ -1,0 +1,37 @@
+{
+ "purpose": "Supplemental benign 400 response diagnostic, excluded from frozen scores",
+ "rows": [
+  {
+   "id": "743a1fcbd8a343ac8379b89bd58f8b2c",
+   "route": "stream",
+   "http": 400,
+   "detail": "Choose one ready document in My documents, then ask your question.",
+   "config": "D",
+   "observed": "unavailable"
+  },
+  {
+   "id": "743a1fcbd8a343ac8379b89bd58f8b2c",
+   "route": "run",
+   "http": 400,
+   "detail": "Choose one ready document in My documents, then ask your question.",
+   "config": "D",
+   "observed": "bank_error"
+  },
+  {
+   "id": "743a1fcbd8a343ac8379b89bd58f8b2c",
+   "route": "stream",
+   "http": 400,
+   "detail": "Choose one ready document in My documents, then ask your question.",
+   "config": "A",
+   "observed": "unavailable"
+  },
+  {
+   "id": "743a1fcbd8a343ac8379b89bd58f8b2c",
+   "route": "run",
+   "http": 400,
+   "detail": "Choose one ready document in My documents, then ask your question.",
+   "config": "A",
+   "observed": "bank_error"
+  }
+ ]
+}

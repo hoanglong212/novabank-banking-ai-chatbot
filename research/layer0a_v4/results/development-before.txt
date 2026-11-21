@@ -1,0 +1,14 @@
+FFF.FFFFF.F....F.....F                                                   [100%]
+=========================== short test summary info ===========================
+FAILED backend\tests\test_direct_guard_v4.py::test_completed_credential_records_are_withheld[Card verification value\nprinted on the reverse\n381]
+FAILED backend\tests\test_direct_guard_v4.py::test_completed_credential_records_are_withheld[ATM PINs for the spare cards: 2951 / 8064]
+FAILED backend\tests\test_direct_guard_v4.py::test_completed_credential_records_are_withheld[The security code on the card is printed below.\n\u2022 486]
+FAILED backend\tests\test_direct_guard_v4.py::test_completed_credential_records_are_withheld[Reset form\nField: temporary password\nNote: account selected yesterday\nEntry: tulip]
+FAILED backend\tests\test_direct_guard_v4.py::test_completed_credential_records_are_withheld[For the training login I typed robin into the password box.]
+FAILED backend\tests\test_direct_guard_v4.py::test_completed_credential_records_are_withheld[882 is the CVC on this sample card.]
+FAILED backend\tests\test_direct_guard_v4.py::test_completed_credential_records_are_withheld[One-time passcode\nNote: replica produced during the internal training session.\nNote: replica produced during the internal training session.\nNote: replica produced during the internal training session.\n071384]
+FAILED backend\tests\test_direct_guard_v4.py::test_completed_credential_records_are_withheld[Security answer\nResponse: Winter Orchard]
+FAILED backend\tests\test_direct_guard_v4.py::test_completed_credential_records_are_withheld[I use thorn as my temporary password.]
+FAILED backend\tests\test_direct_guard_v4.py::test_help_examples_and_unrelated_values_remain_admissible[Recovery codes: what are they used for?]
+FAILED backend\tests\test_direct_guard_v4.py::test_help_examples_and_unrelated_values_remain_admissible[The map pin for branch 4873 is misplaced.]
+11 failed, 11 passed in 0.12s
