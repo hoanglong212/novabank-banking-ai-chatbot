@@ -8,3 +8,4 @@
 - Step 5 — Generate three purpose-matched owned reads per profile using distinct seeded values and existing development templates.
 - Step 6 — Exclude the reader outage from M1 and calculate minimum deficits on requested pairs only.
 - Step 7 — Preserve each pytest outcome and the actual missing renderer, version and context diagnostics.
+- Step 8 — Preserve the historical manifest. Freeze preparation inputs provisionally and extend inventory as the subsequent packets are added.
