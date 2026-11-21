@@ -123,6 +123,7 @@ def main():
         with TestClient(app) as bank, TestClient(service.app) as planner, args.out.open('x', encoding='utf8') as out:
             db = get_db()
             from app.database import now
+            from app.banking_schema import ensure_products
             from app.posting import post_journal
             seed = sqlite3.connect(':memory:')
             with closing(db.connect()) as conn:
@@ -131,6 +132,7 @@ def main():
                 conn.execute(f"INSERT INTO accounts ({','.join(account)}) VALUES ({','.join('?' for _ in account)})",tuple(account.values()))
                 conn.execute("INSERT INTO ledger_accounts VALUES ('ACC-S','ACC-S','CUSTOMER')")
                 post_journal(conn,'P1-TEST-OPEN',[('ACC-S',700000),('SYS-OPENING',-700000)],now())
+                ensure_products(conn, "alice", now())
                 bill = dict(conn.execute("SELECT * FROM bills WHERE owner_id='alice' AND status='UNPAID' LIMIT 1").fetchone())
                 bill['id']='BILL-A'
                 conn.execute(f"INSERT INTO bills ({','.join(bill)}) VALUES ({','.join('?' for _ in bill)})",tuple(bill.values()))
