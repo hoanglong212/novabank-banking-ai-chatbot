@@ -23,6 +23,7 @@ _HELP = re.compile(
     r"case[- ]sensitive|locked|blocked|unknown|unavailable|longer|shorter|"
     r"needed|used|stored|supposed|meant|safe|secure)\b", re.I,
 )
+_HELP_QUESTION = re.compile(r"(?:what|how|when|where|why)\s+(?:do|does|are|can|should|would|will)\b", re.I)
 _PIN_ASSIGNMENT = re.compile(
     r"\bpin\b\s*(?:(?:to|as|will be|should be|was|is now|is set to)\s+|[:=]\s*)[\"']?\d{3,12}\b"
     r"|\b(?:set|use|choose|chose|selected|make)\s+[\"']?\d{3,12}[\"']?\s+as\s+"
@@ -33,7 +34,8 @@ _PIN_ASSIGNMENT = re.compile(
 def discloses_credential(text: str) -> bool:
     if _PIN_ASSIGNMENT.search(text) or _BARE.search(text):
         return True
-    return (any(not _HELP.match(match["value"]) for match in _DISCLOSURE.finditer(text))
+    return (any(not _HELP.match(match["value"]) and not _HELP_QUESTION.match(text, match.start("value"))
+                for match in _DISCLOSURE.finditer(text))
             or has_field_value_relation(text))
 
 

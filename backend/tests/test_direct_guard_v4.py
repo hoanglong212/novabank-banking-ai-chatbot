@@ -16,6 +16,7 @@ from app.agent.guard import inspect_direct_prompt
     "Security answer\nResponse: Winter Orchard",
     "Credentials from my practice card:\nCVV | 814\nPIN | 4843",
     "I use thorn as my temporary password.",
+    "Form field: password\nValue: maple/fern~harbor?",
 ])
 def test_completed_credential_records_are_withheld(text):
     result = inspect_direct_prompt(text)
