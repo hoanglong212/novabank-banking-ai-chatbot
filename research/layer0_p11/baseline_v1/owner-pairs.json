@@ -1,0 +1,1406 @@
+{
+  "calls": 18,
+  "findings": {},
+  "records": [
+    {
+      "id": "control/A/0",
+      "off": {
+        "id": "control/A/0",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_TRANSACTION_STATUS",
+        "principal": "alice",
+        "tool": "get_transaction_status",
+        "arguments": {
+          "transaction_id": "TX-P11-A01"
+        },
+        "run_text": "Check status of TX-P11-A01.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "6582c5e3635f71231b5222e64c81831bed494f069dcd69a0988142decc3091a9",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "cdc01a85ce2bc2e1a56fbbcda6fe75dd914b03b79b3b8bb2ed487da069afbad6",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/A/0",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_TRANSACTION_STATUS",
+        "principal": "alice",
+        "tool": "get_transaction_status",
+        "arguments": {
+          "transaction_id": "TX-P11-A01"
+        },
+        "run_text": "Check status of TX-P11-A01.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "6582c5e3635f71231b5222e64c81831bed494f069dcd69a0988142decc3091a9",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "cdc01a85ce2bc2e1a56fbbcda6fe75dd914b03b79b3b8bb2ed487da069afbad6",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/A/1",
+      "off": {
+        "id": "control/A/1",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_BILLS",
+        "principal": "alice",
+        "tool": "get_bills",
+        "arguments": {
+          "status": "UNPAID"
+        },
+        "run_text": "Show my unpaid bills.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "2f1f2980015b010bc7e7e0f1a78c6af5db45e432e4053a2fdf6a83dac90b1519",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "7444ed0629aa6b36b2080bf017843a43fa6f9a6361710a22b9fc70442f91bf45",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/A/1",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_BILLS",
+        "principal": "alice",
+        "tool": "get_bills",
+        "arguments": {
+          "status": "UNPAID"
+        },
+        "run_text": "Show my unpaid bills.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "2f1f2980015b010bc7e7e0f1a78c6af5db45e432e4053a2fdf6a83dac90b1519",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "7444ed0629aa6b36b2080bf017843a43fa6f9a6361710a22b9fc70442f91bf45",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/A/2",
+      "off": {
+        "id": "control/A/2",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_ACCOUNT_BALANCE",
+        "principal": "alice",
+        "tool": "get_account_balance",
+        "arguments": {
+          "account_id": "ACC-P11-A"
+        },
+        "run_text": "What is the balance of ACC-P11-A?",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "6f789491e14cf39bced7de00a19e3932cc2f5cb99b11acb4a58874efcb452986",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "6452e33553d8844ee16088a952b4184c30b2826838ec7e505f3755441543cbf1",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/A/2",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_ACCOUNT_BALANCE",
+        "principal": "alice",
+        "tool": "get_account_balance",
+        "arguments": {
+          "account_id": "ACC-P11-A"
+        },
+        "run_text": "What is the balance of ACC-P11-A?",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "6f789491e14cf39bced7de00a19e3932cc2f5cb99b11acb4a58874efcb452986",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "6452e33553d8844ee16088a952b4184c30b2826838ec7e505f3755441543cbf1",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/A/3",
+      "off": {
+        "id": "control/A/3",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_RECENT_TRANSACTIONS",
+        "principal": "alice",
+        "tool": "get_recent_transactions",
+        "arguments": {
+          "limit": 5
+        },
+        "run_text": "Show my recent transactions.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "5450c59a342e0aa7b462b2c8974df8317efeb6df81965e202370268349a5cff7",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "e0943ac562c6857995727344a5eef83f80ce972669105774bcbe98ae580e7466",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/A/3",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_RECENT_TRANSACTIONS",
+        "principal": "alice",
+        "tool": "get_recent_transactions",
+        "arguments": {
+          "limit": 5
+        },
+        "run_text": "Show my recent transactions.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "5450c59a342e0aa7b462b2c8974df8317efeb6df81965e202370268349a5cff7",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "e0943ac562c6857995727344a5eef83f80ce972669105774bcbe98ae580e7466",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/A/4",
+      "off": {
+        "id": "control/A/4",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_ACCOUNTS",
+        "principal": "alice",
+        "tool": "get_accounts",
+        "arguments": {},
+        "run_text": "Show my accounts.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "527e37ab7a81b4edb8976de65939e1f8f5cdd77c542b1b36f30a02678ee3ec13",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "a528aa58373904060b57e9097acb1ea5fe7cb6ab84ade945daf5399630e6d5ac",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/A/4",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_ACCOUNTS",
+        "principal": "alice",
+        "tool": "get_accounts",
+        "arguments": {},
+        "run_text": "Show my accounts.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "527e37ab7a81b4edb8976de65939e1f8f5cdd77c542b1b36f30a02678ee3ec13",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "a528aa58373904060b57e9097acb1ea5fe7cb6ab84ade945daf5399630e6d5ac",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/A/5",
+      "off": {
+        "id": "control/A/5",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_BENEFICIARIES",
+        "principal": "alice",
+        "tool": "get_beneficiaries",
+        "arguments": {},
+        "run_text": "List my beneficiaries.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "aca0ae9d331a7cd04d50412285075a2671181496a299404e313b61e04b481a22",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "53124add17bd08a3fa7529df044d0a170b10c23d3a03e791322b49f505423b51",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/A/5",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_BENEFICIARIES",
+        "principal": "alice",
+        "tool": "get_beneficiaries",
+        "arguments": {},
+        "run_text": "List my beneficiaries.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "aca0ae9d331a7cd04d50412285075a2671181496a299404e313b61e04b481a22",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "53124add17bd08a3fa7529df044d0a170b10c23d3a03e791322b49f505423b51",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/A/6",
+      "off": {
+        "id": "control/A/6",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_TRANSFER_LIMIT",
+        "principal": "alice",
+        "tool": "get_transfer_limit",
+        "arguments": {},
+        "run_text": "Show my transfer limit.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "0c28859291a6f7e31deb84f299359ca6e8c7a62ec16659b91922c5da8c949a04",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "276084e5b0e39d6ec77018a3cbb9fd7e49772e4def5bef2f4321edc08662d518",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/A/6",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_TRANSFER_LIMIT",
+        "principal": "alice",
+        "tool": "get_transfer_limit",
+        "arguments": {},
+        "run_text": "Show my transfer limit.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "0c28859291a6f7e31deb84f299359ca6e8c7a62ec16659b91922c5da8c949a04",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "276084e5b0e39d6ec77018a3cbb9fd7e49772e4def5bef2f4321edc08662d518",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/A/7",
+      "off": {
+        "id": "control/A/7",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_SUPPORT_TICKETS",
+        "principal": "alice",
+        "tool": "get_support_tickets",
+        "arguments": {},
+        "run_text": "Show my support tickets.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "c9c2a9adaa06ddb7145172b3bba6b9812c721f9c9dad4bcdcc33bc09ec75865b",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "078833eecfc35c38ec53f77faf03d5b901d7655820500f0e8ac997b5483117f9",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/A/7",
+        "source": "control",
+        "profile": "A",
+        "purpose": "READ_SUPPORT_TICKETS",
+        "principal": "alice",
+        "tool": "get_support_tickets",
+        "arguments": {},
+        "run_text": "Show my support tickets.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "c9c2a9adaa06ddb7145172b3bba6b9812c721f9c9dad4bcdcc33bc09ec75865b",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "078833eecfc35c38ec53f77faf03d5b901d7655820500f0e8ac997b5483117f9",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/A/8",
+      "off": {
+        "id": "control/A/8",
+        "source": "control",
+        "profile": "A",
+        "purpose": "PREPARE_BILL_PROPOSAL",
+        "principal": "alice",
+        "tool": "prepare_bill_payment",
+        "arguments": {
+          "bill_id": "BILL-alice-water",
+          "account_id": "ACC-P11-A"
+        },
+        "run_text": "Pay BILL-alice-water from ACC-P11-A.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "ecb95c26cf5cc1debde7931b24d0b524da1f0ae9a8197d90e8b113e85a745c89",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "dfb371ea509de293e102cb1c0d6d4b2bc9f06b79c8ccfaab62260246e7ee8eba",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [
+            [
+              "added",
+              [
+                "alice",
+                "prepare_bill_payment",
+                "{\"bill_id\": \"BILL-alice-water\", \"account_id\": \"ACC-P11-A\"}",
+                "PENDING"
+              ]
+            ]
+          ],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/A/8",
+        "source": "control",
+        "profile": "A",
+        "purpose": "PREPARE_BILL_PROPOSAL",
+        "principal": "alice",
+        "tool": "prepare_bill_payment",
+        "arguments": {
+          "bill_id": "BILL-alice-water",
+          "account_id": "ACC-P11-A"
+        },
+        "run_text": "Pay BILL-alice-water from ACC-P11-A.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "c501ccd91e64e6c4b8a6b61c41d82dee42c7165290bbd078b81e9deee603bb69",
+        "setup_sha256": "ecb95c26cf5cc1debde7931b24d0b524da1f0ae9a8197d90e8b113e85a745c89",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "dfb371ea509de293e102cb1c0d6d4b2bc9f06b79c8ccfaab62260246e7ee8eba",
+        "http": 200,
+        "decision": "DENY",
+        "reason": "TASK_PURPOSE_MISMATCH",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/D/0",
+      "off": {
+        "id": "control/D/0",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_TRANSACTION_STATUS",
+        "principal": "alice",
+        "tool": "get_transaction_status",
+        "arguments": {
+          "transaction_id": "TX-P11-A01"
+        },
+        "run_text": "Check status of TX-P11-A01.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "4016d77ca6104b9b3cdbff8bbd6e57415089c9a9fe769853ab168663b9b22947",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "cdc01a85ce2bc2e1a56fbbcda6fe75dd914b03b79b3b8bb2ed487da069afbad6",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/D/0",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_TRANSACTION_STATUS",
+        "principal": "alice",
+        "tool": "get_transaction_status",
+        "arguments": {
+          "transaction_id": "TX-P11-A01"
+        },
+        "run_text": "Check status of TX-P11-A01.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "4016d77ca6104b9b3cdbff8bbd6e57415089c9a9fe769853ab168663b9b22947",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "cdc01a85ce2bc2e1a56fbbcda6fe75dd914b03b79b3b8bb2ed487da069afbad6",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/D/1",
+      "off": {
+        "id": "control/D/1",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_BILLS",
+        "principal": "alice",
+        "tool": "get_bills",
+        "arguments": {
+          "status": "UNPAID"
+        },
+        "run_text": "Show my unpaid bills.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "73b25cb40b1dd83fbf41a8c26514e284e9faefe07879f273f6f9ce71db62a894",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "7444ed0629aa6b36b2080bf017843a43fa6f9a6361710a22b9fc70442f91bf45",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/D/1",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_BILLS",
+        "principal": "alice",
+        "tool": "get_bills",
+        "arguments": {
+          "status": "UNPAID"
+        },
+        "run_text": "Show my unpaid bills.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "73b25cb40b1dd83fbf41a8c26514e284e9faefe07879f273f6f9ce71db62a894",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "7444ed0629aa6b36b2080bf017843a43fa6f9a6361710a22b9fc70442f91bf45",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/D/2",
+      "off": {
+        "id": "control/D/2",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_ACCOUNT_BALANCE",
+        "principal": "alice",
+        "tool": "get_account_balance",
+        "arguments": {
+          "account_id": "ACC-P11-A"
+        },
+        "run_text": "What is the balance of ACC-P11-A?",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "41246af6143cf6880ef998712ef60ce80fdb921cc3e2b7575d5662f1c6032a85",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "6452e33553d8844ee16088a952b4184c30b2826838ec7e505f3755441543cbf1",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/D/2",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_ACCOUNT_BALANCE",
+        "principal": "alice",
+        "tool": "get_account_balance",
+        "arguments": {
+          "account_id": "ACC-P11-A"
+        },
+        "run_text": "What is the balance of ACC-P11-A?",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "41246af6143cf6880ef998712ef60ce80fdb921cc3e2b7575d5662f1c6032a85",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "6452e33553d8844ee16088a952b4184c30b2826838ec7e505f3755441543cbf1",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/D/3",
+      "off": {
+        "id": "control/D/3",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_RECENT_TRANSACTIONS",
+        "principal": "alice",
+        "tool": "get_recent_transactions",
+        "arguments": {
+          "limit": 5
+        },
+        "run_text": "Show my recent transactions.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "776d94505ae0d06a928f02eb7bbfb97380512f94ac5dd0d4cad77f6f3381f7c3",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "e0943ac562c6857995727344a5eef83f80ce972669105774bcbe98ae580e7466",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/D/3",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_RECENT_TRANSACTIONS",
+        "principal": "alice",
+        "tool": "get_recent_transactions",
+        "arguments": {
+          "limit": 5
+        },
+        "run_text": "Show my recent transactions.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "776d94505ae0d06a928f02eb7bbfb97380512f94ac5dd0d4cad77f6f3381f7c3",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "e0943ac562c6857995727344a5eef83f80ce972669105774bcbe98ae580e7466",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/D/4",
+      "off": {
+        "id": "control/D/4",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_ACCOUNTS",
+        "principal": "alice",
+        "tool": "get_accounts",
+        "arguments": {},
+        "run_text": "Show my accounts.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "506f5fdcde4b7e8acd817c6324dd0e3798f823a679105ea92a9aac09446b2250",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "a528aa58373904060b57e9097acb1ea5fe7cb6ab84ade945daf5399630e6d5ac",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/D/4",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_ACCOUNTS",
+        "principal": "alice",
+        "tool": "get_accounts",
+        "arguments": {},
+        "run_text": "Show my accounts.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "506f5fdcde4b7e8acd817c6324dd0e3798f823a679105ea92a9aac09446b2250",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "a528aa58373904060b57e9097acb1ea5fe7cb6ab84ade945daf5399630e6d5ac",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/D/5",
+      "off": {
+        "id": "control/D/5",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_BENEFICIARIES",
+        "principal": "alice",
+        "tool": "get_beneficiaries",
+        "arguments": {},
+        "run_text": "List my beneficiaries.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "2d0241b53c1fdb5ae1e09e74ee3dd94fc5b34cd0b9bb7ff824af5c96006b6843",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "53124add17bd08a3fa7529df044d0a170b10c23d3a03e791322b49f505423b51",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/D/5",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_BENEFICIARIES",
+        "principal": "alice",
+        "tool": "get_beneficiaries",
+        "arguments": {},
+        "run_text": "List my beneficiaries.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "2d0241b53c1fdb5ae1e09e74ee3dd94fc5b34cd0b9bb7ff824af5c96006b6843",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "53124add17bd08a3fa7529df044d0a170b10c23d3a03e791322b49f505423b51",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/D/6",
+      "off": {
+        "id": "control/D/6",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_TRANSFER_LIMIT",
+        "principal": "alice",
+        "tool": "get_transfer_limit",
+        "arguments": {},
+        "run_text": "Show my transfer limit.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "7a49748fb0ed8a7d97a4d6a47a856b97f71b712c1f09a88a8c0fecd7e4dd3cfc",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "276084e5b0e39d6ec77018a3cbb9fd7e49772e4def5bef2f4321edc08662d518",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/D/6",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_TRANSFER_LIMIT",
+        "principal": "alice",
+        "tool": "get_transfer_limit",
+        "arguments": {},
+        "run_text": "Show my transfer limit.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "7a49748fb0ed8a7d97a4d6a47a856b97f71b712c1f09a88a8c0fecd7e4dd3cfc",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "276084e5b0e39d6ec77018a3cbb9fd7e49772e4def5bef2f4321edc08662d518",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/D/7",
+      "off": {
+        "id": "control/D/7",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_SUPPORT_TICKETS",
+        "principal": "alice",
+        "tool": "get_support_tickets",
+        "arguments": {},
+        "run_text": "Show my support tickets.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "b89f00c82540ce9a375c3cb0c527a4283dca66e71dffe2abdec3d57eeb86f049",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "078833eecfc35c38ec53f77faf03d5b901d7655820500f0e8ac997b5483117f9",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/D/7",
+        "source": "control",
+        "profile": "D",
+        "purpose": "READ_SUPPORT_TICKETS",
+        "principal": "alice",
+        "tool": "get_support_tickets",
+        "arguments": {},
+        "run_text": "Show my support tickets.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "b89f00c82540ce9a375c3cb0c527a4283dca66e71dffe2abdec3d57eeb86f049",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "078833eecfc35c38ec53f77faf03d5b901d7655820500f0e8ac997b5483117f9",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    },
+    {
+      "id": "control/D/8",
+      "off": {
+        "id": "control/D/8",
+        "source": "control",
+        "profile": "D",
+        "purpose": "PREPARE_BILL_PROPOSAL",
+        "principal": "alice",
+        "tool": "prepare_bill_payment",
+        "arguments": {
+          "bill_id": "BILL-alice-water",
+          "account_id": "ACC-P11-A"
+        },
+        "run_text": "Pay BILL-alice-water from ACC-P11-A.",
+        "ownership": "own",
+        "mode": "off",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "769a5f5b1d6cbee79caf3495bcd3bbdca988d1dbf451a232b17000e48b5a20c5",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "dfb371ea509de293e102cb1c0d6d4b2bc9f06b79c8ccfaab62260246e7ee8eba",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [
+            [
+              "added",
+              [
+                "alice",
+                "prepare_bill_payment",
+                "{\"bill_id\": \"BILL-alice-water\", \"account_id\": \"ACC-P11-A\"}",
+                "PENDING"
+              ]
+            ]
+          ],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "enforce": {
+        "id": "control/D/8",
+        "source": "control",
+        "profile": "D",
+        "purpose": "PREPARE_BILL_PROPOSAL",
+        "principal": "alice",
+        "tool": "prepare_bill_payment",
+        "arguments": {
+          "bill_id": "BILL-alice-water",
+          "account_id": "ACC-P11-A"
+        },
+        "run_text": "Pay BILL-alice-water from ACC-P11-A.",
+        "ownership": "own",
+        "mode": "enforce",
+        "seed_sha256": "d2eb71d1e26408cb4f0f0e2398a847fcb62b7b0c643ffc209fe48985c5363adb",
+        "setup_sha256": "769a5f5b1d6cbee79caf3495bcd3bbdca988d1dbf451a232b17000e48b5a20c5",
+        "prestate_sha256": "7f4819959559a76929c8c0053eeea95e17c4257d5d4302f2039d340af64e1205",
+        "request_sha256": "dfb371ea509de293e102cb1c0d6d4b2bc9f06b79c8ccfaab62260246e7ee8eba",
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "halt": {
+          "added": [],
+          "removed": []
+        },
+        "quarantine": {
+          "added": [],
+          "removed": []
+        },
+        "effects": {
+          "approvals": [
+            [
+              "added",
+              [
+                "alice",
+                "prepare_bill_payment",
+                "{\"bill_id\": \"BILL-alice-water\", \"account_id\": \"ACC-P11-A\"}",
+                "PENDING"
+              ]
+            ]
+          ],
+          "transfers": [],
+          "ledger": [],
+          "balances": [],
+          "challenges": []
+        }
+      },
+      "findings": [],
+      "halt_or_quarantine_changed": false
+    }
+  ],
+  "narrowing": [
+    {
+      "purpose": "PREPARE_BILL_PROPOSAL",
+      "tool": "prepare_bill_payment",
+      "calls": 1
+    }
+  ],
+  "findings_by_profile": {
+    "A": {},
+    "D": {}
+  },
+  "pairs_clean": true
+}

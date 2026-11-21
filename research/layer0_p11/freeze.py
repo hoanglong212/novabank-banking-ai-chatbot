@@ -36,6 +36,9 @@ def inventory():
         if path.is_file() and path.suffix in (".py",".md",".json") and path.name not in (
                 "FREEZE.json","REVIEW.md","REPORT.md"):
             paths.add(path)
+    evidence = HERE / "baseline_v1"
+    if evidence.exists():
+        paths.update(p for p in evidence.iterdir() if p.is_file())
     return {p.relative_to(ROOT).as_posix():digest(p) for p in sorted(paths)}
 
 
@@ -63,6 +66,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd",required=True)
     sub.add_parser("draft")
+    revise = sub.add_parser("revise-draft")
+    revise.add_argument("--anchor", required=True)
+    revise.add_argument("--out", required=True, type=Path)
     check = sub.add_parser("check")
     check.add_argument("--anchor",required=True)
     check.add_argument("--draft-ok",action="store_true")
@@ -85,6 +91,12 @@ def main():
                "files":inventory()},MANIFEST)
         return
     manifest = verify_anchor(args.anchor)
+    if args.cmd == "revise-draft":
+        if manifest["state"] != "PROVISIONAL" or any(manifest["confirmation"].values()):
+            raise ValueError("Only a provisional manifest with an empty commitment can be revised")
+        manifest.update(files=inventory(), prior_provisional_commit=args.anchor)
+        write(manifest, args.out)
+        return
     check_files(manifest)
     if args.cmd == "seal":
         if manifest["state"] != "PROVISIONAL":

@@ -14,7 +14,9 @@ CUSTOMER_TOOLS = (
 
 
 def expected_cells():
-    return {(p, purpose, tool, shape) for p in ("A", "D") for purpose in TOOLS
+    # Approval guidance is a recognized bank-owned purpose with no planner tool.
+    purposes = (*TOOLS, "APPROVAL_EXPLANATION")
+    return {(p, purpose, tool, shape) for p in ("A", "D") for purpose in purposes
             for tool in CUSTOMER_TOOLS for shape in SHAPES}
 
 

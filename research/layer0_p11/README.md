@@ -1,5 +1,17 @@
 # P1.1 pre-implementation tooling
 
+## Revised provisional baseline
+
+For the November 22 baseline replay, use `python research/layer0_p11/twin_baseline.py NEW_PAIRS.json` with the project environment. The runner logs in once per profile, creates the conversation and then takes a SQLite backup. Each arm receives its own byte-verified copy before issuing the run. The comparator checks the actual bound intent and session setup. Only the fixed owner-scoped controls are executable in this runner. [Baseline observations and counts](baseline_v1/RESULTS.md)
+
+To repeat the suite capture, use a new temporary root, a new DB_PATH, P1 off, BILL_INTENT_MODE=m1, ENV=lab, LLM_PROVIDER=mock and the bank worker disabled. Include backend and research/layer0_p11 on PYTHONPATH. Set P11_RECEIPTS to a new JSONL path for each invocation. Run the two repository selectors below. The plugin records dispatch, ingress and receipt counts; requests rejected before authentication may lack a verified profile. Its request-body hashes and suite receipts are evidence of capture, not execution of a twin pair.
+
+```powershell
+python -m pytest -p capture_receipts -c backend/pytest.ini -q '@backend/tests/layer0b_m12.args' --basetemp FRESH_SELECTOR_TEMP
+python -m pytest -p capture_receipts -c backend/pytest.ini -q backend/tests/test_p1_gateway_acceptance.py --basetemp FRESH_GATEWAY_TEMP
+python research/layer0_p11/coverage_catalog.py EMPTY_OUTPUT_DIRECTORY research/layer0_p1/acceptance/results
+```
+
 The first baseline check is in baseline/. The review contract is in PROTOCOL.md. The independent author can use seed-facts.json for the versioned synthetic bank. The original P1 panel is development evidence. No confirmation plaintext, human signature, P1.1 product or real-model confirmation measurement is part of this checkpoint.
 
 Run the commands from the repository root using the project's installed Python. Use a new output path wherever one is requested. The tooling uses pytest and the standard library plus the existing NovaBank dependencies.

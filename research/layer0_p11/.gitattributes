@@ -2,3 +2,4 @@
 *.md text eol=lf
 *.json text eol=lf
 baseline/*.txt -text -whitespace
+baseline_v1/* -text -whitespace

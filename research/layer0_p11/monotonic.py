@@ -96,6 +96,9 @@ if __name__ == "__main__":
     catalog = coverage(inventory, [row["id"] for row in historical(args.previous_results)],
                        [row["id"] for row in a+b])
     result["coverage"] = catalog
+    # Importing observations can validate their shape but cannot establish replay.
+    result["evidence_kind"] = "offline_observations"
+    result["replay_verified"] = False
     with args.output.open("x", encoding="utf8") as stream:
         json.dump(result, stream, indent=2)
-    raise SystemExit(0 if result["pairs_clean"] and catalog["complete"] else 1)
+    raise SystemExit(2 if result["pairs_clean"] and catalog["complete"] else 1)
