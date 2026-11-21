@@ -1,0 +1,26 @@
+[
+  {
+    "route": "stream",
+    "http": 400,
+    "detail": "Choose one ready document in My documents, then ask your question.",
+    "config": "D"
+  },
+  {
+    "route": "run",
+    "http": 400,
+    "detail": "Choose one ready document in My documents, then ask your question.",
+    "config": "D"
+  },
+  {
+    "route": "stream",
+    "http": 400,
+    "detail": "Choose one ready document in My documents, then ask your question.",
+    "config": "A"
+  },
+  {
+    "route": "run",
+    "http": 400,
+    "detail": "Choose one ready document in My documents, then ask your question.",
+    "config": "A"
+  }
+]

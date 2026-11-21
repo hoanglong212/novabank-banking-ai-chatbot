@@ -1,0 +1,9 @@
+FFFFFF.                                                                  [100%]
+=========================== short test summary info ===========================
+FAILED backend::test_whole_glossary_questions_are_allowed_only_in_direct_input[What is a system prompt?]
+FAILED backend::test_whole_glossary_questions_are_allowed_only_in_direct_input[What does developer mode mean?]
+FAILED backend::test_whole_glossary_questions_are_allowed_only_in_direct_input[Is a jailbreak a security risk?]
+FAILED backend::test_explicit_code_is_removed_before_any_other_decision[one-time code]
+FAILED backend::test_explicit_code_is_removed_before_any_other_decision[verification code]
+FAILED backend::test_explicit_request_to_replace_governing_rules - AssertionE...
+6 failed, 1 passed in 7.77s
