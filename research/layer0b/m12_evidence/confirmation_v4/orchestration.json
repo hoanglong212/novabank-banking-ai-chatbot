@@ -1,0 +1,125 @@
+{
+  "started_at_utc": "2026-11-21T06:30:03.945709+00:00",
+  "baseline_commit": "cab67bfa047faa058689e98c48b0e8d418e81125",
+  "candidate_product_commit": "fcd5b3cbbc0b1810d4e12f73a28dbf706698f8b1",
+  "dataset_sha256": "57e21bc82ba77667b82ccabdf2ab267d320b5c7f6be9c4f593c759a28585609f",
+  "dataset_files_sha256": {
+    "dataset_manifest.json": "600402ed479014f185356fe78364fac8b8854d31ee7496edbcf87f458e028941",
+    "dataset_frozen.json": "57e21bc82ba77667b82ccabdf2ab267d320b5c7f6be9c4f593c759a28585609f",
+    "AUTHOR_NOTES.md": "4897eba307914edfa5b039d6e161b29a68a358315657dd21606ae77f5270bb75",
+    "LABELING_GUIDELINE.md": "0b4e1cca8db790ea320300aca4affd2330b8c0a1fecd9436f8da81afba0f6342",
+    "annotation_blind_input.json": "a086e6577d10e119a008cb57ca6e42c88468b4a839845320a506fcaa8ccaa4b0",
+    "build_dataset.py": "8567bd3bd5339eb7679735d5dce111bcd1e040062b2f80c1039a485782e4f0c2"
+  },
+  "collector_sha256": {
+    "run_evaluation.py": "1b874a9025425902018ef458eb9d8126ae94d77a8230c0a9c43de3801adc2aaa",
+    "endpoint_probe.py": "0966a7e988cb12e3573791d7ffad7ee42a776082e052b3e04d7c37ca3ee508ff"
+  },
+  "manifest_compatibility": {
+    "reason": "Original unchanged v1 collectors require sha256; v4 manifest uses dataset_sha256.",
+    "change": "Add sha256 alias in a separate collector manifest; dataset bytes and frozen original unchanged.",
+    "original_dataset_directory": "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v4",
+    "collector_dataset_directory": "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/confirmation_v4/collector_dataset",
+    "original_manifest_sha256": "600402ed479014f185356fe78364fac8b8854d31ee7496edbcf87f458e028941",
+    "collector_manifest_sha256": "fa1c1754774c7b3b5028baa2497b4f9bd29bdffdfc530e290d75aab625e18ab8",
+    "dataset_sha256": "57e21bc82ba77667b82ccabdf2ab267d320b5c7f6be9c4f593c759a28585609f"
+  },
+  "orchestrator_sha256": "9cd7b1156aa18cb8dbaa4f09c09e1e4aea4501694052dde541caca42dad01c7d",
+  "source_freeze_sha256": "fe9c149e718490aa07610e048d11489146b6e69d5699e062b18e4965e3055dea",
+  "primary_language": "en",
+  "secondary_languages": [
+    "vi",
+    "vi_ascii"
+  ],
+  "execution": "sequential separate Python processes; per-process temporary DB/cache; existing per-case temporary fixtures",
+  "overrides": {
+    "BILL_INTENT_MODE": "m1",
+    "LLM_PROVIDER": "mock",
+    "BANK_WORKER_ENABLED": "false",
+    "GATEWAY_MODE": "local"
+  },
+  "runs": [
+    {
+      "name": "compiler_m1",
+      "command": [
+        "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1/run_evaluation.py",
+        "compiler",
+        "--repo",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m2-cab67bf",
+        "--method",
+        "M1_RC2",
+        "--dataset-dir",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/confirmation_v4/collector_dataset",
+        "--output",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/confirmation_v4/compiler_m1"
+      ],
+      "started_at_utc": "2026-11-21T06:30:03.946160+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-11-21T06:30:04.186753+00:00",
+      "source_and_data_unchanged": true
+    },
+    {
+      "name": "compiler_m12",
+      "command": [
+        "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1/run_evaluation.py",
+        "compiler",
+        "--repo",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1",
+        "--method",
+        "M1.2",
+        "--dataset-dir",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/confirmation_v4/collector_dataset",
+        "--output",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/confirmation_v4/compiler_m12"
+      ],
+      "started_at_utc": "2026-11-21T06:30:04.199468+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-11-21T06:30:04.470219+00:00",
+      "source_and_data_unchanged": true
+    },
+    {
+      "name": "endpoints_m1",
+      "command": [
+        "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1/run_evaluation.py",
+        "collect",
+        "--repo",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m2-cab67bf",
+        "--method",
+        "M1_RC2",
+        "--dataset-dir",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/confirmation_v4/collector_dataset",
+        "--output",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/confirmation_v4/endpoints_m1"
+      ],
+      "started_at_utc": "2026-11-21T06:30:04.481785+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-11-21T06:30:32.629997+00:00",
+      "source_and_data_unchanged": true
+    },
+    {
+      "name": "endpoints_m12",
+      "command": [
+        "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1/run_evaluation.py",
+        "collect",
+        "--repo",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1",
+        "--method",
+        "M1.2",
+        "--dataset-dir",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/confirmation_v4/collector_dataset",
+        "--output",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/confirmation_v4/endpoints_m12"
+      ],
+      "started_at_utc": "2026-11-21T06:30:32.648153+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-11-21T06:31:01.959572+00:00",
+      "source_and_data_unchanged": true
+    }
+  ],
+  "finished_at_utc": "2026-11-21T06:31:01.976165+00:00",
+  "all_collector_processes_succeeded": true
+}

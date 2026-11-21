@@ -1,0 +1,11 @@
+{
+  "tests": 674,
+  "unique_xml_identities": 674,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "existing_plus_m11": 554,
+  "new_m12_parser": 110,
+  "new_m12_integration": 10,
+  "warning": "Pre-existing AnyIO/pytest CallSpec2 deprecation"
+}

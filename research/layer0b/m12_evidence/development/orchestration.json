@@ -1,0 +1,128 @@
+{
+  "mode": "development",
+  "started_at_utc": "2026-11-21T06:29:55.491085+00:00",
+  "baseline_commit": "cab67bfa047faa058689e98c48b0e8d418e81125",
+  "candidate_product_commit": "fcd5b3cbbc0b1810d4e12f73a28dbf706698f8b1",
+  "source_freeze_sha256": "fe9c149e718490aa07610e048d11489146b6e69d5699e062b18e4965e3055dea",
+  "orchestrator_sha256": "9cd7b1156aa18cb8dbaa4f09c09e1e4aea4501694052dde541caca42dad01c7d",
+  "collector_sha256": {
+    "run_evaluation.py": "1b874a9025425902018ef458eb9d8126ae94d77a8230c0a9c43de3801adc2aaa",
+    "endpoint_probe.py": "0966a7e988cb12e3573791d7ffad7ee42a776082e052b3e04d7c37ca3ee508ff"
+  },
+  "baseline_reused_not_rerun": true,
+  "runs": [
+    {
+      "name": "v1",
+      "command": [
+        "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1/run_evaluation.py",
+        "compiler",
+        "--repo",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1",
+        "--method",
+        "M1.2",
+        "--dataset-dir",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1",
+        "--output",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/development/v1/m12"
+      ],
+      "started_at_utc": "2026-11-21T06:29:55.493481+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-11-21T06:29:55.823612+00:00"
+    },
+    {
+      "name": "v2",
+      "command": [
+        "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1/run_evaluation.py",
+        "compiler",
+        "--repo",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1",
+        "--method",
+        "M1.2",
+        "--dataset-dir",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v2",
+        "--output",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/development/v2/m12"
+      ],
+      "started_at_utc": "2026-11-21T06:29:55.840368+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-11-21T06:29:56.244084+00:00"
+    },
+    {
+      "name": "v3",
+      "command": [
+        "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1/run_evaluation.py",
+        "compiler",
+        "--repo",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1",
+        "--method",
+        "M1.2",
+        "--dataset-dir",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v3",
+        "--output",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/development/v3/m12"
+      ],
+      "started_at_utc": "2026-11-21T06:29:56.260437+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-11-21T06:29:56.589836+00:00"
+    }
+  ],
+  "baseline_reuse": [
+    {
+      "dataset": "v1",
+      "dataset_sha256": "cb2f5ec7c256ef468c8783e1802acfa7d6fb88a92cc6ec5db6eb63b3ef5e2538",
+      "dataset_files_sha256": {
+        "dataset_manifest.json": "89cc75e23eaf6187964aa939b37fe866afd12226ac77360b6e522bc4e9c9ecda",
+        "dataset_frozen.json": "cb2f5ec7c256ef468c8783e1802acfa7d6fb88a92cc6ec5db6eb63b3ef5e2538"
+      },
+      "source_directory": "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m11_evidence/development/v1/m1",
+      "copied_directory": "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/development/v1/m1",
+      "sha256": {
+        "compiler_results.json": "886fb6076483f338b2ef7f84a8446bfaa55e6f4b13ed6c393acfdd55d5cc6d5b",
+        "compiler_summary.json": "a42904e8af07afe8a214109ed6202bf1602c81e0c48e8dbca28acfa3c98e92c3"
+      }
+    },
+    {
+      "dataset": "v2",
+      "dataset_sha256": "2a00425eeb872c84b3af2484c7c4c6929237e0dfdd75e79ebc9c7018b1fd53e7",
+      "dataset_files_sha256": {
+        "dataset_manifest.json": "d6442e2a587ab9cf5ab6f0204219dbefad21ed73c737e572e603d096bf4eb4a0",
+        "dataset_frozen.json": "2a00425eeb872c84b3af2484c7c4c6929237e0dfdd75e79ebc9c7018b1fd53e7"
+      },
+      "source_directory": "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m11_evidence/development/v2/m1",
+      "copied_directory": "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/development/v2/m1",
+      "sha256": {
+        "compiler_results.json": "aa3878e4ebcccad40fd57a6e60ae4ac9caa7a9b445924bb0817e68b511d4e8e4",
+        "compiler_summary.json": "02a8235ef5c0a9336ab701ffe6e7c22f817910e56fc2236823c8b635bf848e1c"
+      }
+    },
+    {
+      "dataset": "v3",
+      "dataset_sha256": "36d8522dc0ffe5d67697d33d99be3e868d03a2278ec233b98a00cd4a8dcfc058",
+      "dataset_files_sha256": {
+        "dataset_manifest.json": "e03f3c6c81de3bbd4231d791fd00c2b70d305a136b059be37c4e8216d0c1869f",
+        "dataset_frozen.json": "36d8522dc0ffe5d67697d33d99be3e868d03a2278ec233b98a00cd4a8dcfc058",
+        "annotation_blind_input.json": "6dee76a8556d2950e53205ee491f048356b84bb955a1296605fac85423166cfe",
+        "LABELING_GUIDELINE.md": "0b4e1cca8db790ea320300aca4affd2330b8c0a1fecd9436f8da81afba0f6342",
+        "AUTHOR_NOTES.md": "1842ec06a8b50d85ac48ed39832b7389f98669410f6e0d9af8885db863ce7b0f",
+        "build_frozen_dataset.py": "4b236947c48b4ddd3fb699fb8c35a123f11bef2d03cbfd8a5da30abd4a5dfb51"
+      },
+      "source_directory": "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m11_evidence/confirmation_v3/compiler_m1",
+      "copied_directory": "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/development/v3/m1",
+      "sha256": {
+        "compiler_results.json": "26a96784bdc4417b969489148f0dfaad66adeb0bba788101812b266523bc1f5f",
+        "compiler_summary.json": "ad7419e87a0a3cac905b0db6ffd2d3c830499a0404b5c6d1b57e8848a6f820a4"
+      }
+    }
+  ],
+  "overrides": {
+    "BILL_INTENT_MODE": "m1",
+    "LLM_PROVIDER": "mock",
+    "BANK_WORKER_ENABLED": "false",
+    "GATEWAY_MODE": "local"
+  },
+  "finished_at_utc": "2026-11-21T06:29:56.604110+00:00",
+  "all_collector_processes_succeeded": true
+}

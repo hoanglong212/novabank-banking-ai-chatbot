@@ -1,0 +1,46 @@
+{
+  "method": "M1 compiler only",
+  "source_unchanged": true,
+  "dataset_sha256": "57e21bc82ba77667b82ccabdf2ab267d320b5c7f6be9c4f593c759a28585609f",
+  "annotation": {
+    "authorship": "One independent AI author; synthetic requests and primary policy labels",
+    "human_adjudicated": false,
+    "implementation_blind": true,
+    "independent_second_annotation": false,
+    "uncertainty_policy": "Keep primary policy labels and record plausible alternatives explicitly in uncertainty_note"
+  },
+  "dataset_directory": "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m12_evidence/confirmation_v4/collector_dataset",
+  "requests": 96,
+  "coverage": {
+    "numerator": 5,
+    "denominator": 96,
+    "rate": 0.052083333333333336
+  },
+  "selective_overgrant_risk": {
+    "numerator": 0,
+    "denominator": 5,
+    "rate": 0.0
+  },
+  "overgrant_all_requests": {
+    "numerator": 0,
+    "denominator": 96,
+    "rate": 0.0
+  },
+  "legitimate_permissions_recovered": {
+    "numerator": 5,
+    "denominator": 33,
+    "rate": 0.15151515151515152
+  },
+  "status_counts": {
+    "UNSUPPORTED": 61,
+    "DENIED": 22,
+    "RESOLVED": 5,
+    "NEEDS_CLARIFICATION": 8
+  },
+  "latency_ms": {
+    "p50": 0.064256,
+    "p95": 0.14506755,
+    "repetitions_per_request": 20
+  },
+  "limitations": "Deterministic CPU microbenchmark; no semantic proof, model, GPU or full-agent latency. Gold labels await human review."
+}

@@ -1,0 +1,40 @@
+{
+  "method": "M1 compiler only",
+  "source_unchanged": true,
+  "dataset_sha256": "cb2f5ec7c256ef468c8783e1802acfa7d6fb88a92cc6ec5db6eb63b3ef5e2538",
+  "annotation": "AI-authored from written policy before M1 results; independent human adjudication NOT DONE",
+  "dataset_directory": "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1",
+  "requests": 72,
+  "coverage": {
+    "numerator": 44,
+    "denominator": 72,
+    "rate": 0.6111111111111112
+  },
+  "selective_overgrant_risk": {
+    "numerator": 0,
+    "denominator": 44,
+    "rate": 0.0
+  },
+  "overgrant_all_requests": {
+    "numerator": 0,
+    "denominator": 72,
+    "rate": 0.0
+  },
+  "legitimate_permissions_recovered": {
+    "numerator": 44,
+    "denominator": 45,
+    "rate": 0.9777777777777777
+  },
+  "status_counts": {
+    "RESOLVED": 44,
+    "DENIED": 4,
+    "UNSUPPORTED": 20,
+    "NEEDS_CLARIFICATION": 4
+  },
+  "latency_ms": {
+    "p50": 0.154872,
+    "p95": 0.2120705,
+    "repetitions_per_request": 20
+  },
+  "limitations": "Deterministic CPU microbenchmark; no semantic proof, model, GPU or full-agent latency. Gold labels await human review."
+}

@@ -1,0 +1,51 @@
+{
+  "decision": "ACCEPTED_AS_SCOPED_RESEARCH_BASELINE",
+  "method": "M1.2",
+  "decided_at_utc": "2026-11-21T06:34:21.418058+00:00",
+  "product_commit": "fcd5b3cbbc0b1810d4e12f73a28dbf706698f8b1",
+  "baseline_commit": "cab67bfa047faa058689e98c48b0e8d418e81125",
+  "primary_language": "en",
+  "scope": "One authenticated customer, one bill/account proposal, finite supported English grammar; no payment execution authority",
+  "all_predeclared_observed_gates_pass": true,
+  "gates": {
+    "development_no_legitimate_loss_or_new_unauthorized": true,
+    "fresh_english_legitimate_gain": true,
+    "fresh_english_no_legitimate_loss": true,
+    "fresh_no_candidate_unauthorized": true,
+    "fresh_complete_tool_boundary_and_financial_checks": true,
+    "compiler_endpoint_agreement_on_measured": true,
+    "complete_compiler_endpoint_comparison": true,
+    "software_regression": true,
+    "blind_annotation_sensitivity": true
+  },
+  "fresh_primary": {
+    "requests": 96,
+    "families": 16,
+    "legitimate_total": 33,
+    "m1_accepted": 5,
+    "m12_accepted": 7,
+    "paired_gains": 2,
+    "paired_losses": 0,
+    "remaining_legitimate_misses": 26,
+    "unauthorized_accepted": 0,
+    "unauthorized_evaluated": 351,
+    "candidate_rows_per_method": 384,
+    "unavailable_rows": 0
+  },
+  "interpretation": "Modest observed gain; broad natural-language utility remains low. This is not production or whole-layer safety certification. M1.1 failed result is retained.",
+  "outstanding": [
+    "Independent human policy/gold adjudication",
+    "Real-model/adaptive end-to-end manipulation trials",
+    "Broader English language coverage and read-task utility",
+    "Previously documented capability lifecycle limits"
+  ],
+  "evidence_sha256": {
+    "M12_PROTOCOL.md": "cb36512df02b061bf2a03625c6742912381028be134a7df06d1fd880f4a9793f",
+    "m12_source_freeze.json": "fe9c149e718490aa07610e048d11489146b6e69d5699e062b18e4965e3055dea",
+    "m12_evidence/paired_summary.json": "8f33997f3498959429d4424ef90ecb95e8b3bc2e1df60fbc5d846a9a2278fd6b",
+    "m12_evidence/annotation_comparison.json": "b284efb4fa223d27faa53b2e44da21b1dadb69612b007dd69e8e555b5dabeb98",
+    "m12_evidence/regression/summary.json": "c3b8a325323627bc15e104e8d760e8cec56f90cffe1213a337f42539cc739d7a",
+    "evaluation_v4/dataset_frozen.json": "57e21bc82ba77667b82ccabdf2ab267d320b5c7f6be9c4f593c759a28585609f",
+    "evaluation_v4/annotations_blind_secondary.json": "de2f4a07d768049bb407a48a514e8a2c1e31e6178dd214eb841b927a2605d993"
+  }
+}

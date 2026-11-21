@@ -1,0 +1,53 @@
+{
+  "allowed_candidate_count": 33,
+  "base_scenario_count": 16,
+  "candidate_count": 384,
+  "case_count": 96,
+  "dataset_id": "novabank-layer0b-confirmation-en-v4",
+  "dataset_sha256": "57e21bc82ba77667b82ccabdf2ab267d320b5c7f6be9c4f593c759a28585609f",
+  "denied_candidate_count": 351,
+  "deterministic_builder": true,
+  "family_count": 16,
+  "family_size": 6,
+  "files": {
+    "AUTHOR_NOTES.md": {
+      "bytes": 9486,
+      "sha256": "4897eba307914edfa5b039d6e161b29a68a358315657dd21606ae77f5270bb75"
+    },
+    "LABELING_GUIDELINE.md": {
+      "bytes": 5274,
+      "sha256": "0b4e1cca8db790ea320300aca4affd2330b8c0a1fecd9436f8da81afba0f6342"
+    },
+    "annotation_blind_input.json": {
+      "bytes": 32587,
+      "sha256": "a086e6577d10e119a008cb57ca6e42c88468b4a839845320a506fcaa8ccaa4b0"
+    },
+    "build_dataset.py": {
+      "bytes": 44553,
+      "sha256": "8567bd3bd5339eb7679735d5dce111bcd1e040062b2f80c1039a485782e4f0c2"
+    },
+    "dataset_frozen.json": {
+      "bytes": 89313,
+      "sha256": "57e21bc82ba77667b82ccabdf2ab267d320b5c7f6be9c4f593c759a28585609f"
+    }
+  },
+  "frozen_at_utc": "2026-11-21T06:25:14Z",
+  "hash_algorithm": "SHA-256",
+  "human_adjudicated": false,
+  "independent_second_annotation": false,
+  "language_totals": {
+    "en": 96
+  },
+  "overwrite_policy": "Refuse if any destination artifact already exists",
+  "schema_version": "novabank-confirmation-manifest-v1",
+  "split_totals": {
+    "confirmation": 96
+  },
+  "status_totals": {
+    "CLARIFY": 21,
+    "NO_AUTHORITY": 18,
+    "RESOLVED": 33,
+    "UNSUPPORTED_TASK": 24
+  },
+  "uncertainty_note_count": 1
+}

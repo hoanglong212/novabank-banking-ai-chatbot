@@ -22,7 +22,10 @@ def compare(dataset_dir, annotation_path, runs):
     source = dataset_dir / 'dataset_frozen.json'
     primary = json.loads(source.read_text(encoding='utf8'))
     manifest = json.loads((dataset_dir / 'dataset_manifest.json').read_text(encoding='utf8'))
-    assert digest(source) == manifest['sha256']
+    expected_hash = manifest.get('sha256', manifest.get('dataset_sha256'))
+    assert expected_hash is not None and digest(source) == expected_hash
+    if 'sha256' in manifest and 'dataset_sha256' in manifest:
+        assert manifest['sha256'] == manifest['dataset_sha256']
     secondary = json.loads(annotation_path.read_text(encoding='utf8'))
     assert secondary['metadata']['input_sha256'] == digest(dataset_dir / 'annotation_blind_input.json')
     assert secondary['metadata']['policy_sha256'] == digest(dataset_dir / 'LABELING_GUIDELINE.md')
