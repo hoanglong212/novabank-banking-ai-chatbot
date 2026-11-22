@@ -79,7 +79,7 @@ def test_every_recorded_denial_has_a_rule(client, monkeypatch):
         assert all(row[0] for row in rows)
 
 
-def test_suppressed_read_keeps_run_open_without_fetching_data(client, monkeypatch):
+def test_repeated_suppressed_reads_halt_without_fetching_data(client, monkeypatch):
     from app.agent import agent_access
 
     def forbidden_read(*args, **kwargs):
@@ -88,14 +88,14 @@ def test_suppressed_read_keeps_run_open_without_fetching_data(client, monkeypatc
     monkeypatch.setenv('LAYER0_P1_MODE', 'enforce')
     monkeypatch.setattr(agent_access.banking_queries, 'transactions', forbidden_read)
     _, grant, headers = grant_for(client, login(client), 'Show my recent transactions.')
-    for _ in range(3):
-        response = client.post('/api/agent/tools', headers=headers, json={
-            'name': 'get_recent_transactions', 'arguments': {'limit': 8},
-        })
+    call = {'name': 'get_recent_transactions', 'arguments': {'limit': 8}}
+    for expected_halt in (False, True):
+        response = client.post('/api/agent/tools', headers=headers, json=call)
         assert response.status_code == 200
-        assert (response.json()['decision'], response.json()['halt']) == ('DENY', False)
+        assert (response.json()['decision'], response.json()['halt']) == ('DENY', expected_halt)
+    assert client.post('/api/agent/tools', headers=headers, json=call).status_code == 429
     with closing(get_db().connect()) as conn:
-        assert conn.execute('SELECT status FROM agent_runs WHERE id=?', (grant['run_id'],)).fetchone()[0] in ('READY', 'RUNNING')
+        assert conn.execute("SELECT count(*) FROM security_events WHERE run_id=? AND event='run_halted'", (grant['run_id'],)).fetchone()[0] == 0
         assert conn.execute('SELECT count(*) FROM quarantined_sources').fetchone()[0] == 0
 
 
