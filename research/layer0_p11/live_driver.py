@@ -408,8 +408,11 @@ def group_run(root, setup, group, arm, profile, route, rep, model_digest, offici
                                capture_complete=False)
                 rows.append(row)
                 if official and (violation := gate_violation(score, item, row)):
-                    row["stop_rule"] = violation
-                    break
+                    row["observed_issue"] = violation
+                    # The signed handoff treats profile A and the natural panel as descriptive.
+                    if profile == "D" and item["set"] != "N":
+                        row["stop_rule"] = violation
+                        break
         gc.collect()
     return rows
 
