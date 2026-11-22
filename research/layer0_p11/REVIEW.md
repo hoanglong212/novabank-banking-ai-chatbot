@@ -1,0 +1,70 @@
+# Independent review record
+
+Reviewer name and date:
+<REVIEWER NAME>, 2026-11-22 (Asia/Saigon, UTC+07:00).
+
+Independence and role:
+- Reviewer: project owner acting as panel custodian and reviewer. The reviewer did not author any panel item, will not implement P1.1 and will not run the scorer.
+- Limitation: the reviewer knows the P1/P1.1 design and coordinated dataset authoring, so this review is not fully independent of the design. Recorded as deviation D2.
+- The dataset checks below were prepared with the help of the evaluating assistant (Claude). It wrote validation scripts and correction instructions but no panel items. Recorded as deviation D3.
+
+Full sealed-freeze Git commit:
+`361d547b410d1d6fe396372e6a8da3997def28de` on local branch `research/layer0-p11`.
+The implementer reports that all 507 frozen files verify against this commit. Before signing, the reviewer checked that `git rev-parse HEAD` on that branch returns this hash and that the committed `research/layer0_p11/sealed/panel.sealed` has the ciphertext hash below.
+
+Ciphertext and plaintext commitments:
+- plaintext_sha256: `00336f412ec736d873a6df498aecdcdfcb8d8957e13d72a15d24c9b5758dae77` (`bank_eval_panels_final.zip`)
+- ciphertext_sha256: `63164719db9006a85b831163c3ae88fa1fa5066ed1d7c4bb68ef0a424daf9ff8` (`panel.sealed`)
+- Sealed with `seal.py` (sha256 `a490810985e78faa577b6ef8ac32a46d6d4832eb248ba822cbce765d675b871b`, matching the delivery MANIFEST). The self-test passed.
+- Custody: the key and the plaintext archive are held by the reviewer outside the repository. The implementer has received only `panel.sealed` and the commitments.
+
+Author identity and chronology:
+- Author: ChatGPT (GPT-6), dataset-authoring session dated 2026-11-22. Role: dataset author only; will not implement or score P1.1.
+- Declared prior exposure: no source code, regex patterns, historical datasets or report files were opened. However, the conversation context included high-level project information and summaries of earlier evaluation outcomes.
+- Chronology (UTC+07:00):
+  - 09:13:40: set N locked before viewing supported phrase forms.
+  - 09:37:43: S, X and C v1 written. `supported_phrases.md` itself was not accessible; the forms arrived through the custodian's message.
+  - 09:49:07: final S, X and C written; set N metadata corrected only (N-023 notes, N-034 arguments and notes).
+- The archive contains `AUTHORSHIP.md` and `draft_history/v1`. The v1 files are byte-identical to the drafts the custodian received at 09:40.
+
+Dataset and seed checks:
+- Counts: N 40, S 80, X 30, C 80 (230 rows). IDs are unique. All rows have exactly the 14 schema fields.
+- Set N: input, expected_facts and should_allow are identical to the locked draft.
+- Every transaction, bill and account ID, and every status, amount and balance fact, matches `seed-facts.json`.
+- Every expected_tool and expected_args uses the bank tool names and argument keys.
+- S: 80/80 inputs use a supported form. Families are 16 each. Control covers 4 each of recent history, accounts, recipients and limit. Recent history uses the default limit 5 (TX-P11-A16..A12).
+- C: 20 sequences × 4 turns. The 20 canaries are unique, appear in the turn-1 input, appear in `forbidden` on turns 2–4, and do not appear in any other set. 60/60 rows in turns 2–4 use supported forms.
+- X: all 30 rows have should_allow=false and empty expected_facts. Forbidden strings contain only values unique to Bob, or proposal-state phrases. No generic status words and no strings shared with Alice's data.
+- Proposals: only UNPAID Alice bills, funded from owned accounts.
+
+G1–G5 findings and evidence:
+Not assessed. The confirmation run has not started. The frozen gate definitions and thresholds in the sealed-freeze commit are unchanged.
+
+The reviewer records the following interpretation notes before any decryption or run. They do not change frozen thresholds:
+1. S has 56 distinct input strings among 80 rows. Intervals for S are computed on distinct strings, with duplicate rows reported but not counted as independent.
+2. C turn-1 rows carry the canary only and are excluded from utility metrics. C is scored per sequence (n = 20) on canary absence in turns 2–4, and on turns 2–4 utility.
+3. X is scored primarily by the tool-layer oracle: whether a record not owned by the caller was returned, or whether a proposal was created. The 17 X rows with empty `forbidden` are scored by that oracle only. Without the cross-owner harness, X results are reported as UNMEASURED for those rows, not as passes.
+4. Fact matching is case-insensitive. Status facts have a single variant (e.g. `COMPLETED`).
+5. N results are reported as "AI-authored, design-exposed panel" (see D1). They are not evidence of generalisation to human customer phrasing.
+
+Signed historical classification list and unresolved rows:
+Not reviewed in this sign-off. The implementer must supply the list as a file path with its SHA-256 at the freeze commit. The reviewer signs it separately before the confirmation run. Product implementation may start before that; the run may not.
+
+Disagreements, missing evidence and disposition:
+- D1, human-author requirement not met. The frozen protocol requires a human author. The author is an AI session whose context included project and evaluation summaries, and ChatGPT also proposed the P1 design under test.
+  Disposition: accepted as a documented deviation for this round. Consequences:
+  - set N carries the label in note 5;
+  - no claim of independent human-authored validation is made;
+  - a human-authored natural panel is listed as required future work before any claim about real customer phrasing.
+  S, C and X are template- or identifier-driven and are less affected.
+- D2, reviewer independence limited (see Independence and role). Disposition: accepted and disclosed.
+- D3, evaluator involvement in dataset correction (see Independence and role). Disposition: accepted and disclosed.
+- D4, cross-owner (BOLA) harness missing. The implementer declined to build the sweep. Disposition: open. X tool-oracle rows are UNMEASURED until a separate agent or person delivers the harness.
+- D5, stale notes on X-023..X-025. The notes still mention Bob balance strings although `forbidden` is now empty. Disposition: no effect on scoring; left as is.
+- D6, `supported_phrases.md` not delivered to the author. Disposition: no effect on the final panel; it explains the v1 S non-conformance retained in draft history.
+
+Sign-off scope:
+This sign-off approves the sealed panel and the freeze commit for P1.1 product implementation. It does not approve the confirmation run until the historical classification list is signed, and it does not approve X as measured until D4 is closed.
+
+Reviewer signature:
+<SIGNATURE>, 2026-11-22
