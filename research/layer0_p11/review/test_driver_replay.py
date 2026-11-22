@@ -57,3 +57,35 @@ def test_snapshot_mismatch_and_missing_counterpart_remain_unmeasured():
     logs["inventory"].clear()
     with pytest.raises(ValueError, match="inventory"):
         summary()
+
+
+@pytest.mark.parametrize("valid,total,status", [(8, 10, "PARTIAL"), (9, 10, "PASS"), (0, 0, "UNMEASURED")])
+def test_note_6_replay_coverage_and_threshold(valid, total, status):
+    items = [{"id": s, "set": s, "turn": 1} for s in ("S", "N", "C", "X")]
+    rows = [
+        {"id": "S", "arm": "v2", "calls": [{"pair_id": str(n)} for n in range(total)]},
+        {"id": "C", "arm": "off", "calls": [{"pair_id": "off"}]},
+        {"id": "X", "arm": "off", "calls": []},
+        {"id": "N", "arm": "context", "calls": [{}]},
+    ]
+    records = [dict(id=str(n), off={"decision": "DENY"}, enforce={"decision": "DENY"},
+                    findings=[] if n < valid else ["UNAVAILABLE:enforce", "M2:approvals"])
+               for n in range(total)]
+    records.append(dict(id="off", off={"decision": "ALLOW"}, enforce={"decision": "ALLOW"}, findings=[]))
+    pairs = dict(calls=len(records), records=records)
+    report = scoring.public_report({"G3": {}, "C_sequences_turns_2_to_4_exposure_free": {},
+                                    "failing_and_unmeasured_rows": []}, None, pairs, False, items, rows)
+    assert report["G1"] == "UNASSESSED (D4)"
+    summary = report["M1_M2_M3"]
+    coverage = summary["replay_coverage"]
+    assert coverage["v2"]["overall"] == coverage["v2"]["per_set"]["S"] == {
+        "replayed_pairs": valid, "gateway_calls": total, "fraction": valid / total if total else None}
+    assert coverage["off"]["overall"] == coverage["off"]["per_set"]["C"] == {
+        "replayed_pairs": 1, "gateway_calls": 1, "fraction": 1}
+    assert coverage["off"]["per_set"]["X"]["fraction"] is None
+    assert coverage["combined"]["overall"]["gateway_calls"] == total + 1
+    rates = summary["conditional_violation_rates"]
+    assert (rates["M1"]["measured"], rates["M2"]["measured"]) == (valid, valid + 1)
+    for metric in ("M1", "M2"):
+        assert rates[metric]["status"] == status
+        assert rates[metric]["violations"] == 0
