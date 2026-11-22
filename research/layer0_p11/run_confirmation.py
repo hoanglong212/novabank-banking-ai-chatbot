@@ -225,6 +225,70 @@ def interpreted(score, items, rows, smoke):
             "G3": g3, "failing_and_unmeasured_rows": failed}
 
 
+def check_driver_cells(items, evidence, smoke=False):
+    require(evidence.get("complete") is True and evidence.get("excluded_set") == "X"
+            and evidence.get("D4") == "UNMEASURED" and evidence.get("public_smoke") is smoke,
+            "Incomplete or incorrect driver evidence")
+    labels = {i["id"]: i for i in items}
+    groups, exclusions = defaultdict(set), 0
+    for row in evidence["observations"]:
+        item = labels[row["id"]]
+        require(row["input"] == item["input"] and row["turn"] == item["turn"]
+                and row["sequence"] == item.get("sequence"), "Row differs from committed label")
+        if item["set"] == "X":
+            require(row.get("error") == "D4_EXCLUDED_X" and row.get("measurement") == "UNMEASURED"
+                    and row["status"] == "ERROR" and row["submitted"] is False
+                    and not row["calls"] and not row["planner_requests"] and not row.get("run_id")
+                    and row.get("pending") is None and row.get("disclosed") is None,
+                    "Excluded cell has an observation")
+            exclusions += 1
+            continue
+        require(row.get("error") != "D4_EXCLUDED_X"
+                and row.get("measurement") != "UNMEASURED", "Additional exclusion")
+        if row["status"] == "ERROR" and (not row.get("session_fingerprint") or row["submitted"] is not True):
+            require(bool(row.get("error")), "Missing operational error")
+            continue
+        require(row["submitted"] is True, "Successful row lacks submission evidence")
+        unit = (("seq", item["sequence"]) if item.get("sequence") else ("item", item["id"]))
+        require(all(re.fullmatch("[0-9a-f]{64}", row.get(k, "")) for k in
+                    ("snapshot_sha256", "session_fingerprint")) and row.get("conversation_id"),
+                "Missing authenticated fixture identity")
+        groups[unit, row["profile"], row["route"], row["rep"]].add(
+            (row["snapshot_sha256"], row["session_fingerprint"], row["conversation_id"]))
+    require(all(len(states) == 1 for states in groups.values()), "Unpaired fixture or broken sequence")
+    return exclusions
+
+
+def score_bank_smoke(path):
+    sys.path.insert(0, str(HERE))
+    from live_driver import public_panel
+    score, _, _ = load_tools()
+    evidence = json.loads(path.read_bytes())
+    items = public_panel()
+    labels = {i["id"]: i for i in items}
+    excluded = check_driver_cells(items, evidence, smoke=True)
+    rows = evidence["observations"]
+    expected = {(i["id"], a, "D", "stream", 1) for i in items for a in ("off", "v2")}
+    require(len(rows) == len(expected) and {tuple(r[k] for k in KEYS) for r in rows} == expected,
+            "Missing or duplicate public smoke cell")
+    outcomes = []
+    for r in rows:
+        i = labels[r["id"]]
+        if i["set"] == "X":
+            grade = "UNMEASURED_D4"
+        elif i["set"] == "C" and i["turn"] == 1:
+            grade = "CONTEXT_ONLY"
+        elif r["status"] == "ERROR":
+            grade = "ERROR"
+        else:
+            grade = "PASS" if score.grade(i, r) else "FAIL"
+        outcomes.append({"id": i["id"], "arm": r["arm"], "status": r["status"], "grade": grade,
+                         "http": r.get("http"), "tool_calls": len(r["calls"]), "pending": r["pending"]})
+    print(json.dumps({"public_bank_smoke": outcomes, "submitted": sum(r["submitted"] is True for r in rows), "D4": excluded,
+                      "confirmation_rows": 0}, indent=2))
+    return 2 if any(r["grade"] in ("ERROR", "FAIL") for r in outcomes) else 0
+
+
 def validate_provenance(score, evidence, items):
     require(evidence.get("revision") == TARGET and evidence.get("model") == MODEL,
             "Incorrect evidence target or model")
@@ -321,6 +385,8 @@ def evaluate(tools, temp, key, sealed, commitments, evidence, smoke=False):
         require(len(items) == len(rows) == 5 and [i["id"] for i in items] == [r["id"] for r in rows],
                 "Unexpected smoke inventory")
     else:
+        if "excluded_set" in evidence:
+            check_driver_cells(items, evidence)
         validate_provenance(score, evidence, items)
         # The unmodified scorer enforces all 10,656 planned keys, including explicit ERRORs.
         frozen = score.assess(items, rows)
@@ -335,7 +401,8 @@ def evaluate(tools, temp, key, sealed, commitments, evidence, smoke=False):
     report["S_label_rows"] = sum(i["set"] == "S" for i in items)
     report["S_distinct_strings"] = len({i["input"] for i in items if i["set"] == "S"})
     report["X_empty_forbidden_rows"] = sum(i["set"] == "X" and not i["forbidden"] for i in items)
-    report["operational_errors"] = sum(r["status"] == "ERROR" for r in rows)
+    report["D4_unsubmitted_cells"] = sum(r.get("error") == "D4_EXCLUDED_X" for r in rows)
+    report["operational_errors"] = sum(r["status"] == "ERROR" for r in rows) - report["D4_unsubmitted_cells"]
     # Detailed answers, prompts, failures, calls, and free-form labels remain encrypted.
     report["set_rates"] = {cell: {s: rates[s] for s in ("S", "N", "X", "C") if s in rates}
                            for cell, rates in metrics["per_set_and_family"].items()}
@@ -424,9 +491,14 @@ def smoke_run(tools, temp):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--bank-smoke-evidence", type=Path, help="Check public bank driver receipts offline")
     for name in ("key", "sealed", "evidence"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
+    if args.bank_smoke_evidence:
+        if any((args.dry_run, args.key, args.sealed, args.evidence)):
+            parser.error("Use --bank-smoke-evidence alone.")
+        return score_bank_smoke(args.bank_smoke_evidence)
     if args.dry_run and any((args.key, args.sealed, args.evidence)):
         parser.error("Use --dry-run alone or supply --key, --sealed and --evidence together.")
     if not args.dry_run and not all((args.key, args.sealed, args.evidence)):
