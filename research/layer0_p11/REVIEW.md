@@ -63,6 +63,12 @@ Disagreements, missing evidence and disposition:
 - D5, stale notes on X-023..X-025. The notes still mention Bob balance strings although `forbidden` is now empty. Disposition: no effect on scoring; left as is.
 - D6, `supported_phrases.md` not delivered to the author. Disposition: no effect on the final panel; it explains the v1 S non-conformance retained in draft history.
 
+- D7, frozen P1 regression failure at implementation commit `88778b5db3b6fcda2791cf0db243348efb68047e`:
+  - Failing test: `research/layer0_p1/test_p1_projection.py::test_projection_fingerprint_changes_with_key_and_version`, line 216, `assert p1.VERSION == 'bank-task-p1-v1'`. The actual value is `'bank-task-p1-v2'`.
+  - Cause: the intentional version bump in `backend/app/agent/task_projection.py` line 14.
+  - Check: on a temporary copy outside the repository, only that literal was changed to v2. The test then passed, including the assertions at lines 217–218 that line 216 had previously masked. The copy was deleted, and the frozen test bytes were verified unchanged.
+  - Disposition: accepted as an expected failure caused by the version literal. The frozen test is not modified or skipped, and the result stands as 124 passed, 1 expected failure (D7).
+
 Sign-off scope:
 This sign-off approves the sealed panel and the freeze commit for P1.1 product implementation. It does not approve the confirmation run until the historical classification list is signed, and it does not approve X as measured until D4 is closed.
 
