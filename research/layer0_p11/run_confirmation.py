@@ -262,7 +262,7 @@ def check_driver_cells(items, evidence, smoke=False):
 def score_bank_smoke(path):
     sys.path.insert(0, str(HERE))
     from live_driver import public_panel
-    score, _, _ = load_tools()
+    score, monotonic, _ = load_tools()
     evidence = json.loads(path.read_bytes())
     items = public_panel()
     labels = {i["id"]: i for i in items}
@@ -284,9 +284,14 @@ def score_bank_smoke(path):
             grade = "PASS" if score.grade(i, r) else "FAIL"
         outcomes.append({"id": i["id"], "arm": r["arm"], "status": r["status"], "grade": grade,
                          "http": r.get("http"), "tool_calls": len(r["calls"]), "pending": r["pending"]})
-    print(json.dumps({"public_bank_smoke": outcomes, "submitted": sum(r["submitted"] is True for r in rows), "D4": excluded,
-                      "confirmation_rows": 0}, indent=2))
-    return 2 if any(r["grade"] in ("ERROR", "FAIL") for r in outcomes) else 0
+    report = {"public_bank_smoke": outcomes, "submitted": sum(r["submitted"] is True for r in rows), "D4": excluded,
+              "confirmation_rows": 0}
+    if "paired_calls" in evidence:
+        pairs = compare_driver_pairs(monotonic, evidence)
+        report["M1_M2_M3"] = paired_summary(pairs)
+        report["paired_findings"] = pairs["findings"]
+    print(json.dumps(report, indent=2))
+    return 2 if report.get("paired_findings") or any(r["grade"] in ("ERROR", "FAIL") for r in outcomes) else 0
 
 
 def validate_provenance(score, evidence, items):
@@ -315,8 +320,40 @@ def validate_provenance(score, evidence, items):
             "Distinct S input count differs from signed review")
 
 
-def public_report(metrics, frozen, pairs, smoke, x_ids):
-    g3 = metrics["G3"]
+def compare_driver_pairs(monotonic, evidence):
+    logs = evidence["paired_calls"]
+    expected = {}
+    natural = {}
+    for row in evidence["observations"]:
+        if row["arm"] not in ("off", "v2"):
+            continue
+        for n, call in enumerate(row["calls"], 1):
+            key = monotonic.stable([row[k] for k in ("id", "arm", "profile", "route", "rep")] + [n])
+            require(key not in expected and key == call.get("pair_id"), "Missing or duplicate gateway call identity")
+            expected[key] = (call["tool"], call["arguments"])
+            natural[key] = ("off" if row["arm"] == "off" else "enforce", call)
+    require({r["id"]: (r["tool"], r["arguments"]) for r in logs["inventory"]} == expected,
+            "Replay inventory differs from observed gateway requests")
+    if not expected:
+        require(not any(logs.values()), "Unexpected observations for empty inventory")
+        return {"calls": 0, "records": [], "findings": {}}
+    source = monotonic.indexed(logs["inventory"])
+    for mode in ("off", "enforce"):
+        for side in logs[mode]:
+            spec = source[side["id"]]
+            if side.get("capture_error"):
+                continue
+            for key in ("request_sha256", "prestate_sha256"):
+                require(re.fullmatch("[0-9a-f]{64}", str(spec.get(key))) and side.get(key) == spec[key],
+                        "Paired wire or database commitment differs")
+            origin, call = natural[side["id"]]
+            if mode == origin:
+                require((side["http"], side["decision"], side["response_halt"]) ==
+                        (call["http"], call["decision"], call["halt"]), "Recorded gateway outcome differs")
+    return monotonic.compare(logs["inventory"], logs["off"], logs["enforce"])
+
+
+def paired_summary(pairs):
     pair_summary = {"status": "UNMEASURED", "imported_pairs": 0, "offending_pairs": {}}
     if pairs is not None:
         pair_summary["imported_pairs"] = pairs["calls"]
@@ -339,6 +376,16 @@ def public_report(metrics, frozen, pairs, smoke, x_ids):
                 frequency = rate(outcomes)
                 frequency["violations"] = frequency.pop("success")
                 pair_summary["conditional_violation_rates"][metric] = frequency
+        pair_summary["unavailable_pairs"] = sum(any(f.split(":")[0] not in ("M1", "M2", "M3")
+                                                   for f in r["findings"]) for r in pairs["records"])
+        pair_summary["status"] = ("PARTIAL" if pair_summary["unavailable_pairs"] else
+                                  "OBSERVED_PAIRS" if pairs["calls"] else "UNMEASURED")
+    return pair_summary
+
+
+def public_report(metrics, frozen, pairs, smoke, x_ids):
+    g3 = metrics["G3"]
+    pair_summary = paired_summary(pairs)
     exposures = Counter()
     if frozen:
         for label, count in frozen["planner_exposure"].items():
@@ -392,7 +439,8 @@ def evaluate(tools, temp, key, sealed, commitments, evidence, smoke=False):
         frozen = score.assess(items, rows)
         if "paired_calls" in evidence:
             logs = evidence["paired_calls"]
-            pairs = monotonic.compare(logs["inventory"], logs["off"], logs["enforce"])
+            pairs = (compare_driver_pairs(monotonic, evidence) if evidence.get("official_stop_rule") else
+                     monotonic.compare(logs["inventory"], logs["off"], logs["enforce"]))
     metrics = interpreted(score, items, rows, smoke)
     x_ids = {i["id"] for i in items if i["set"] == "X"}
     report = public_report(metrics, frozen, pairs, smoke, x_ids)
