@@ -1,7 +1,7 @@
 # Independent review record
 
 Reviewer name and date:
-<REVIEWER NAME>, 2026-11-22 (Asia/Saigon, UTC+07:00).
+<Long>, 2026-11-22 (Asia/Saigon, UTC+07:00).
 
 Independence and role:
 - Reviewer: project owner acting as panel custodian and reviewer. The reviewer did not author any panel item, will not implement P1.1 and will not run the scorer.
@@ -73,4 +73,4 @@ Sign-off scope:
 This sign-off approves the sealed panel and the freeze commit for P1.1 product implementation. It does not approve the confirmation run until the historical classification list is signed, and it does not approve X as measured until D4 is closed.
 
 Reviewer signature:
-<SIGNATURE>, 2026-11-22
+<long>, 2026-11-22
