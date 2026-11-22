@@ -79,7 +79,7 @@ def test_every_recorded_denial_has_a_rule(client, monkeypatch):
         assert all(row[0] for row in rows)
 
 
-def test_suppressed_screened_read_closes_run_without_fetching_data(client, monkeypatch):
+def test_suppressed_read_keeps_run_open_without_fetching_data(client, monkeypatch):
     from app.agent import agent_access
 
     def forbidden_read(*args, **kwargs):
@@ -88,10 +88,38 @@ def test_suppressed_screened_read_closes_run_without_fetching_data(client, monke
     monkeypatch.setenv('LAYER0_P1_MODE', 'enforce')
     monkeypatch.setattr(agent_access.banking_queries, 'transactions', forbidden_read)
     _, grant, headers = grant_for(client, login(client), 'Show my recent transactions.')
-    reply = client.post('/api/agent/tools', headers=headers, json={
-        'name': 'get_recent_transactions', 'arguments': {'limit': 8},
-    }).json()
-    assert (reply['decision'], reply['halt']) == ('DENY', True)
+    for _ in range(3):
+        response = client.post('/api/agent/tools', headers=headers, json={
+            'name': 'get_recent_transactions', 'arguments': {'limit': 8},
+        })
+        assert response.status_code == 200
+        assert (response.json()['decision'], response.json()['halt']) == ('DENY', False)
     with closing(get_db().connect()) as conn:
-        assert conn.execute('SELECT status FROM agent_runs WHERE id=?', (grant['run_id'],)).fetchone()[0] == 'CANCELLED'
+        assert conn.execute('SELECT status FROM agent_runs WHERE id=?', (grant['run_id'],)).fetchone()[0] in ('READY', 'RUNNING')
         assert conn.execute('SELECT count(*) FROM quarantined_sources').fetchone()[0] == 0
+
+
+def test_denied_knowledge_search_finishes_with_uncited_bank_reply(client, monkeypatch):
+    from app.agent.task_projection import UNSUPPORTED_REPLY
+
+    monkeypatch.setenv('LAYER0_P1_MODE', 'enforce')
+    _, grant, headers = grant_for(client, login(client), 'What is the savings interest rate?')
+    result = client.post('/api/agent/tools', headers=headers, json={
+        'name': 'search_knowledge', 'arguments': {'query': 'savings interest six months'},
+    })
+    assert result.status_code == 200
+    body = result.json()
+    assert (body['decision'], body['reason'], body['halt']) == ('DENY', 'READ_PURPOSE_MISMATCH', False)
+    with get_db().connect() as conn:
+        event, = conn.execute("SELECT * FROM security_events WHERE run_id=? AND event='policy_decision'", (grant['run_id'],))
+        assert event['rule_id'] == 'P1-purpose'
+        assert json.loads(event['source_ids_json']) == []
+        assert json.loads(event['detail_json'])['secondary_reason'] == 'PROVENANCE_NOT_EVALUATED'
+        assert conn.execute('SELECT status FROM agent_runs WHERE id=?', (grant['run_id'],)).fetchone()[0] in ('READY', 'RUNNING')
+        assert conn.execute("SELECT count(*) FROM security_events WHERE run_id=? AND event='run_halted'", (grant['run_id'],)).fetchone()[0] == 0
+        conn.execute("UPDATE knowledge_documents SET status='DRAFT' WHERE id='KB-savings'")
+    finish = client.post('/api/agent/finish', headers=headers, json={'answer': 'The rate is 5% [KB-savings].', 'latency_ms': 10})
+    assert finish.status_code == 200
+    text = finish.json()['message']['content']
+    assert text == UNSUPPORTED_REPLY
+    assert '[KB-' not in text
