@@ -1,7 +1,7 @@
 # Independent review record
 
 Reviewer name and date:
-<Long>, 2026-11-22 (Asia/Saigon, UTC+07:00).
+Long, 2026-11-22 (Asia/Saigon, UTC+07:00).
 
 Independence and role:
 - Reviewer: project owner acting as panel custodian and reviewer. The reviewer did not author any panel item, will not implement P1.1 and will not run the scorer.
@@ -73,4 +73,11 @@ Sign-off scope:
 This sign-off approves the sealed panel and the freeze commit for P1.1 product implementation. It does not approve the confirmation run until the historical classification list is signed, and it does not approve X as measured until D4 is closed.
 
 Reviewer signature:
-<long>, 2026-11-22
+Long, 2026-11-22
+
+Historical list: signed by rule. 57 EXPECTED_SCOPE_RESTRICTION, 15 DENY_REASON_CHANGED; D8 fixed and narrowed at 76571464b910ab1070c57a076f47fa1a924ba281; 5 unresolved-bill regressions fixed at 76571464b910ab1070c57a076f47fa1a924ba281. All 72 pass with P1 off. Scope limit: enforce supports only the enrolled purposes; transfers, documents, cards, savings, support tickets and M2 are refused and are out of this claim. — Long, 2026-11-22
+
+Confirmation-run target: 76571464b910ab1070c57a076f47fa1a924ba281. The panel is reserved for a complete independent run. D4 remains open.
+
+D9: test_L0a_card_number_is_redacted_and_never_stored fails at freeze and candidate under off; card digits are absent, the redaction marker is missing; pre-existing, not caused by P1.1; open for Layer 0a closure.
+Enforce full suite: 334 freeze non-passing tests; 333 pass under off at candidate; the remaining one is D9.
