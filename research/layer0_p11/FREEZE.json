@@ -1,10 +1,17 @@
 {
   "baseline": "c586f9b628e27c2fbc9d43becc68ef2c157ad6a5",
   "confirmation": {
-    "attestation": null,
-    "author": null,
-    "ciphertext_sha256": null,
-    "plaintext_sha256": null
+    "attestation": "Set N inputs written and locked before viewing supported phrases; S, X and C written after; v1 drafts retained.",
+    "author": "ChatGPT (GPT-6), dataset-authoring session dated 2026-11-22; dataset author only, will not implement or score P1.1.",
+    "ciphertext_sha256": "63164719db9006a85b831163c3ae88fa1fa5066ed1d7c4bb68ef0a424daf9ff8",
+    "plaintext_sha256": "00336f412ec736d873a6df498aecdcdfcb8d8957e13d72a15d24c9b5758dae77"
+  },
+  "custody": {
+    "authorship_requirement": "unmet: the declared author is AI and the frozen P1.1 protocol requires a human author",
+    "ciphertext_check": "verified",
+    "ciphertext_path": "research/layer0_p11/sealed/panel.sealed",
+    "plaintext_check": "author-supplied commitment only",
+    "reviewer_sign_off": "pending"
   },
   "files": {
     "backend/app/agent/policies/A.json": "5b71dbaba4440c9ac4a802c0a6948176575b535e37cb38825ca84a6c4421073b",
@@ -516,6 +523,11 @@
     "research/layer0a_v4/verify_sources.py": "da3286bb061399807593b978c71cd474c7adf1b8c9c23d62a5af4d784f1ca039"
   },
   "format": "p11-freeze-1",
+  "preparation_anchor": {
+    "commit": "13da10248cdeb422cd319e561545337c57dbb644",
+    "path": "research/layer0_p11_overnight/FREEZE.json",
+    "sha256": "acc386a4221db14db8f6168af4f49660c29fa584465966006631860f2efd4841"
+  },
   "prior_provisional_commit": "18933978552dfa703c483489b177487fd997a8bb",
-  "state": "PROVISIONAL"
+  "state": "SEALED"
 }
