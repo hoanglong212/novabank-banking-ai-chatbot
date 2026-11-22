@@ -460,6 +460,11 @@ def context(db, user, run):
     offered &= set(run.get('_delegation', {}).get('tools', ()))
     if p1 and p1[0] == 'enforce':
         offered &= p1[1].allowed_tools
+        current_text = task_projection.planner_message(p1[1], hint['arguments'])
+        if current_text == task_projection.UNSUPPORTED_REPLY:
+            offered.clear()
+            hint = {'tool': None, 'arguments': {}, 'p1_purpose': 'UNSUPPORTED_OR_AMBIGUOUS',
+                    'p1_version': task_projection.VERSION, 'p1_bank_reply': current_text}
     schemas = private_text(vault, [s for s in tool_schemas() if s['function']['name'] in offered])
     with transaction(db) as conn:
         active_run(conn, run)

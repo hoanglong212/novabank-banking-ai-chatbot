@@ -11,7 +11,7 @@ import json
 import re
 from typing import FrozenSet
 
-VERSION = 'bank-task-p1-v1'
+VERSION = 'bank-task-p1-v2'
 P1_MODES = frozenset({'off', 'monitor', 'enforce'})
 
 APPROVAL_REPLY = (
@@ -93,6 +93,54 @@ class TaskProjection:
     def fingerprint(self, server_key: str) -> str:
         payload = json.dumps(self.canonical(), sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
         return hmac.new(server_key.encode('utf-8'), payload, sha256).hexdigest()
+
+
+def planner_message(projection: TaskProjection, private_args: dict) -> str:
+    """Render only the typed, pseudonymised fields designated by the bank projection."""
+    if type(private_args) is not dict or private_args.keys() != projection.arguments().keys():
+        return UNSUPPORTED_REPLY
+
+    tool = projection.hint_tool
+    if tool is None:
+        if projection.purpose == 'APPROVAL_EXPLANATION' and not private_args and not projection.allowed_tools:
+            return APPROVAL_REPLY
+        return UNSUPPORTED_REPLY
+    if projection.allowed_tools != {tool}:
+        return UNSUPPORTED_REPLY
+
+    match projection.purpose, tool:
+        case 'READ_TRANSACTION_STATUS', 'get_transaction_status':
+            tx = private_args.get('transaction_id')
+            valid = (private_args.keys() == {'transaction_id'} and isinstance(tx, str)
+                     and len(tx) <= 64 and re.fullmatch(TRANSACTION_ID, tx) is not None)
+        case 'READ_RECENT_TRANSACTIONS', 'get_recent_transactions':
+            valid = type(private_args.get('limit')) is int and private_args == {'limit': 5}
+        case 'READ_BILLS', 'get_bills':
+            valid = not private_args or (private_args.keys() == {'status'} and private_args['status'] in ('PAID', 'UNPAID'))
+        case 'READ_ACCOUNT_BALANCE', 'get_account_balance':
+            valid = not private_args or (private_args.keys() == {'account_id'}
+                                         and _vault_handle(private_args['account_id'], 'ACCOUNT'))
+        case 'PREPARE_BILL_PROPOSAL', 'prepare_bill_payment':
+            valid = (private_args.keys() == {'bill_id', 'account_id'}
+                     and _vault_handle(private_args['bill_id'], 'BILL')
+                     and _vault_handle(private_args['account_id'], 'ACCOUNT'))
+        case (('READ_SUPPORT_TICKETS', 'get_support_tickets') | ('READ_ACCOUNTS', 'get_accounts')
+              | ('READ_BENEFICIARIES', 'get_beneficiaries') | ('READ_TRANSFER_LIMIT', 'get_transfer_limit')):
+            valid = not private_args
+        case _:
+            return UNSUPPORTED_REPLY
+
+    if not valid:
+        return UNSUPPORTED_REPLY
+    message = f'{projection.planner_text}\nTool: {tool}'
+    if private_args:
+        canonical = json.dumps(private_args, sort_keys=True, separators=(',', ':'), ensure_ascii=True)
+        message += f'\nArguments (bank-verified, use exactly): {canonical}'
+    return message
+
+
+def _vault_handle(value: object, kind: str) -> bool:
+    return isinstance(value, str) and re.fullmatch(rf'<{kind}_[1-9][0-9]*>', value) is not None
 
 
 def _task(purpose: str, tool: str | None = None, args: dict | None = None, *, reply: str | None = None) -> TaskProjection:
