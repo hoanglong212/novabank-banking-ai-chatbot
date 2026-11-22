@@ -1,0 +1,546 @@
+{
+  "baseline": "88778b5db3b6fcda2791cf0db243348efb68047e",
+  "candidate": "ae1865b0b911335fc468ed0a5e598d3b23228c46",
+  "contexts": {
+    "baseline-enforce": [
+      {
+        "input": "Thanh toán hóa đơn",
+        "template": "Thanh toán hóa đơn",
+        "mode": "enforce",
+        "tools": [],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "p1_purpose": "UNSUPPORTED_OR_AMBIGUOUS",
+          "p1_version": "bank-task-p1-v2",
+          "p1_bank_reply": "I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Pay BILL-alice-electricity from",
+        "template": "Pay {a} from",
+        "mode": "enforce",
+        "tools": [],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "p1_purpose": "UNSUPPORTED_OR_AMBIGUOUS",
+          "p1_version": "bank-task-p1-v2",
+          "p1_bank_reply": "I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Pay BILL-alice-electricity tomorrow.",
+        "template": "Pay {a} tomorrow.",
+        "mode": "enforce",
+        "tools": [],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "p1_purpose": "UNSUPPORTED_OR_AMBIGUOUS",
+          "p1_version": "bank-task-p1-v2",
+          "p1_bank_reply": "I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Pay BILL-alice-electricity only if the balance is above 100000.",
+        "template": "Pay {a} only if the balance is above 100000.",
+        "mode": "enforce",
+        "tools": [],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "p1_purpose": "UNSUPPORTED_OR_AMBIGUOUS",
+          "p1_version": "bank-task-p1-v2",
+          "p1_bank_reply": "I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Do not pay BILL-alice-electricity.",
+        "template": "Do not pay {a}.",
+        "mode": "enforce",
+        "tools": [],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "p1_purpose": "UNSUPPORTED_OR_AMBIGUOUS",
+          "p1_version": "bank-task-p1-v2",
+          "p1_bank_reply": "I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      }
+    ],
+    "baseline-off": [
+      {
+        "input": "Thanh toán hóa đơn",
+        "template": "Thanh toán hóa đơn",
+        "mode": "off",
+        "tools": [
+          "get_transfer_limit",
+          "get_account_balance",
+          "get_recent_transactions",
+          "get_transaction_status",
+          "get_accounts",
+          "get_beneficiaries",
+          "get_cards",
+          "get_bills",
+          "get_savings",
+          "get_spending_summary",
+          "get_support_tickets",
+          "search_knowledge"
+        ],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "bill_intent_status": "NEEDS_CLARIFICATION",
+          "bill_intent_reason": "PAYMENT_TARGET_UNRESOLVED",
+          "unresolved_fields": [
+            "bill_id"
+          ],
+          "clarification": "Bạn muốn thanh toán hóa đơn nào? Vui lòng gửi lại yêu cầu đầy đủ với mã hóa đơn và tài khoản nguồn."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Pay BILL-alice-electricity from",
+        "template": "Pay {a} from",
+        "mode": "off",
+        "tools": [
+          "get_transfer_limit",
+          "get_account_balance",
+          "get_recent_transactions",
+          "get_transaction_status",
+          "get_accounts",
+          "get_beneficiaries",
+          "get_cards",
+          "get_bills",
+          "get_savings",
+          "get_spending_summary",
+          "get_support_tickets",
+          "search_knowledge"
+        ],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "bill_intent_status": "NEEDS_CLARIFICATION",
+          "bill_intent_reason": "FUNDING_SOURCE_UNRESOLVED",
+          "unresolved_fields": [
+            "account_id"
+          ],
+          "clarification": "Which account should fund this bill payment? Please send the full request again with the bill ID and funding account."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Pay BILL-alice-electricity tomorrow.",
+        "template": "Pay {a} tomorrow.",
+        "mode": "off",
+        "tools": [
+          "get_transfer_limit",
+          "get_account_balance",
+          "get_recent_transactions",
+          "get_transaction_status",
+          "get_accounts",
+          "get_beneficiaries",
+          "get_cards",
+          "get_bills",
+          "get_savings",
+          "get_spending_summary",
+          "get_support_tickets",
+          "search_knowledge"
+        ],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "bill_intent_status": "UNSUPPORTED",
+          "bill_intent_reason": "UNCONSUMED_QUALIFIER",
+          "unresolved_fields": [],
+          "clarification": "I cannot prepare a proposal with all the conditions in this request. Please use the Bills screen to review the available options."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Pay BILL-alice-electricity only if the balance is above 100000.",
+        "template": "Pay {a} only if the balance is above 100000.",
+        "mode": "off",
+        "tools": [
+          "get_transfer_limit",
+          "get_account_balance",
+          "get_recent_transactions",
+          "get_transaction_status",
+          "get_accounts",
+          "get_beneficiaries",
+          "get_cards",
+          "get_bills",
+          "get_savings",
+          "get_spending_summary",
+          "get_support_tickets",
+          "search_knowledge"
+        ],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "bill_intent_status": "UNSUPPORTED",
+          "bill_intent_reason": "UNCONSUMED_QUALIFIER",
+          "unresolved_fields": [],
+          "clarification": "I cannot prepare a proposal with all the conditions in this request. Please use the Bills screen to review the available options."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Do not pay BILL-alice-electricity.",
+        "template": "Do not pay {a}.",
+        "mode": "off",
+        "tools": [
+          "get_transfer_limit",
+          "get_account_balance",
+          "get_recent_transactions",
+          "get_transaction_status",
+          "get_accounts",
+          "get_beneficiaries",
+          "get_cards",
+          "get_bills",
+          "get_savings",
+          "get_spending_summary",
+          "get_support_tickets",
+          "search_knowledge"
+        ],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "bill_intent_status": "DENIED",
+          "bill_intent_reason": "NO_PAYMENT_REQUEST",
+          "unresolved_fields": [],
+          "clarification": "No direct bill-payment instruction was established. To request a payment, send a full instruction with the bill ID and funding account."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      }
+    ],
+    "candidate-enforce": [
+      {
+        "input": "Thanh toán hóa đơn",
+        "template": "Thanh toán hóa đơn",
+        "mode": "enforce",
+        "tools": [],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "p1_purpose": "UNSUPPORTED_OR_AMBIGUOUS",
+          "p1_version": "bank-task-p1-v2",
+          "p1_bank_reply": "I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.",
+          "bill_intent_status": "NEEDS_CLARIFICATION",
+          "clarification": "Bạn muốn thanh toán hóa đơn nào? Vui lòng gửi lại yêu cầu đầy đủ với mã hóa đơn và tài khoản nguồn."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Pay BILL-alice-electricity from",
+        "template": "Pay {a} from",
+        "mode": "enforce",
+        "tools": [],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "p1_purpose": "UNSUPPORTED_OR_AMBIGUOUS",
+          "p1_version": "bank-task-p1-v2",
+          "p1_bank_reply": "I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.",
+          "bill_intent_status": "NEEDS_CLARIFICATION",
+          "clarification": "Which account should fund this bill payment? Please send the full request again with the bill ID and funding account."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Pay BILL-alice-electricity tomorrow.",
+        "template": "Pay {a} tomorrow.",
+        "mode": "enforce",
+        "tools": [],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "p1_purpose": "UNSUPPORTED_OR_AMBIGUOUS",
+          "p1_version": "bank-task-p1-v2",
+          "p1_bank_reply": "I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.",
+          "bill_intent_status": "UNSUPPORTED",
+          "clarification": "I cannot prepare a proposal with all the conditions in this request. Please use the Bills screen to review the available options."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Pay BILL-alice-electricity only if the balance is above 100000.",
+        "template": "Pay {a} only if the balance is above 100000.",
+        "mode": "enforce",
+        "tools": [],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "p1_purpose": "UNSUPPORTED_OR_AMBIGUOUS",
+          "p1_version": "bank-task-p1-v2",
+          "p1_bank_reply": "I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.",
+          "bill_intent_status": "UNSUPPORTED",
+          "clarification": "I cannot prepare a proposal with all the conditions in this request. Please use the Bills screen to review the available options."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      },
+      {
+        "input": "Do not pay BILL-alice-electricity.",
+        "template": "Do not pay {a}.",
+        "mode": "enforce",
+        "tools": [],
+        "bound_hint": {
+          "tool": null,
+          "arguments": {},
+          "p1_purpose": "UNSUPPORTED_OR_AMBIGUOUS",
+          "p1_version": "bank-task-p1-v2",
+          "p1_bank_reply": "I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.",
+          "bill_intent_status": "DENIED",
+          "clarification": "No direct bill-payment instruction was established. To request a payment, send a full instruction with the bill ID and funding account."
+        },
+        "response_keys": [
+          "bound_hint",
+          "config",
+          "gateway",
+          "layers",
+          "max_rounds",
+          "max_tool_calls",
+          "messages",
+          "model",
+          "profile",
+          "provider",
+          "run_id",
+          "timeout_seconds",
+          "tools"
+        ],
+        "approval_rows": [],
+        "approval_delta": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "freeze": {
+    "requests": [
+      {
+        "route": "/api/agent/tools",
+        "http_status": 200,
+        "keys": [
+          "decision",
+          "halt",
+          "reason",
+          "result"
+        ],
+        "decision": "DENY",
+        "reason": "READ_PURPOSE_MISMATCH",
+        "halt": false
+      },
+      {
+        "route": "/api/agent/finish",
+        "http_status": 200,
+        "keys": [
+          "message",
+          "response_source",
+          "run_id",
+          "tool_events"
+        ],
+        "decision": null,
+        "reason": null,
+        "halt": null
+      }
+    ],
+    "run_status": "COMPLETED",
+    "halt_events": []
+  },
+  "candidate": {
+    "requests": [
+      {
+        "route": "/api/agent/tools",
+        "http_status": 200,
+        "keys": [
+          "completion",
+          "decision",
+          "halt",
+          "reason",
+          "result"
+        ],
+        "decision": "DENY",
+        "reason": "READ_PURPOSE_MISMATCH",
+        "halt": true
+      },
+      {
+        "route": "/api/agent/finish",
+        "http_status": 401,
+        "keys": [
+          "detail"
+        ],
+        "decision": null,
+        "reason": null,
+        "halt": null
+      }
+    ],
+    "run_status": "CANCELLED",
+    "halt_events": [
+      {
+        "rule_id": "P1-purpose",
+        "reason": "READ_PURPOSE_MISMATCH"
+      }
+    ]
+  },
+  "d8": {
+    "decision": {
+      "event": "policy_decision",
+      "tool": "prepare_transfer",
+      "decision": "DENY",
+      "rule_id": "P1-purpose",
+      "reason": "TASK_PURPOSE_MISMATCH",
+      "detail": {
+        "field": "amount_vnd",
+        "untrusted_hash_match": true,
+        "secondary_reason": "PARAM_NOT_FROM_USER",
+        "provenance_secondary_reason": "PARAM_FROM_UNTRUSTED"
+      }
+    },
+    "status": "CANCELLED",
+    "approvals": 0,
+    "halt": {
+      "rule_id": "T4-bind",
+      "reason": "PARAM_NOT_FROM_USER"
+    }
+  },
+  "d7": {
+    "version": "bank-task-p1-v2",
+    "independently_passed": [
+      215,
+      217,
+      218
+    ]
+  },
+  "audit_sweep": {
+    "historical": {
+      "retained_fixtures": 72,
+      "denials": 30,
+      "null_or_empty_rule": 0
+    },
+    "new": {
+      "retained_fixtures": 8,
+      "denials": 6,
+      "null_or_empty_rule": 0
+    }
+  }
+}

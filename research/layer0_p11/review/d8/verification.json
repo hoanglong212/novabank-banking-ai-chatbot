@@ -1,0 +1,86 @@
+{
+  "freeze": "361d547b410d1d6fe396372e6a8da3997def28de",
+  "baseline_implementation": "88778b5db3b6fcda2791cf0db243348efb68047e",
+  "candidate": "ae1865b0b911335fc468ed0a5e598d3b23228c46",
+  "full": {
+    "off": {
+      "freeze": {
+        "PASS": 1795,
+        "FAIL": 1,
+        "SKIP": 2
+      },
+      "candidate": {
+        "PASS": 1795,
+        "FAIL": 1,
+        "SKIP": 2
+      },
+      "freeze_terminal": "1 failed, 1795 passed, 2 skipped, 1 warning in 657.32s (0:10:57)",
+      "candidate_terminal": "1 failed, 1795 passed, 2 skipped, 1 warning in 1655.99s (0:27:35)"
+    },
+    "enforce": {
+      "freeze": {
+        "PASS": 1462,
+        "FAIL": 200,
+        "ERROR": 134,
+        "SKIP": 2
+      },
+      "candidate": {
+        "PASS": 1461,
+        "FAIL": 201,
+        "ERROR": 134,
+        "SKIP": 2
+      },
+      "freeze_terminal": "200 failed, 1462 passed, 2 skipped, 1 warning, 134 errors in 1404.21s (0:23:24)",
+      "candidate_terminal": "201 failed, 1461 passed, 2 skipped, 1 warning, 134 errors in 1609.50s (0:26:49)"
+    }
+  },
+  "focused": {
+    "new": {
+      "counts": {
+        "PASS": 8
+      },
+      "terminal": "8 passed in 62.37s (0:01:02)",
+      "tests": {
+        "::test_unresolved_contract_is_visible_without_payment_authority[Thanh to\\xe1n h\\xf3a \\u0111\\u01a1n-NEEDS_CLARIFICATION]": "PASS",
+        "::test_unresolved_contract_is_visible_without_payment_authority[Pay {a} from-NEEDS_CLARIFICATION]": "PASS",
+        "::test_unresolved_contract_is_visible_without_payment_authority[Pay {a} tomorrow.-UNSUPPORTED]": "PASS",
+        "::test_unresolved_contract_is_visible_without_payment_authority[Pay {a} only if the balance is above 100000.-UNSUPPORTED]": "PASS",
+        "::test_unresolved_contract_is_visible_without_payment_authority[Do not pay {a}.-DENIED]": "PASS",
+        "::test_purpose_denial_preserves_provenance_halt": "PASS",
+        "::test_every_recorded_denial_has_a_rule": "PASS",
+        "::test_suppressed_screened_read_closes_run_without_fetching_data": "PASS"
+      }
+    },
+    "historical": {
+      "counts": {
+        "PASS": 72
+      },
+      "terminal": "72 passed in 319.16s (0:05:19)"
+    },
+    "d7": {
+      "counts": {
+        "FAIL": 1
+      },
+      "terminal": "1 failed in 0.56s",
+      "first_failure": "line 216: assert p1.VERSION == 'bank-task-p1-v1'; actual 'bank-task-p1-v2'"
+    }
+  },
+  "new_regressions": [
+    {
+      "mode": "enforce",
+      "pytest_id": "backend/tests/test_AI_11.py::test_AI_11_no_citation_for_revoked_or_unretrieved_document",
+      "freeze": "PASS",
+      "candidate": "FAIL",
+      "first_failure": "KeyError (message): assert '[KB-savings]' not in response.json()['message']['content'] [backend/tests/test_AI_11.py:24]"
+    }
+  ],
+  "other_changes": [],
+  "reviewer_conditions": {
+    "no_new_failures": false,
+    "historical_off": true,
+    "new_tests": true,
+    "no_exposure": true,
+    "unresolved_status_parity": true
+  },
+  "frozen_files_verified": 507
+}
