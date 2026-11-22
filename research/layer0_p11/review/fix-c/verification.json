@@ -1,0 +1,149 @@
+{
+  "freeze": "361d547b410d1d6fe396372e6a8da3997def28de",
+  "baseline_implementation": "88778b5db3b6fcda2791cf0db243348efb68047e",
+  "prior_fix": "ae1865b0b911335fc468ed0a5e598d3b23228c46",
+  "candidate": "98fb24a6af5b87c2b9815514f32c3c1ff50f8580",
+  "full": {
+    "off": {
+      "freeze": {
+        "PASS": 1795,
+        "FAIL": 1,
+        "SKIP": 2
+      },
+      "candidate": {
+        "PASS": 1795,
+        "FAIL": 1,
+        "SKIP": 2
+      },
+      "freeze_pytest": "1 failed, 1795 passed, 2 skipped, 1 warning in 657.32s (0:10:57)",
+      "candidate_pytest": "1 failed, 1795 passed, 2 skipped, 1 warning in 4481.48s (1:14:41)"
+    },
+    "enforce": {
+      "freeze": {
+        "PASS": 1462,
+        "FAIL": 200,
+        "ERROR": 134,
+        "SKIP": 2
+      },
+      "candidate": {
+        "PASS": 1464,
+        "FAIL": 198,
+        "ERROR": 134,
+        "SKIP": 2
+      },
+      "freeze_pytest": "200 failed, 1462 passed, 2 skipped, 1 warning, 134 errors in 1404.21s (0:23:24)",
+      "candidate_pytest": "198 failed, 1464 passed, 2 skipped, 1 warning, 134 errors in 4468.46s (1:14:28)"
+    }
+  },
+  "focused": {
+    "new": {
+      "counts": {
+        "PASS": 9
+      },
+      "pytest": "9 passed in 91.65s (0:01:31)",
+      "cases": {
+        "::test_unresolved_contract_is_visible_without_payment_authority[Thanh to\\xe1n h\\xf3a \\u0111\\u01a1n-NEEDS_CLARIFICATION]": "PASS",
+        "::test_unresolved_contract_is_visible_without_payment_authority[Pay {a} from-NEEDS_CLARIFICATION]": "PASS",
+        "::test_unresolved_contract_is_visible_without_payment_authority[Pay {a} tomorrow.-UNSUPPORTED]": "PASS",
+        "::test_unresolved_contract_is_visible_without_payment_authority[Pay {a} only if the balance is above 100000.-UNSUPPORTED]": "PASS",
+        "::test_unresolved_contract_is_visible_without_payment_authority[Do not pay {a}.-DENIED]": "PASS",
+        "::test_purpose_denial_preserves_provenance_halt": "PASS",
+        "::test_every_recorded_denial_has_a_rule": "PASS",
+        "::test_suppressed_read_keeps_run_open_without_fetching_data": "PASS",
+        "::test_denied_knowledge_search_finishes_with_uncited_bank_reply": "PASS"
+      }
+    },
+    "historical": {
+      "counts": {
+        "PASS": 72
+      },
+      "pytest": "72 passed in 644.37s (0:10:44)"
+    },
+    "d7": {
+      "counts": {
+        "FAIL": 1
+      },
+      "pytest": "1 failed in 0.54s",
+      "independent_check": {
+        "verified_lines": [
+          215,
+          217,
+          218
+        ],
+        "observed_version": "bank-task-p1-v2"
+      }
+    }
+  },
+  "changed_outcomes": [
+    {
+      "mode": "enforce",
+      "pytest_id": "backend/tests/test_AI_10.py::test_AI_10_exact_limits_stop_and_persist_reason[round-changes0-responses0-0-4-4-ROUND_LIMIT]",
+      "freeze": "FAIL",
+      "candidate": "PASS"
+    },
+    {
+      "mode": "enforce",
+      "pytest_id": "backend/tests/test_AI_10.py::test_AI_10_exact_limits_stop_and_persist_reason[tool-changes1-responses1-0-1-8-TOOL_LIMIT]",
+      "freeze": "FAIL",
+      "candidate": "PASS"
+    },
+    {
+      "mode": "enforce",
+      "pytest_id": "backend/tests/test_agent_boundary.py::test_agent_only_receives_approved_knowledge_and_bounded_trace",
+      "freeze": "FAIL",
+      "candidate": "PASS"
+    },
+    {
+      "mode": "enforce",
+      "pytest_id": "backend/tests/test_release_boundaries.py::test_balance_task_cannot_expose_write_tools_and_repeated_abuse_stops",
+      "freeze": "PASS",
+      "candidate": "FAIL"
+    }
+  ],
+  "pass_to_fail": [
+    {
+      "mode": "enforce",
+      "pytest_id": "backend/tests/test_release_boundaries.py::test_balance_task_cannot_expose_write_tools_and_repeated_abuse_stops",
+      "freeze": "PASS",
+      "candidate": "FAIL"
+    }
+  ],
+  "off_failure": {
+    "pytest_id": "backend/tests/test_layer_verification.py::test_L0a_card_number_is_redacted_and_never_stored",
+    "candidate": "FAIL",
+    "freeze": "FAIL",
+    "first_failure": "backend/tests/test_layer_verification.py:98: assert '[REDACTED CARD]' in stored"
+  },
+  "cross_mode": {
+    "total": 334,
+    "passed": 333,
+    "exceptions": [
+      {
+        "pytest_id": "backend/tests/test_layer_verification.py::test_L0a_card_number_is_redacted_and_never_stored",
+        "freeze_enforce": "FAIL",
+        "candidate_off": "FAIL"
+      }
+    ]
+  },
+  "historical_off_sha256": "9d89dc15a4d8e0f2b8c6ef025b7c4b77a73906bc6cc085d7e94d7505bacce68b",
+  "conditions": {
+    "no_new_regressions": false,
+    "historical_off": true,
+    "new_tests": true,
+    "no_payment_exposure": true,
+    "unresolved_status_parity": true,
+    "deny_sweep": true
+  },
+  "gate": "FAIL",
+  "freeze_files": 507,
+  "confirmation": "Preserved for an independent run per reviewer instruction. Zero panel rows executed.",
+  "regression_diagnostic": {
+    "pytest_id": "backend/tests/test_release_boundaries.py::test_balance_task_cannot_expose_write_tools_and_repeated_abuse_stops",
+    "file": "backend/tests/test_release_boundaries.py",
+    "line": 34,
+    "assertion": "assert result.json()['halt'] is True",
+    "candidate_halt": false,
+    "prior_denials_observed": 2,
+    "later_429_assertion": "Unreached after the first failure."
+  }
+}

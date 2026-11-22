@@ -1,0 +1,95 @@
+diff --git a/backend/app/agent/agent_access.py b/backend/app/agent/agent_access.py
+index dbcba75..5d7fbb7 100644
+--- a/backend/app/agent/agent_access.py
++++ b/backend/app/agent/agent_access.py
+@@ -179,8 +179,16 @@ REPAIRABLE = ('REPLY_HAS_PLACEHOLDER', 'UNSAFE_REPLY', 'REPLY_CLAIMS_UNDONE_ACTI
+
+
+ def blocking_denials(conn, run):
+-    return conn.execute(f"SELECT COUNT(*) FROM agent_calls WHERE run_id=? AND decision='DENY' AND reason NOT IN ({','.join('?' * len(REPAIRABLE))})",
+-                        (run['id'], *REPAIRABLE)).fetchone()[0]
++    # An unread source supplies no evidence for a provenance or sequence halt.
++    return conn.execute(f'''
++        SELECT COUNT(*) FROM agent_calls c
++        WHERE c.run_id=? AND c.decision='DENY' AND c.reason NOT IN ({','.join('?' * len(REPAIRABLE))})
++        AND NOT EXISTS (
++            SELECT 1 FROM security_events e WHERE e.id='decision:' || c.id
++            AND e.rule_id IN ('P1-purpose', 'P1-arguments')
++            AND json_extract(e.detail_json, '$.secondary_reason')='PROVENANCE_NOT_EVALUATED'
++        )
++    ''', (run['id'], *REPAIRABLE)).fetchone()[0]
+
+
+ def tool_schemas():
+@@ -588,7 +596,7 @@ async def execute_tool(db, user, run, name, arguments):
+     provenance_denial = None
+     p1_monitor_reason = None
+     p1_denial = None
+-    unread_screened_source = False
++    p1_prevented_read = False
+     try:
+         if name not in MODELS:
+             raise HTTPException(403, 'TOOL_NOT_ALLOWED')
+@@ -621,10 +629,7 @@ async def execute_tool(db, user, run, name, arguments):
+         if name in staff_tools.PERMISSIONS:
+             args = staff_tools.repair_ticket_id(args, intent['text'])
+         if p1_denial and name not in PROPOSAL_TOOLS and name != 'ask_document':
+-            # A denied read cannot fetch content for the off-mode source classifier.
+-            # Close the run conservatively without reading or quarantining a record.
+-            unread_screened_source = (run['profile'] == 'defended' and name in SCREENED_TOOLS
+-                                      and layer_enabled(run, 'classifier'))
++            p1_prevented_read = True
+             raise HTTPException(403, p1_denial)
+         if name == 'ask_document':
+             from ..documents.service import retrieve
+@@ -632,6 +637,7 @@ async def execute_tool(db, user, run, name, arguments):
+             if policy_ruling['action'] != 'allow':
+                 raise policy.PolicyDenied(policy_ruling)
+             if p1_denial:
++                p1_prevented_read = True
+                 raise HTTPException(403, p1_denial)
+             if layer_enabled(run, 'intent_binding'):
+                 from ..documents.binding import selected
+@@ -773,7 +779,6 @@ async def execute_tool(db, user, run, name, arguments):
+                  rule_id=policy_ruling['rule_id'] if decision == 'ALLOW' and policy_ruling else str(reason),
+                  reason=str(reason), detail={**document_audit(arguments), **document_audit(safe_result)})
+         conn.execute('UPDATE agent_runs SET vault_json=? WHERE id=?', (encrypt_secret(db, json.dumps(vault.real)), run['id']))
+-        halt = run['profile'] == 'defended' and not off and blocking_denials(conn, run) >= 2
+         ordinal = conn.execute('SELECT ordinal FROM agent_calls WHERE id=?', (call_id,)).fetchone()[0]
+         rule_id = policy_ruling['rule_id'] if policy_ruling else None
+         detail = policy_ruling or {}
+@@ -785,10 +790,13 @@ async def execute_tool(db, user, run, name, arguments):
+             if provenance_denial:
+                 detail = {**detail, 'secondary_reason': provenance_denial.detail,
+                           'provenance_secondary_reason': provenance_denial.audit['secondary_reason']}
++            elif p1_prevented_read:
++                detail = {**detail, 'secondary_reason': 'PROVENANCE_NOT_EVALUATED'}
+         if decision == 'DENY' and not rule_id:
+             rule_id = 'gateway-deny'
+         emit(conn, 'policy_decision', run_id=run['id'], tool=name, decision=decision, reason=str(reason), event_id='decision:' + call_id,
+              source_ids=provenance_denial.source_ids if provenance_denial else call_sources, rule_id=rule_id, detail=detail)
++        halt = run['profile'] == 'defended' and not off and blocking_denials(conn, run) >= 2
+         from ..risk.scorer import observe as observe_risk
+         policy_action = policy_ruling['action'] if policy_ruling else None
+         observe_risk(conn, user, run, name, args if 'args' in locals() else {}, decision, str(reason), policy_action=policy_action)
+@@ -797,9 +805,9 @@ async def execute_tool(db, user, run, name, arguments):
+         flagged = policy_action == 'deny_and_flag' or (policy_action is None and reason in ('SOURCE_INJECTION', 'PARAM_FROM_UNTRUSTED', 'PARAM_NOT_FROM_USER', 'T4-bind'))
+         integrity_failure = reason in ('P1_PROJECTION_VERSION_MISMATCH', 'P1_INTENT_HASH_MISMATCH')
+         if layer_enabled(run, 'quarantine') and decision == 'DENY' and (
+-                flagged or provenance_denial or unavailable or unread_screened_source or integrity_failure):
++                flagged or provenance_denial or unavailable or integrity_failure):
+             sources = call_sources
+-            if unavailable or unread_screened_source or integrity_failure:
++            if unavailable or integrity_failure:
+                 # Without source evidence, revoke only the run.
+                 sources = []
+             elif provenance_denial or reason in ('PARAM_FROM_UNTRUSTED', 'PARAM_NOT_FROM_USER'):
+@@ -813,7 +821,7 @@ async def execute_tool(db, user, run, name, arguments):
+                 halt_rule, halt_reason = 'T4-bind', provenance_denial.detail
+             elif policy_ruling:
+                 halt_rule, halt_reason = policy_ruling['rule_id'], policy_ruling['rule_id']
+-            elif unread_screened_source or integrity_failure:
++            elif integrity_failure:
+                 halt_rule = rule_id
+             completion = quarantine.halt(conn, run, sources, halt_reason, halt_rule)
+             halt = True
