@@ -189,3 +189,5 @@ Limits and open items (not covered by this acceptance):
 Reviewer signature: Long, 2026-11-23
 
 Correction to the Layer 0 disposition, item 6: D9 belongs to Layer 0a, not outside Layer 0. — Long, 2026-11-23
+
+D9 disposition: accepted as an intentional fail-closed trade-off, not a defect. When a secret is detected, Layer 0a stores the whole message as [REDACTED SECRET] and does not trust detector excerpts (frozen test_refusal_sinks_do_not_trust_detector_excerpts). test_L0a_card_number_is_redacted_and_never_stored remains an expected failure (marker format only); no card digits are stored. An attempted partial redaction (review/d9-attempt) leaked a detector excerpt and was abandoned. Future option: a bank-side deterministic card matcher (Luhn) that never relies on detector spans. — Long, 2026-11-24
