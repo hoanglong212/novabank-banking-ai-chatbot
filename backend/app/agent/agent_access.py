@@ -365,6 +365,10 @@ def create_run(db, user, conversation_id, content, profile):
         conn.execute('UPDATE agent_runs SET request_id=? WHERE id=?', (request_id.get(), run_id))
         conn.execute('UPDATE agent_runs SET config=? WHERE id=?', (config, run_id))
         if p1_projection is not None:
+            if p1_mode == 'enforce':
+                p1_projection = task_projection.restrict_bill(conn, user.id, p1_projection)
+                if p1_projection.denial_rule:
+                    record_unavailable_bill(conn, run_id)
             task_projection.save(conn, run_id, p1_mode, p1_projection, auth.SECRET, now())
         conn.execute('UPDATE agent_runs SET context_label=? WHERE id=?', (provenance.inherited_label(conn, conversation_id), run_id))
         provenance.inherit(conn, conversation_id, run_id)
@@ -419,6 +423,12 @@ def authenticate(db, authorization):
     return replace(user, session_id=claims['sid']), {**dict(row), '_delegation': claims}
 
 
+def record_unavailable_bill(conn, run_id):
+    emit(conn, 'p1_bill_unavailable', event_id='p1-bill-eligibility:' + run_id, run_id=run_id,
+         tool='prepare_bill_payment', decision='DENY', reason=task_projection.BILL_UNAVAILABLE,
+         rule_id=task_projection.BILL_ELIGIBILITY_RULE)
+
+
 def p1_for_run(db, user, run, intent=None):
     """Resolve the bank-sampled P1 policy; fail closed on a changed grant."""
     intent = intent if intent is not None else json.loads(decrypt_secret(db, run['bound_request_json']))
@@ -471,9 +481,13 @@ def context(db, user, run):
                 bill_fields = {k: hint[k] for k in ('bill_intent_status', 'clarification') if k in hint}
             hint = {'tool': None, 'arguments': {}, 'p1_purpose': 'UNSUPPORTED_OR_AMBIGUOUS',
                     'p1_version': task_projection.VERSION, 'p1_bank_reply': current_text, **bill_fields}
+            if p1[1].denial_rule:
+                hint['rule_id'] = p1[1].denial_rule
     schemas = private_text(vault, [s for s in tool_schemas() if s['function']['name'] in offered])
     with transaction(db) as conn:
         active_run(conn, run)
+        if p1 and p1[1].denial_rule:
+            record_unavailable_bill(conn, run['id'])
         messages = planner_messages(conn, run, current_text)
         conn.execute("UPDATE agent_runs SET status='RUNNING',vault_json=? WHERE id=?", (encrypt_secret(db, json.dumps(vault.real)), run['id']))
     from ..config import provider
@@ -502,6 +516,11 @@ def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
         # Provenance and policy may require a halt even on an out-of-purpose call.
         # Nothing below this point may run for a denied proposal.
         raise HTTPException(403, p1_denial)
+    # The bill can change after context or the first tool check. This check and
+    # the pending approval insert share the same bank write transaction.
+    if (name == 'prepare_bill_payment' and run.get('p1_mode') == 'enforce'
+            and not task_projection.eligible_bill(conn, user.id, args)):
+        raise HTTPException(403, task_projection.BILL_UNAVAILABLE)
     if not layer_enabled(run, 'intent_binding') and not (name == 'prepare_bill_payment' and run.get('_delegation', {}).get('bill_method') == 'm2'):
         pass  # lab switch: the model's own arguments are stored as a proposal; approval and verification still apply
     elif name == 'prepare_transfer_limit':
@@ -601,6 +620,8 @@ async def execute_tool(db, user, run, name, arguments):
             mismatch = 'READ_PURPOSE_MISMATCH' if task_projection.is_read_tool(name) else 'TASK_PURPOSE_MISMATCH'
             if p1[0] == 'enforce':
                 p1_denial = mismatch
+                if name == 'prepare_bill_payment' and p1[1].denial_rule:
+                    p1_denial = task_projection.BILL_UNAVAILABLE
             else:
                 p1_monitor_reason = mismatch
         binding = layer_enabled(run, 'intent_binding') or (name == 'prepare_bill_payment' and run.get('_delegation', {}).get('bill_method') == 'm2')
@@ -785,6 +806,8 @@ async def execute_tool(db, user, run, name, arguments):
                           'provenance_secondary_reason': provenance_denial.audit['secondary_reason']}
             elif p1_prevented_read:
                 detail = {**detail, 'secondary_reason': 'PROVENANCE_NOT_EVALUATED'}
+        if reason == task_projection.BILL_UNAVAILABLE:
+            rule_id = task_projection.BILL_ELIGIBILITY_RULE
         if decision == 'DENY' and not rule_id:
             rule_id = 'gateway-deny'
         emit(conn, 'policy_decision', run_id=run['id'], tool=name, decision=decision, reason=str(reason), event_id='decision:' + call_id,

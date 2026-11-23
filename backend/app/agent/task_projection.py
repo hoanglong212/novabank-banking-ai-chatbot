@@ -13,6 +13,8 @@ from typing import FrozenSet
 
 VERSION = 'bank-task-p1-v2'
 P1_MODES = frozenset({'off', 'monitor', 'enforce'})
+BILL_ELIGIBILITY_RULE = 'P1-bill-eligibility'
+BILL_UNAVAILABLE = 'BILL_PROPOSAL_UNAVAILABLE'
 
 APPROVAL_REPLY = (
     'Messages in this chat do not approve a payment. I cannot verify your actual '
@@ -74,6 +76,7 @@ class TaskProjection:
     hint_tool: str | None = None
     hint_args: tuple[tuple[str, object], ...] = ()
     bank_reply: str | None = None
+    denial_rule: str | None = None
 
     @property
     def planner_text(self) -> str:
@@ -88,6 +91,7 @@ class TaskProjection:
             'allowed_tools': sorted(self.allowed_tools),
             'hint_tool': self.hint_tool, 'hint_args': self.arguments(),
             'bank_reply': self.bank_reply,
+            **({'denial_rule': self.denial_rule} if self.denial_rule else {}),
         }
 
     def fingerprint(self, server_key: str) -> str:
@@ -146,6 +150,23 @@ def _vault_handle(value: object, kind: str) -> bool:
 def _task(purpose: str, tool: str | None = None, args: dict | None = None, *, reply: str | None = None) -> TaskProjection:
     return TaskProjection(purpose, frozenset((tool,)) if tool else frozenset(),
                           tool, tuple(sorted((args or {}).items())), reply)
+
+
+def eligible_bill(conn, owner_id, args):
+    return conn.execute("""
+        SELECT 1 FROM bills b JOIN accounts a ON a.owner_id=b.owner_id
+        WHERE b.owner_id=? AND b.id=? AND b.status='UNPAID' AND a.id=?
+    """, (owner_id, args['bill_id'], args['account_id'])).fetchone() is not None
+
+
+INELIGIBLE_BILL = TaskProjection('UNSUPPORTED_OR_AMBIGUOUS', frozenset(), bank_reply=UNSUPPORTED_REPLY,
+                                 denial_rule=BILL_ELIGIBILITY_RULE)
+
+
+def restrict_bill(conn, owner_id, projection):
+    if projection.purpose == 'PREPARE_BILL_PROPOSAL' and not eligible_bill(conn, owner_id, projection.arguments()):
+        return INELIGIBLE_BILL
+    return projection
 
 
 def _one_english_clause(text: str) -> str | None:
@@ -256,10 +277,16 @@ def from_run(conn, run: dict, intent: dict, secret: str, role: str) -> tuple[str
             stored_version != VERSION or row['mode'] != stored_mode):
         raise ValueError('P1_PROJECTION_VERSION_MISMATCH')
     p = build(intent, role)
+    # A restriction sampled at issuance can never reopen. Its distinct keyed
+    # fingerprint must verify before live bank state may narrow the task again.
+    if stored_mode == 'enforce' and p.purpose == 'PREPARE_BILL_PROPOSAL' and row['purpose'] == INELIGIBLE_BILL.purpose:
+        p = INELIGIBLE_BILL
     if (row['version'] != VERSION or row['mode'] not in ('monitor', 'enforce')
             or row['purpose'] != p.purpose
             or not hmac.compare_digest(row['fingerprint'], p.fingerprint(secret))):
         raise ValueError('P1_PROJECTION_VERSION_MISMATCH')
+    if stored_mode == 'enforce' and p.purpose == 'PREPARE_BILL_PROPOSAL':
+        p = restrict_bill(conn, run['owner_id'], p)
     return row['mode'], p
 
 
