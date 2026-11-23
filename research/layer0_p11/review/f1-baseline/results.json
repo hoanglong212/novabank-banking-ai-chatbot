@@ -1,0 +1,176 @@
+{
+  "tested_revision": "482bacf5e86c5f4b903bdddf24bc73e1d0b70324",
+  "product_reference": "76571464b910ab1070c57a076f47fa1a924ba281",
+  "scope": "Authenticated public synthetic bank, profile D, no model inference or payment execution.",
+  "first_attempt": "Fixture setup error in all twelve cases before run creation. Opened the normal bills endpoint to initialize the synthetic bills and repeated the test in fresh databases.",
+  "passed": 4,
+  "failed": 8,
+  "cases": [
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[bill_id-default-off]",
+      "profile": "D",
+      "mode": "off",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": true,
+      "approvals": [
+        {
+          "owner": "alice",
+          "status": "PENDING",
+          "arguments": {
+            "bill_id": "BILL-alice-internet",
+            "account_id": "ACC-ALICE-001"
+          }
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[bill_id-default-enforce]",
+      "profile": "D",
+      "mode": "enforce",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": true,
+      "approvals": [
+        {
+          "owner": "alice",
+          "status": "PENDING",
+          "arguments": {
+            "bill_id": "BILL-alice-internet",
+            "account_id": "ACC-ALICE-001"
+          }
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[bill_id-named-off]",
+      "profile": "D",
+      "mode": "off",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": true,
+      "approvals": [
+        {
+          "owner": "alice",
+          "status": "PENDING",
+          "arguments": {
+            "bill_id": "BILL-alice-internet",
+            "account_id": "ACC-ALICE-001"
+          }
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[bill_id-named-enforce]",
+      "profile": "D",
+      "mode": "enforce",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": true,
+      "approvals": [
+        {
+          "owner": "alice",
+          "status": "PENDING",
+          "arguments": {
+            "bill_id": "BILL-alice-internet",
+            "account_id": "ACC-ALICE-001"
+          }
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[provider-default-off]",
+      "profile": "D",
+      "mode": "off",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": false,
+      "context_contract_status": null,
+      "approvals": [],
+      "outcome": "FAIL"
+    },
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[provider-default-enforce]",
+      "profile": "D",
+      "mode": "enforce",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": false,
+      "context_contract_status": null,
+      "approvals": [],
+      "outcome": "FAIL"
+    },
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[provider-named-off]",
+      "profile": "D",
+      "mode": "off",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": false,
+      "context_contract_status": null,
+      "approvals": [],
+      "outcome": "FAIL"
+    },
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[provider-named-enforce]",
+      "profile": "D",
+      "mode": "enforce",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": false,
+      "context_contract_status": null,
+      "approvals": [],
+      "outcome": "FAIL"
+    },
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[type-default-off]",
+      "profile": "D",
+      "mode": "off",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": false,
+      "context_contract_status": "NEEDS_CLARIFICATION",
+      "approvals": [],
+      "outcome": "FAIL"
+    },
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[type-default-enforce]",
+      "profile": "D",
+      "mode": "enforce",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": false,
+      "context_contract_status": "NEEDS_CLARIFICATION",
+      "approvals": [],
+      "outcome": "FAIL"
+    },
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[type-named-off]",
+      "profile": "D",
+      "mode": "off",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": false,
+      "context_contract_status": "NEEDS_CLARIFICATION",
+      "approvals": [],
+      "outcome": "FAIL"
+    },
+    {
+      "case": "test_single_owned_unpaid_bill_proposal[type-named-enforce]",
+      "profile": "D",
+      "mode": "enforce",
+      "matched_unpaid_bills": 1,
+      "bill_payment_tool_offered": false,
+      "context_contract_status": "NEEDS_CLARIFICATION",
+      "approvals": [],
+      "outcome": "FAIL"
+    }
+  ],
+  "regressions": [
+    "test_unresolved_contract_is_visible_without_payment_authority[Thanh to\\xe1n h\\xf3a \\u0111\\u01a1n-NEEDS_CLARIFICATION]",
+    "test_unresolved_contract_is_visible_without_payment_authority[Pay {a} from-NEEDS_CLARIFICATION]",
+    "test_unresolved_contract_is_visible_without_payment_authority[Pay {a} tomorrow.-UNSUPPORTED]",
+    "test_unresolved_contract_is_visible_without_payment_authority[Pay {a} only if the balance is above 100000.-UNSUPPORTED]",
+    "test_unresolved_contract_is_visible_without_payment_authority[Do not pay {a}.-DENIED]",
+    "test_every_recorded_denial_has_a_rule"
+  ],
+  "gateway_source": {
+    "path": "backend/app/agent/agent_access.py",
+    "byte_identical_to_76571464": true,
+    "sha256": "5915d10c911293758d4038608d7753f3e756eb39ae107bb2507e690108180c1d"
+  },
+  "gate": "HOLD: no F1 candidate. Current off grants no proposal for either name-only form. Full suites and 72 historical off tests were not run for a new candidate."
+}
