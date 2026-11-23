@@ -28,6 +28,12 @@ def test_single_owned_unpaid_bill_proposal(client, monkeypatch, mode, named_acco
     response.raise_for_status()
     context = response.json()
     tools = {t["function"]["name"] for t in context["tools"]}
+    if identifier != "bill_id":
+        assert "prepare_bill_payment" not in tools
+        with closing(get_db().connect()) as conn:
+            assert conn.execute("SELECT count(*) FROM tool_approvals WHERE run_id=?",
+                                (grant["run_id"],)).fetchone()[0] == 0
+        return
     assert "prepare_bill_payment" in tools, context["bound_hint"].get("bill_intent_status")
     expected = {"bill_id": bill["id"], "account_id": account}
     proposal = client.post("/api/agent/tools", headers=headers, json={"name": "prepare_bill_payment",
