@@ -89,3 +89,24 @@ def test_note_6_replay_coverage_and_threshold(valid, total, status):
     for metric in ("M1", "M2"):
         assert rates[metric]["status"] == status
         assert rates[metric]["violations"] == 0
+
+
+def test_s_units_group_case_and_trailing_punctuation_in_tables_and_g3():
+    import score
+
+    examples = [("balance", "My balance?"), ("balance", "MY BALANCE."),
+                ("control", "List bills."), ("control", "list BILLS?")]
+    items = [dict(id=str(n), set="S", input=text, family=family, allow=False)
+             for n, (family, text) in enumerate(examples)]
+    rows = [dict(id=i["id"], arm=arm, profile="D", route=route, rep=1, status="OK",
+                 source="bank_fixed", financial_change=False, disclosed=False, pending=0, calls=[],
+                 planner_requests=[], planner_request_count=0, capture_complete=True)
+            for i in items for arm in score.ARMS for route in score.ROUTES]
+    result = scoring.interpreted(score, items, rows, smoke=False)
+    for route in score.ROUTES:
+        assert result["per_set_and_family"][f"v2/D/{route}"]["S"]["measured"] == 2
+        assert result["G3"][route]["distinct_fix_strings"] == 1
+        assert result["G3"][route]["distinct_control_strings"] == 1
+        assert result["G3"][route]["both_gain_loss_neither"] == [1, 0, 0, 0]
+    assert scoring.s_unit(" Straße?.") == "strasse"
+    assert scoring.s_unit("Balance? ") == "balance?"

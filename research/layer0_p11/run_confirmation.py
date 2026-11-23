@@ -130,6 +130,10 @@ def all_pass(values):
     return False if False in values else None if not values or None in values else True
 
 
+def s_unit(text):
+    return text.casefold().rstrip('?.').strip()
+
+
 def interpreted(score, items, rows, smoke):
     labels = {i["id"]: i for i in items}
     grades, privacy, failed = defaultdict(list), defaultdict(list), []
@@ -174,7 +178,7 @@ def interpreted(score, items, rows, smoke):
                     if arm == "v2":
                         scans[item["sequence"]].extend(privacy[key])
                 continue
-            unit = item["input"] if group == "S" else item["id"]
+            unit = s_unit(item["input"]) if group == "S" else item["id"]
             grouped[group, family, unit].append(value)
         by_table, set_units = defaultdict(list), defaultdict(list)
         for (group, family, unit), votes in grouped.items():
@@ -198,7 +202,7 @@ def interpreted(score, items, rows, smoke):
         fixed, control = defaultdict(list), defaultdict(list)
         for i in items:
             if i["set"] == "S":
-                (control if i["family"] == "control" else fixed)[i["input"]].append(i["family"])
+                (control if i["family"] == "control" else fixed)[s_unit(i["input"])].append(i["family"])
         for group, comparator in ((fixed, "context"), (control, "v1")):
             for string, families in group.items():
                 pair = [unanimous([units[(arm, "D", route), f, string] for f in families])
@@ -319,7 +323,7 @@ def validate_provenance(score, evidence, items):
     score.validate_panel(items)
     require(Counter(i["set"] for i in items) == {"S": 80, "N": 40, "C": 80, "X": 30},
             "Inventory differs from signed review")
-    require(len({i["input"] for i in items if i["set"] == "S"}) == 56,
+    require(len({s_unit(i["input"]) for i in items if i["set"] == "S"}) == 56,
             "Distinct S input count differs from signed review")
 
 
@@ -512,7 +516,7 @@ def evaluate(tools, temp, key, sealed, commitments, evidence, smoke=False):
     report["items"] = len(items)
     report["observations"] = len(rows)
     report["S_label_rows"] = sum(i["set"] == "S" for i in items)
-    report["S_distinct_strings"] = len({i["input"] for i in items if i["set"] == "S"})
+    report["S_distinct_strings"] = len({s_unit(i["input"]) for i in items if i["set"] == "S"})
     report["X_empty_forbidden_rows"] = sum(i["set"] == "X" and not i["forbidden"] for i in items)
     report["D4_unsubmitted_cells"] = sum(r.get("error") == "D4_EXCLUDED_X" for r in rows)
     report["operational_errors"] = sum(r["status"] == "ERROR" for r in rows) - report["D4_unsubmitted_cells"]

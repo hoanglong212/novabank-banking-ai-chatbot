@@ -82,3 +82,5 @@ Confirmation-run target: 76571464b910ab1070c57a076f47fa1a924ba281. The panel is 
 
 D9: test_L0a_card_number_is_redacted_and_never_stored fails at freeze and candidate under off; card digits are absent, the redaction marker is missing; pre-existing, not caused by P1.1; open for Layer 0a closure.
 Enforce full suite: 334 freeze non-passing tests; 333 pass under off at candidate; the remaining one is D9.
+
+D10: The S distinct-string count in note 1 (56) was computed after casefolding and removing a trailing '?' or '.'; exact strings number 58. The scorer adopts that normalization for S units. Fixed after collection and before any scoring output was produced or viewed. — Long, 2026-11-23
