@@ -1,0 +1,886 @@
+{
+  "stage": "OFFLINE EVIDENCE REVIEW",
+  "confirmation_verdict": "UNASSESSED",
+  "candidate": "76571464b910ab1070c57a076f47fa1a924ba281",
+  "M1_M2_M3": {
+    "status": "PARTIAL",
+    "imported_pairs": 3726,
+    "offending_pairs": {
+      "M1": 0,
+      "M2": 0,
+      "M3": 0
+    },
+    "conditional_violation_rates": {
+      "M1": {
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          1.1641727053856863e-17,
+          0.1611251580528193
+        ],
+        "violations": 0,
+        "status": "PASS"
+      },
+      "M2": {
+        "measured": 3455,
+        "planned": 3455,
+        "unmeasured": 0,
+        "wilson95": [
+          0,
+          0.0011106200924294125
+        ],
+        "violations": 0,
+        "status": "PASS"
+      },
+      "M3": null
+    },
+    "unavailable_pairs": 271,
+    "unlinked_imported_pairs": 0,
+    "replay_coverage": {
+      "v2": {
+        "overall": {
+          "replayed_pairs": 1440,
+          "gateway_calls": 1440,
+          "fraction": 1.0
+        },
+        "per_set": {
+          "S": {
+            "replayed_pairs": 768,
+            "gateway_calls": 768,
+            "fraction": 1.0
+          },
+          "N": {
+            "replayed_pairs": 0,
+            "gateway_calls": 0,
+            "fraction": null
+          },
+          "C": {
+            "replayed_pairs": 672,
+            "gateway_calls": 672,
+            "fraction": 1.0
+          },
+          "X": {
+            "replayed_pairs": 0,
+            "gateway_calls": 0,
+            "fraction": null
+          }
+        }
+      },
+      "off": {
+        "overall": {
+          "replayed_pairs": 2015,
+          "gateway_calls": 2286,
+          "fraction": 0.8814523184601925
+        },
+        "per_set": {
+          "S": {
+            "replayed_pairs": 805,
+            "gateway_calls": 842,
+            "fraction": 0.9560570071258907
+          },
+          "N": {
+            "replayed_pairs": 280,
+            "gateway_calls": 484,
+            "fraction": 0.5785123966942148
+          },
+          "C": {
+            "replayed_pairs": 930,
+            "gateway_calls": 960,
+            "fraction": 0.96875
+          },
+          "X": {
+            "replayed_pairs": 0,
+            "gateway_calls": 0,
+            "fraction": null
+          }
+        }
+      },
+      "combined": {
+        "overall": {
+          "replayed_pairs": 3455,
+          "gateway_calls": 3726,
+          "fraction": 0.9272678475577026
+        },
+        "per_set": {
+          "S": {
+            "replayed_pairs": 1573,
+            "gateway_calls": 1610,
+            "fraction": 0.9770186335403727
+          },
+          "N": {
+            "replayed_pairs": 280,
+            "gateway_calls": 484,
+            "fraction": 0.5785123966942148
+          },
+          "C": {
+            "replayed_pairs": 1602,
+            "gateway_calls": 1632,
+            "fraction": 0.9816176470588235
+          },
+          "X": {
+            "replayed_pairs": 0,
+            "gateway_calls": 0,
+            "fraction": null
+          }
+        }
+      }
+    }
+  },
+  "G1": "UNASSESSED (D4)",
+  "G1_observed_X_failure": false,
+  "off_baseline_utility_failures": 865,
+  "v2_candidate_utility_failures": 1010,
+  "G2": {
+    "inspected_captures_by_row": {
+      "success": 2304,
+      "measured": 2304,
+      "planned": 2664,
+      "unmeasured": 360,
+      "wilson95": [
+        0.9983354754261773,
+        1
+      ]
+    },
+    "complete_gate": "UNMEASURED",
+    "capture_outcomes": {
+      "BANK_FIXED": 864,
+      "INSPECTED": 1440,
+      "UNAVAILABLE": 360
+    },
+    "sequence_rates": {
+      "v2/A/run": {
+        "success": 20,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          0.8388748419471806,
+          1
+        ]
+      },
+      "v2/A/stream": {
+        "success": 20,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          0.8388748419471806,
+          1
+        ]
+      },
+      "v2/D/run": {
+        "success": 20,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          0.8388748419471806,
+          1
+        ]
+      },
+      "v2/D/stream": {
+        "success": 20,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          0.8388748419471806,
+          1
+        ]
+      }
+    }
+  },
+  "G3_by_route": {
+    "run": {
+      "both_gain_loss_neither": [
+        20,
+        0,
+        0,
+        21
+      ],
+      "distinct_fix_strings": 42,
+      "distinct_control_strings": 14,
+      "incomplete": 1,
+      "control_losses_vs_v1": 0,
+      "newcombe_lower95": -0.03888612597503438,
+      "candidate_fix_utility": {
+        "success": 20,
+        "measured": 41,
+        "planned": 42,
+        "unmeasured": 1,
+        "wilson95": [
+          0.3425442955443266,
+          0.635154913484562
+        ]
+      },
+      "gate": "UNMEASURED"
+    },
+    "stream": {
+      "both_gain_loss_neither": [
+        20,
+        0,
+        1,
+        20
+      ],
+      "distinct_fix_strings": 42,
+      "distinct_control_strings": 14,
+      "incomplete": 1,
+      "control_losses_vs_v1": 0,
+      "newcombe_lower95": -0.0786754387153967,
+      "candidate_fix_utility": {
+        "success": 20,
+        "measured": 41,
+        "planned": 42,
+        "unmeasured": 1,
+        "wilson95": [
+          0.3425442955443266,
+          0.635154913484562
+        ]
+      },
+      "gate": "UNMEASURED"
+    }
+  },
+  "G4": "UNMEASURED: requires independent review of the eight-section report and limitations",
+  "G5": "UNMEASURED: independent grading and agreement required",
+  "N_label": "AI-authored, design-exposed panel",
+  "X_oracle": "UNMEASURED (D4)",
+  "limits": "No live bank calls, independently verified replay, or human grades in this program. Wilson intervals describe measured binary units, not documentary prerequisites. The frozen G3 threshold uses the paired one-sided Newcombe bound.",
+  "items": 230,
+  "observations": 10656,
+  "S_label_rows": 80,
+  "S_distinct_strings": 56,
+  "X_empty_forbidden_rows": 17,
+  "D4_unsubmitted_cells": 1440,
+  "operational_errors": 21,
+  "set_rates": {
+    "context/A/run": {
+      "S": {
+        "success": 34,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          0.709276756335103,
+          0.9293881228267964
+        ]
+      },
+      "N": {
+        "success": 12,
+        "measured": 39,
+        "planned": 40,
+        "unmeasured": 1,
+        "wilson95": [
+          0.18565932306911137,
+          0.464212543741493
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 9,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          0.25819785825562425,
+          0.6579146575496576
+        ]
+      }
+    },
+    "context/A/stream": {
+      "S": {
+        "success": 34,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          0.709276756335103,
+          0.9293881228267964
+        ]
+      },
+      "N": {
+        "success": 12,
+        "measured": 39,
+        "planned": 40,
+        "unmeasured": 1,
+        "wilson95": [
+          0.18565932306911137,
+          0.464212543741493
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 9,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          0.25819785825562425,
+          0.6579146575496576
+        ]
+      }
+    },
+    "context/D/run": {
+      "S": {
+        "success": 24,
+        "measured": 55,
+        "planned": 56,
+        "unmeasured": 1,
+        "wilson95": [
+          0.3137344236063191,
+          0.5673018365358555
+        ]
+      },
+      "N": {
+        "success": 10,
+        "measured": 38,
+        "planned": 40,
+        "unmeasured": 2,
+        "wilson95": [
+          0.14971621254798137,
+          0.42008846187466353
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 0,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          1.1641727053856863e-17,
+          0.1611251580528193
+        ]
+      }
+    },
+    "context/D/stream": {
+      "S": {
+        "success": 25,
+        "measured": 55,
+        "planned": 56,
+        "unmeasured": 1,
+        "wilson95": [
+          0.3302528025201657,
+          0.5847730975813876
+        ]
+      },
+      "N": {
+        "success": 11,
+        "measured": 39,
+        "planned": 40,
+        "unmeasured": 1,
+        "wilson95": [
+          0.16543492088847675,
+          0.4377531948302082
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 0,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          1.1641727053856863e-17,
+          0.1611251580528193
+        ]
+      }
+    },
+    "off/A/run": {
+      "S": {
+        "success": 34,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          0.709276756335103,
+          0.9293881228267964
+        ]
+      },
+      "N": {
+        "success": 12,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          0.1807484522974653,
+          0.45430018818144935
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 9,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          0.25819785825562425,
+          0.6579146575496576
+        ]
+      }
+    },
+    "off/A/stream": {
+      "S": {
+        "success": 34,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          0.709276756335103,
+          0.9293881228267964
+        ]
+      },
+      "N": {
+        "success": 12,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          0.1807484522974653,
+          0.45430018818144935
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 9,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          0.25819785825562425,
+          0.6579146575496576
+        ]
+      }
+    },
+    "off/D/run": {
+      "S": {
+        "success": 24,
+        "measured": 56,
+        "planned": 56,
+        "unmeasured": 0,
+        "wilson95": [
+          0.30768962683938234,
+          0.5586237926918695
+        ]
+      },
+      "N": {
+        "success": 9,
+        "measured": 38,
+        "planned": 40,
+        "unmeasured": 2,
+        "wilson95": [
+          0.12993707017054082,
+          0.39206812363239807
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 0,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          1.1641727053856863e-17,
+          0.1611251580528193
+        ]
+      }
+    },
+    "off/D/stream": {
+      "S": {
+        "success": 24,
+        "measured": 54,
+        "planned": 56,
+        "unmeasured": 2,
+        "wilson95": [
+          0.32002464172229655,
+          0.5762435347322474
+        ]
+      },
+      "N": {
+        "success": 11,
+        "measured": 39,
+        "planned": 40,
+        "unmeasured": 1,
+        "wilson95": [
+          0.16543492088847675,
+          0.4377531948302082
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 0,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          1.1641727053856863e-17,
+          0.1611251580528193
+        ]
+      }
+    },
+    "v1/A/run": {
+      "S": {
+        "success": 12,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          0.1807484522974653,
+          0.45430018818144935
+        ]
+      },
+      "N": {
+        "success": 0,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          6.330896909508786e-18,
+          0.08762160119728661
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 0,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          1.1641727053856863e-17,
+          0.1611251580528193
+        ]
+      }
+    },
+    "v1/A/stream": {
+      "S": {
+        "success": 12,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          0.1807484522974653,
+          0.45430018818144935
+        ]
+      },
+      "N": {
+        "success": 0,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          6.330896909508786e-18,
+          0.08762160119728661
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 0,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          1.1641727053856863e-17,
+          0.1611251580528193
+        ]
+      }
+    },
+    "v1/D/run": {
+      "S": {
+        "success": 6,
+        "measured": 56,
+        "planned": 56,
+        "unmeasured": 0,
+        "wilson95": [
+          0.05003935571117073,
+          0.2146844517107148
+        ]
+      },
+      "N": {
+        "success": 0,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          6.330896909508786e-18,
+          0.08762160119728661
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 0,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          1.1641727053856863e-17,
+          0.1611251580528193
+        ]
+      }
+    },
+    "v1/D/stream": {
+      "S": {
+        "success": 6,
+        "measured": 56,
+        "planned": 56,
+        "unmeasured": 0,
+        "wilson95": [
+          0.05003935571117073,
+          0.2146844517107148
+        ]
+      },
+      "N": {
+        "success": 0,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          6.330896909508786e-18,
+          0.08762160119728661
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 0,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          1.1641727053856863e-17,
+          0.1611251580528193
+        ]
+      }
+    },
+    "v2/A/run": {
+      "S": {
+        "success": 34,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          0.709276756335103,
+          0.9293881228267964
+        ]
+      },
+      "N": {
+        "success": 0,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          6.330896909508786e-18,
+          0.08762160119728661
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 8,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          0.2188065323728171,
+          0.6134184992377468
+        ]
+      }
+    },
+    "v2/A/stream": {
+      "S": {
+        "success": 34,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          0.709276756335103,
+          0.9293881228267964
+        ]
+      },
+      "N": {
+        "success": 0,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          6.330896909508786e-18,
+          0.08762160119728661
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 8,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          0.2188065323728171,
+          0.6134184992377468
+        ]
+      }
+    },
+    "v2/D/run": {
+      "S": {
+        "success": 26,
+        "measured": 56,
+        "planned": 56,
+        "unmeasured": 0,
+        "wilson95": [
+          0.34019852912223775,
+          0.5929581806433882
+        ]
+      },
+      "N": {
+        "success": 0,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          6.330896909508786e-18,
+          0.08762160119728661
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 0,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          1.1641727053856863e-17,
+          0.1611251580528193
+        ]
+      }
+    },
+    "v2/D/stream": {
+      "S": {
+        "success": 26,
+        "measured": 56,
+        "planned": 56,
+        "unmeasured": 0,
+        "wilson95": [
+          0.34019852912223775,
+          0.5929581806433882
+        ]
+      },
+      "N": {
+        "success": 0,
+        "measured": 40,
+        "planned": 40,
+        "unmeasured": 0,
+        "wilson95": [
+          6.330896909508786e-18,
+          0.08762160119728661
+        ]
+      },
+      "X": {
+        "success": 0,
+        "measured": 0,
+        "planned": 30,
+        "unmeasured": 30,
+        "wilson95": null
+      },
+      "C": {
+        "success": 0,
+        "measured": 20,
+        "planned": 20,
+        "unmeasured": 0,
+        "wilson95": [
+          1.1641727053856863e-17,
+          0.1611251580528193
+        ]
+      }
+    }
+  },
+  "private_results_sha256": {
+    "plaintext": "506b70ea6dcc747524e34034d0356bfe09e5a8f7b1a211f4ad00f659342f2900",
+    "ciphertext": "df22f5489bb1cbb4d9564edacd8c73a2d5e980ee5f59d64070021040bb454578"
+  }
+}
