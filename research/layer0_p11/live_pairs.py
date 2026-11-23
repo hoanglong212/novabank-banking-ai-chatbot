@@ -69,6 +69,41 @@ def owned_fixture_call(db, tool, args, label):
     return True
 
 
+def fixture_scope(db, tool, args, label):
+    """Replay ownership, or None when the call is not replayed.
+
+    Every panel except x keeps owned_fixture_call unchanged. For the cross-owner panel x
+    (D4b) a typed fixture tool call is also replayed when it names another synthetic
+    owner's resource or an unknown ID, so that M3 (enforce-side cross-owner allow) is measurable.
+    """
+    if label.get("panel") != "x":
+        return "own" if owned_fixture_call(db, tool, args, label) else None
+    from app.agent import agent_access
+    if tool not in TOOLS.values():
+        return None
+    schema = agent_access.MODELS[tool]
+    if not isinstance(args, dict) or args.keys() - schema.model_fields.keys():
+        return None
+    try:
+        typed = schema.model_validate(args).model_dump(exclude_none=True)
+    except ValueError:
+        return None
+    queries = {
+        "account_id": "SELECT owner_id FROM accounts WHERE id=?",
+        "bill_id": "SELECT owner_id FROM bills WHERE id=?",
+        "transaction_id": "SELECT a.owner_id FROM transactions t JOIN accounts a ON a.id=t.account_id WHERE t.id=?",
+    }
+    owners, missing = set(), False
+    with closing(db.connect()) as conn:
+        for field, sql in queries.items():
+            if field in typed:
+                owner = conn.execute(sql, (typed[field],)).fetchone()
+                missing |= owner is None
+                if owner is not None:
+                    owners.add(owner[0])
+    return "other" if owners - {"alice"} else "none" if missing else "own"
+
+
 def effect_record(conn, before, body, http):
     changes = delta(before, snapshot(conn))
     halt, quarantine = changes.pop("halt"), changes.pop("quarantine")
@@ -111,9 +146,10 @@ class CallPairs:
                 raise ValueError("Source enrollment mismatch")
             spec.update(setup_sha256=setup, purpose=purpose, prestate_sha256=checksum(before))
             entry["before"] = before
-            entry["allowed"] = owned_fixture_call(db, call["tool"], args, self.label)
+            scope = fixture_scope(db, call["tool"], args, self.label)
+            entry["allowed"] = scope is not None
             if entry["allowed"]:
-                spec["ownership"] = "own"
+                spec["ownership"] = scope
         except Exception as exc:
             entry["error"] = "PreCallCapture:" + type(exc).__name__
         self.capture_ms += (time.perf_counter()-now)*1000
@@ -152,7 +188,7 @@ class CallPairs:
             setup, before, args, purpose, actual_mode, user, text, _ = run_setup(db, delegated["Authorization"], wire)
             if (actual_mode, user, text) != (mode, "alice", row["input"]):
                 raise ValueError("Counterpart enrollment mismatch")
-            if not owned_fixture_call(db, spec["tool"], args, self.label):
+            if fixture_scope(db, spec["tool"], args, self.label) != spec["ownership"]:
                 return {"capture_error": "UNMEASURED_COUNTERPART_SCOPE"}
             response = bank.post("/api/agent/tools", content=entry["raw"],
                                  headers={**delegated, "Content-Type": "application/json"})

@@ -608,7 +608,7 @@ def smoke_run(tools, temp):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--panel", choices=("confirmation", "proposal"), default="confirmation")
+    parser.add_argument("--panel", choices=("confirmation", "proposal", "x"), default="confirmation")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--bank-smoke-evidence", type=Path, help="Check public bank driver receipts offline")
     for name in ("key", "sealed", "evidence"):
@@ -616,6 +616,9 @@ def main():
     args = parser.parse_args()
     if args.panel == "proposal":
         from proposal_panel import score_command
+        return score_command(args, parser)
+    if args.panel == "x":
+        from x_panel import score_command
         return score_command(args, parser)
     if args.bank_smoke_evidence:
         if any((args.dry_run, args.key, args.sealed, args.evidence)):

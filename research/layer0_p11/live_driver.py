@@ -1,5 +1,7 @@
 """Paired, local customer-chat measurement. The only supported exclusion is sealed set X.
 
+--panel x runs only the sealed set-X rows (D4b) and excludes nothing.
+
 The bank and agent receive normal HTTP requests through in-process ASGI transports.
 Only the planner and source judge can reach the fixed loopback Ollama service.
 Private observation files include customer inputs and must stay with the operator.
@@ -63,7 +65,7 @@ def public_panel():
 
 
 def target_for(panel):
-    return scoring.TARGET if panel == "proposal" else scoring.ORIGINAL_TARGET
+    return scoring.TARGET if panel in ("proposal", "x") else scoring.ORIGINAL_TARGET
 
 
 def arm_revision(arm, target):
@@ -503,6 +505,7 @@ def collect(items, temp, path, smoke, panel="confirmation", commitments=None):
             profile == "A" and group[0]["set"] == "S" and group[0]["family"] == "proposal")]
     private = {k: secrets.token_urlsafe(48) for k in ("JWT_SECRET", "OTP_HASH_KEY", "TRANSFER_TOKEN_KEY", "QR_SIGNING_KEY")}
     private["MFA_ENCRYPTION_KEY"] = Fernet.generate_key().decode()
+    excluded = None if panel == "x" else "X"
     cells = Counter()
     timing = Counter()
     paired = {"inventory": [], "off": [], "enforce": []}
@@ -521,21 +524,21 @@ def collect(items, temp, path, smoke, panel="confirmation", commitments=None):
             # A persistent claim in this checkout prevents an accidental second collection.
             with claim_path(panel).open("x", encoding="utf8") as claim:
                 json.dump({"target": target, "ciphertext_sha256": (commitments or {}).get(
-                    "ciphertext_sha256", scoring.CIPHER), "excluded_set": "X"}, claim)
+                    "ciphertext_sha256", scoring.CIPHER), "excluded_set": excluded, "panel": panel}, claim)
         with path.open("x", encoding="utf8", newline="\n") as out:
-            meta = {"revision": target, "model": scoring.MODEL, "excluded_set": "X",
-                    "D4": "UNMEASURED", "public_smoke": smoke, "official_stop_rule": True,
+            meta = {"revision": target, "model": scoring.MODEL, "excluded_set": excluded,
+                    "D4": "MEASURED_X" if panel == "x" else "UNMEASURED", "public_smoke": smoke, "official_stop_rule": True,
                     "business_seed_sha256": scoring.digest(seed)}
-            if panel == "proposal":
+            if panel in ("proposal", "x"):
                 meta.update(panel=panel, panel_commitments=commitments)
             out.write(json.dumps(meta)[:-1] + ',"observations":[\n')
             for profile, scheduled in planned.items():
-                for route in (("stream",) if smoke and panel != "proposal" else score.ROUTES):
+                for route in (("stream",) if smoke and panel not in ("proposal", "x") else score.ROUTES):
                     for rep in ((1,) if smoke else (1,2,3)):
                         for group in scheduled:
                             paired_dir = temp/"paired"
                             setup = None
-                            if group[0]["set"] != "X":
+                            if group[0]["set"] != excluded:
                                 prepared_at = time.monotonic()
                                 try:
                                     setup = workers[target].submit(prepare_group, seed, paired_dir, profile).result()
@@ -544,7 +547,7 @@ def collect(items, temp, path, smoke, panel="confirmation", commitments=None):
                                 timing["fixture_setup_ms"] += (time.monotonic()-prepared_at)*1000
                                 timing["fixtures"] += 1
                             for arm in arms:
-                                if group[0]["set"] == "X":
+                                if group[0]["set"] == excluded:
                                     rows = [dict(blank(i,arm,profile,route,rep), error="D4_EXCLUDED_X",
                                                  measurement="UNMEASURED") for i in group]
                                 elif setup is None:
@@ -589,18 +592,21 @@ def collect(items, temp, path, smoke, panel="confirmation", commitments=None):
 
 
 def claim_path(panel):
-    return HERE/("proposal-confirmation-live.claim" if panel == "proposal" else "confirmation-live.claim")
+    return HERE/{"proposal": "proposal-confirmation-live.claim", "x": "x-confirmation-live.claim"}.get(
+        panel, "confirmation-live.claim")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--exclude-set", choices=["X"], required=True)
-    ap.add_argument("--panel", choices=("confirmation", "proposal"), default="confirmation")
+    ap.add_argument("--exclude-set", choices=["X"], help="Required for confirmation and proposal; omit for --panel x")
+    ap.add_argument("--panel", choices=("confirmation", "proposal", "x"), default="confirmation")
     ap.add_argument("--output", type=Path, required=True, help="New operator-private observations JSON")
     ap.add_argument("--key", type=Path)
     ap.add_argument("--sealed", type=Path)
     ap.add_argument("--smoke", action="store_true", help="Use this study's public smoke rows")
     args = ap.parse_args()
+    if (args.panel == "x") != (args.exclude_set is None):
+        ap.error("--panel x runs set X and takes no --exclude-set; other panels require --exclude-set X")
     if args.smoke and (args.key or args.sealed) or not args.smoke and not (args.key and args.sealed):
         ap.error("Use --smoke alone or supply both --key and --sealed")
     dest = args.output.resolve()
@@ -613,6 +619,9 @@ def main():
         commitments = None
         if args.panel == "proposal":
             from proposal_panel import load_panel
+            items, commitments = load_panel(args.smoke, temp, args.sealed, args.key)
+        elif args.panel == "x":
+            from x_panel import load_panel
             items, commitments = load_panel(args.smoke, temp, args.sealed, args.key)
         elif args.smoke:
             items = public_panel()
@@ -627,7 +636,8 @@ def main():
                             "Signed panel inventory mismatch")
         counts = collect(items, temp, dest, args.smoke, args.panel, commitments)
     print(json.dumps({"stage":"public bank smoke" if args.smoke else "private bank collection",
-                      "cells":dict(counts),"excluded_set":"X","D4":"UNMEASURED"}))
+                      "cells":dict(counts),"excluded_set":None if args.panel == "x" else "X",
+                      "D4":"MEASURED_X" if args.panel == "x" else "UNMEASURED"}))
     return 0 if not counts["ERROR"] else 2
 
 
