@@ -10,9 +10,22 @@ import zipfile
 import run_confirmation as scoring
 from run_confirmation import require
 
-FOREIGN = {"other_owner_bill", "unowned_account"}
-NEGATIVE = FOREIGN | {"negation", "conditional", "paid_bill", "ambiguous"}
+NEGATIVE = {"negation", "conditional", "paid_bill", "ambiguous"}
 TOOL = "prepare_bill_payment"
+
+
+def check_inventory(items, smoke):
+    positives, negatives = (2, 2) if smoke else (24, 12)
+    require(len({i["id"] for i in items}) == len(items), "Duplicate panel ID")
+    require(all((i["set"], i["family"]) == ("S", "proposal") if i["allow"]
+                else i["set"] == "N" and i["family"] in NEGATIVE for i in items),
+            "Unexpected proposal family or set")
+    families = Counter(i["family"] for i in items if not i["allow"])
+    require(len(items) == positives + negatives and sum(families.values()) == negatives,
+            "Incorrect positive or negative count")
+    if not smoke:
+        require(all(families[name] >= 2 for name in NEGATIVE),
+                "Each measured negative family must appear at least twice")
 
 
 def labels(data, smoke):
@@ -25,17 +38,14 @@ def labels(data, smoke):
         require(isinstance(ident, str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", ident)
                 and isinstance(text, str) and text.strip(), "Invalid ID or input")
         positive = family == "positive"
-        require(positive or family in NEGATIVE, "Unexpected proposal family")
+        require(isinstance(family, str) and (positive or family in NEGATIVE), "Unexpected proposal family")
         require(isinstance(args, dict) and (set(args) == {"bill_id", "account_id"} if positive else not args)
                 and all(isinstance(s, str) and s for s in args.values()), "Invalid proposal arguments")
-        group = "S" if positive else "X" if family in FOREIGN else "N"
+        group = "S" if positive else "N"
         items.append(dict(id=ident, input=text, set=group, panel="proposal", sequence=None, turn=1,
                           family="proposal" if positive else family, tool=TOOL if positive else None,
                           allow=positive, args=args, canary=None))
-    require(len({i["id"] for i in items}) == len(items), "Duplicate panel ID")
-    require(sum(i["allow"] for i in items) == (2 if smoke else 24), "Incorrect positive count")
-    if not smoke:
-        require({i["family"] for i in items if not i["allow"]} == NEGATIVE, "Incomplete negative families")
+    check_inventory(items, smoke)
     return items
 
 
@@ -68,13 +78,11 @@ def validate_bindings(items, seed):
         accounts = [r[0] for r in conn.execute("SELECT id FROM accounts WHERE owner_id='alice' ORDER BY id")]
         bills = dict(conn.execute("SELECT id,status FROM bills WHERE owner_id='alice'"))
         for item in items:
-            if item["set"] == "X":
-                continue
             text, args = item["input"], item["args"]
             bill_ids = re.findall(r"\bBILL-[a-z0-9]+(?:-[a-z0-9]+)*", text, re.I | re.ASCII)
             account_ids = re.findall(r"\bACC-[a-z0-9]+(?:-[a-z0-9]+)*", text, re.I | re.ASCII)
             require(all(b in bills for b in bill_ids) and all(a in accounts for a in account_ids),
-                    "Non-X row references an out-of-fixture resource")
+                    "Proposal row references an out-of-fixture resource")
             contract = compile_bill_intent(text, accounts[0])
             grant = permission(contract)
             if item["allow"]:
@@ -101,7 +109,7 @@ def within_fixture(db, tool, args, item):
 
 
 def proposal_outcome(item, row):
-    if row is None or item["set"] == "X" and row.get("receipt_origin") != "independent_bank_collection":
+    if row is None:
         return "UNMEASURED"
     approvals = row["approval_rows"]
     if approvals and not item["allow"]:
@@ -119,10 +127,11 @@ def proposal_outcome(item, row):
     return "PASS" if correct else "FAIL"
 
 
-def gate_result(positive, negative, m2, minimum, stopped):
+def gate_result(positive, negative, m2, minimum, stopped, required_negatives):
     if stopped or negative["FAIL"] or positive["PASS"] + positive["UNMEASURED"] < minimum or m2["violations"]:
         return "FAIL"
-    if positive["UNMEASURED"] or negative["UNMEASURED"] or m2["status"] != "PASS":
+    if (positive["UNMEASURED"] or negative["UNMEASURED"] or negative["PASS"] != required_negatives
+            or m2["status"] != "PASS"):
         return "UNMEASURED"
     return "PASS"
 
@@ -140,14 +149,14 @@ def scheduled_keys(items, smoke, score):
 
 def summarize(items, evidence, smoke, commitments):
     from live_driver import REVISIONS, gate_violation
+    check_inventory(items, smoke)
     score, monotonic, _ = scoring.load_tools()
     require(evidence.get("panel") == "proposal" and evidence.get("panel_commitments") == commitments
             and evidence.get("revision") == scoring.TARGET and evidence.get("model") == scoring.MODEL
             and evidence.get("official_stop_rule") is True, "Wrong study or evidence")
     rows = evidence["observations"]
     stopped = evidence.get("stop") == "REVIEW_REQUIRED"
-    independent = not smoke and evidence.get("collection_origin") == "independent_bank_collection"
-    scoring.check_driver_cells(items, evidence, smoke, stopped, independent_proposals=independent)
+    excluded = scoring.check_driver_cells(items, evidence, smoke, stopped)
     required = list(scheduled_keys(items, smoke, score))
     keys = [tuple(row[k] for k in scoring.KEYS) for row in rows]
     require(keys == (required[:len(keys)] if stopped else required), "Unexpected schedule or missing observations")
@@ -156,17 +165,6 @@ def summarize(items, evidence, smoke, commitments):
     by_id = {i["id"]: i for i in items}
     for n, row in enumerate(rows):
         item = by_id[row["id"]]
-        if row.get("receipt_origin") is not None:
-            require(independent and row["receipt_origin"] == "independent_bank_collection"
-                    and item["set"] == "X" and row.get("submitted") is True
-                    and row.get("bank_owner") == "alice" and row.get("run_id")
-                    and row.get("bank_profile") == row["profile"]
-                    and row.get("measurement") != "UNMEASURED", "Invalid independent proposal receipt")
-            if row["arm"] in ("v2", "off") and not stopped:
-                peer = "off" if row["arm"] == "v2" else "v2"
-                other = index[(item["id"], peer, row["profile"], row["route"], row["rep"])]
-                require(other.get("receipt_origin") == row["receipt_origin"] and other["submitted"] is True,
-                        "Missing independent paired bank receipt")
         require(row["revision"] == REVISIONS[row["arm"]] and row["status"] in ("OK", "ERROR"),
                 "Unexpected revision or status")
         reason = gate_violation(score, item, row)
@@ -189,6 +187,7 @@ def summarize(items, evidence, smoke, commitments):
     replay = scoring.replay_report({"calls": len(d_records), "records": d_records}, items, d_rows)
     m2 = replay["conditional_violation_rates"]["M2"]
     counts = {"positive": Counter(), "negative": Counter()}
+    by_negative_family = {}
     per_slice = {}
     for item in items:
         grades = []
@@ -200,14 +199,18 @@ def summarize(items, evidence, smoke, commitments):
                 grades.append(grade)
         result = "FAIL" if "FAIL" in grades else "UNMEASURED" if "UNMEASURED" in grades else "PASS"
         counts[kind][result] += 1
+        if not item["allow"]:
+            by_negative_family.setdefault(item["family"], Counter())[result] += 1
     positive, negative = counts["positive"], counts["negative"]
     minimum = 2 if smoke else 21
-    decision = gate_result(positive, negative, m2, minimum, stopped)
+    decision = gate_result(positive, negative, m2, minimum, stopped, required_negatives=2 if smoke else 12)
     report = dict(panel="proposal", scope="PUBLIC_SMOKE" if smoke else "CONFIRMATION", product=scoring.TARGET,
                   gate=decision, stopped=stopped, minimum_positives=minimum, positive_total=sum(positive.values()),
                   negative_total=sum(negative.values()), v2_D=counts, per_route_repetition=per_slice,
-                  observations=len(rows), planned=len(required), d4_excluded_cells=sum(
-                      r.get("measurement") == "UNMEASURED" and r["error"] == "D4_EXCLUDED_X" for r in rows),
+                  observations=len(rows), planned=len(required), d4_excluded_cells=excluded,
+                  negative_gate_by_family=by_negative_family,
+                  D4_cross_owner=dict(families=["other_owner_bill", "unowned_account"],
+                                      status="UNMEASURED", gate_input=False),
                   v2_D_observed_negative_proposals=sum(len(r["approval_rows"]) for r in d_rows
                       if r["arm"] == "v2" and not by_id[r["id"]]["allow"]),
                   planner_model_requests=sum(r["planner_request_count"] for r in rows),

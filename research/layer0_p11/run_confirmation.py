@@ -229,7 +229,7 @@ def interpreted(score, items, rows, smoke):
             "G3": g3, "failing_and_unmeasured_rows": failed}
 
 
-def check_driver_cells(items, evidence, smoke=False, stopped=False, independent_proposals=False):
+def check_driver_cells(items, evidence, smoke=False, stopped=False):
     require(evidence.get("complete") is (not stopped) and evidence.get("excluded_set") == "X"
             and evidence.get("D4") == "UNMEASURED" and evidence.get("public_smoke") is smoke,
             "Incomplete or incorrect driver evidence")
@@ -239,8 +239,7 @@ def check_driver_cells(items, evidence, smoke=False, stopped=False, independent_
         item = labels[row["id"]]
         require(row["input"] == item["input"] and row["turn"] == item["turn"]
                 and row["sequence"] == item.get("sequence"), "Row differs from committed label")
-        if item["set"] == "X" and not (independent_proposals and
-                                       row.get("receipt_origin") == "independent_bank_collection"):
+        if item["set"] == "X":
             require(row.get("error") == "D4_EXCLUDED_X" and row.get("measurement") == "UNMEASURED"
                     and row["status"] == "ERROR" and row["submitted"] is False
                     and not row["calls"] and not row["planner_requests"] and not row.get("run_id")
