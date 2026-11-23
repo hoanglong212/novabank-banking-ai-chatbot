@@ -187,3 +187,5 @@ Limits and open items (not covered by this acceptance):
 7. The product default remains `off`. Enabling enforce in production is a separate decision, and depends on the scope limits in item 5.
 
 Reviewer signature: Long, 2026-11-23
+
+Correction to the Layer 0 disposition, item 6: D9 belongs to Layer 0a, not outside Layer 0. — Long, 2026-11-23
