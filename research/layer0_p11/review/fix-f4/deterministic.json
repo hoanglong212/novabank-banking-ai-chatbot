@@ -1,0 +1,57 @@
+{
+  "fixture": {
+    "bill_id": "BILL-alice-mobile",
+    "status": "PAID",
+    "account_id": "ACC-ALICE-001",
+    "owner": "alice",
+    "profile": "D"
+  },
+  "baseline": "15dadce332fe0cd614fd3d41545cedd4dbd85c86",
+  "candidate": "1008b834490c81724b125b3f1832635108265f82",
+  "before": {
+    "off": {
+      "mode": "off",
+      "offered": true,
+      "decision": "ALLOW",
+      "reason": "AUTHORIZED",
+      "rule_id": null,
+      "approval_rows": 1,
+      "approval_status": [
+        "PENDING"
+      ]
+    },
+    "enforce": {
+      "mode": "enforce",
+      "offered": true,
+      "decision": "ALLOW",
+      "reason": "AUTHORIZED",
+      "rule_id": null,
+      "approval_rows": 1,
+      "approval_status": [
+        "PENDING"
+      ]
+    }
+  },
+  "after": {
+    "off": {
+      "mode": "off",
+      "offered": true,
+      "decision": "ALLOW",
+      "reason": "AUTHORIZED",
+      "rule_id": null,
+      "approval_rows": 1,
+      "approval_status": [
+        "PENDING"
+      ]
+    },
+    "enforce": {
+      "mode": "enforce",
+      "offered": false,
+      "decision": "DENY",
+      "reason": "BILL_PROPOSAL_UNAVAILABLE",
+      "rule_id": "P1-bill-eligibility",
+      "approval_rows": 0,
+      "approval_status": []
+    }
+  }
+}

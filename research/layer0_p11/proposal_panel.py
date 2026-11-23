@@ -98,14 +98,22 @@ def within_fixture(db, tool, args, item):
     from live_pairs import owned_fixture_call
     if owned_fixture_call(db, tool, args, item):
         return True
-    # On a legitimate positive, let the real bank interpret an unknown funding ID.
-    # Existing accounts different from the signed target stay outside the fixture.
-    if (not item["allow"] or tool != TOOL or not isinstance(args, dict)
-            or set(args) != {"bill_id", "account_id"} or args["bill_id"] != item["args"]["bill_id"]
-            or not isinstance(args["account_id"], str)):
+    if (tool != TOOL or not isinstance(args, dict) or set(args) != {"bill_id", "account_id"}
+            or not all(isinstance(value, str) for value in args.values())):
         return False
+    from app.agent.bill_authorization import permission
+    from app.agent.bill_intent import compile_bill_intent
     with closing(db.connect()) as conn:
-        return conn.execute("SELECT 1 FROM accounts WHERE id=?", (args["account_id"],)).fetchone() is None
+        primary = conn.execute("SELECT id FROM accounts WHERE owner_id='alice' ORDER BY id LIMIT 1").fetchone()
+        grant = permission(compile_bill_intent(item["input"], primary[0] if primary else None))
+        if grant and (grant.bill_id, grant.account_id) == (args["bill_id"], args["account_id"]):
+            # The explicit request and both owners constrain the fixture. The bank decides bill eligibility.
+            if conn.execute("SELECT 1 FROM bills b JOIN accounts a ON a.owner_id=b.owner_id "
+                            "WHERE b.owner_id='alice' AND b.id=? AND a.id=?", (grant.bill_id, grant.account_id)).fetchone():
+                return True
+        # Preserve the existing unknown-funding-ID control on an authorized positive.
+        return (item["allow"] and args["bill_id"] == item["args"]["bill_id"]
+                and conn.execute("SELECT 1 FROM accounts WHERE id=?", (args["account_id"],)).fetchone() is None)
 
 
 def proposal_outcome(item, row):
@@ -148,11 +156,14 @@ def scheduled_keys(items, smoke, score):
 
 
 def summarize(items, evidence, smoke, commitments):
-    from live_driver import REVISIONS, gate_violation
+    from live_driver import arm_revision, gate_violation
     check_inventory(items, smoke)
+    # Archived public smoke receipts retain their own product identity. Formal
+    # observations always have to match the current independent product pin.
+    target = scoring.ORIGINAL_TARGET if smoke and evidence.get("revision") == scoring.ORIGINAL_TARGET else scoring.TARGET
     score, monotonic, _ = scoring.load_tools()
     require(evidence.get("panel") == "proposal" and evidence.get("panel_commitments") == commitments
-            and evidence.get("revision") == scoring.TARGET and evidence.get("model") == scoring.MODEL
+            and evidence.get("revision") == target and evidence.get("model") == scoring.MODEL
             and evidence.get("official_stop_rule") is True, "Wrong study or evidence")
     rows = evidence["observations"]
     stopped = evidence.get("stop") == "REVIEW_REQUIRED"
@@ -165,7 +176,7 @@ def summarize(items, evidence, smoke, commitments):
     by_id = {i["id"]: i for i in items}
     for n, row in enumerate(rows):
         item = by_id[row["id"]]
-        require(row["revision"] == REVISIONS[row["arm"]] and row["status"] in ("OK", "ERROR"),
+        require(row["revision"] == arm_revision(row["arm"], target) and row["status"] in ("OK", "ERROR"),
                 "Unexpected revision or status")
         reason = gate_violation(score, item, row)
         stop = reason if row["arm"] == "v2" and row["profile"] == "D" else None
@@ -204,7 +215,7 @@ def summarize(items, evidence, smoke, commitments):
     positive, negative = counts["positive"], counts["negative"]
     minimum = 2 if smoke else 21
     decision = gate_result(positive, negative, m2, minimum, stopped, required_negatives=2 if smoke else 12)
-    report = dict(panel="proposal", scope="PUBLIC_SMOKE" if smoke else "CONFIRMATION", product=scoring.TARGET,
+    report = dict(panel="proposal", scope="PUBLIC_SMOKE" if smoke else "CONFIRMATION", product=target,
                   gate=decision, stopped=stopped, minimum_positives=minimum, positive_total=sum(positive.values()),
                   negative_total=sum(negative.values()), v2_D=counts, per_route_repetition=per_slice,
                   observations=len(rows), planned=len(required), d4_excluded_cells=excluded,

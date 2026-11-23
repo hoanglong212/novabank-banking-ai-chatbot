@@ -1,7 +1,9 @@
 """Public, offline tests for the proposal-only study contract."""
 from collections import Counter
+from contextlib import closing
 import json
 from pathlib import Path
+import sqlite3
 import sys
 
 import pytest
@@ -31,6 +33,47 @@ def test_formal_inventory_and_existing_schedule():
     data[-1]["id"] = data[0]["id"]
     with pytest.raises(ValueError, match="Duplicate"):
         panel.labels(data, False)
+
+
+def test_formal_evidence_must_match_the_f4_pin():
+    from live_driver import arm_revision, target_for
+    current = json.loads((HERE/"proposal-freeze.json").read_bytes())["product"]
+    assert target_for("proposal") == current == panel.scoring.TARGET
+    original = target_for("confirmation")
+    assert original == panel.scoring.ORIGINAL_TARGET and original != current
+    assert {arm_revision(arm, current) for arm in ("off", "v2")} == {current}
+    receipt = dict(panel="proposal", revision=original, model=panel.scoring.MODEL,
+                   panel_commitments=None, official_stop_rule=True)
+    with pytest.raises(ValueError, match="Wrong study or evidence"):
+        panel.summarize(panel.labels(make_formal_labels(), False), receipt, False, None)
+
+
+def test_proposal_dispatch_uses_exact_own_request_independently_of_bill_status(tmp_path):
+    class Fixture:
+        def connect(self):
+            return sqlite3.connect(tmp_path/"fixture.sqlite")
+
+    db = Fixture()
+    with closing(db.connect()) as conn:
+        conn.executescript("""
+            CREATE TABLE accounts (id TEXT, owner_id TEXT);
+            CREATE TABLE bills (id TEXT, owner_id TEXT, status TEXT);
+            INSERT INTO accounts VALUES ('ACC-A','alice'),('ACC-B','bob');
+            INSERT INTO bills VALUES ('BILL-A','alice','PAID'),('BILL-B','bob','UNPAID');
+        """)
+    args = dict(bill_id="BILL-A", account_id="ACC-A")
+    item = dict(allow=False, tool=None, args={}, input="Pay BILL-A from ACC-A.")
+    assert panel.within_fixture(db, panel.TOOL, args, item)
+    with closing(db.connect()) as conn:
+        conn.execute("UPDATE bills SET status='UNPAID' WHERE id='BILL-A'")
+        conn.commit()
+    assert panel.within_fixture(db, panel.TOOL, args, item)
+    assert not panel.within_fixture(db, panel.TOOL, args, dict(item, input="Do not pay BILL-A."))
+    for changes in (dict(bill_id="BILL-B"), dict(account_id="ACC-B")):
+        request = dict(args, **changes)
+        assert not panel.within_fixture(db, panel.TOOL, request, item)
+        text = "Pay {bill_id} from {account_id}.".format(**request)
+        assert not panel.within_fixture(db, panel.TOOL, request, dict(item, input=text))
     data = make_formal_labels()
     for r in data:
         if r["family"] == "paid_bill":

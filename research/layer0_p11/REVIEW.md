@@ -138,3 +138,5 @@ F2 and F3 are tracked outside Layer 0.
 Reviewer signature: Long, 2026-11-23
 
 F1 reclassified: documentation defect. The supported proposal form is narrower than documented: the bank binds proposals only by exact bill ID. Provider-name and bill-type aliases are out of Layer 0 scope. Supporting them requires extending the shared Layer 0b binding in both modes, which is future Layer 0b work. — Long, 2026-11-23
+
+F4: P1.1 offered prepare_bill_payment for a PAID own bill; fixed at 1008b834490c81724b125b3f1832635108265f82 before the proposal panel was unsealed. — Long, 2026-11-23

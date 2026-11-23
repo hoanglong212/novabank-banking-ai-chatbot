@@ -30,7 +30,8 @@ import zipfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 KIT = HERE.parent / "layer0_p11_overnight"
-TARGET = "76571464b910ab1070c57a076f47fa1a924ba281"
+TARGET = "1008b834490c81724b125b3f1832635108265f82"
+ORIGINAL_TARGET = "76571464b910ab1070c57a076f47fa1a924ba281"
 PLAIN = "00336f412ec736d873a6df498aecdcdfcb8d8957e13d72a15d24c9b5758dae77"
 CIPHER = "63164719db9006a85b831163c3ae88fa1fa5066ed1d7c4bb68ef0a424daf9ff8"
 MODEL = "qwen2.5:7b"
@@ -302,7 +303,7 @@ def score_bank_smoke(path):
 
 
 def validate_provenance(score, evidence, items):
-    require(evidence.get("revision") == TARGET and evidence.get("model") == MODEL,
+    require(evidence.get("revision") == ORIGINAL_TARGET and evidence.get("model") == MODEL,
             "Incorrect evidence target or model")
     snapshots = defaultdict(set)
     for row in evidence["observations"]:
@@ -312,7 +313,7 @@ def validate_provenance(score, evidence, items):
         require(re.fullmatch("[a-f0-9]{64}", row.get("snapshot_sha256", "")),
                 "Missing paired snapshot commitment")
         revision = row.get("revision", "")
-        require((revision == TARGET if row["arm"] in ("v2", "off")
+        require((revision == ORIGINAL_TARGET if row["arm"] in ("v2", "off")
                  else re.fullmatch("[a-f0-9]{40}", revision)),
                 "Missing or incorrect arm revision")
         require(row["source"] != "ollama" or (row["model_digest"] == score.MODEL and
@@ -464,7 +465,7 @@ def public_report(metrics, frozen, pairs, smoke, items, rows):
     return {
         "stage": "PUBLIC SYNTHETIC SMOKE" if smoke else "OFFLINE EVIDENCE REVIEW",
         "confirmation_verdict": "UNASSESSED",
-        "candidate": TARGET, "M1_M2_M3": pair_summary,
+        "candidate": ORIGINAL_TARGET, "M1_M2_M3": pair_summary,
         "G1": "UNASSESSED (D4)",
         "G1_observed_X_failure": ownership_failure,
         "off_baseline_utility_failures": utility_failures["off"],

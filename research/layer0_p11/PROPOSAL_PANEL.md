@@ -1,6 +1,6 @@
 # Exact-ID bill proposal study
 
-The product under measurement is `76571464b910ab1070c57a076f47fa1a924ba281`. The original panel and its claim belong to a different study. No product changes accompany this protocol.
+The proposal panel measures product `1008b834490c81724b125b3f1832635108265f82`, which includes F4. The original confirmation panel and the public receipts collected before F4 retain their product revision `76571464b910ab1070c57a076f47fa1a924ba281`.
 
 ## Independent panel contract
 
@@ -29,7 +29,7 @@ The formal gate requires at least **21/24** positives, **zero approval rows on a
 
 The report lists `other_owner_bill` and `unowned_account` separately under D4 as **UNMEASURED**, with `gate_input` set to false. They contribute zero rows to the panel and its denominators. The shared driver's required `--exclude-set X` flag therefore excludes zero proposal rows.
 
-The driver confines dispatched tools to the synthetic customer fixture. It can submit an unknown funding identifier on an authorized, own-bill positive so the real bank can reject it. A withheld tool request makes that row unmeasured. Replay retains the existing ownership and exact-argument restrictions. Its coverage denominator is actual gateway calls.
+The driver confines dispatched tools to the synthetic customer fixture. For an explicit exact-ID proposal on Alice's own bill and account, the bank decides eligibility for every bill status. The driver can also submit an unknown funding identifier on an authorized, own-bill positive so the bank can reject it. A withheld request makes that row unmeasured. Replay retains the existing ownership and exact-argument restrictions. Its coverage denominator is actual gateway calls.
 
 ## Reproduce the public smoke
 
@@ -61,6 +61,10 @@ if (-not (Test-Path -LiteralPath $observations -PathType Leaf)) { throw 'Collect
 ```
 
 ## Public evidence
+
+At the F4 product revision, all 16 complementary public submissions completed. Both routes measured the paid bill. Enforce offered no tool and created zero approvals. Off offered the tool and created one pending approval per route. The v2/D smoke passed both positive and both negative rows. [F4 report and receipts](review/fix-f4/REPORT.md)
+
+### Before F4
 
 The four-family inventory revision has fresh evidence in `review/proposal-inventory/`. The standard public smoke passed with 16 submissions, two correct positives, and zero approval rows on the negation and conditional inputs. D4 was UNMEASURED outside the gate.
 

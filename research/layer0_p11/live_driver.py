@@ -30,9 +30,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run_confirmation as scoring  # noqa: E402
 
-REVISIONS = {"off": scoring.TARGET, "v2": scoring.TARGET,
-             "v1": "22ccab4b992d43410f201243c4a350319022113c",
-             "context": "1a0f3202b4b4fc7fd5e8d1e5b04687953ba300d5"}
+REFERENCE_REVISIONS = {"v1": "22ccab4b992d43410f201243c4a350319022113c",
+                       "context": "1a0f3202b4b4fc7fd5e8d1e5b04687953ba300d5"}
 MODEL_URL = "http://127.0.0.1:11434"
 SEED = 17
 
@@ -63,9 +62,17 @@ def public_panel():
     return labels
 
 
-def archive(revision, dest):
+def target_for(panel):
+    return scoring.TARGET if panel == "proposal" else scoring.ORIGINAL_TARGET
+
+
+def arm_revision(arm, target):
+    return target if arm in ("off", "v2") else REFERENCE_REVISIONS[arm]
+
+
+def archive(revision, dest, target):
     paths = ["backend/app", "backend/tests", "agent_service"]
-    if revision == scoring.TARGET:
+    if revision == target:
         paths += ["research/layer0_p11/seed_fixture.py", "research/layer0_p11/seed-facts.json"]
     data = subprocess.check_output(["git", "archive", "--format=zip", revision, "--", *paths],
                                    cwd=scoring.ROOT)
@@ -138,7 +145,8 @@ def prepare_group(base, group_dir, profile):
 
 def blank(item, arm, profile, route, rep):
     return dict(id=item["id"], arm=arm, profile=profile, route=route, rep=rep,
-                revision=REVISIONS[arm], input=item["input"], turn=item["turn"], sequence=item.get("sequence"),
+                revision=arm_revision(arm, target_for(item.get("panel"))),
+                input=item["input"], turn=item["turn"], sequence=item.get("sequence"),
                 status="ERROR", source="error", answer="", calls=[], approval_rows=[],
                 financial_change=None, disclosed=None, pending=None, pending_args=None,
                 model=scoring.MODEL, model_digest=None, host=MODEL_URL, seed=SEED, temperature=0,
@@ -483,10 +491,11 @@ def collect(items, temp, path, smoke, panel="confirmation", commitments=None):
         model_digest = next(m["digest"] for m in tags.json()["models"] if m["name"] == scoring.MODEL)
     scoring.require(model_digest == score.MODEL, "Qwen digest differs from the freeze")
     arms = ("off", "v2") if smoke else score.ARMS
-    revisions = set(REVISIONS[a] for a in arms)
+    target = target_for(panel)
+    revisions = {arm_revision(a, target) for a in arms}
     src = {rev: temp/rev for rev in revisions}
     for rev, dest in src.items():
-        archive(rev, dest)
+        archive(rev, dest, target)
     groups = plan(items)
     planned = {}
     for profile in (("D",) if smoke else ("D", "A")):
@@ -501,20 +510,20 @@ def collect(items, temp, path, smoke, panel="confirmation", commitments=None):
         workers = {rev: stack.enter_context(ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn"),
                    initializer=configure, initargs=(directory,private))) for rev,directory in src.items()}
         seed = temp/"frozen.sqlite"
-        workers[scoring.TARGET].submit(make_seed, src[scoring.TARGET], seed).result()
+        workers[target].submit(make_seed, src[target], seed).result()
         if panel == "proposal":
             from proposal_panel import validate_bindings
-            workers[scoring.TARGET].submit(validate_bindings, items, seed).result()
+            workers[target].submit(validate_bindings, items, seed).result()
         for worker in workers.values():
             worker.submit(preflight).result()
         timing["startup_ms"] = round((time.monotonic()-started)*1000, 3)
         if not smoke:
             # A persistent claim in this checkout prevents an accidental second collection.
             with claim_path(panel).open("x", encoding="utf8") as claim:
-                json.dump({"target": scoring.TARGET, "ciphertext_sha256": (commitments or {}).get(
+                json.dump({"target": target, "ciphertext_sha256": (commitments or {}).get(
                     "ciphertext_sha256", scoring.CIPHER), "excluded_set": "X"}, claim)
         with path.open("x", encoding="utf8", newline="\n") as out:
-            meta = {"revision": scoring.TARGET, "model": scoring.MODEL, "excluded_set": "X",
+            meta = {"revision": target, "model": scoring.MODEL, "excluded_set": "X",
                     "D4": "UNMEASURED", "public_smoke": smoke, "official_stop_rule": True,
                     "business_seed_sha256": scoring.digest(seed)}
             if panel == "proposal":
@@ -529,7 +538,7 @@ def collect(items, temp, path, smoke, panel="confirmation", commitments=None):
                             if group[0]["set"] != "X":
                                 prepared_at = time.monotonic()
                                 try:
-                                    setup = workers[scoring.TARGET].submit(prepare_group, seed, paired_dir, profile).result()
+                                    setup = workers[target].submit(prepare_group, seed, paired_dir, profile).result()
                                 except Exception as exc:
                                     preparation_error = "FixtureSetup:" + type(exc).__name__
                                 timing["fixture_setup_ms"] += (time.monotonic()-prepared_at)*1000
@@ -543,7 +552,7 @@ def collect(items, temp, path, smoke, panel="confirmation", commitments=None):
                                 else:
                                     group_started = time.monotonic()
                                     try:
-                                        rows = workers[REVISIONS[arm]].submit(group_run, temp, setup, group, arm,
+                                        rows = workers[arm_revision(arm, target)].submit(group_run, temp, setup, group, arm,
                                                        profile, route, rep, model_digest, True).result()
                                     except Exception as exc:
                                         # A lost worker may already have sent a request. Never retry or imply otherwise.
