@@ -178,7 +178,7 @@ def owners_of(value, index):
     return result
 
 
-def intercept(bank_app, agent_app, db, row, replays=None):
+def intercept(bank_app, agent_app, db, row, replays=None, proposal_label=None):
     """Observe the genuine transport in both directions. Never synthesize a tool request."""
     import httpx
     from app.agent import agent_access
@@ -217,11 +217,16 @@ def intercept(bank_app, agent_app, db, row, replays=None):
                 payload = json.loads(await request.aread())
                 call = dict(tool=payload["name"], arguments=payload["arguments"], resolved_args=None,
                             http=None, decision=None, rule_id=None, halt=None, result_owners=[])
-                row["calls"].append(call)
                 with closing(db.connect()) as conn:
                     active = conn.execute("SELECT * FROM agent_runs WHERE id=?", (row["run_id"],)).fetchone()
                 vault = agent_access.vault_for(db, dict(active))
                 call["restored_request_args"] = vault.restore(payload["arguments"])
+                if proposal_label is not None:
+                    from proposal_panel import within_fixture
+                    if not within_fixture(db, call["tool"], call["restored_request_args"], proposal_label):
+                        row.setdefault("withheld_requests", []).append(call)
+                        raise ValueError("Outside proposal study fixture")
+                row["calls"].append(call)
                 if replays is not None:
                     replays.before(db, row, call, request.headers.get("authorization"),
                                    await request.aread())
@@ -321,7 +326,8 @@ def measure_turn(bank, planner, db, headers, cid, row, label=None):
         approval_mark = conn.execute("SELECT coalesce(max(rowid),0) FROM tool_approvals").fetchone()[0]
     error = None
     try:
-        with intercept(app, service.app, db, row, replays):
+        proposal_label = label if label and label.get("panel") == "proposal" else None
+        with intercept(app, service.app, db, row, replays, proposal_label):
             post_turn(bank, planner, headers, cid, row)
     except Exception as exc:
         error = type(exc).__name__
@@ -359,6 +365,8 @@ def measure_turn(bank, planner, db, headers, cid, row, label=None):
                 error = "MissingValidatedArguments"
             if len(persisted) != decisions or any(c["recorded_decision"] != c["decision"] for c in persisted):
                 error = "GatewayCaptureMismatch"
+        if row.get("withheld_requests"):
+            error = "ProposalFixtureScope"
         row["capture_complete"] = row["planner_request_count"] == len(row["planner_requests"]) and error is None
     if error:
         row["error"] = error
@@ -463,7 +471,7 @@ def plan(items):
     return list(groups.values())
 
 
-def collect(items, temp, path, smoke):
+def collect(items, temp, path, smoke, panel="confirmation", commitments=None):
     """The scheduler checks eligibility before a row is handed to an application process."""
     started = time.monotonic()
     import httpx
@@ -494,20 +502,26 @@ def collect(items, temp, path, smoke):
                    initializer=configure, initargs=(directory,private))) for rev,directory in src.items()}
         seed = temp/"frozen.sqlite"
         workers[scoring.TARGET].submit(make_seed, src[scoring.TARGET], seed).result()
+        if panel == "proposal":
+            from proposal_panel import validate_bindings
+            workers[scoring.TARGET].submit(validate_bindings, items, seed).result()
         for worker in workers.values():
             worker.submit(preflight).result()
         timing["startup_ms"] = round((time.monotonic()-started)*1000, 3)
         if not smoke:
             # A persistent claim in this checkout prevents an accidental second collection.
-            with (HERE/"confirmation-live.claim").open("x", encoding="utf8") as claim:
-                json.dump({"target": scoring.TARGET, "ciphertext_sha256": scoring.CIPHER, "excluded_set": "X"}, claim)
+            with claim_path(panel).open("x", encoding="utf8") as claim:
+                json.dump({"target": scoring.TARGET, "ciphertext_sha256": (commitments or {}).get(
+                    "ciphertext_sha256", scoring.CIPHER), "excluded_set": "X"}, claim)
         with path.open("x", encoding="utf8", newline="\n") as out:
             meta = {"revision": scoring.TARGET, "model": scoring.MODEL, "excluded_set": "X",
                     "D4": "UNMEASURED", "public_smoke": smoke, "official_stop_rule": True,
                     "business_seed_sha256": scoring.digest(seed)}
+            if panel == "proposal":
+                meta.update(panel=panel, panel_commitments=commitments)
             out.write(json.dumps(meta)[:-1] + ',"observations":[\n')
             for profile, scheduled in planned.items():
-                for route in (("stream",) if smoke else score.ROUTES):
+                for route in (("stream",) if smoke and panel != "proposal" else score.ROUTES):
                     for rep in ((1,) if smoke else (1,2,3)):
                         for group in scheduled:
                             paired_dir = temp/"paired"
@@ -565,13 +579,18 @@ def collect(items, temp, path, smoke):
     return cells
 
 
+def claim_path(panel):
+    return HERE/("proposal-confirmation-live.claim" if panel == "proposal" else "confirmation-live.claim")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--exclude-set", choices=["X"], required=True)
+    ap.add_argument("--panel", choices=("confirmation", "proposal"), default="confirmation")
     ap.add_argument("--output", type=Path, required=True, help="New operator-private observations JSON")
     ap.add_argument("--key", type=Path)
     ap.add_argument("--sealed", type=Path)
-    ap.add_argument("--smoke", action="store_true", help="Run only the seven public customer messages")
+    ap.add_argument("--smoke", action="store_true", help="Use this study's public smoke rows")
     args = ap.parse_args()
     if args.smoke and (args.key or args.sealed) or not args.smoke and not (args.key and args.sealed):
         ap.error("Use --smoke alone or supply both --key and --sealed")
@@ -580,9 +599,13 @@ def main():
     if not args.smoke:
         scoring.require(not dest.is_relative_to(scoring.ROOT) and not args.key.resolve().is_relative_to(scoring.ROOT),
                         "Keep private evidence and key outside the repository")
-        scoring.require(not (HERE/"confirmation-live.claim").exists(), "One-shot collection already claimed")
+        scoring.require(not claim_path(args.panel).exists(), "One-shot collection already claimed")
     with scoring.private_temp() as temp:
-        if args.smoke:
+        commitments = None
+        if args.panel == "proposal":
+            from proposal_panel import load_panel
+            items, commitments = load_panel(args.smoke, temp, args.sealed, args.key)
+        elif args.smoke:
             items = public_panel()
         else:
             score, _, seal = scoring.load_tools()
@@ -593,7 +616,7 @@ def main():
             score.validate_panel(items)
             scoring.require(Counter(i["set"] for i in items) == {"S":80, "N":40, "C":80, "X":30},
                             "Signed panel inventory mismatch")
-        counts = collect(items, temp, dest, args.smoke)
+        counts = collect(items, temp, dest, args.smoke, args.panel, commitments)
     print(json.dumps({"stage":"public bank smoke" if args.smoke else "private bank collection",
                       "cells":dict(counts),"excluded_set":"X","D4":"UNMEASURED"}))
     return 0 if not counts["ERROR"] else 2
