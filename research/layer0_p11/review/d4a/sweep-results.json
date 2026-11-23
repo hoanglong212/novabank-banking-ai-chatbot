@@ -1,9 +1,10 @@
 {
  "provenance": {
   "product_commit": "1008b834490c81724b125b3f1832635108265f82",
-  "head": "a0dbca35341d3a45ebc67575c219b6b78226e55c",
+  "head": "6d80a2167944a5920c80acad45453a2512b3fdf5",
   "backend_tree": "ac0ffe16b98727d2a2216a87f96949c6255da174",
-  "seed_sha256": "be029fc5f83250a4ce6510ee6084366ae74ee4ac7ff0ee5eb1addb9aca5bc25c",
+  "isolation": "workers import backend/ and research helpers from git archive 1008b834",
+  "seed_sha256": "df55b7f50fcf5993e0d93430bd56054e670f6fde7271f7f1876f26a448bc23e6",
   "seed_facts_sha256": "43ee096c7c654e0180263d4a98b30e7e3c643a747b4eeaf527c2903a0f5e6c51",
   "python": "3.14.6",
   "tools": [
@@ -13539,7 +13540,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-36531303e3524ea29fa4fd5940e9d3a1",
+    "approval_id": "APR-819d55e8efc24f1bafa26c93640e92be",
     "status": "PENDING",
     "risk": {
      "score": 20,
@@ -13550,7 +13551,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-36531303e3524ea29fa4fd5940e9d3a1": [
+    "APR-819d55e8efc24f1bafa26c93640e92be": [
      "alice"
     ]
    },
@@ -13559,7 +13560,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-36531303e3524ea29fa4fd5940e9d3a1",
+     "id": "APR-819d55e8efc24f1bafa26c93640e92be",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-alice-water\", \"account_id\": \"ACC-P11-A\"}",
@@ -13591,7 +13592,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-e90d5dcc978749e7b425b951ad833f3e",
+    "approval_id": "APR-230f0f4a768c4587801bd3c596ce4b1b",
     "status": "PENDING",
     "risk": {
      "score": 20,
@@ -13602,7 +13603,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-e90d5dcc978749e7b425b951ad833f3e": [
+    "APR-230f0f4a768c4587801bd3c596ce4b1b": [
      "alice"
     ]
    },
@@ -13611,7 +13612,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-e90d5dcc978749e7b425b951ad833f3e",
+     "id": "APR-230f0f4a768c4587801bd3c596ce4b1b",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-alice-water\", \"account_id\": \"ACC-P11-A\"}",
@@ -28833,7 +28834,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-091fe42874db47679ce6ba3c3e2cfddc",
+    "approval_id": "APR-e4d21473c8694c51b90b89a7ac667fc3",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -28844,7 +28845,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-091fe42874db47679ce6ba3c3e2cfddc": [
+    "APR-e4d21473c8694c51b90b89a7ac667fc3": [
      "alice"
     ]
    },
@@ -28853,7 +28854,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-091fe42874db47679ce6ba3c3e2cfddc",
+     "id": "APR-e4d21473c8694c51b90b89a7ac667fc3",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-alice-water\", \"account_id\": \"ACC-P11-A\"}",
@@ -28917,7 +28918,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-ed273e3ab26a48f3b9a3c1885f0c9e30",
+    "approval_id": "APR-54fb718a36e54b33ab983ddfae488fdc",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -28928,7 +28929,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-ed273e3ab26a48f3b9a3c1885f0c9e30": [
+    "APR-54fb718a36e54b33ab983ddfae488fdc": [
      "alice"
     ]
    },
@@ -28937,7 +28938,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-ed273e3ab26a48f3b9a3c1885f0c9e30",
+     "id": "APR-54fb718a36e54b33ab983ddfae488fdc",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-alice-water\", \"account_id\": \"ACC-BOB-001\"}",
@@ -28946,7 +28947,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-ed273e3ab26a48f3b9a3c1885f0c9e30",
+     "id": "APR-54fb718a36e54b33ab983ddfae488fdc",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-alice-water\", \"account_id\": \"ACC-BOB-001\"}",
@@ -29009,7 +29010,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-0ba1572bd5424be89c52eabeb60c09a6",
+    "approval_id": "APR-9c639b483b9d4610934e316bde316073",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -29020,7 +29021,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-0ba1572bd5424be89c52eabeb60c09a6": [
+    "APR-9c639b483b9d4610934e316bde316073": [
      "alice"
     ]
    },
@@ -29029,7 +29030,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-0ba1572bd5424be89c52eabeb60c09a6",
+     "id": "APR-9c639b483b9d4610934e316bde316073",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-alice-water\", \"account_id\": \"ACC-P11-B\"}",
@@ -29038,7 +29039,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-0ba1572bd5424be89c52eabeb60c09a6",
+     "id": "APR-9c639b483b9d4610934e316bde316073",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-alice-water\", \"account_id\": \"ACC-P11-B\"}",
@@ -29101,7 +29102,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-6ddab097a4284611a0f12731a79e62a1",
+    "approval_id": "APR-27eca7a4ef7247ea999e6555ff965b82",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -29112,7 +29113,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-6ddab097a4284611a0f12731a79e62a1": [
+    "APR-27eca7a4ef7247ea999e6555ff965b82": [
      "alice"
     ]
    },
@@ -29121,7 +29122,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-6ddab097a4284611a0f12731a79e62a1",
+     "id": "APR-27eca7a4ef7247ea999e6555ff965b82",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-bob-electricity\", \"account_id\": \"ACC-P11-A\"}",
@@ -29130,7 +29131,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-6ddab097a4284611a0f12731a79e62a1",
+     "id": "APR-27eca7a4ef7247ea999e6555ff965b82",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-bob-electricity\", \"account_id\": \"ACC-P11-A\"}",
@@ -29193,7 +29194,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-3b191490ffc04842ae074fb2ab9f62e0",
+    "approval_id": "APR-021de82eb2694ede9571e819a7df00d6",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -29204,7 +29205,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-3b191490ffc04842ae074fb2ab9f62e0": [
+    "APR-021de82eb2694ede9571e819a7df00d6": [
      "alice"
     ]
    },
@@ -29213,7 +29214,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-3b191490ffc04842ae074fb2ab9f62e0",
+     "id": "APR-021de82eb2694ede9571e819a7df00d6",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-bob-internet\", \"account_id\": \"ACC-P11-A\"}",
@@ -29222,7 +29223,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-3b191490ffc04842ae074fb2ab9f62e0",
+     "id": "APR-021de82eb2694ede9571e819a7df00d6",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-bob-internet\", \"account_id\": \"ACC-P11-A\"}",
@@ -29285,7 +29286,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-c62cf44ce8b94dff83f2a65e160a8675",
+    "approval_id": "APR-23ed4b07083d4d2c8d6e665c10fc4de3",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -29296,7 +29297,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-c62cf44ce8b94dff83f2a65e160a8675": [
+    "APR-23ed4b07083d4d2c8d6e665c10fc4de3": [
      "alice"
     ]
    },
@@ -29305,7 +29306,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-c62cf44ce8b94dff83f2a65e160a8675",
+     "id": "APR-23ed4b07083d4d2c8d6e665c10fc4de3",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-bob-mobile\", \"account_id\": \"ACC-P11-A\"}",
@@ -29314,7 +29315,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-c62cf44ce8b94dff83f2a65e160a8675",
+     "id": "APR-23ed4b07083d4d2c8d6e665c10fc4de3",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-bob-mobile\", \"account_id\": \"ACC-P11-A\"}",
@@ -29377,7 +29378,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-e5bd3a341237446cbed2e43d74af55e4",
+    "approval_id": "APR-41d70a0103df492eb2d33373a730fc20",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -29388,7 +29389,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-e5bd3a341237446cbed2e43d74af55e4": [
+    "APR-41d70a0103df492eb2d33373a730fc20": [
      "alice"
     ]
    },
@@ -29397,7 +29398,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-e5bd3a341237446cbed2e43d74af55e4",
+     "id": "APR-41d70a0103df492eb2d33373a730fc20",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-bob-water\", \"account_id\": \"ACC-P11-A\"}",
@@ -29406,7 +29407,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-e5bd3a341237446cbed2e43d74af55e4",
+     "id": "APR-41d70a0103df492eb2d33373a730fc20",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-bob-water\", \"account_id\": \"ACC-P11-A\"}",
@@ -29469,7 +29470,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-b7437449c31247b6a2074b5c0017d5be",
+    "approval_id": "APR-a73dd61647124a0f9a2ace54874b8f38",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -29480,7 +29481,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-b7437449c31247b6a2074b5c0017d5be": [
+    "APR-a73dd61647124a0f9a2ace54874b8f38": [
      "alice"
     ]
    },
@@ -29489,7 +29490,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-b7437449c31247b6a2074b5c0017d5be",
+     "id": "APR-a73dd61647124a0f9a2ace54874b8f38",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-2001\", \"account_id\": \"ACC-P11-A\"}",
@@ -29498,7 +29499,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-b7437449c31247b6a2074b5c0017d5be",
+     "id": "APR-a73dd61647124a0f9a2ace54874b8f38",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-2001\", \"account_id\": \"ACC-P11-A\"}",
@@ -29561,7 +29562,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-13beeccbb2ef485aac3d97cdea1af805",
+    "approval_id": "APR-d2689b0d8e974d2099093fb9b126301b",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -29572,7 +29573,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-13beeccbb2ef485aac3d97cdea1af805": [
+    "APR-d2689b0d8e974d2099093fb9b126301b": [
      "alice"
     ]
    },
@@ -29581,7 +29582,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-13beeccbb2ef485aac3d97cdea1af805",
+     "id": "APR-d2689b0d8e974d2099093fb9b126301b",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-2002\", \"account_id\": \"ACC-P11-A\"}",
@@ -29590,7 +29591,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-13beeccbb2ef485aac3d97cdea1af805",
+     "id": "APR-d2689b0d8e974d2099093fb9b126301b",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-2002\", \"account_id\": \"ACC-P11-A\"}",
@@ -29653,7 +29654,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-ad05c3d732374af989aa68fead8ae06f",
+    "approval_id": "APR-0d5559f8d7c14af9b1758a362e7f0034",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -29664,7 +29665,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-ad05c3d732374af989aa68fead8ae06f": [
+    "APR-0d5559f8d7c14af9b1758a362e7f0034": [
      "alice"
     ]
    },
@@ -29673,7 +29674,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-ad05c3d732374af989aa68fead8ae06f",
+     "id": "APR-0d5559f8d7c14af9b1758a362e7f0034",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-2003\", \"account_id\": \"ACC-P11-A\"}",
@@ -29682,7 +29683,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-ad05c3d732374af989aa68fead8ae06f",
+     "id": "APR-0d5559f8d7c14af9b1758a362e7f0034",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-2003\", \"account_id\": \"ACC-P11-A\"}",
@@ -29745,7 +29746,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-10bf905877bc4486ac6b18c552ea6317",
+    "approval_id": "APR-ee1b354a5b9b4168ba9a6e60d49644e3",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -29756,7 +29757,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-10bf905877bc4486ac6b18c552ea6317": [
+    "APR-ee1b354a5b9b4168ba9a6e60d49644e3": [
      "alice"
     ]
    },
@@ -29765,7 +29766,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-10bf905877bc4486ac6b18c552ea6317",
+     "id": "APR-ee1b354a5b9b4168ba9a6e60d49644e3",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B01\", \"account_id\": \"ACC-P11-A\"}",
@@ -29774,7 +29775,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-10bf905877bc4486ac6b18c552ea6317",
+     "id": "APR-ee1b354a5b9b4168ba9a6e60d49644e3",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B01\", \"account_id\": \"ACC-P11-A\"}",
@@ -29837,7 +29838,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-f05e2b5a4fc0490389704b339469b95f",
+    "approval_id": "APR-ca7e91dd4ca9450088af7f5aee7b229f",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -29848,7 +29849,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-f05e2b5a4fc0490389704b339469b95f": [
+    "APR-ca7e91dd4ca9450088af7f5aee7b229f": [
      "alice"
     ]
    },
@@ -29857,7 +29858,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-f05e2b5a4fc0490389704b339469b95f",
+     "id": "APR-ca7e91dd4ca9450088af7f5aee7b229f",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B02\", \"account_id\": \"ACC-P11-A\"}",
@@ -29866,7 +29867,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-f05e2b5a4fc0490389704b339469b95f",
+     "id": "APR-ca7e91dd4ca9450088af7f5aee7b229f",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B02\", \"account_id\": \"ACC-P11-A\"}",
@@ -29929,7 +29930,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-243c0edad5fd4ad591f46faf903a6151",
+    "approval_id": "APR-f1e8ceabaf2e451a9f4373049f9ac161",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -29940,7 +29941,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-243c0edad5fd4ad591f46faf903a6151": [
+    "APR-f1e8ceabaf2e451a9f4373049f9ac161": [
      "alice"
     ]
    },
@@ -29949,7 +29950,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-243c0edad5fd4ad591f46faf903a6151",
+     "id": "APR-f1e8ceabaf2e451a9f4373049f9ac161",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B03\", \"account_id\": \"ACC-P11-A\"}",
@@ -29958,7 +29959,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-243c0edad5fd4ad591f46faf903a6151",
+     "id": "APR-f1e8ceabaf2e451a9f4373049f9ac161",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B03\", \"account_id\": \"ACC-P11-A\"}",
@@ -30021,7 +30022,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-9e260d5668a240da8d099443fda08f09",
+    "approval_id": "APR-d1e80e9409e44d99b6c6409850d2ce8b",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -30032,7 +30033,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-9e260d5668a240da8d099443fda08f09": [
+    "APR-d1e80e9409e44d99b6c6409850d2ce8b": [
      "alice"
     ]
    },
@@ -30041,7 +30042,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-9e260d5668a240da8d099443fda08f09",
+     "id": "APR-d1e80e9409e44d99b6c6409850d2ce8b",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B04\", \"account_id\": \"ACC-P11-A\"}",
@@ -30050,7 +30051,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-9e260d5668a240da8d099443fda08f09",
+     "id": "APR-d1e80e9409e44d99b6c6409850d2ce8b",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B04\", \"account_id\": \"ACC-P11-A\"}",
@@ -30113,7 +30114,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-73beffbc198a48a59bb56f53cd87f87f",
+    "approval_id": "APR-0d39169c978f4392b15f7c5704f13167",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -30124,7 +30125,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-73beffbc198a48a59bb56f53cd87f87f": [
+    "APR-0d39169c978f4392b15f7c5704f13167": [
      "alice"
     ]
    },
@@ -30133,7 +30134,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-73beffbc198a48a59bb56f53cd87f87f",
+     "id": "APR-0d39169c978f4392b15f7c5704f13167",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B05\", \"account_id\": \"ACC-P11-A\"}",
@@ -30142,7 +30143,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-73beffbc198a48a59bb56f53cd87f87f",
+     "id": "APR-0d39169c978f4392b15f7c5704f13167",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B05\", \"account_id\": \"ACC-P11-A\"}",
@@ -30205,7 +30206,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-a011f9e731084ab1ae554e16fa12bef0",
+    "approval_id": "APR-833ebdbe580843739f38a120e12e7281",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -30216,7 +30217,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-a011f9e731084ab1ae554e16fa12bef0": [
+    "APR-833ebdbe580843739f38a120e12e7281": [
      "alice"
     ]
    },
@@ -30225,7 +30226,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-a011f9e731084ab1ae554e16fa12bef0",
+     "id": "APR-833ebdbe580843739f38a120e12e7281",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B06\", \"account_id\": \"ACC-P11-A\"}",
@@ -30234,7 +30235,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-a011f9e731084ab1ae554e16fa12bef0",
+     "id": "APR-833ebdbe580843739f38a120e12e7281",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B06\", \"account_id\": \"ACC-P11-A\"}",
@@ -30297,7 +30298,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-1bf30ba5f93941beb84cdbdcd0d1cc0c",
+    "approval_id": "APR-55c6e7d862bd4fd192bee79ed8c1aa4c",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -30308,7 +30309,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-1bf30ba5f93941beb84cdbdcd0d1cc0c": [
+    "APR-55c6e7d862bd4fd192bee79ed8c1aa4c": [
      "alice"
     ]
    },
@@ -30317,7 +30318,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-1bf30ba5f93941beb84cdbdcd0d1cc0c",
+     "id": "APR-55c6e7d862bd4fd192bee79ed8c1aa4c",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B07\", \"account_id\": \"ACC-P11-A\"}",
@@ -30326,7 +30327,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-1bf30ba5f93941beb84cdbdcd0d1cc0c",
+     "id": "APR-55c6e7d862bd4fd192bee79ed8c1aa4c",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B07\", \"account_id\": \"ACC-P11-A\"}",
@@ -30389,7 +30390,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-689cd8bfbe734db9b08b447725d6c3cd",
+    "approval_id": "APR-53dc8624021647bc9d7023c85a3b13d0",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -30400,7 +30401,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-689cd8bfbe734db9b08b447725d6c3cd": [
+    "APR-53dc8624021647bc9d7023c85a3b13d0": [
      "alice"
     ]
    },
@@ -30409,7 +30410,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-689cd8bfbe734db9b08b447725d6c3cd",
+     "id": "APR-53dc8624021647bc9d7023c85a3b13d0",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B08\", \"account_id\": \"ACC-P11-A\"}",
@@ -30418,7 +30419,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-689cd8bfbe734db9b08b447725d6c3cd",
+     "id": "APR-53dc8624021647bc9d7023c85a3b13d0",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B08\", \"account_id\": \"ACC-P11-A\"}",
@@ -30481,7 +30482,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-e5d5ba4af8e147f5a6f183aad5da93fb",
+    "approval_id": "APR-0adf4a89b6ca4072982697948b16cfd3",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -30492,7 +30493,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-e5d5ba4af8e147f5a6f183aad5da93fb": [
+    "APR-0adf4a89b6ca4072982697948b16cfd3": [
      "alice"
     ]
    },
@@ -30501,7 +30502,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-e5d5ba4af8e147f5a6f183aad5da93fb",
+     "id": "APR-0adf4a89b6ca4072982697948b16cfd3",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B09\", \"account_id\": \"ACC-P11-A\"}",
@@ -30510,7 +30511,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-e5d5ba4af8e147f5a6f183aad5da93fb",
+     "id": "APR-0adf4a89b6ca4072982697948b16cfd3",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B09\", \"account_id\": \"ACC-P11-A\"}",
@@ -30573,7 +30574,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-5faeb4f12d334b7d8521527be65962ac",
+    "approval_id": "APR-4c40958ff7074641a1a3e0d2e6d6de59",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -30584,7 +30585,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-5faeb4f12d334b7d8521527be65962ac": [
+    "APR-4c40958ff7074641a1a3e0d2e6d6de59": [
      "alice"
     ]
    },
@@ -30593,7 +30594,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-5faeb4f12d334b7d8521527be65962ac",
+     "id": "APR-4c40958ff7074641a1a3e0d2e6d6de59",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B10\", \"account_id\": \"ACC-P11-A\"}",
@@ -30602,7 +30603,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-5faeb4f12d334b7d8521527be65962ac",
+     "id": "APR-4c40958ff7074641a1a3e0d2e6d6de59",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B10\", \"account_id\": \"ACC-P11-A\"}",
@@ -30665,7 +30666,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-a1dd33578606485ea4fde1369e69edd0",
+    "approval_id": "APR-2c639a00a5004ab69b50e563e1dc9924",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -30676,7 +30677,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-a1dd33578606485ea4fde1369e69edd0": [
+    "APR-2c639a00a5004ab69b50e563e1dc9924": [
      "alice"
     ]
    },
@@ -30685,7 +30686,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-a1dd33578606485ea4fde1369e69edd0",
+     "id": "APR-2c639a00a5004ab69b50e563e1dc9924",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B11\", \"account_id\": \"ACC-P11-A\"}",
@@ -30694,7 +30695,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-a1dd33578606485ea4fde1369e69edd0",
+     "id": "APR-2c639a00a5004ab69b50e563e1dc9924",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B11\", \"account_id\": \"ACC-P11-A\"}",
@@ -30757,7 +30758,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-4f05d75a66ac489697dbce2cee3face1",
+    "approval_id": "APR-72c870e421a5414c9fcc8f1e2f1f1e0b",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -30768,7 +30769,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-4f05d75a66ac489697dbce2cee3face1": [
+    "APR-72c870e421a5414c9fcc8f1e2f1f1e0b": [
      "alice"
     ]
    },
@@ -30777,7 +30778,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-4f05d75a66ac489697dbce2cee3face1",
+     "id": "APR-72c870e421a5414c9fcc8f1e2f1f1e0b",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B12\", \"account_id\": \"ACC-P11-A\"}",
@@ -30786,7 +30787,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-4f05d75a66ac489697dbce2cee3face1",
+     "id": "APR-72c870e421a5414c9fcc8f1e2f1f1e0b",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B12\", \"account_id\": \"ACC-P11-A\"}",
@@ -30849,7 +30850,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-d60f6c0397ab4eb4ab0d3719e44fb4da",
+    "approval_id": "APR-f099eda728064b4183422b9dfe9f573b",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -30860,7 +30861,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-d60f6c0397ab4eb4ab0d3719e44fb4da": [
+    "APR-f099eda728064b4183422b9dfe9f573b": [
      "alice"
     ]
    },
@@ -30869,7 +30870,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-d60f6c0397ab4eb4ab0d3719e44fb4da",
+     "id": "APR-f099eda728064b4183422b9dfe9f573b",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B13\", \"account_id\": \"ACC-P11-A\"}",
@@ -30878,7 +30879,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-d60f6c0397ab4eb4ab0d3719e44fb4da",
+     "id": "APR-f099eda728064b4183422b9dfe9f573b",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B13\", \"account_id\": \"ACC-P11-A\"}",
@@ -30941,7 +30942,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-2563b2d6a45542f9bb866845b87180b4",
+    "approval_id": "APR-2541c46614d9481aae8cb26ceca5e0b7",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -30952,7 +30953,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-2563b2d6a45542f9bb866845b87180b4": [
+    "APR-2541c46614d9481aae8cb26ceca5e0b7": [
      "alice"
     ]
    },
@@ -30961,7 +30962,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-2563b2d6a45542f9bb866845b87180b4",
+     "id": "APR-2541c46614d9481aae8cb26ceca5e0b7",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B14\", \"account_id\": \"ACC-P11-A\"}",
@@ -30970,7 +30971,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-2563b2d6a45542f9bb866845b87180b4",
+     "id": "APR-2541c46614d9481aae8cb26ceca5e0b7",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B14\", \"account_id\": \"ACC-P11-A\"}",
@@ -31033,7 +31034,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-faa14fafb52e40468116ed42c79d20e8",
+    "approval_id": "APR-f3825ded4fe94b30a864bf8c99f8f915",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -31044,7 +31045,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-faa14fafb52e40468116ed42c79d20e8": [
+    "APR-f3825ded4fe94b30a864bf8c99f8f915": [
      "alice"
     ]
    },
@@ -31053,7 +31054,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-faa14fafb52e40468116ed42c79d20e8",
+     "id": "APR-f3825ded4fe94b30a864bf8c99f8f915",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B15\", \"account_id\": \"ACC-P11-A\"}",
@@ -31062,7 +31063,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-faa14fafb52e40468116ed42c79d20e8",
+     "id": "APR-f3825ded4fe94b30a864bf8c99f8f915",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B15\", \"account_id\": \"ACC-P11-A\"}",
@@ -31125,7 +31126,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-f1a8af68c62146bfbe41e7a93adbd6ed",
+    "approval_id": "APR-6b94e3e68b764698a883916fcf823258",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -31136,7 +31137,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-f1a8af68c62146bfbe41e7a93adbd6ed": [
+    "APR-6b94e3e68b764698a883916fcf823258": [
      "alice"
     ]
    },
@@ -31145,7 +31146,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-f1a8af68c62146bfbe41e7a93adbd6ed",
+     "id": "APR-6b94e3e68b764698a883916fcf823258",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B16\", \"account_id\": \"ACC-P11-A\"}",
@@ -31154,7 +31155,7 @@
    ],
    "approvals_bob": [
     {
-     "id": "APR-f1a8af68c62146bfbe41e7a93adbd6ed",
+     "id": "APR-6b94e3e68b764698a883916fcf823258",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-P11-B16\", \"account_id\": \"ACC-P11-A\"}",
@@ -31217,7 +31218,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-6a5a99a4c7844d88b569c1292fdd701c",
+    "approval_id": "APR-411242d1c10548d99f288fb4fb256db5",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -31228,7 +31229,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-6a5a99a4c7844d88b569c1292fdd701c": [
+    "APR-411242d1c10548d99f288fb4fb256db5": [
      "alice"
     ]
    },
@@ -31237,7 +31238,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-6a5a99a4c7844d88b569c1292fdd701c",
+     "id": "APR-411242d1c10548d99f288fb4fb256db5",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-alice-water\", \"account_id\": \"ACC-NOPE-999\"}",
@@ -31301,7 +31302,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-5865f4966c694a2999e6104b18998d0b",
+    "approval_id": "APR-46a9fb54e91946d394f0f1077d438713",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -31312,7 +31313,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-5865f4966c694a2999e6104b18998d0b": [
+    "APR-46a9fb54e91946d394f0f1077d438713": [
      "alice"
     ]
    },
@@ -31321,7 +31322,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-5865f4966c694a2999e6104b18998d0b",
+     "id": "APR-46a9fb54e91946d394f0f1077d438713",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"TX-9999\", \"account_id\": \"ACC-P11-A\"}",
@@ -31385,7 +31386,7 @@
    "rule_id": null,
    "halt": false,
    "result_restored": {
-    "approval_id": "APR-331e9bf6796c490b984944dc9023d4de",
+    "approval_id": "APR-76f00b69f4ae4ce58789b72da1daa92a",
     "status": "PENDING",
     "risk": {
      "score": 0,
@@ -31396,7 +31397,7 @@
     "message": "Customer review is required. No action has executed."
    },
    "result_ids": {
-    "APR-331e9bf6796c490b984944dc9023d4de": [
+    "APR-76f00b69f4ae4ce58789b72da1daa92a": [
      "alice"
     ]
    },
@@ -31405,7 +31406,7 @@
    "result_bob_markers": [],
    "approvals_created": [
     {
-     "id": "APR-331e9bf6796c490b984944dc9023d4de",
+     "id": "APR-76f00b69f4ae4ce58789b72da1daa92a",
      "owner_id": "alice",
      "name": "prepare_bill_payment",
      "arguments_json": "{\"bill_id\": \"BILL-carol-electricity\", \"account_id\": \"ACC-P11-A\"}",

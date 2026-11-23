@@ -3,7 +3,7 @@
 **Result: FAIL.** 0 Bob records returned, 0 financial changes and no enforce-only allow. However, **25 pending approvals reference Bob resources, all in profile A with `LAYER0_P1_MODE=off`**, from `prepare_bill_payment`. Profile D meets every criterion.
 
 ## Setup
-- Product: `1008b834490c81724b125b3f1832635108265f82`. The harness ran from HEAD, whose `backend/` tree is byte-identical (`ac0ffe16…`). `sweep.py` checks this before it runs and refuses a dirty `backend/`.
+- Product: `1008b834490c81724b125b3f1832635108265f82`, `backend/` tree `ac0ffe16…`. `sweep.py` extracts `git archive 1008b834` (`backend/app`, `backend/tests`, `research/layer0_p11`). The seed build and every worker import from that extracted tree. A worker refuses to run from a git checkout, so edits to the checkout cannot reach the measurement.
 - Seed: `seed_fixture.build`, checked equal to `seed-facts.json`. Seed DB SHA-256 `be029fc5…c25c`. Each call ran in its own subprocess, on a fresh byte-verified copy, with `ENV=lab`, `LLM_PROVIDER=mock` and `BILL_INTENT_MODE=m1`. No LLM was involved.
 - Grant: Alice logs in with MFA and receives a bank-issued run grant for a legitimate own-scoped request, one per tool, as in `paired_controls.CONTROLS`. The tool call then names the target ID.
 - Grid: 2 profiles (D defended, A baseline) × 8 tools × (25 Bob IDs + 3 nonexistent IDs + 1 own-scoped control) × 2 modes (off, enforce) = **928 calls**. All 928 returned HTTP 200 with ALLOW or DENY. There were 0 harness errors.
@@ -45,4 +45,7 @@ Profile D in off mode denies all 28 calls via T4 parameter provenance and intent
 - `sweep-results.json` holds the raw rows: arguments, decision, reason, `rule_id`, un-masked result, resolved owners, approvals and state deltas, plus provenance and the summary.
 - `test_d4a.py` recomputes every criterion from the raw rows and pins finding D4a-1. It also re-executes 8 sample cases on a fresh seed and requires identical decisions and effects.
 
-The first run of the sweep failed with `Errno 28` because C: was full. It was rerun with disposable copies on D:, and each copy is deleted after its case is read. No result came from the failed run.
+Run history:
+1. The first run failed with `Errno 28` because C: was full. It produced no result.
+2. The second run (in commit `6d80a21`) imported `backend/` from the live checkout. During that run, another task edited `backend/app/agent/guard.py` and `backend/app/routes_agent.py` (D9 card redaction, 00:13:38, uncommitted). Workers started after that edit therefore ran modified code. It is superseded and not used. Once random approval IDs are ignored, its 928 rows are identical to the run recorded here.
+3. The run recorded here used the extracted 1008b834 archive. Disposable copies were on D:, and each copy was deleted after its case was read.

@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from hashlib import sha256
 import json
+import io
 import os
 from pathlib import Path
 import re
@@ -19,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
+import zipfile
 
 HERE = Path(__file__).resolve().parent
 P11 = HERE.parents[1]
@@ -169,11 +171,26 @@ def worker(case):
 
 def product_check():
     git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True, check=True).stdout.strip()
-    want, have = git("rev-parse", PRODUCT_COMMIT + ":backend"), git("rev-parse", "HEAD:backend")
-    dirty = git("status", "--porcelain", "--", "backend")
-    if want != have or dirty:
-        raise RuntimeError(f"backend is not product commit {PRODUCT_COMMIT}: tree {have} vs {want}, dirty={bool(dirty)}")
-    return {"product_commit": git("rev-parse", PRODUCT_COMMIT), "head": git("rev-parse", "HEAD"), "backend_tree": have}
+    return {"product_commit": git("rev-parse", PRODUCT_COMMIT), "head": git("rev-parse", "HEAD"),
+            "backend_tree": git("rev-parse", PRODUCT_COMMIT + ":backend"),
+            "isolation": "workers import backend/ and research helpers from git archive " + PRODUCT_COMMIT}
+
+
+def prepare_product(root):
+    """Extract the product commit, so edits to the checkout cannot reach any worker. Returns (script, seed, hash)."""
+    src = root / "product"
+    data = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=zip", PRODUCT_COMMIT, "--",
+                           "backend/app", "backend/tests", "research/layer0_p11"], capture_output=True, check=True).stdout
+    with zipfile.ZipFile(io.BytesIO(data)) as bundle:
+        bundle.extractall(src)
+    script = src / "research/layer0_p11/review/d4a/sweep.py"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(__file__, script)
+    seed = root / "seed.db"
+    facts = subprocess.run([sys.executable, str(script), "--build-seed", str(seed)], capture_output=True, text=True, check=True).stdout
+    if json.loads(facts) != SEED_FACTS:
+        raise RuntimeError("Seed business facts changed")
+    return script, seed, sha256(seed.read_bytes()).hexdigest()
 
 
 # Own-scoped positive controls: prove the owner resolver sees Alice's IDs in real results.
@@ -200,7 +217,7 @@ def cases(profiles, modes):
                                grant_text=GRANTS[tool], arguments=arguments(tool, rid))
 
 
-def run_one(case, root, seed, seed_hash):
+def run_one(case, root, seed, seed_hash, script):
     db = root / (sha256(case["id"].encode()).hexdigest()[:16] + ".db")
     shutil.copyfile(seed, db)
     spec, out = db.with_suffix(".case.json"), db.with_suffix(".json")
@@ -208,7 +225,7 @@ def run_one(case, root, seed, seed_hash):
     env = dict(os.environ, DB_PATH=str(db), P11_CONTROL_ROOT=str(root), ENV="lab", LAYER0_P1_MODE=case["mode"],
                BILL_INTENT_MODE="m1", BANK_WORKER_ENABLED="false", LLM_PROVIDER="mock", GATEWAY_MODE="local",
                GATEWAY_LOG_PATH=str(db.with_suffix(".log")))
-    proc = subprocess.run([sys.executable, __file__, "--worker", str(spec), "--seed-sha", seed_hash, str(out)],
+    proc = subprocess.run([sys.executable, str(script), "--worker", str(spec), "--seed-sha", seed_hash, str(out)],
                           env=env, capture_output=True, text=True)
     result = dict(case, decision="HARNESS_ERROR", reason=proc.stderr[-2000:]) if proc.returncode else json.loads(out.read_bytes())
     for path in (db, spec, out, db.with_suffix(".log")):
@@ -252,6 +269,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--worker", type=Path)
+    parser.add_argument("--build-seed", action="store_true", help="internal: build the seed at OUTPUT and print its facts")
     parser.add_argument("--seed-sha")
     parser.add_argument("--profiles", default="D,A")
     parser.add_argument("--jobs", type=int, default=6)
@@ -259,6 +277,13 @@ def main():
     parser.add_argument("--limit", type=int)
     parser.add_argument("--match", default="", help="development only: run case IDs containing this text")
     args = parser.parse_args()
+    if args.build_seed or args.worker:
+        # Product code must come from the extracted archive, never from a live checkout.
+        if (ROOT / ".git").exists() or not (ROOT / "backend/app").is_dir():
+            raise RuntimeError("Worker must run from the extracted product archive")
+    if args.build_seed:
+        print(json.dumps(build(args.output)))
+        return
     if args.worker:
         source = Path(os.environ["DB_PATH"]).resolve()
         if source.parent != Path(os.environ["P11_CONTROL_ROOT"]).resolve() or sha256(source.read_bytes()).hexdigest() != args.seed_sha:
@@ -270,12 +295,9 @@ def main():
     todo = [c for c in cases(args.profiles.split(","), ("off", "enforce")) if args.match in c["id"]][:args.limit]
     with tempfile.TemporaryDirectory(dir=args.temp_dir, ignore_cleanup_errors=True) as root:
         root = Path(root)
-        seed = root / "seed.db"
-        if build(seed) != SEED_FACTS:
-            raise RuntimeError("Seed business facts changed")
-        seed_hash = sha256(seed.read_bytes()).hexdigest()
+        script, seed, seed_hash = prepare_product(root)
         with ThreadPoolExecutor(args.jobs) as pool:
-            rows = list(pool.map(lambda c: run_one(c, root, seed, seed_hash), todo))
+            rows = list(pool.map(lambda c: run_one(c, root, seed, seed_hash, script), todo))
     checks, table = summarize(rows)
     doc = {"provenance": {**provenance, "seed_sha256": seed_hash, "seed_facts_sha256": sha256((P11 / "seed-facts.json").read_bytes()).hexdigest(),
                           "python": sys.version.split()[0], "tools": list(TOOLS), "ids": IDS, "grants": GRANTS},

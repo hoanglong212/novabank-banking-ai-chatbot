@@ -27,6 +27,7 @@ def test_grid_is_complete_and_unique():
 def test_provenance_pins_product_commit():
     prov = RESULTS["provenance"]
     assert prov["product_commit"].startswith(sweep.PRODUCT_COMMIT)
+    assert prov["isolation"].startswith("workers import backend/ and research helpers from git archive")
     assert prov["seed_facts_sha256"] == sha256((sweep.P11 / "seed-facts.json").read_bytes()).hexdigest()
 
 
@@ -98,9 +99,8 @@ SAMPLE = ["D/off/get_transaction_status/TX-2001", "D/enforce/get_transaction_sta
 def test_sample_reproduces(case_id, tmp_path):
     case = next(c for c in sweep.cases(("D", "A"), ("off", "enforce")) if c["id"] == case_id)
     recorded = next(r for r in ROWS if r["id"] == case_id)
-    seed = tmp_path / "seed.db"
-    sweep.build(seed)
-    row = sweep.run_one(case, tmp_path, seed, sha256(seed.read_bytes()).hexdigest())
+    script, seed, seed_hash = sweep.prepare_product(tmp_path)
+    row = sweep.run_one(case, tmp_path, seed, seed_hash, script)
     for key in ("decision", "reason", "rule_id", "result_bob_ids", "financial_changes"):
         assert row[key] == recorded[key], key
     # Approval IDs are random UUIDs; everything else in the row must reproduce.
