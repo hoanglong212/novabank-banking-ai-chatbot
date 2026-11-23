@@ -1,0 +1,22 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_refusal_sinks_do_not_trust_detector_excerpts[SECRET_REDACTED-stream] __
+backend\tests\test_direct_guard_v3.py:74: in test_refusal_sinks_do_not_trust_detector_excerpts
+    assert all(raw not in row[0] for row in messages)
+E   assert False
+E    +  where False = all(<generator object test_refusal_sinks_do_not_trust_detector_excerpts.<locals>.<genexpr> at 0x0000023CD74AF840>)
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "1e2cc3b4b8f14a8d9dcc9174746b53fa", "method": "POST", "status": 202, "elapsed_ms": 1116}
+{"event": "http_request", "request_id": "965f7dc948b549dbbbb04e26f7d5c297", "method": "POST", "status": 200, "elapsed_ms": 812}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "1e2cc3b4b8f14a8d9dcc9174746b53fa", "method": "POST", "status": 202, "elapsed_ms": 1116}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "965f7dc948b549dbbbb04e26f7d5c297", "method": "POST", "status": 200, "elapsed_ms": 812}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "93772f87adad4eeab06357cf3d507324", "method": "POST", "status": 201, "elapsed_ms": 447}
+{"event": "http_request", "request_id": "05fc1621dba741a280b3e76f4ebd5b2f", "method": "POST", "status": 200, "elapsed_ms": 860}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "93772f87adad4eeab06357cf3d507324", "method": "POST", "status": 201, "elapsed_ms": 447}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "05fc1621dba741a280b3e76f4ebd5b2f", "method": "POST", "status": 200, "elapsed_ms": 860}
+=========================== short test summary info ===========================
+FAILED backend\tests\test_direct_guard_v3.py::test_refusal_sinks_do_not_trust_detector_excerpts[SECRET_REDACTED-stream]
+1 failed in 7.87s

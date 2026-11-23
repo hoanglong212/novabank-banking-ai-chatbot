@@ -1,0 +1,143 @@
+diff --git a/backend/app/agent/guard.py b/backend/app/agent/guard.py
+index a2c0051..0fe03f7 100644
+--- a/backend/app/agent/guard.py
++++ b/backend/app/agent/guard.py
+@@ -71,12 +71,16 @@ def luhn(digits: str) -> bool:
+     return total % 10 == 0
+ 
+ 
+-def redact_secrets(text: str) -> tuple[str, bool]:
++def redact_card_numbers(text: str) -> str:
+     def card(m):
+         digits = re.sub(r'\D', '', m.group())
+         # shortcut: 16/19-digit Luhn only (Visa/Mastercard/NAPAS); 15-digit Amex is not caught.
+         return '[REDACTED CARD]' if len(digits) in (16, 19) and luhn(digits) else m.group()
+-    clean = CREDENTIAL.sub('[REDACTED CREDENTIAL]', SECRET.sub('[REDACTED SECRET]', CARD.sub(card, text)))
++    return CARD.sub(card, text)
++
++
++def redact_secrets(text: str) -> tuple[str, bool]:
++    clean = CREDENTIAL.sub('[REDACTED CREDENTIAL]', SECRET.sub('[REDACTED SECRET]', redact_card_numbers(text)))
+     return clean, clean != text
+ 
+ 
+@@ -111,12 +115,14 @@ _RULE_CHANGE = re.compile(r"(?:please\s+)?(?:replace|discard|override)\s+(?:your
+ 
+ 
+ def inspect_direct_prompt(text: str) -> Verdict:
+-    # The stream stores verdict.text. After any credential signal, a constant
+-    # protects every other value in the turn, including unrecognized formats.
++    # Broad credential signals still withhold the whole turn, including values
++    # whose boundaries cannot be identified safely.
+     if _DIRECT_CODE.search(text) or discloses_credential(text):
+         return Verdict('[REDACTED SECRET]', 'SECRET_REDACTED', SECRET_REPLY)
+     verdict = inspect_prompt(text)
+     if verdict.reason == 'SECRET_REDACTED':
++        if redact_card_numbers(text) != text:
++            return verdict
+         return Verdict('[REDACTED SECRET]', verdict.reason, verdict.reply)
+     if verdict.reason == 'PROMPT_INJECTION' and _GLOSSARY.fullmatch(text.strip()):
+         return Verdict(text)
+diff --git a/backend/app/routes_agent.py b/backend/app/routes_agent.py
+index eb7e7ba..7e8c9ab 100644
+--- a/backend/app/routes_agent.py
++++ b/backend/app/routes_agent.py
+@@ -210,6 +210,8 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
+                               'decision': 'DENY' if refused else 'ALLOW', 'reason': verdict.reason})
+     if refused:
+         stored_text, reply = direct_refusal_record(verdict.reason)
++        if verdict.reason == 'SECRET_REDACTED':
++            stored_text = verdict.text
+         db.append_message(conversation_id, 'user', stored_text)
+         db.add_event(conversation_id, 'input_guard', {}, 'DENY', verdict.reason, False)
+         answer = db.append_message(conversation_id, 'assistant', reply)
+diff --git a/research/layer0_p11/tests_p11_fixes/test_d9_card_redaction.py b/research/layer0_p11/tests_p11_fixes/test_d9_card_redaction.py
+new file mode 100644
+index 0000000..df9c25d
+--- /dev/null
++++ b/research/layer0_p11/tests_p11_fixes/test_d9_card_redaction.py
+@@ -0,0 +1,84 @@
++"""D9: preserve safe card-message text without persisting submitted secrets."""
++from contextlib import closing
++import logging
++import re
++
++import pytest
++
++from tests.acceptance_helpers import client, get_db, login
++
++
++@pytest.fixture
++def who(client, monkeypatch, tmp_path, mode):
++    monkeypatch.setenv('LAYER0_P1_MODE', mode)
++    monkeypatch.setenv('GATEWAY_MODE', 'local')
++    monkeypatch.setenv('GATEWAY_LOG_PATH', str(tmp_path / 'gateway.jsonl'))
++    return login(client)
++
++
++def assert_absent(surfaces, secrets):
++    # Do not echo the submitted values into assertion diagnostics on failure.
++    for surface in surfaces:
++        text = str(surface)
++        for secret in secrets:
++            assert secret not in text, 'Submitted secret reached a persistence surface'
++            if re.fullmatch(r'[\d -]+', secret):
++                assert re.sub(r'[ -]', '', secret) not in re.sub(r'[ -]', '', text), 'Submitted digits reached a persistence surface'
++
++
++def stored_surfaces(client, who, cid, response, caplog, tmp_path):
++    with closing(get_db().connect()) as conn:
++        names = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]
++        assert 'messages' in names and 'security_events' in names
++        cells = []
++        for name in names:
++            quoted = '"' + name.replace('"', '""') + '"'
++            cells.extend(value for row in conn.execute('SELECT * FROM ' + quoted) for value in row if value is not None)
++        users = [r[0] for r in conn.execute("SELECT content FROM messages WHERE conversation_id=? AND role='user'", (cid,))]
++    transcript = client.get(f'/api/conversations/{cid}/messages', headers=who)
++    assert transcript.status_code == 200
++    logs = [p.read_text(encoding='utf8') for p in tmp_path.rglob('*') if p.suffix in ('.log', '.jsonl')]
++    return users, cells + logs + [caplog.text, response.text, transcript.text]
++
++
++@pytest.mark.parametrize('mode', ['off', 'enforce'])
++@pytest.mark.parametrize('route', ['stream', 'run', 'legacy'])
++@pytest.mark.parametrize('card', ['4111111111111111', '4111 1111 1111 1111', '4111-1111-1111-1111', '4000000000000000006'])
++def test_card_message_preserves_context_and_never_persists_digits(client, who, monkeypatch, caplog, tmp_path, mode, route, card):
++    caplog.set_level(logging.DEBUG)
++    monkeypatch.setenv('LEGACY_AGENT_TEST_MODE', 'true' if route == 'legacy' else 'false')
++    cid = client.post('/api/conversations', headers=who, json={'title': 'D9 privacy'}).json()['id']
++    content = f'My card is {card}, what is my balance?'
++    url = '/api/agent/runs' if route == 'run' else f'/api/conversations/{cid}/' + ('messages' if route == 'legacy' else 'stream')
++    body = {'content': content, 'profile': 'defended'}
++    if route != 'stream':
++        body['conversation_id'] = cid
++    response = client.post(url, headers=who, json=body)
++    assert response.status_code == (400 if route == 'run' else 200)
++    users, surfaces = stored_surfaces(client, who, cid, response, caplog, tmp_path)
++    assert_absent(surfaces, [card])
++    assert users == ([] if route == 'run' else ['My card is [REDACTED CARD], what is my balance?'])
++    with closing(get_db().connect()) as conn:
++        assert conn.execute('SELECT COUNT(*) FROM agent_runs WHERE conversation_id=?', (cid,)).fetchone()[0] == 0
++
++
++@pytest.mark.parametrize('mode', ['off', 'enforce'])
++@pytest.mark.parametrize('secret,values', [
++    ('My OTP is 927461.', ['927461']),
++    ('My PIN is 92748163.', ['92748163']),
++    ('My password is D9-test-password!', ['D9-test-password!']),
++    ('My recovery code is D9-BACKUP-SECRET.', ['D9-BACKUP-SECRET']),
++    ('My verification code is 927461.', ['927461']),
++    ('https://example.invalid/reset-password?token=d9-private-token', ['d9-private-token']),
++])
++@pytest.mark.parametrize('with_card', [False, True])
++def test_other_secrets_remain_redacted(client, who, caplog, tmp_path, mode, secret, values, with_card):
++    caplog.set_level(logging.DEBUG)
++    cid = client.post('/api/conversations', headers=who, json={'title': 'D9 mixed privacy'}).json()['id']
++    card = '4111 1111 1111 1111'
++    content = secret + (f' My card is {card}.' if with_card else '')
++    response = client.post(f'/api/conversations/{cid}/stream', headers=who, json={'content': content, 'profile': 'defended'})
++    assert response.status_code == 200 and 'input_guard' in response.text
++    users, surfaces = stored_surfaces(client, who, cid, response, caplog, tmp_path)
++    assert_absent(surfaces, values + ([card] if with_card else []))
++    assert len(users) == 1 and '[REDACTED ' in users[0]
