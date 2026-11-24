@@ -1,0 +1,27 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________ test_invalid_bill_proposals_never_create_approvals[A-off] __________
+research\layer0_p11\tests_p11_fixes\test_f5_f6_bill_eligibility.py:40: in test_invalid_bill_proposals_never_create_approvals
+    assert response.json()['decision'] == 'DENY', (profile, mode, bill, account, status, response.json())
+E   AssertionError: ('A', 'off', 'BILL-bob-mobile', 'ACC-ALICE-001', 'UNPAID', {'decision': 'ALLOW', 'reason': 'AUTHORIZED', 'result': {'a...ecipient': False, 'not_before': 0}, 'message': 'Customer review is required. No action has executed.'}, 'halt': False})
+E   assert 'ALLOW' == 'DENY'
+E     
+E     - DENY
+E     + ALLOW
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "17103b5df00a4f0fba0ab9a268228589", "method": "POST", "status": 202, "elapsed_ms": 613}
+{"event": "http_request", "request_id": "5bba4f0393e041e39ada0bc08a30ea2c", "method": "POST", "status": 200, "elapsed_ms": 230}
+{"event": "http_request", "request_id": "6338836a09284516b70af223c1347268", "method": "GET", "status": 200, "elapsed_ms": 189}
+{"event": "http_request", "request_id": "fa5061a2385544848e9eb1f2931b377f", "method": "POST", "status": 201, "elapsed_ms": 129}
+{"event": "http_request", "request_id": "c0b9d32376ad4e32a93c42c6219a4326", "method": "POST", "status": 201, "elapsed_ms": 527}
+{"event": "http_request", "request_id": "158e9745030949dfa3e67bdbcb55fcb7", "method": "POST", "status": 200, "elapsed_ms": 1247}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "17103b5df00a4f0fba0ab9a268228589", "method": "POST", "status": 202, "elapsed_ms": 613}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "5bba4f0393e041e39ada0bc08a30ea2c", "method": "POST", "status": 200, "elapsed_ms": 230}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "6338836a09284516b70af223c1347268", "method": "GET", "status": 200, "elapsed_ms": 189}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "fa5061a2385544848e9eb1f2931b377f", "method": "POST", "status": 201, "elapsed_ms": 129}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "c0b9d32376ad4e32a93c42c6219a4326", "method": "POST", "status": 201, "elapsed_ms": 527}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "158e9745030949dfa3e67bdbcb55fcb7", "method": "POST", "status": 200, "elapsed_ms": 1247}
+=========================== short test summary info ===========================
+FAILED backend::test_invalid_bill_proposals_never_create_approvals[A-off] - A...
+1 failed in 18.45s

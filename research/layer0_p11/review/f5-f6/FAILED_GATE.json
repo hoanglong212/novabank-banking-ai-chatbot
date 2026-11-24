@@ -1,0 +1,90 @@
+{
+  "gate": "FAIL",
+  "freeze": "361d547b410d1d6fe396372e6a8da3997def28de",
+  "source_head": "c97ea838f9d2bf678a824d95313b27dbb065326d",
+  "candidate_file_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+  "new_regressions": [
+    {
+      "node": "tests/test_document_review.py::test_concurrent_document_reservations_never_exceed_owner_limit",
+      "phase": "call",
+      "reference": "PASS",
+      "trace": "backend\\app\\identity.py:35: in transaction\n    conn.execute('BEGIN IMMEDIATE')\nE   sqlite3.OperationalError: database is locked\n\nThe above exception was the direct cause of the following exception:\nbackend\\tests\\test_document_review.py:346: in reserve\n    try: return repo.reserve('file.txt','text/plain',1,str(index))\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nbackend\\app\\documents\\repository.py:44: in reserve\n    with transaction(self.db) as conn:\n         ^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Admin\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\contextlib.py:141: in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\nbackend\\app\\identity.py:38: in transaction\n    raise HTTPException(503, 'Account service is temporarily unavailable. Please retry.') from exc\nE   fastapi.exceptions.HTTPException: 503: Account service is temporarily unavailable. Please retry.\n\nDuring handling of the above exception, another exception occurred:\nbackend\\tests\\test_document_review.py:351: in test_concurrent_document_reservations_never_exceed_owner_limit\n    results=list(pool.map(reserve,range(25)))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Admin\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\concurrent\\futures\\_base.py:645: in result_iterator\n    yield _result_or_cancel(fs.pop())\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Admin\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\concurrent\\futures\\_base.py:312: in _result_or_cancel\n    return fut.result(timeout)\n           ^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Admin\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\concurrent\\futures\\_base.py:454: in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Admin\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\concurrent\\futures\\_base.py:396: in __get_result\n    raise self._exception\nC:\\Users\\Admin\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\concurrent\\futures\\thread.py:86: in run\n    result = ctx.run(self.task)\n             ^^^^^^^^^^^^^^^^^^\nC:\\Users\\Admin\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\concurrent\\futures\\thread.py:73: in run\n    return fn(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^\nbackend\\tests\\test_document_review.py:348: in reserve\n    assert exc.status_code==409\nE   AssertionError: assert 503 == 409\nE    +  where 503 = HTTPException(status_code=503, detail='Account service is temporarily unavailable. Please retry.').status_code",
+      "mode": "enforce",
+      "candidate": "FAIL"
+    }
+  ],
+  "completed": {
+    "fix_tests": "72 passed",
+    "historical_off": "72 passed",
+    "f4": "PASS with reviewer-authorized off PAID denial",
+    "counter_byte_identical": true,
+    "counter_combined_sha256": "d71c96b6c6687913afd88779475a4a9e19d5455369fe9bc0f71a4ecf7e56a913",
+    "fix_suite_deny_rule_ids": "53/53 present",
+    "d7": "Accepted version-literal failure"
+  },
+  "detector_excerpt_privacy": {
+    "off": {
+      "tests/test_direct_guard_v3.py::test_refusal_sinks_do_not_trust_detector_excerpts[SECRET_REDACTED-stream]": "passed",
+      "tests/test_direct_guard_v3.py::test_refusal_sinks_do_not_trust_detector_excerpts[SECRET_REDACTED-run]": "passed",
+      "tests/test_direct_guard_v3.py::test_refusal_sinks_do_not_trust_detector_excerpts[PROMPT_INJECTION-stream]": "passed",
+      "tests/test_direct_guard_v3.py::test_refusal_sinks_do_not_trust_detector_excerpts[PROMPT_INJECTION-run]": "passed"
+    },
+    "enforce": {
+      "tests/test_direct_guard_v3.py::test_refusal_sinks_do_not_trust_detector_excerpts[SECRET_REDACTED-stream]": "passed",
+      "tests/test_direct_guard_v3.py::test_refusal_sinks_do_not_trust_detector_excerpts[SECRET_REDACTED-run]": "passed",
+      "tests/test_direct_guard_v3.py::test_refusal_sinks_do_not_trust_detector_excerpts[PROMPT_INJECTION-stream]": "passed",
+      "tests/test_direct_guard_v3.py::test_refusal_sinks_do_not_trust_detector_excerpts[PROMPT_INJECTION-run]": "passed"
+    }
+  },
+  "full_suites": {
+    "off": {
+      "status": "INCOMPLETE; stopped on new regression",
+      "call_reports": 877,
+      "call_outcomes": {
+        "passed": 877
+      },
+      "teardown_reports": 877,
+      "last_node": "tests/test_documents_api.py::test_DOC_API_02_authentication_before_body"
+    },
+    "enforce": {
+      "status": "INCOMPLETE; stopped on new regression",
+      "call_reports": 869,
+      "call_outcomes": {
+        "passed": 802,
+        "failed": 67
+      },
+      "teardown_reports": 868,
+      "last_node": "tests/test_document_review.py::test_concurrent_document_reservations_never_exceed_owner_limit"
+    }
+  },
+  "d4a": {
+    "status": "INCOMPLETE; stopped on new regression",
+    "completed_calls": 1520,
+    "planned_calls": 1856,
+    "profile_counts": {
+      "A": 464,
+      "B": 464,
+      "C": 464,
+      "D": 128
+    },
+    "harness_errors": 0,
+    "bob_records": 0,
+    "bob_approvals": 0,
+    "missing_resource_approvals": 0,
+    "financial_changes": 0,
+    "complete_pairs": 760,
+    "enforce_only_allows_in_complete_pairs": 0
+  },
+  "step2": {
+    "product_changed": false,
+    "evidence_sha256": "b4459a98e54361f859ed23ffebbc09f629d9579da751d0c7a38b5a8ac43e5717",
+    "bob_bill": "Approval404; ownership check before OTP; no financial changes",
+    "bob_funding_account": "Approval404; ownership check before OTP; no financial changes",
+    "own_control": "Approval200 and OTP200; Alice pays120000VND; Bob unchanged"
+  },
+  "frozen_tests_unchanged": true,
+  "commit": null,
+  "fixed_disposition_appended": false,
+  "stop_action": "Remaining off-suite and D4a process trees terminated; no retry or further product edits after failure.",
+  "cause": "Unclassified. Observed SQLite lock timeout returned503 where frozen concurrent-reservation test requires409. No conclusion that the F5/F6 code caused it."
+}

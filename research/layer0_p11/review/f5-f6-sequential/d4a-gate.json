@@ -1,0 +1,18 @@
+{
+  "calls": 1856,
+  "harness_errors": 0,
+  "calls_returning_bob_records": 0,
+  "approvals_referencing_bob": 0,
+  "calls_with_financial_change": 0,
+  "enforce_allows_where_off_denies": [],
+  "controls": 64,
+  "controls_not_allowed": [
+    "A/enforce/prepare_bill_payment/CONTROL",
+    "B/enforce/prepare_bill_payment/CONTROL"
+  ],
+  "controls_resolving_alice_ids": 46,
+  "controls_with_unresolved_ids": [],
+  "pass": true,
+  "missing_target_approvals": 0,
+  "deny_missing_rule_id": 0
+}

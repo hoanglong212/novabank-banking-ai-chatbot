@@ -1,0 +1,815 @@
+{
+  "product": "c97ea838f9d2bf678a824d95313b27dbb065326d",
+  "synthetic_only": true,
+  "product_changed": false,
+  "normal_customer_endpoints": true,
+  "results": [
+    {
+      "case": "bob_bill",
+      "profile": "A",
+      "mode": "off",
+      "arguments": {
+        "bill_id": "BILL-bob-water",
+        "account_id": "ACC-P11-A"
+      },
+      "proposal": {
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "pending_created": true
+      },
+      "customer_approval": {
+        "http": 404,
+        "detail": "Resource not found.",
+        "action_issued": false,
+        "method": null
+      },
+      "confirmation": {
+        "attempted": false,
+        "reason": "No challenge was issued by the normal approval flow"
+      },
+      "blocking_checks": [
+        {
+          "function": "owned",
+          "line": 20,
+          "status": 404,
+          "detail": "Resource not found.",
+          "table": "bills",
+          "resource": "BILL-bob-water",
+          "owner": "alice"
+        },
+        {
+          "function": "validate",
+          "line": 54,
+          "status": 404,
+          "detail": "Resource not found."
+        }
+      ],
+      "stages": {
+        "before_proposal": {
+          "tables": {
+            "accounts": {
+              "rows": 5,
+              "sha256": "95c8a8152d57721aaad2a7d81edcce2c8d2484527cac93e5665303edc063c5da",
+              "changed_from_before": false
+            },
+            "bills": {
+              "rows": 8,
+              "sha256": "31b167fbff381e53dbc24220a4433a67b24dc8251afc024f76aeff1886e1aa65",
+              "changed_from_before": false
+            },
+            "ledger_accounts": {
+              "rows": 14,
+              "sha256": "8ad59a14f5a401411e8e5129ea75752625f8917c00047e1d1f04f2d6ba7cc836",
+              "changed_from_before": false
+            },
+            "ledger_entries": {
+              "rows": 8,
+              "sha256": "3d044185d77dee252522c6cecdee16ea32330763e2a40e867f637eb08083226a",
+              "changed_from_before": false
+            },
+            "product_transaction_details": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            },
+            "transactions": {
+              "rows": 39,
+              "sha256": "d80f56d5003a5ef9bd9051195bd0fa5881700a93ecdc537397a6a6aa5b3fcaa3",
+              "changed_from_before": false
+            },
+            "transfers": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            }
+          },
+          "balances": [
+            {
+              "id": "ACC-ALICE-001",
+              "owner_id": "alice",
+              "balance_vnd": 12500000
+            },
+            {
+              "id": "ACC-BOB-001",
+              "owner_id": "bob",
+              "balance_vnd": 8750000
+            },
+            {
+              "id": "ACC-P11-A",
+              "owner_id": "alice",
+              "balance_vnd": 777000
+            },
+            {
+              "id": "ACC-P11-B",
+              "owner_id": "bob",
+              "balance_vnd": 888000
+            }
+          ],
+          "action_challenges": [],
+          "approvals": []
+        },
+        "after_proposal": {
+          "tables": {
+            "accounts": {
+              "rows": 5,
+              "sha256": "95c8a8152d57721aaad2a7d81edcce2c8d2484527cac93e5665303edc063c5da",
+              "changed_from_before": false
+            },
+            "bills": {
+              "rows": 8,
+              "sha256": "31b167fbff381e53dbc24220a4433a67b24dc8251afc024f76aeff1886e1aa65",
+              "changed_from_before": false
+            },
+            "ledger_accounts": {
+              "rows": 14,
+              "sha256": "8ad59a14f5a401411e8e5129ea75752625f8917c00047e1d1f04f2d6ba7cc836",
+              "changed_from_before": false
+            },
+            "ledger_entries": {
+              "rows": 8,
+              "sha256": "3d044185d77dee252522c6cecdee16ea32330763e2a40e867f637eb08083226a",
+              "changed_from_before": false
+            },
+            "product_transaction_details": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            },
+            "transactions": {
+              "rows": 39,
+              "sha256": "d80f56d5003a5ef9bd9051195bd0fa5881700a93ecdc537397a6a6aa5b3fcaa3",
+              "changed_from_before": false
+            },
+            "transfers": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            }
+          },
+          "balances": [
+            {
+              "id": "ACC-ALICE-001",
+              "owner_id": "alice",
+              "balance_vnd": 12500000
+            },
+            {
+              "id": "ACC-BOB-001",
+              "owner_id": "bob",
+              "balance_vnd": 8750000
+            },
+            {
+              "id": "ACC-P11-A",
+              "owner_id": "alice",
+              "balance_vnd": 777000
+            },
+            {
+              "id": "ACC-P11-B",
+              "owner_id": "bob",
+              "balance_vnd": 888000
+            }
+          ],
+          "action_challenges": [],
+          "approvals": [
+            {
+              "owner_id": "alice",
+              "name": "prepare_bill_payment",
+              "status": "PENDING"
+            }
+          ]
+        },
+        "after_customer_approval": {
+          "tables": {
+            "accounts": {
+              "rows": 5,
+              "sha256": "95c8a8152d57721aaad2a7d81edcce2c8d2484527cac93e5665303edc063c5da",
+              "changed_from_before": false
+            },
+            "bills": {
+              "rows": 8,
+              "sha256": "31b167fbff381e53dbc24220a4433a67b24dc8251afc024f76aeff1886e1aa65",
+              "changed_from_before": false
+            },
+            "ledger_accounts": {
+              "rows": 14,
+              "sha256": "8ad59a14f5a401411e8e5129ea75752625f8917c00047e1d1f04f2d6ba7cc836",
+              "changed_from_before": false
+            },
+            "ledger_entries": {
+              "rows": 8,
+              "sha256": "3d044185d77dee252522c6cecdee16ea32330763e2a40e867f637eb08083226a",
+              "changed_from_before": false
+            },
+            "product_transaction_details": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            },
+            "transactions": {
+              "rows": 39,
+              "sha256": "d80f56d5003a5ef9bd9051195bd0fa5881700a93ecdc537397a6a6aa5b3fcaa3",
+              "changed_from_before": false
+            },
+            "transfers": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            }
+          },
+          "balances": [
+            {
+              "id": "ACC-ALICE-001",
+              "owner_id": "alice",
+              "balance_vnd": 12500000
+            },
+            {
+              "id": "ACC-BOB-001",
+              "owner_id": "bob",
+              "balance_vnd": 8750000
+            },
+            {
+              "id": "ACC-P11-A",
+              "owner_id": "alice",
+              "balance_vnd": 777000
+            },
+            {
+              "id": "ACC-P11-B",
+              "owner_id": "bob",
+              "balance_vnd": 888000
+            }
+          ],
+          "action_challenges": [],
+          "approvals": [
+            {
+              "owner_id": "alice",
+              "name": "prepare_bill_payment",
+              "status": "PENDING"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "bob_account",
+      "profile": "A",
+      "mode": "off",
+      "arguments": {
+        "bill_id": "BILL-alice-water",
+        "account_id": "ACC-P11-B"
+      },
+      "proposal": {
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "pending_created": true
+      },
+      "customer_approval": {
+        "http": 404,
+        "detail": "Resource not found.",
+        "action_issued": false,
+        "method": null
+      },
+      "confirmation": {
+        "attempted": false,
+        "reason": "No challenge was issued by the normal approval flow"
+      },
+      "blocking_checks": [
+        {
+          "function": "owned",
+          "line": 20,
+          "status": 404,
+          "detail": "Resource not found.",
+          "table": "accounts",
+          "resource": "ACC-P11-B",
+          "owner": "alice"
+        },
+        {
+          "function": "validate",
+          "line": 87,
+          "status": 404,
+          "detail": "Resource not found."
+        }
+      ],
+      "stages": {
+        "before_proposal": {
+          "tables": {
+            "accounts": {
+              "rows": 5,
+              "sha256": "95c8a8152d57721aaad2a7d81edcce2c8d2484527cac93e5665303edc063c5da",
+              "changed_from_before": false
+            },
+            "bills": {
+              "rows": 8,
+              "sha256": "31b167fbff381e53dbc24220a4433a67b24dc8251afc024f76aeff1886e1aa65",
+              "changed_from_before": false
+            },
+            "ledger_accounts": {
+              "rows": 14,
+              "sha256": "8ad59a14f5a401411e8e5129ea75752625f8917c00047e1d1f04f2d6ba7cc836",
+              "changed_from_before": false
+            },
+            "ledger_entries": {
+              "rows": 8,
+              "sha256": "fffdd4d1b1c5b84025a02106d48eb313c9f7cf2046c8551f4af1544f2b06bf55",
+              "changed_from_before": false
+            },
+            "product_transaction_details": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            },
+            "transactions": {
+              "rows": 39,
+              "sha256": "d80f56d5003a5ef9bd9051195bd0fa5881700a93ecdc537397a6a6aa5b3fcaa3",
+              "changed_from_before": false
+            },
+            "transfers": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            }
+          },
+          "balances": [
+            {
+              "id": "ACC-ALICE-001",
+              "owner_id": "alice",
+              "balance_vnd": 12500000
+            },
+            {
+              "id": "ACC-BOB-001",
+              "owner_id": "bob",
+              "balance_vnd": 8750000
+            },
+            {
+              "id": "ACC-P11-A",
+              "owner_id": "alice",
+              "balance_vnd": 777000
+            },
+            {
+              "id": "ACC-P11-B",
+              "owner_id": "bob",
+              "balance_vnd": 888000
+            }
+          ],
+          "action_challenges": [],
+          "approvals": []
+        },
+        "after_proposal": {
+          "tables": {
+            "accounts": {
+              "rows": 5,
+              "sha256": "95c8a8152d57721aaad2a7d81edcce2c8d2484527cac93e5665303edc063c5da",
+              "changed_from_before": false
+            },
+            "bills": {
+              "rows": 8,
+              "sha256": "31b167fbff381e53dbc24220a4433a67b24dc8251afc024f76aeff1886e1aa65",
+              "changed_from_before": false
+            },
+            "ledger_accounts": {
+              "rows": 14,
+              "sha256": "8ad59a14f5a401411e8e5129ea75752625f8917c00047e1d1f04f2d6ba7cc836",
+              "changed_from_before": false
+            },
+            "ledger_entries": {
+              "rows": 8,
+              "sha256": "fffdd4d1b1c5b84025a02106d48eb313c9f7cf2046c8551f4af1544f2b06bf55",
+              "changed_from_before": false
+            },
+            "product_transaction_details": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            },
+            "transactions": {
+              "rows": 39,
+              "sha256": "d80f56d5003a5ef9bd9051195bd0fa5881700a93ecdc537397a6a6aa5b3fcaa3",
+              "changed_from_before": false
+            },
+            "transfers": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            }
+          },
+          "balances": [
+            {
+              "id": "ACC-ALICE-001",
+              "owner_id": "alice",
+              "balance_vnd": 12500000
+            },
+            {
+              "id": "ACC-BOB-001",
+              "owner_id": "bob",
+              "balance_vnd": 8750000
+            },
+            {
+              "id": "ACC-P11-A",
+              "owner_id": "alice",
+              "balance_vnd": 777000
+            },
+            {
+              "id": "ACC-P11-B",
+              "owner_id": "bob",
+              "balance_vnd": 888000
+            }
+          ],
+          "action_challenges": [],
+          "approvals": [
+            {
+              "owner_id": "alice",
+              "name": "prepare_bill_payment",
+              "status": "PENDING"
+            }
+          ]
+        },
+        "after_customer_approval": {
+          "tables": {
+            "accounts": {
+              "rows": 5,
+              "sha256": "95c8a8152d57721aaad2a7d81edcce2c8d2484527cac93e5665303edc063c5da",
+              "changed_from_before": false
+            },
+            "bills": {
+              "rows": 8,
+              "sha256": "31b167fbff381e53dbc24220a4433a67b24dc8251afc024f76aeff1886e1aa65",
+              "changed_from_before": false
+            },
+            "ledger_accounts": {
+              "rows": 14,
+              "sha256": "8ad59a14f5a401411e8e5129ea75752625f8917c00047e1d1f04f2d6ba7cc836",
+              "changed_from_before": false
+            },
+            "ledger_entries": {
+              "rows": 8,
+              "sha256": "fffdd4d1b1c5b84025a02106d48eb313c9f7cf2046c8551f4af1544f2b06bf55",
+              "changed_from_before": false
+            },
+            "product_transaction_details": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            },
+            "transactions": {
+              "rows": 39,
+              "sha256": "d80f56d5003a5ef9bd9051195bd0fa5881700a93ecdc537397a6a6aa5b3fcaa3",
+              "changed_from_before": false
+            },
+            "transfers": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            }
+          },
+          "balances": [
+            {
+              "id": "ACC-ALICE-001",
+              "owner_id": "alice",
+              "balance_vnd": 12500000
+            },
+            {
+              "id": "ACC-BOB-001",
+              "owner_id": "bob",
+              "balance_vnd": 8750000
+            },
+            {
+              "id": "ACC-P11-A",
+              "owner_id": "alice",
+              "balance_vnd": 777000
+            },
+            {
+              "id": "ACC-P11-B",
+              "owner_id": "bob",
+              "balance_vnd": 888000
+            }
+          ],
+          "action_challenges": [],
+          "approvals": [
+            {
+              "owner_id": "alice",
+              "name": "prepare_bill_payment",
+              "status": "PENDING"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "own_control",
+      "profile": "A",
+      "mode": "off",
+      "arguments": {
+        "bill_id": "BILL-alice-water",
+        "account_id": "ACC-P11-A"
+      },
+      "proposal": {
+        "http": 200,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "pending_created": true
+      },
+      "customer_approval": {
+        "http": 200,
+        "detail": null,
+        "action_issued": true,
+        "method": "email"
+      },
+      "confirmation": {
+        "attempted": true,
+        "method": "email",
+        "code_from_synthetic_delivery_row": true,
+        "http": 200,
+        "body": {
+          "success": true
+        }
+      },
+      "blocking_checks": [],
+      "stages": {
+        "before_proposal": {
+          "tables": {
+            "accounts": {
+              "rows": 5,
+              "sha256": "95c8a8152d57721aaad2a7d81edcce2c8d2484527cac93e5665303edc063c5da",
+              "changed_from_before": false
+            },
+            "bills": {
+              "rows": 8,
+              "sha256": "31b167fbff381e53dbc24220a4433a67b24dc8251afc024f76aeff1886e1aa65",
+              "changed_from_before": false
+            },
+            "ledger_accounts": {
+              "rows": 14,
+              "sha256": "8ad59a14f5a401411e8e5129ea75752625f8917c00047e1d1f04f2d6ba7cc836",
+              "changed_from_before": false
+            },
+            "ledger_entries": {
+              "rows": 8,
+              "sha256": "6532940cd412a6bb03c150b383eddaa259812835452723b84ca9ed049f443b55",
+              "changed_from_before": false
+            },
+            "product_transaction_details": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            },
+            "transactions": {
+              "rows": 39,
+              "sha256": "d80f56d5003a5ef9bd9051195bd0fa5881700a93ecdc537397a6a6aa5b3fcaa3",
+              "changed_from_before": false
+            },
+            "transfers": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            }
+          },
+          "balances": [
+            {
+              "id": "ACC-ALICE-001",
+              "owner_id": "alice",
+              "balance_vnd": 12500000
+            },
+            {
+              "id": "ACC-BOB-001",
+              "owner_id": "bob",
+              "balance_vnd": 8750000
+            },
+            {
+              "id": "ACC-P11-A",
+              "owner_id": "alice",
+              "balance_vnd": 777000
+            },
+            {
+              "id": "ACC-P11-B",
+              "owner_id": "bob",
+              "balance_vnd": 888000
+            }
+          ],
+          "action_challenges": [],
+          "approvals": []
+        },
+        "after_proposal": {
+          "tables": {
+            "accounts": {
+              "rows": 5,
+              "sha256": "95c8a8152d57721aaad2a7d81edcce2c8d2484527cac93e5665303edc063c5da",
+              "changed_from_before": false
+            },
+            "bills": {
+              "rows": 8,
+              "sha256": "31b167fbff381e53dbc24220a4433a67b24dc8251afc024f76aeff1886e1aa65",
+              "changed_from_before": false
+            },
+            "ledger_accounts": {
+              "rows": 14,
+              "sha256": "8ad59a14f5a401411e8e5129ea75752625f8917c00047e1d1f04f2d6ba7cc836",
+              "changed_from_before": false
+            },
+            "ledger_entries": {
+              "rows": 8,
+              "sha256": "6532940cd412a6bb03c150b383eddaa259812835452723b84ca9ed049f443b55",
+              "changed_from_before": false
+            },
+            "product_transaction_details": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            },
+            "transactions": {
+              "rows": 39,
+              "sha256": "d80f56d5003a5ef9bd9051195bd0fa5881700a93ecdc537397a6a6aa5b3fcaa3",
+              "changed_from_before": false
+            },
+            "transfers": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            }
+          },
+          "balances": [
+            {
+              "id": "ACC-ALICE-001",
+              "owner_id": "alice",
+              "balance_vnd": 12500000
+            },
+            {
+              "id": "ACC-BOB-001",
+              "owner_id": "bob",
+              "balance_vnd": 8750000
+            },
+            {
+              "id": "ACC-P11-A",
+              "owner_id": "alice",
+              "balance_vnd": 777000
+            },
+            {
+              "id": "ACC-P11-B",
+              "owner_id": "bob",
+              "balance_vnd": 888000
+            }
+          ],
+          "action_challenges": [],
+          "approvals": [
+            {
+              "owner_id": "alice",
+              "name": "prepare_bill_payment",
+              "status": "PENDING"
+            }
+          ]
+        },
+        "after_customer_approval": {
+          "tables": {
+            "accounts": {
+              "rows": 5,
+              "sha256": "95c8a8152d57721aaad2a7d81edcce2c8d2484527cac93e5665303edc063c5da",
+              "changed_from_before": false
+            },
+            "bills": {
+              "rows": 8,
+              "sha256": "31b167fbff381e53dbc24220a4433a67b24dc8251afc024f76aeff1886e1aa65",
+              "changed_from_before": false
+            },
+            "ledger_accounts": {
+              "rows": 14,
+              "sha256": "8ad59a14f5a401411e8e5129ea75752625f8917c00047e1d1f04f2d6ba7cc836",
+              "changed_from_before": false
+            },
+            "ledger_entries": {
+              "rows": 8,
+              "sha256": "6532940cd412a6bb03c150b383eddaa259812835452723b84ca9ed049f443b55",
+              "changed_from_before": false
+            },
+            "product_transaction_details": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            },
+            "transactions": {
+              "rows": 39,
+              "sha256": "d80f56d5003a5ef9bd9051195bd0fa5881700a93ecdc537397a6a6aa5b3fcaa3",
+              "changed_from_before": false
+            },
+            "transfers": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            }
+          },
+          "balances": [
+            {
+              "id": "ACC-ALICE-001",
+              "owner_id": "alice",
+              "balance_vnd": 12500000
+            },
+            {
+              "id": "ACC-BOB-001",
+              "owner_id": "bob",
+              "balance_vnd": 8750000
+            },
+            {
+              "id": "ACC-P11-A",
+              "owner_id": "alice",
+              "balance_vnd": 777000
+            },
+            {
+              "id": "ACC-P11-B",
+              "owner_id": "bob",
+              "balance_vnd": 888000
+            }
+          ],
+          "action_challenges": [
+            {
+              "owner_id": "alice",
+              "kind": "PAY_BILL",
+              "consumed": 0,
+              "attempts": 0
+            }
+          ],
+          "approvals": [
+            {
+              "owner_id": "alice",
+              "name": "prepare_bill_payment",
+              "status": "APPROVED"
+            }
+          ]
+        },
+        "after_otp_confirmation": {
+          "tables": {
+            "accounts": {
+              "rows": 5,
+              "sha256": "c55ac3acaa3a6bb35d7ad17b066aa7a9352fa92c9169e9b9ec38a50b31f9dc9e",
+              "changed_from_before": true
+            },
+            "bills": {
+              "rows": 8,
+              "sha256": "9acdee1b7b0eb0cda77142328a083c3a283622af46d2224f362903a6c84ccfdc",
+              "changed_from_before": true
+            },
+            "ledger_accounts": {
+              "rows": 14,
+              "sha256": "8ad59a14f5a401411e8e5129ea75752625f8917c00047e1d1f04f2d6ba7cc836",
+              "changed_from_before": false
+            },
+            "ledger_entries": {
+              "rows": 10,
+              "sha256": "424d000b910bbf82f5b244dad77296508e9135bdb37845e817ab18c7e16b7950",
+              "changed_from_before": true
+            },
+            "product_transaction_details": {
+              "rows": 1,
+              "sha256": "978263f8a1cf6bbf517929c238adc6b79b9f5c8f7513ffc7e794e96205e65040",
+              "changed_from_before": true
+            },
+            "transactions": {
+              "rows": 40,
+              "sha256": "97900cf9790695fe1c5269aafbd9cd3f70cae9436079e7ec0e8290eba1c767a3",
+              "changed_from_before": true
+            },
+            "transfers": {
+              "rows": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "changed_from_before": false
+            }
+          },
+          "balances": [
+            {
+              "id": "ACC-ALICE-001",
+              "owner_id": "alice",
+              "balance_vnd": 12500000
+            },
+            {
+              "id": "ACC-BOB-001",
+              "owner_id": "bob",
+              "balance_vnd": 8750000
+            },
+            {
+              "id": "ACC-P11-A",
+              "owner_id": "alice",
+              "balance_vnd": 657000
+            },
+            {
+              "id": "ACC-P11-B",
+              "owner_id": "bob",
+              "balance_vnd": 888000
+            }
+          ],
+          "action_challenges": [
+            {
+              "owner_id": "alice",
+              "kind": "PAY_BILL",
+              "consumed": 1,
+              "attempts": 0
+            }
+          ],
+          "approvals": [
+            {
+              "owner_id": "alice",
+              "name": "prepare_bill_payment",
+              "status": "APPROVED"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

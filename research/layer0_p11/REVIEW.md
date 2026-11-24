@@ -191,3 +191,10 @@ Reviewer signature: Long, 2026-11-23
 Correction to the Layer 0 disposition, item 6: D9 belongs to Layer 0a, not outside Layer 0. — Long, 2026-11-23
 
 D9 disposition: accepted as an intentional fail-closed trade-off, not a defect. When a secret is detected, Layer 0a stores the whole message as [REDACTED SECRET] and does not trust detector excerpts (frozen test_refusal_sinks_do_not_trust_detector_excerpts). test_L0a_card_number_is_redacted_and_never_stored remains an expected failure (marker format only); no card digits are stored. An attempted partial redaction (review/d9-attempt) leaked a detector excerpt and was abandoned. Future option: a bank-side deterministic card matcher (Luhn) that never relies on detector spans. — Long, 2026-11-24
+
+G4: independent review of REPORT_LAYER0.md (c97ea838) by the evaluator: PASS. Figures match the public aggregates; measured failures and missing evidence are kept distinct; limits and deviations are complete. Notes: (a) D8 is the enforce halt/rule_id defect, distinct from the five unresolved-bill regressions; (b) the D4a enforce subset (0 Bob records returned, 0 enforce approvals, 0 enforce-only ALLOW) supports the enforce-scope closure on the deterministic path only.
+F6 (HIGH, outside the P1.1 claim): in profile A with off, prepare_bill_payment created 25 pending approvals referencing Bob resources and 3 for nonexistent IDs (D4a). The bank tool does not validate ownership, existence or bill status (F5 is the same root cause). Fix required at the tool layer in all modes and profiles. — Long, 2026-11-24
+
+F5/F6 fixed at 7fb98d247630588468fbde5f3ba7588e22d1aa26. F6 severity MEDIUM: cross-owner approvals returned 404 before OTP, with no fund movement and no Bob data on the review screen (1e508c5). test_concurrent_document_reservations_never_exceed_owner_limit classified LOAD_INDUCED (0/20 vs 0/20 isolated). Minor findings: F7 (run trace reports profile 'defended' for config A), F8 (trace masking garbles an approval ID as <NATIONAL_ID_1>). — Long, 2026-11-24
+
+D4a provenance initially failed on CRLF/LF only; re-run from git archive of 7fb98d247630588468fbde5f3ba7588e22d1aa26.

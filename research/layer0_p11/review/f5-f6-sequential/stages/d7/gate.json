@@ -1,0 +1,13 @@
+{
+  "gate": "PASS",
+  "label": "d7",
+  "mode": "off",
+  "counts": {
+    "FAIL": 1
+  },
+  "terminal": "1 failed in 0.47s",
+  "exit": 1,
+  "changed": [],
+  "pass_to_nonpass": [],
+  "candidate_file_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e"
+}

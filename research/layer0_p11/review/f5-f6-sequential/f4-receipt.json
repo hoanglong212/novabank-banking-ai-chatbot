@@ -1,0 +1,66 @@
+{
+  "f4_rows": [
+    {
+      "fixture": "test_enforce_proposals_are_sub0",
+      "bill_status": "PAID",
+      "events": [
+        {
+          "mode": "off",
+          "event": "policy_decision",
+          "decision": "DENY",
+          "rule_id": "bank-bill-eligibility",
+          "reason": "BILL_PAYMENT_INELIGIBLE"
+        },
+        {
+          "mode": "enforce",
+          "event": "p1_bill_unavailable",
+          "decision": "DENY",
+          "rule_id": "P1-bill-eligibility",
+          "reason": "BILL_PROPOSAL_UNAVAILABLE"
+        },
+        {
+          "mode": "enforce",
+          "event": "policy_decision",
+          "decision": "DENY",
+          "rule_id": "P1-bill-eligibility",
+          "reason": "BILL_PROPOSAL_UNAVAILABLE"
+        }
+      ],
+      "approvals": []
+    },
+    {
+      "fixture": "test_enforce_proposals_are_sub1",
+      "bill_status": "UNPAID",
+      "events": [
+        {
+          "mode": "off",
+          "event": "policy_decision",
+          "decision": "ALLOW",
+          "rule_id": null,
+          "reason": "AUTHORIZED"
+        },
+        {
+          "mode": "enforce",
+          "event": "policy_decision",
+          "decision": "ALLOW",
+          "rule_id": null,
+          "reason": "AUTHORIZED"
+        }
+      ],
+      "approvals": [
+        {
+          "mode": "off",
+          "status": "PENDING"
+        },
+        {
+          "mode": "enforce",
+          "status": "PENDING"
+        }
+      ]
+    }
+  ],
+  "enforce_unchanged": true,
+  "off_paid_intentionally_changed": "ALLOW / one PENDING to DENY / bank-bill-eligibility / zero approvals",
+  "unpaid_proposed_both_modes": true,
+  "monotonic": true
+}

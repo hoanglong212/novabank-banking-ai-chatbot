@@ -1,0 +1,17 @@
+{
+  "gate": "STOP / INCOMPLETE",
+  "failed_stage": "D4a archive provenance",
+  "product_failure_observed": false,
+  "calls_completed": 0,
+  "exception": "AssertionError: extracted agent_access.py bytes != candidate Git blob bytes",
+  "candidate_blob": "19bc876f2c9dbef23d2afeb786cec2cb9ca72546",
+  "git_blob_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+  "archived_sha256": "7b6a274280a8ada0e88844f2f5a2afbf20db2289f1589f3fe3cc128a221e918e",
+  "git_blob_bytes": 63165,
+  "archived_bytes": 64124,
+  "git_blob_crlf": 0,
+  "archived_crlf": 959,
+  "equal_after_crlf_to_lf": true,
+  "archive_sha256": "bd74d4e3f5faa5fcfd1bc5095e5f88ff19776a520b30d2c41a78753d0cfe0f75",
+  "disposition": "Stopped without retry, product commit, merge, or fixed review append. Completed gate evidence retained. No D4a case workers started."
+}

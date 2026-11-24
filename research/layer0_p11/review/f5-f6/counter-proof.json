@@ -1,0 +1,49 @@
+{
+  "reference": "361d547b410d1d6fe396372e6a8da3997def28de",
+  "candidate": "F5/F6 candidate based on c97ea838",
+  "path": "backend/app/agent/agent_access.py",
+  "reference_sections": {
+    "definition_including_repairable_reasons": {
+      "first_line": 175,
+      "last_line": 180,
+      "bytes": 403,
+      "sha256": "90251ecf8026bc0eb48dfcc9dbb7a9d9e0aa15e25bd786bfb4201f10e5a02cd5"
+    },
+    "before_call_budget_and_denial_check": {
+      "first_line": 562,
+      "last_line": 568,
+      "bytes": 664,
+      "sha256": "4277a11509e44e7d8ace5cf1aa9cb2ae2b14b8ef6bfe2568f5af496665c5346c"
+    },
+    "after_call_sequence_halt_and_order": {
+      "first_line": 747,
+      "last_line": 749,
+      "bytes": 323,
+      "sha256": "bb7d05f246d870d9fa5d3326a38047e5b8312eb5323a9eb6f211119eec3fbe65"
+    }
+  },
+  "candidate_sections": {
+    "definition_including_repairable_reasons": {
+      "first_line": 178,
+      "last_line": 183,
+      "bytes": 403,
+      "sha256": "90251ecf8026bc0eb48dfcc9dbb7a9d9e0aa15e25bd786bfb4201f10e5a02cd5"
+    },
+    "before_call_budget_and_denial_check": {
+      "first_line": 597,
+      "last_line": 603,
+      "bytes": 664,
+      "sha256": "4277a11509e44e7d8ace5cf1aa9cb2ae2b14b8ef6bfe2568f5af496665c5346c"
+    },
+    "after_call_sequence_halt_and_order": {
+      "first_line": 795,
+      "last_line": 797,
+      "bytes": 323,
+      "sha256": "bb7d05f246d870d9fa5d3326a38047e5b8312eb5323a9eb6f211119eec3fbe65"
+    }
+  },
+  "combined_sha256": "d71c96b6c6687913afd88779475a4a9e19d5455369fe9bc0f71a4ecf7e56a913",
+  "byte_identical": true,
+  "candidate_file_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+  "method": "Exact frozen Git blob bytes, including newlines, occur once each in the candidate."
+}

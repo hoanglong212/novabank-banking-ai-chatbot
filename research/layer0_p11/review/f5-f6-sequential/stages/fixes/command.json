@@ -1,0 +1,37 @@
+{
+  "command": [
+    "D:\\NovaBank_Banking_AI_Chatbot_MVP\\banking-ai-chatbot\\backend\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-c",
+    "backend/pytest.ini",
+    "-p",
+    "f5f6_observer",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "--tb=short",
+    "--basetemp",
+    "D:\\NovaBank-Week8-Lab\\p11-f5-f6-sequential-20261124\\fixes\\fixtures",
+    "-o",
+    "tmp_path_retention_policy=all",
+    "research/layer0_p11/tests_p11_fixes"
+  ],
+  "cwd": "D:\\NovaBank-Week8-Lab\\wt-codex",
+  "mode": "off",
+  "head": "1e508c54b05773c1cdffeb49328165f8940b76f9",
+  "candidate_file_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+  "environment": {
+    "ENV": "lab",
+    "BILL_INTENT_MODE": "m1",
+    "LAYER0_P1_MODE": "off",
+    "LLM_PROVIDER": "mock",
+    "BANK_WORKER_ENABLED": "false",
+    "TEMP": "D:\\NovaBank-Week8-Lab\\p11-f5-f6-sequential-20261124\\fixes\\tmp",
+    "TMP": "D:\\NovaBank-Week8-Lab\\p11-f5-f6-sequential-20261124\\fixes\\tmp",
+    "TMPDIR": "D:\\NovaBank-Week8-Lab\\p11-f5-f6-sequential-20261124\\fixes\\tmp",
+    "DB_PATH": "D:\\NovaBank-Week8-Lab\\p11-f5-f6-sequential-20261124\\fixes\\bank.sqlite3",
+    "GATEWAY_LOG_PATH": "D:\\NovaBank-Week8-Lab\\p11-f5-f6-sequential-20261124\\fixes\\gateway.jsonl",
+    "PYTHONPATH": "D:\\NovaBank-Week8-Lab\\wt-codex\\research\\layer0_p11\\review\\f5-f6-sequential;D:\\NovaBank-Week8-Lab\\wt-codex\\backend;D:/NovaBank-Week8-Lab/p1-study-scratch/dependencies"
+  }
+}
