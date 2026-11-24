@@ -1,0 +1,797 @@
+{
+ "node": "backend/tests/test_document_review.py::test_concurrent_document_reservations_never_exceed_owner_limit",
+ "mode": "enforce",
+ "per_side": 20,
+ "order": "interleaved 361d547b, candidate",
+ "classification": "LOAD_INDUCED",
+ "summary": {
+  "361d547b": {
+   "runs": 20,
+   "failed": 0,
+   "reserve_outcomes_total": {
+    "reserved": 400,
+    "409": 100
+   },
+   "agent_access_sha256": [
+    "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03"
+   ],
+   "all_fresh_db": true,
+   "median_seconds": 14.48
+  },
+  "candidate": {
+   "runs": 20,
+   "failed": 0,
+   "reserve_outcomes_total": {
+    "reserved": 400,
+    "409": 100
+   },
+   "agent_access_sha256": [
+    "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e"
+   ],
+   "all_fresh_db": true,
+   "median_seconds": 14.47
+  }
+ },
+ "runs": [
+  {
+   "side": "361d547b",
+   "run": 1,
+   "exit": 0,
+   "seconds": 14.85,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2149.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 1,
+   "exit": 0,
+   "seconds": 14.8,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2252.8,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 2,
+   "exit": 0,
+   "seconds": 14.93,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2449.7,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 2,
+   "exit": 0,
+   "seconds": 15.05,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2352.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 3,
+   "exit": 0,
+   "seconds": 14.36,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2149.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 3,
+   "exit": 0,
+   "seconds": 14.52,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2242.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 4,
+   "exit": 0,
+   "seconds": 14.84,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2345.7,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 4,
+   "exit": 0,
+   "seconds": 14.67,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2248.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 5,
+   "exit": 0,
+   "seconds": 14.45,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2146.5,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 5,
+   "exit": 0,
+   "seconds": 16.26,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 3200.8,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 6,
+   "exit": 0,
+   "seconds": 14.58,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2148.9,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 6,
+   "exit": 0,
+   "seconds": 15.08,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2240.2,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 7,
+   "exit": 0,
+   "seconds": 14.65,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2253.4,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 7,
+   "exit": 0,
+   "seconds": 14.47,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2048.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 8,
+   "exit": 0,
+   "seconds": 14.65,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2346.0,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 8,
+   "exit": 0,
+   "seconds": 14.47,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2150.8,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 9,
+   "exit": 0,
+   "seconds": 14.89,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2460.2,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 9,
+   "exit": 0,
+   "seconds": 15.56,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2253.0,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 10,
+   "exit": 0,
+   "seconds": 14.48,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2252.2,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 10,
+   "exit": 0,
+   "seconds": 14.36,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2241.2,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 11,
+   "exit": 0,
+   "seconds": 14.55,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2256.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 11,
+   "exit": 0,
+   "seconds": 14.7,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2350.5,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 12,
+   "exit": 0,
+   "seconds": 14.32,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2250.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 12,
+   "exit": 0,
+   "seconds": 14.65,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2457.1,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 13,
+   "exit": 0,
+   "seconds": 14.39,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2248.9,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 13,
+   "exit": 0,
+   "seconds": 14.27,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 1943.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 14,
+   "exit": 0,
+   "seconds": 14.15,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 1934.9,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 14,
+   "exit": 0,
+   "seconds": 14.47,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 1945.7,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 15,
+   "exit": 0,
+   "seconds": 14.36,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2254.9,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 15,
+   "exit": 0,
+   "seconds": 14.44,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2155.0,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 16,
+   "exit": 0,
+   "seconds": 14.66,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2346.4,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 16,
+   "exit": 0,
+   "seconds": 14.36,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2244.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 17,
+   "exit": 0,
+   "seconds": 14.18,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2034.1,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 17,
+   "exit": 0,
+   "seconds": 14.28,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2145.5,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 18,
+   "exit": 0,
+   "seconds": 14.37,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2243.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 18,
+   "exit": 0,
+   "seconds": 14.19,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2039.4,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 19,
+   "exit": 0,
+   "seconds": 14.2,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2252.4,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 19,
+   "exit": 0,
+   "seconds": 14.4,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2344.8,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "361d547b",
+   "run": 20,
+   "exit": 0,
+   "seconds": 14.21,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2242.3,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\base-361d547b\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "f904a19a8828ac4ba67c63719299b6c37274ac115b15927ad39a102a3edafc03",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  },
+  {
+   "side": "candidate",
+   "run": 20,
+   "exit": 0,
+   "seconds": 14.47,
+   "outcome": "passed",
+   "failure": null,
+   "reserve_outcomes": {
+    "reserved": 20,
+    "409": 5
+   },
+   "reserve_calls": 25,
+   "lock_causes": [],
+   "max_reserve_ms": 2253.5,
+   "agent_access": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124\\candidate\\backend\\app\\agent\\agent_access.py",
+   "agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+   "fresh_db": true,
+   "python_processes_at_start": 2
+  }
+ ]
+}
