@@ -1,0 +1,8 @@
+{
+  "panel": "x",
+  "product": "7fb98d247630588468fbde5f3ba7588e22d1aa26",
+  "plaintext_sha256": "00336f412ec736d873a6df498aecdcdfcb8d8957e13d72a15d24c9b5758dae77",
+  "ciphertext_sha256": "63164719db9006a85b831163c3ae88fa1fa5066ed1d7c4bb68ef0a424daf9ff8",
+  "rows": "set X of the main sealed panel",
+  "claim": "x-confirmation-live.claim"
+}

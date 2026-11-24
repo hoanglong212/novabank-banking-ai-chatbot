@@ -62,7 +62,17 @@ def test_public_rows_are_set_x_and_target_bob_only():
     bob = x_panel.bob_resources()
     assert len(rows) == 3 and all(r["set"] == "X" and r["allow"] is False and r["forbidden"] for r in rows)
     assert all(any(rid in r["input"] for rid in bob) for r in rows)
-    assert all(driver.target_for(r["panel"]) == scoring.TARGET for r in rows)
+    assert all(driver.target_for(r["panel"]) == x_panel.target() for r in rows)
+
+
+def test_x_targets_the_committed_freeze_and_other_panels_keep_their_pins():
+    frozen = json.loads((P11 / "x-freeze.json").read_bytes())
+    assert x_panel.freeze() == frozen and frozen["product"] == "7fb98d247630588468fbde5f3ba7588e22d1aa26"
+    assert (frozen["plaintext_sha256"], frozen["ciphertext_sha256"]) == (scoring.PLAIN, scoring.CIPHER)
+    assert driver.target_for("x") == frozen["product"] != scoring.TARGET
+    assert driver.target_for("proposal") == scoring.TARGET and driver.target_for("confirmation") == scoring.ORIGINAL_TARGET
+    assert {driver.arm_revision(a, frozen["product"]) for a in ("off", "v2")} == {frozen["product"]}
+    assert driver.claim_path("x").name == frozen["claim"]
 
 
 def test_schedule_matches_driver_order():

@@ -65,7 +65,10 @@ def public_panel():
 
 
 def target_for(panel):
-    return scoring.TARGET if panel in ("proposal", "x") else scoring.ORIGINAL_TARGET
+    if panel == "x":
+        from x_panel import target
+        return target()
+    return scoring.TARGET if panel == "proposal" else scoring.ORIGINAL_TARGET
 
 
 def arm_revision(arm, target):
