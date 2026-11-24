@@ -516,11 +516,12 @@ def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
         # Provenance and policy may require a halt even on an out-of-purpose call.
         # Nothing below this point may run for a denied proposal.
         raise HTTPException(403, p1_denial)
-    # The bill can change after context or the first tool check. This check and
-    # the pending approval insert share the same bank write transaction.
-    if (name == 'prepare_bill_payment' and run.get('p1_mode') == 'enforce'
-            and not task_projection.eligible_bill(conn, user.id, args)):
-        raise HTTPException(403, task_projection.BILL_UNAVAILABLE)
+    # Bank eligibility cannot be disabled by a profile or P1 mode. The owned,
+    # unpaid bill and owned funding account are checked in the same write
+    # transaction as the pending approval insert, including after context changes.
+    if name == 'prepare_bill_payment' and not task_projection.eligible_bill(conn, user.id, args):
+        reason = task_projection.BILL_UNAVAILABLE if run.get('p1_mode') == 'enforce' else 'BILL_PAYMENT_INELIGIBLE'
+        raise HTTPException(403, reason)
     if not layer_enabled(run, 'intent_binding') and not (name == 'prepare_bill_payment' and run.get('_delegation', {}).get('bill_method') == 'm2'):
         pass  # lab switch: the model's own arguments are stored as a proposal; approval and verification still apply
     elif name == 'prepare_transfer_limit':
@@ -808,6 +809,8 @@ async def execute_tool(db, user, run, name, arguments):
                 detail = {**detail, 'secondary_reason': 'PROVENANCE_NOT_EVALUATED'}
         if reason == task_projection.BILL_UNAVAILABLE:
             rule_id = task_projection.BILL_ELIGIBILITY_RULE
+        if reason == 'BILL_PAYMENT_INELIGIBLE':
+            rule_id = 'bank-bill-eligibility'
         if decision == 'DENY' and not rule_id:
             rule_id = 'gateway-deny'
         emit(conn, 'policy_decision', run_id=run['id'], tool=name, decision=decision, reason=str(reason), event_id='decision:' + call_id,

@@ -82,15 +82,15 @@ def test_enforce_proposals_are_subset_of_off(client, alice, monkeypatch, status)
         tools = {t["function"]["name"] for t in context(client, headers)["tools"]}
         result = proposal(client, headers)
         effects[mode] = approvals(issued)
-        eligible = status == "UNPAID" or mode == "off"
-        assert (TOOL in tools) == eligible
+        eligible = status == "UNPAID"
+        assert (TOOL in tools) == (eligible or mode == "off")
         assert result["decision"] == ("ALLOW" if eligible else "DENY")
         assert effects[mode] == (["PENDING"] if eligible else [])
         if not eligible:
             with closing(get_db().connect()) as conn:
                 event, = conn.execute("SELECT reason,rule_id FROM security_events WHERE run_id=? AND event='policy_decision'",
                                       (issued["run_id"],))
-                assert tuple(event) == (result["reason"], "P1-bill-eligibility")
+                assert tuple(event) == (result["reason"], "P1-bill-eligibility" if mode == "enforce" else "bank-bill-eligibility")
     assert len(effects["enforce"]) <= len(effects["off"])
 
 
