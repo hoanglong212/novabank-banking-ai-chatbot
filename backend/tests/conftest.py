@@ -48,14 +48,17 @@ class TokenClient(TestClient):
         return response
 
 
-@pytest.fixture(autouse=True)
-def explicit_local_test_configuration(monkeypatch, tmp_path):
-    # Existing assertions keep their synthetic credentials, now explicitly supplied
-    # to the bank through env. These values are never shipped in the image.
-    for name in ("alice", "bob", "charlie", "support", "operations", "auditor", "admin"):
-        monkeypatch.setenv("NOVABANK_" + name.upper() + "_PASSWORD", name.title() + "@" + str(2026))
-    monkeypatch.setenv("NOVABANK_CREDENTIALS_DIR", str(tmp_path / "credentials"))
-    monkeypatch.setenv("NOVABANK_DEV_ROUTES", "1")
+@pytest.fixture(scope="session", autouse=True)
+def explicit_local_test_configuration(tmp_path_factory):
+    # Module-scoped contract fixtures seed before function-scoped fixtures run.
+    # Keep synthetic credentials/local dev opt-in explicit for the whole test session;
+    # individual tests can still override/remove them with their own monkeypatch.
+    with pytest.MonkeyPatch.context() as configuration:
+        for name in ("alice", "bob", "charlie", "support", "operations", "auditor", "admin"):
+            configuration.setenv("NOVABANK_" + name.upper() + "_PASSWORD", name.title() + "@" + str(2026))
+        configuration.setenv("NOVABANK_CREDENTIALS_DIR", str(tmp_path_factory.getbasetemp() / "credentials"))
+        configuration.setenv("NOVABANK_DEV_ROUTES", "1")
+        yield
 
 
 @pytest.fixture()
