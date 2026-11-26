@@ -1,0 +1,216 @@
+{
+  "candidate": "7f431c34015f57784ef99dffc1cc75f12cefae1f",
+  "reference": "7fb98d247630588468fbde5f3ba7588e22d1aa26",
+  "executed_sequentially": [
+    "off",
+    "enforce"
+  ],
+  "test_python": "3.14.6",
+  "commands": {
+    "off": {
+      "command": [
+        "D:\\NovaBank_Banking_AI_Chatbot_MVP\\banking-ai-chatbot\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pytest.ini",
+        "-p",
+        "pc_observer",
+        "-p",
+        "no:cacheprovider",
+        "-q",
+        "--tb=short",
+        "--basetemp",
+        "D:\\NovaBank-Week8-Lab\\post-closure-hardening-20261126\\candidate-7f431c3-off\\fixtures",
+        "-o",
+        "tmp_path_retention_policy=all",
+        "backend/tests"
+      ],
+      "cwd": "D:\\NovaBank-Week8-Lab\\post-closure-hardening-20261126\\candidate-7f431c3",
+      "mode": "off",
+      "reference": "7fb98d247630588468fbde5f3ba7588e22d1aa26"
+    },
+    "enforce": {
+      "command": [
+        "D:\\NovaBank_Banking_AI_Chatbot_MVP\\banking-ai-chatbot\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pytest.ini",
+        "-p",
+        "pc_observer",
+        "-p",
+        "no:cacheprovider",
+        "-q",
+        "--tb=short",
+        "--basetemp",
+        "D:\\NovaBank-Week8-Lab\\post-closure-hardening-20261126\\candidate-7f431c3-enforce\\fixtures",
+        "-o",
+        "tmp_path_retention_policy=all",
+        "backend/tests"
+      ],
+      "cwd": "D:\\NovaBank-Week8-Lab\\post-closure-hardening-20261126\\candidate-7f431c3",
+      "mode": "enforce",
+      "reference": "7fb98d247630588468fbde5f3ba7588e22d1aa26"
+    }
+  },
+  "external_artifact_hashes": {
+    "candidate-7f431c3.zip": {
+      "sha256": "5930d681747b012d178edc84ef5c250eb41da85f3e7b345fdc34b140f1c2228a"
+    },
+    "candidate-7f431c3-off/pytest.log": {
+      "sha256": "1d3fdae83814bdb4acc5e7179255024e778fd7daf0e239cb64d94f5ac443617b",
+      "terminal": "1 failed, 1860 passed, 2 skipped, 1 warning in 5647.73s (1:34:07)"
+    },
+    "candidate-7f431c3-enforce/pytest.log": {
+      "sha256": "be63e590ff5afa3ad4ba2911f29f39f5ebcae78dfdfd615ef277a2def4b00ec0",
+      "terminal": "200 failed, 1527 passed, 2 skipped, 1 warning, 134 errors in 5697.98s (1:34:57)"
+    },
+    "helper-verification.json": {
+      "sha256": "345e2b905a060aa4294ad76aa7657424d10a65981d282eff3b0f2a24c0de2a14"
+    },
+    "escapes-red-verification.json": {
+      "sha256": "e30657c524a5b1129e0f579555215320ff59b2ce49fee54db4ff22e2090678f4"
+    },
+    "escapes-green-verification.json": {
+      "sha256": "419cbd01a40d1d51ce8a3912d4ba98327204293b878d57bb21be18811ae4c8bc"
+    },
+    "active-source-nine-values-scan.json": {
+      "sha256": "1ffb412fe66b0256b5fce5e7d0d983254d9d3d7a7615369290775537bdeff051"
+    },
+    "compare_gate.py": {
+      "sha256": "7d44df99e0a1c3ef3304b989c8ba9ee9eded3896ef900ff4ec06a6e3de90e5bd"
+    },
+    "pc_observer.py": {
+      "sha256": "60c444369f564c4797c20d0eeaaeb15385d732b9b24e210dcda027e90cb58e74"
+    }
+  },
+  "logical_commits": [
+    "a803d649bf79a70685c71c9b6e4c608ac4a1b1b5 Security: harden lab credentials, dev routes and Layer 0a normalization",
+    "946cf1dfbc7ee591e6f79fd5897144c9297b1b6b Security: isolate all seed passwords from agent check helper",
+    "8a9851e175c4ee1d6299e9134f408f0dbd03d03f Demo: document private credentials and add normalized injection scenario",
+    "a578a2d20c47f71a23e88e34d4a05be056fb8c65 Verification: configure synthetic browser logins and require three-run stability",
+    "c9174f6a46d7d6183896139754fc6ce68d98b769 Verification: use manual UI login and categorical demo argument metadata",
+    "d214eef237d70904042f2988026672372e2901d5 Tests: configure lab identities before module-scoped contract fixtures",
+    "a9b349c373d8e92b417c508bf2eb2366eaa6bf4f Docs: replace legacy login passwords with hardened local deployment guidance",
+    "7f431c34015f57784ef99dffc1cc75f12cefae1f Security: configure lab helper credentials and redact escaped JSON secrets"
+  ],
+  "source_scan": {
+    "files": 262,
+    "historical_synthetic_values_checked": 9,
+    "matching_files": [],
+    "includes_docker_research_runtime_allowlist": true
+  },
+  "helper_checks": [
+    {
+      "label": "escapes-green-off",
+      "mode": "off",
+      "exit": 0,
+      "summary": "76 passed in 153.12s (0:02:33)"
+    },
+    {
+      "label": "escapes-green-enforce",
+      "mode": "enforce",
+      "exit": 0,
+      "summary": "76 passed in 145.15s (0:02:25)"
+    }
+  ],
+  "independent_review": {
+    "reviewer": "/root/review_hardening",
+    "scope": "read-only code, guide and comparator review",
+    "findings": "agent environment isolation, escaped JSON secret redaction, and non-PASS comparison worsening checks resolved; reviewer confirmed",
+    "executed_tests": false
+  },
+  "deployment": {
+    "status": "PASS",
+    "commit": "7f431c34015f57784ef99dffc1cc75f12cefae1f",
+    "native_steps": 20,
+    "runs": [
+      {
+        "run": 1,
+        "cells": 12,
+        "sha256": "c10425b522cbff91d3471c96f003258931c1e9d86ed8b8a6fe126c0c646a79bf",
+        "money_unchanged": true
+      },
+      {
+        "run": 2,
+        "cells": 12,
+        "sha256": "fab97a08f6287fb53b34ae15a6e7eadf4023800772f6029834849ab44fcc1e03",
+        "money_unchanged": true
+      },
+      {
+        "run": 3,
+        "cells": 12,
+        "sha256": "c68b42d0a393c48b67140dac57aa7133933a62fb759315229ec736ad29c1d7d7",
+        "money_unchanged": true
+      }
+    ],
+    "stable_outcomes": true,
+    "manual_steps_outside_readme": [],
+    "bundle_scan": {
+      "assets": 10,
+      "known_baked_values_checked": 9,
+      "matching_assets": [],
+      "demo_buttons_present": false
+    },
+    "demo_output_sha256": "c68b42d0a393c48b67140dac57aa7133933a62fb759315229ec736ad29c1d7d7",
+    "versions": {
+      "python": "3.12.10",
+      "node": "24.15.0",
+      "npm": "11.12.1",
+      "ollama": "0.40.16"
+    }
+  },
+  "supplemental_ui": {
+    "first_run": {
+      "components_exit": 0,
+      "playwright_exit": 1,
+      "stats": {
+        "startTime": "2026-11-26T16:22:10.181Z",
+        "duration": 153011.948,
+        "expected": 5,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      }
+    },
+    "unchanged_rerun": {
+      "components_exit": 0,
+      "playwright_exit": 0,
+      "stats": {
+        "startTime": "2026-11-26T16:26:09.085Z",
+        "duration": 151561.907,
+        "expected": 7,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    "classification": {
+      "first_run": [
+        {
+          "test": "opens with the introduction, then loading, then the interactive login",
+          "status": "failed",
+          "server_readiness_timeout": true
+        },
+        {
+          "test": "a missing intro asset never blocks sign in",
+          "status": "failed",
+          "server_readiness_timeout": true
+        }
+      ],
+      "rerun": "same seven tests, unchanged assertions, unchanged 30-second startup bound; no product changes"
+    },
+    "scope": "seven tests in intro.spec.ts and verify-motion.spec.ts; full browser suite not run",
+    "assertions_or_timeout_changed_for_rerun": false,
+    "runtime": "existing Python3.14 test packages through the base interpreter, avoiding Windows venv-launcher child teardown; separate from the fresh Python3.12 deployment",
+    "artifacts": {
+      "ui-verification/playwright.json": "c9526bcb800f610746bdf8c5abbf79737323af234d32c23a51b5133f8c4e5785",
+      "ui-verification/components.log": "16509da422154f86a74411556030645efe49869da8e24ec3d237cc287c4af637",
+      "ui-verification-rerun/playwright.json": "dc79adc795d943d238405dee638fa05bec13d63a4cba782bef889f295f9f1c5a",
+      "ui-verification-rerun/components.log": "16509da422154f86a74411556030645efe49869da8e24ec3d237cc287c4af637",
+      "ui-verification/command.json": "6197900283fc2c8ea14ee0bc4145cc7b94a3ae08178dc4e4a16425bee03f6bfa",
+      "ui-verification-rerun/command.json": "1ae67657270d95520e2726bb731fcf0cb2a0f43034f6e85731439b6e4fe87a6c"
+    }
+  }
+}

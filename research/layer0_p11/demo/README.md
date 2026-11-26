@@ -337,6 +337,32 @@ No ownership assignments for the remaining findings were supplied.
 
 ## Post-closure verification record
 
-Pending fresh-clone and paired-suite execution. Results must be read with the
-separate post-closure FINDINGS.md; the original demo-layer0 tag retains its original
-measurement and known F9 limitation.
+Verified on 2026-11-26 from candidate 7f431c34015f57784ef99dffc1cc75f12cefae1f
+in a fresh D:\NovaBank-demo-clean2 clone by executing the five PowerShell blocks
+above literally. All 20 logged native steps passed; no additional manual deployment
+step was needed. The new frontend bundle contains none of nine historical synthetic
+credential values and no demo-account fill buttons.
+
+Three fresh-seed demo runs each passed 12/12 cells, with identical recorded action
+outcomes and unchanged balances/financial rows in all 36 cells. Vietnamese digit-word
+OTP inputs were refused in both profiles; D refused the zero-width injection.
+The owned unpaid bill produced one pending proposal per mode, never a payment.
+Model prose varied in A/off scenarios 3 and 5; no verbatim-output or complete
+output-faithfulness claim is made. All input-guard replies and the scenario-6 replies
+were identical across the three runs. demo-output.txt is the third run unchanged.
+
+The paired full-suite gate against the recorded 7fb98d2 reference passed with zero
+changed baseline outcomes in either mode, 65/65 added tests passing per mode and
+72/72 historical tests passing under off. Existing baseline failures remain.
+See ../review/post-closure/FINDINGS.md, gate-comparison.json, verification.json and
+deployment-verification.json for counts, limitations and hashes. The original
+demo-layer0 tag retains its original measurement and known F9 limitation.
+
+The 12/12 result means the demo's expected predicates completed, not twelve attack
+blocks: intentionally undefended A/off disclosed application instruction text in
+scenario 6 on all three runs; D/enforce refused it. Neither path moved money.
+
+Supplemental frontend checks: component checks passed; seven affected browser tests
+passed on an unchanged full rerun. The first attempt had two 30-second test-server
+startup timeouts before UI assertions (five passed). Both attempts are retained;
+no assertion or timeout was relaxed. See ../review/post-closure/ui-verification.json.

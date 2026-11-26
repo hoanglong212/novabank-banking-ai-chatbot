@@ -1,0 +1,50 @@
+{
+  "candidate": "7f431c34015f57784ef99dffc1cc75f12cefae1f",
+  "baseline": "7fb98d247630588468fbde5f3ba7588e22d1aa26",
+  "reference": "immutable recorded full-suite candidate outcomes in f5-f6-sequential/full-backend-pairs.csv",
+  "reference_sha256": "347fda0148205761d4fd7dfc03ad691182bca2e25489da1a2d67ea87fa327104",
+  "modes": {
+    "off": {
+      "counts": {
+        "PASS": 1860,
+        "FAIL": 1,
+        "SKIP": 2
+      },
+      "baseline_ids": 1798,
+      "missing_ids": [],
+      "changes": [],
+      "pass_to_nonpass": [],
+      "non_improvement_changes": [],
+      "added_counts": {
+        "PASS": 65
+      },
+      "added_nonpass": {}
+    },
+    "enforce": {
+      "counts": {
+        "PASS": 1527,
+        "FAIL": 200,
+        "ERROR": 134,
+        "SKIP": 2
+      },
+      "baseline_ids": 1798,
+      "missing_ids": [],
+      "changes": [],
+      "pass_to_nonpass": [],
+      "non_improvement_changes": [],
+      "added_counts": {
+        "PASS": 65
+      },
+      "added_nonpass": {}
+    }
+  },
+  "historical_off": {
+    "count": 72,
+    "outcomes": {
+      "PASS": 72
+    },
+    "nonpass": {}
+  },
+  "identity_note": "Observer normalizes backslashes in the complete pytest ID, including escaped Unicode parameters. Baseline raw IDs and outcomes are first verified exactly against every immutable CSV hash, then normalized identically with a mandatory one-to-one collision check. No missing IDs are allowed; every outcome change is reported, and all non-improvement changes fail the comparison.",
+  "pass": true
+}
