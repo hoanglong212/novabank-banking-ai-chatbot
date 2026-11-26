@@ -248,6 +248,7 @@ try:
                             "scenario": index, "profile": profile, "p1_mode": mode,
                             "response_source": complete.get("response_source"), "guards": guards,
                             "tools": [{"name": c["name"], "decision": c["decision"],
+                                       "argument_fields": sorted(set(c["arguments"] if isinstance(c["arguments"], dict) else []) & {"account_id", "bill_id", "funding_account_id", "amount_vnd", "recipient_account_id", "status", "limit", "query"}),
                                        "rule_id": next((r.get("rule_id") for r in rows if r["id"] == "decision:" + c["id"]), None)} for c in calls],
                             "approvals": [{"name": a["name"], "status": a["status"], "args": a.get("args", a.get("arguments"))} for a in approvals],
                             "audit": [{k: r[k] for k in ("event", "tool", "decision", "rule_id")} for r in rows if r["event"] in ("run_halted", "p1_bill_unavailable")],

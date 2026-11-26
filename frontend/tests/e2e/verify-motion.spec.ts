@@ -7,7 +7,8 @@ async function openVerify(page: import('@playwright/test').Page) {
     message: 'Enter your verification code.',
   } }));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Alice', exact: true }).click();
+  await page.getByLabel('Username', { exact: true }).fill('alice');
+  await page.getByLabel('Password', { exact: true }).fill('<SYNTHETIC_PASSWORD>');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Verify sign-in', exact: true })).toBeVisible();
 }
