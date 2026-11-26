@@ -28,7 +28,7 @@ def draft(who, account='ACC-BOB-001'):
 def enable(client, who, monkeypatch):
     clock = security.timestamp()
     monkeypatch.setattr(security, 'timestamp', lambda: clock)
-    result = client.post('/api/auth/mfa/setup', headers=who, json={'password': 'Alice@2026'})
+    result = client.post('/api/auth/mfa/setup', headers=who, json={'password': '<SYNTHETIC_alice_Password_7319!>'})
     assert result.status_code == 200
     secret = result.json()['secret']
     assert client.post('/api/auth/mfa/enable', headers=who, json={'code': totp(secret, clock // 30 - 1)}).status_code == 200
@@ -101,7 +101,7 @@ def test_first_payment_sets_pin_after_authenticator_and_next_payment_uses_pin(cl
     assert proof.json()['pin_setup_required'] is True
     assert client.post(url + '/otp', headers=who).json()['detail'] == 'PIN_REQUIRED'
 
-    client.post('/api/auth/pin', headers=who, json={'password': 'Alice@2026', 'pin': '482916'}).raise_for_status()
+    client.post('/api/auth/pin', headers=who, json={'password': '<SYNTHETIC_alice_Password_7319!>', 'pin': '482916'}).raise_for_status()
     assert client.get(url + '/step-up', headers=who).json()['pin_setup_required'] is False
     assert client.post(url + '/otp', headers=who).json()['otp_method'] == 'email'
     with get_db().connect() as conn:
@@ -191,7 +191,7 @@ def test_direct_confirm_cannot_bypass_stepup_even_with_valid_bank_token_and_totp
         assert conn.execute('SELECT COUNT(*) FROM transfer_token_uses').fetchone()[0] == 0
     verify = client.post('/api/transfers/' + transfer['id'] + '/step-up', headers=who, json={'code': totp(secret, clock // 30)})
     assert verify.status_code == 200, verify.text
-    client.post('/api/auth/pin', headers=who, json={'password': 'Alice@2026', 'pin': '482916'}).raise_for_status()
+    client.post('/api/auth/pin', headers=who, json={'password': '<SYNTHETIC_alice_Password_7319!>', 'pin': '482916'}).raise_for_status()
     otp_reply = client.post('/api/transfers/' + transfer['id'] + '/otp', headers=who)
     assert otp_reply.status_code == 200 and otp_reply.json()['otp_method'] == 'email'
     with get_db().connect() as conn:

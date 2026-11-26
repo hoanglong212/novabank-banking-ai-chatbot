@@ -16,7 +16,7 @@ SAMPLES = {
     'TransferStepUp': {'code': '123456'},
     'NotificationPreferences': {'bill_reminders':True,'budget_alerts':True},
     'RecipientLookup': {'account_id':'ACC-BOB-001','bank':'NovaBank'},
-    'ProfileChange': {'field':'name','value':'Test name','password':'Alice@2026'},
+    'ProfileChange': {'field':'name','value':'Test name','password':'<SYNTHETIC_alice_Password_7319!>'},
     'Nickname': {'nickname':'Valid nickname'},
     'Beneficiary': {'account_id':'ACC-BOB-001','bank':'NovaBank','nickname':'Valid nickname'},
     'ActionConfirm': {'challenge_id':'a'*43,'code':'123456'},
@@ -43,11 +43,11 @@ SAMPLES = {
     'RegisterInput': {'username':'sec04','name':'Test user','email':'sec04@example.test','password':'Long test password 2026'},
     'EmailInput': {'email':'alice@novabank.test'}, 'TokenInput': {'token':'a'*43},
     'ResetInput': {'token':'a'*43,'password':'Long test password 2026'},
-    'LoginRequest': {'username':'alice','password':'Alice@2026'},
+    'LoginRequest': {'username':'alice','password':'<SYNTHETIC_alice_Password_7319!>'},
     'VerifyInput': {'challenge_id':'a'*43,'code':'123456'},
     'ChallengeInput': {'challenge_id':'a'*43}, 'RefreshInput': {'refresh_token':'a'*43},
-    'PasswordCheck': {'password':'Alice@2026'}, 'CodeInput': {'code':'123456'},
-    'PinInput': {'password':'Alice@2026','pin':'482916'},
+    'PasswordCheck': {'password':'<SYNTHETIC_alice_Password_7319!>'}, 'CodeInput': {'code':'123456'},
+    'PinInput': {'password':'<SYNTHETIC_alice_Password_7319!>','pin':'482916'},
 }
 # Explicit inventory: additions without a reviewed test fail rather than silently skip.
 BODYLESS = {

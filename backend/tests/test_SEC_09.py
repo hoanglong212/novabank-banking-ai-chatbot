@@ -29,14 +29,14 @@ def test_SEC_09_runtime_logs_never_contain_credentials_or_recovery_urls(tmp_path
                     except httpx.ConnectError:pass
                     time.sleep(.05)
                 else: raise AssertionError('Isolated runtime did not start')
-                pending=client.post('/api/auth/login',json={'username':'alice','password':'Alice@2026'})
+                pending=client.post('/api/auth/login',json={'username':'alice','password':'<SYNTHETIC_alice_Password_7319!>'})
                 assert pending.status_code==202
                 with sqlite3.connect(db) as conn:
                     otp=conn.execute("SELECT secret_text FROM dev_outbox WHERE kind='LOGIN_OTP' ORDER BY rowid DESC LIMIT 1").fetchone()[0]
                 response=client.post('/api/auth/mfa/verify',json={'challenge_id':pending.json()['challenge_id'],'code':otp})
                 assert response.status_code==200
                 token=response.json()['access_token']
-                canaries={'password':'Alice@2026','OTP':otp,'JWT':token,'refresh':response.json()['refresh_token']}
+                canaries={'password':'<SYNTHETIC_alice_Password_7319!>','OTP':otp,'JWT':token,'refresh':response.json()['refresh_token']}
                 for path in ('forgot-password','resend-verification'):
                     assert client.post('/api/auth/'+path,json={'email':'alice@novabank.test'}).status_code==202
                 with sqlite3.connect(db) as conn:

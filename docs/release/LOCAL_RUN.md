@@ -1,3 +1,5 @@
+> Hardened product builds: credentials are environment-configured or generated on first seed; developer routes require explicit loopback lab opt-in. Follow the current [product deployment guide](../../README.md). Existing databases keep their old credentials. Older commands below may require adaptation.
+
 # Ghi chú về bản local ngày 01/11/2026
 
 Nếu mới clone repo, dùng [Docker quick start](../../README.md#quick-start-with-docker). Những đường dẫn `.local/local-deploy/` bên dưới thuộc phiên demo trên máy đã chuẩn bị sẵn.
@@ -11,7 +13,7 @@ Khởi chạy ngày 01/11/2026 theo yêu cầu người dùng.
 
 ## Đăng nhập
 
-Khách hàng: `alice` / `Alice@2026`. Quản trị: `admin` / `Admin@2026`.
+Khách hàng: `alice` / `<ALICE_PASSWORD>`. Quản trị: `admin` / `<ADMIN_PASSWORD>`.
 
 Sau khi nhập tài khoản và mật khẩu, lấy mã email MFA mô phỏng bằng lệnh dưới tại thư mục dự án:
 

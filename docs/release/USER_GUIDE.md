@@ -1,6 +1,8 @@
+> Hardened product builds: credentials are environment-configured or generated on first seed; developer routes require explicit loopback lab opt-in. Follow the current [product deployment guide](../../README.md). Existing databases keep their old credentials. Older commands below may require adaptation.
+
 # Hướng dẫn khách hàng demo
 
-Chạy theo [Deployment](DEPLOYMENT.md), mở `http://127.0.0.1:8080`. Alice/Bob/Charlie có username tương ứng, mật khẩu `Alice@2026`, `Bob@2026`, `Charlie@2026`. Sau password phải nhập email MFA. Đây là credential công khai của môi trường mô phỏng.
+Chạy theo [Deployment](DEPLOYMENT.md), mở `http://127.0.0.1:8080`. Alice/Bob/Charlie có username tương ứng, mật khẩu `<ALICE_PASSWORD>`, `<BOB_PASSWORD>`, `<CHARLIE_PASSWORD>`. Sau password phải nhập email MFA. Đây là credential công khai của môi trường mô phỏng.
 
 ## Lấy thư mô phỏng
 

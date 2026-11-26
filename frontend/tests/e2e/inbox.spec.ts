@@ -6,11 +6,11 @@ test('sign in via the demo inbox tab, read own mail only, then confirm a transfe
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   // Bob has a live sign-in code in the outbox throughout; Alice must never see it.
-  expect((await page.request.post('/api/auth/login', { data: { username: 'bob', password: 'Bob@2026' } })).status()).toBe(202);
+  expect((await page.request.post('/api/auth/login', { data: { username: 'bob', password: '<SYNTHETIC_bob_Password_7319!>' } })).status()).toBe(202);
 
   await page.goto('/');
   await page.getByLabel('Username', { exact: true }).fill('alice');
-  await page.getByLabel('Password', { exact: true }).fill('Alice@2026');
+  await page.getByLabel('Password', { exact: true }).fill('<SYNTHETIC_alice_Password_7319!>');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Verify sign-in', exact: true })).toBeVisible();
 

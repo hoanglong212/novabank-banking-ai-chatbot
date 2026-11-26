@@ -116,9 +116,9 @@ def test_mark_all_read_does_not_affect_other_customer(client, alice, bob):
 
 
 @pytest.mark.parametrize('username,password,allowed', [
-    ('alice', 'Alice@2026', False), ('bob', 'Bob@2026', False), ('charlie', 'Charlie@2026', False),
-    ('support', 'Support@2026', False), ('operations', 'Operations@2026', True),
-    ('auditor', 'Auditor@2026', True), ('admin', 'Admin@2026', True),
+    ('alice', '<SYNTHETIC_alice_Password_7319!>', False), ('bob', '<SYNTHETIC_bob_Password_7319!>', False), ('charlie', '<SYNTHETIC_charlie_Password_7319!>', False),
+    ('support', '<SYNTHETIC_support_Password_7319!>', False), ('operations', '<SYNTHETIC_operations_Password_7319!>', True),
+    ('auditor', '<SYNTHETIC_auditor_Password_7319!>', True), ('admin', '<SYNTHETIC_admin_Password_7319!>', True),
 ])
 def test_role_matrix_for_financial_admin(client, username, password, allowed):
     headers = sign_in(client, username, password)
@@ -133,7 +133,7 @@ def test_role_matrix_for_financial_admin(client, username, password, allowed):
 
 @pytest.mark.parametrize('username', ['support', 'operations', 'auditor', 'admin'])
 def test_staff_cannot_use_customer_tools_or_transfer(client, username):
-    headers = sign_in(client, username, username.capitalize() + '@2026')
+    headers = sign_in(client, username, "<SYNTHETIC_" + username + "_Password_7319!>")
     assert draft(client, headers).status_code == 403
     assert client.post('/api/conversations', headers=headers, json={}).status_code == 201  # Staff now has a read-only assistant.
     assert client.get('/api/transactions', headers=headers).status_code == 403
@@ -142,8 +142,8 @@ def test_staff_cannot_use_customer_tools_or_transfer(client, username):
 
 def test_admin_search_audit_and_third_user_isolation(client, alice):
     t, receipt = pay(client, alice)
-    admin = sign_in(client, 'admin', 'Admin@2026')
-    charlie = sign_in(client, 'charlie', 'Charlie@2026')
+    admin = sign_in(client, 'admin', '<SYNTHETIC_admin_Password_7319!>')
+    charlie = sign_in(client, 'charlie', '<SYNTHETIC_charlie_Password_7319!>')
     rows = client.get('/api/admin/transactions', headers=admin, params={'q': receipt['transaction_id']}).json()
     assert rows['total'] == 1 and rows['items'][0]['transfer_id'] == t['id']
     audit_path = '/api/admin/transfers/' + t['id'] + '/audit'

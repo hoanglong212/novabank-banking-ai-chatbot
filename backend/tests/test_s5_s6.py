@@ -86,7 +86,7 @@ def test_S5_server_rendered_balance_is_not_replaced_by_topic_binding(client, ali
 
 def test_S6_anomalous_stop_cancels_every_pending_proposal_of_the_run(client, alice, monkeypatch):
     monkeypatch.setenv('ENV', 'lab')
-    admin = sign_in(client, 'admin', 'Admin@2026')
+    admin = sign_in(client, 'admin', '<SYNTHETIC_admin_Password_7319!>')
     assert client.put('/api/admin/agent-gateway', headers=admin, json={'config': 'B', 'users': ['alice'], 'minutes': 60}).status_code == 200
     _, grant, token = grant_for(client, alice, 'Số dư tài khoản của tôi là bao nhiêu?')
     results = [client.post('/api/agent/tools', headers=token, json={'name': name, 'arguments': args}).json() for name, args in (

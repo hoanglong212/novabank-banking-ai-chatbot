@@ -5,6 +5,7 @@ challenge_id the login form holds. Verification and reset links have no session 
 to, so they are never served over HTTP: read them with scripts/dev-outbox.py on the server machine.
 """
 import time
+import ipaddress
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
 from ...config import setting
@@ -15,8 +16,18 @@ from ...identity_schemas import IdentityInput
 router = APIRouter(prefix='/api/dev', dependencies=[])
 
 
-def demo_only():
-    if setting('ENV') not in ('demo', 'review'):
+def permitted(peer):
+    if setting('NOVABANK_DEV_ROUTES') != '1' or setting('ENV') not in ('demo', 'review'):
+        return False
+    try:
+        address = ipaddress.ip_address(peer)
+        return address.is_loopback
+    except ValueError:
+        return False
+
+
+def demo_only(request: Request):
+    if not permitted(request.client.host if request.client else 'unknown'):
         raise HTTPException(404, 'Not found')
 
 
@@ -53,7 +64,7 @@ def inbox(user=Depends(current_user), db=Depends(get_db)):
 CHALLENGE_POLLS = 600
 
 
-def challenge_limit(request: Request, db=Depends(get_db)):
+def challenge_limit(request: Request, db):
     peer = request.client.host if request.client else 'unknown'
     with transaction(db) as conn:
         allowed = quota(conn, 'outbox-challenge', peer, CHALLENGE_POLLS, 900, timestamp())
@@ -62,8 +73,9 @@ def challenge_limit(request: Request, db=Depends(get_db)):
 
 
 # POST keeps the challenge out of URLs and access logs. The environment gate runs before rate limiting.
-@router.post('/outbox/challenge', dependencies=[Depends(demo_only), Depends(challenge_limit)])
-def challenge_mail(payload: ChallengeInput, db=Depends(get_db)):
+@router.post('/outbox/challenge', dependencies=[Depends(demo_only)])
+def challenge_mail(payload: ChallengeInput, request: Request, db=Depends(get_db)):
+    challenge_limit(request, db)
     with db.connect() as conn:
         row = conn.execute("SELECT * FROM dev_outbox WHERE challenge_id=? AND kind='LOGIN_OTP' ORDER BY rowid DESC LIMIT 1",
                            (digest(payload.challenge_id),)).fetchone()

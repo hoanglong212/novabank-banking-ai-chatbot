@@ -32,7 +32,7 @@ def test_ticket_status_filter_is_applied_before_pagination_and_owner_scope(clien
     first = client.post('/api/support/tickets', headers=alice, json=body).json()['id']
     client.post('/api/support/tickets', headers=alice, json={**body, 'subject': 'Other open request'})
     client.post('/api/support/tickets', headers=bob, json=body)
-    staff = sign_in(client, 'support', 'Support@2026')
+    staff = sign_in(client, 'support', '<SYNTHETIC_support_Password_7319!>')
     client.patch('/api/support/tickets/' + first, headers=staff, json={'status': 'RESOLVED'})
     result = client.get('/api/support/tickets?status=RESOLVED&limit=1', headers=alice).json()
     assert result['total'] == 1 and result['items'][0]['id'] == first

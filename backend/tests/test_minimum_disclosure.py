@@ -74,7 +74,7 @@ def test_nested_alias_from_verified_display_name_is_never_expanded_after_filter(
     who = login(client)
     beneficiary(client, who)
     draft = client.post('/api/customer/profile/change', headers=who, json={
-        'field': 'name', 'value': '<ACCOUNT_2>', 'password': 'Alice@2026'})
+        'field': 'name', 'value': '<ACCOUNT_2>', 'password': '<SYNTHETIC_alice_Password_7319!>'})
     assert draft.status_code == 202, draft.text
     assert confirm(client, who, draft.json(), 'nested-alias-name').status_code == 200
     _, _, token = run_for(client, who, 'Hello')

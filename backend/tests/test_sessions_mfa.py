@@ -1,3 +1,4 @@
+# Password/OTP/token literals in this module are synthetic validation vectors only.
 from concurrent.futures import ThreadPoolExecutor
 import json
 import time
@@ -7,7 +8,7 @@ from app.main import get_db
 from app import auth
 
 
-def begin(client, username='alice', password='Alice@2026', **kwargs):
+def begin(client, username='alice', password='<SYNTHETIC_alice_Password_7319!>', **kwargs):
     response = client.post('/api/auth/login', json={'username': username, 'password': password}, **kwargs)
     assert response.status_code == 202, response.text
     assert 'access_token' not in response.text and 'refresh_token' not in response.text
@@ -27,7 +28,7 @@ def verify(client, challenge, code=None):
     return client.post('/api/auth/mfa/verify', json={'challenge_id': challenge['challenge_id'], 'code': code or email_code(challenge)})
 
 
-def signed(client, username='alice', password='Alice@2026', **kwargs):
+def signed(client, username='alice', password='<SYNTHETIC_alice_Password_7319!>', **kwargs):
     challenge = begin(client, username, password, **kwargs)
     response = verify(client, challenge)
     assert response.status_code == 200, response.text
@@ -66,9 +67,9 @@ def test_persistent_lockout_for_15_minutes_and_success_resets_failures(client, m
     for _ in range(5):
         assert client.post('/api/auth/login', json={'username': 'ALICE', 'password': 'wrong'}).status_code == 401
     get_db().initialize()
-    assert client.post('/api/auth/login', json={'username': 'alice', 'password': 'Alice@2026'}).status_code == 429
+    assert client.post('/api/auth/login', json={'username': 'alice', 'password': '<SYNTHETIC_alice_Password_7319!>'}).status_code == 429
     clock += 899
-    assert client.post('/api/auth/login', json={'username': 'alice', 'password': 'Alice@2026'}).status_code == 429
+    assert client.post('/api/auth/login', json={'username': 'alice', 'password': '<SYNTHETIC_alice_Password_7319!>'}).status_code == 429
     clock += 1
     session = signed(client)
     assert client.get('/api/me', headers=headers(session)).status_code == 200
@@ -91,7 +92,7 @@ def test_mfa_failure_budget_survives_resend_restart_and_new_challenge(client, mo
     for _ in range(2):
         assert verify(client, challenge, old).status_code == 400
     assert verify(client, challenge, old).status_code in (400, 429)
-    assert client.post('/api/auth/login', json={'username': 'alice', 'password': 'Alice@2026'}).status_code == 429
+    assert client.post('/api/auth/login', json={'username': 'alice', 'password': '<SYNTHETIC_alice_Password_7319!>'}).status_code == 429
 
 
 def test_expired_mfa_and_wrong_purpose_have_no_session_effect(client, monkeypatch):
@@ -129,7 +130,7 @@ def test_refresh_rotation_reuse_revokes_family_but_not_other_sessions(client):
 
 
 def test_revoke_ownership_logout_and_legacy_tokens(client):
-    first, second, bob = signed(client), signed(client), signed(client, 'bob', 'Bob@2026')
+    first, second, bob = signed(client), signed(client), signed(client, 'bob', '<SYNTHETIC_bob_Password_7319!>')
     rows = client.get('/api/auth/sessions', headers=headers(first)).json()['items']
     assert len(rows) == 2 and sum(r['current'] for r in rows) == 1
     assert client.delete('/api/auth/sessions/' + second['session_id'], headers=headers(bob)).status_code == 404
@@ -179,7 +180,7 @@ def test_absolute_lifetime_cannot_be_extended_and_reset_revokes_refresh(client, 
 def test_login_history_owner_scope_and_new_device_notice(client):
     first = signed(client, headers={'User-Agent': 'Device One'})
     signed(client, headers={'User-Agent': 'Device Two'})
-    bob = signed(client, 'bob', 'Bob@2026')
+    bob = signed(client, 'bob', '<SYNTHETIC_bob_Password_7319!>')
     history = client.get('/api/auth/login-history?limit=1', headers=headers(first)).json()
     assert history['total'] >= 2 and len(history['items']) == 1
     assert history['items'][0]['result'] == 'SUCCESS'
@@ -202,7 +203,7 @@ def test_totp_setup_login_replay_fallback_and_disable(client, monkeypatch):
     from app.auth_crypto import totp
     current = signed(client)
     auth_headers = headers(current)
-    setup = client.post('/api/auth/mfa/setup', headers=auth_headers, json={'password': 'Alice@2026'})
+    setup = client.post('/api/auth/mfa/setup', headers=auth_headers, json={'password': '<SYNTHETIC_alice_Password_7319!>'})
     assert setup.status_code == 200, setup.text
     secret = setup.json()['secret']
     assert setup.json()['otpauth_uri'].startswith('otpauth://totp/')
@@ -220,7 +221,7 @@ def test_totp_setup_login_replay_fallback_and_disable(client, monkeypatch):
     fallback = begin(client)
     assert client.post('/api/auth/mfa/email', json={'challenge_id': fallback['challenge_id']}).status_code == 202
     assert verify(client, fallback).status_code == 200
-    disable = client.post('/api/auth/mfa/disable-request', headers=auth_headers, json={'password': 'Alice@2026'}).json()
+    disable = client.post('/api/auth/mfa/disable-request', headers=auth_headers, json={'password': '<SYNTHETIC_alice_Password_7319!>'}).json()
     assert verify(client, disable).status_code == 400  # Wrong action, not a login challenge.
     result = client.post('/api/auth/mfa/disable', headers=auth_headers, json={'challenge_id': disable['challenge_id'], 'code': email_code(disable)})
     assert result.status_code == 200, result.text
@@ -235,12 +236,12 @@ def test_trusted_device_skips_login_mfa_until_revoked_or_stale(client):
     from app.mfa import TRUSTED_DEVICE_SECONDS
     first = signed(client)
     device = first['device_token']
-    login = lambda user='alice', pw='Alice@2026', token=device: client.post(
+    login = lambda user='alice', pw='<SYNTHETIC_alice_Password_7319!>', token=device: client.post(
         '/api/auth/login', json={'username': user, 'password': pw, 'device_token': token}).json()
     session = login()
     assert session['access_token'] and client.get('/api/me', headers=headers(session)).status_code == 200
     assert login(pw='wrong').get('access_token') is None  # Password is still checked.
-    assert login(user='bob', pw='Bob@2026').get('mfa_required')  # Token is bound to its user.
+    assert login(user='bob', pw='<SYNTHETIC_bob_Password_7319!>').get('mfa_required')  # Token is bound to its user.
     with get_db().connect() as conn:
         conn.execute('UPDATE trusted_devices SET last_used_at=last_used_at-?', (TRUSTED_DEVICE_SECONDS + 1,))
     assert login().get('mfa_required')
@@ -251,4 +252,4 @@ def test_trusted_device_skips_login_mfa_until_revoked_or_stale(client):
 
 
 def test_staff_never_get_trusted_device(client):
-    assert 'device_token' not in signed(client, 'admin', 'Admin@2026')
+    assert 'device_token' not in signed(client, 'admin', '<SYNTHETIC_admin_Password_7319!>')

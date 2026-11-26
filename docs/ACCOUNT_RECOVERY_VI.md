@@ -1,3 +1,5 @@
+> Hardened product builds: credentials are environment-configured or generated on first seed; developer routes require explicit loopback lab opt-in. Follow the current [product deployment guide](../README.md). Existing databases keep their old credentials. Older commands below may require adaptation.
+
 # Đăng ký, xác minh và khôi phục mật khẩu — M1
 
 Phạm vi người dùng chọn ngày 01/11/2026. Giữ React/Vite/FastAPI/SQLite; không cần thêm thư viện hoặc dịch vụ. Email mô phỏng được lưu trong SQLite **trên máy này**, không gửi email thật.
@@ -25,7 +27,7 @@ Thay `ID_THU` bằng ID thật. Nếu dùng Vite, truyền `--origin http://loca
 
 **Verify your email** cho phép gửi lại link xác minh. Link xác minh có hạn 24 giờ; gửi lại làm link cũ mất hiệu lực. Sau xác minh/đặt lại thành công, không tự đăng nhập. Token được bỏ khỏi thanh địa chỉ sau khi ứng dụng đọc fragment; nếu refresh trước khi gửi form, mở lại URL từ hộp thư.
 
-Các tài khoản seed có email `${username}@novabank.test`, ví dụ `alice@novabank.test`. Reset mật khẩu Alice sẽ giữ mật khẩu mới qua các lần khởi động; nút điền mật khẩu demo `Alice@2026` không còn dùng được cho Alice đó. Đây là hành vi chủ ý, không phải mất dữ liệu.
+Các tài khoản seed có email `${username}@novabank.test`, ví dụ `alice@novabank.test`. Reset mật khẩu Alice sẽ giữ mật khẩu mới qua các lần khởi động; nút điền mật khẩu demo `<ALICE_PASSWORD>` không còn dùng được cho Alice đó. Đây là hành vi chủ ý, không phải mất dữ liệu.
 
 ## Hành vi bảo vệ và giới hạn
 

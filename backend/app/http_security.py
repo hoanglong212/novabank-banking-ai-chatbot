@@ -32,6 +32,15 @@ class HttpSecurity:
     async def __call__(self, scope, receive, send):
         if scope['type'] != 'http':
             return await self.app(scope, receive, send)
+        # Reject the entire developer namespace before body parsing/authentication.
+        # Use the ASGI peer only; forwarded headers cannot grant local-lab access.
+        if scope.get('path', '').rstrip('/').startswith('/api/dev/') or scope.get('path', '').rstrip('/') == '/api/dev':
+            from .api.routes.dev import permitted
+            if not permitted((scope.get('client') or ('unknown',))[0]):
+                await send({'type': 'http.response.start', 'status': 404,
+                            'headers': [(b'content-type', b'application/json'), (b'cache-control', b'no-store')]})
+                await send({'type': 'http.response.body', 'body': b'{"detail":"Not found"}'})
+                return
         supplied = dict(scope.get('headers', [])).get(b'x-request-id', b'').decode('ascii', errors='replace')
         started = time.perf_counter(); request_id = supplied if re.fullmatch(r'[A-Za-z0-9._:-]{1,80}', supplied) else uuid.uuid4().hex; status = 500
         max_bytes = 4 * 1024 * 1024

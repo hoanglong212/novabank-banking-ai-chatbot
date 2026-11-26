@@ -1,10 +1,12 @@
+> Hardened product builds: credentials are environment-configured or generated on first seed; developer routes require explicit loopback lab opt-in. Follow the current [product deployment guide](../../README.md). Existing databases keep their old credentials. Older commands below may require adaptation.
+
 # Week 7 local deployment — 2026-11-05
 
 - Application: http://127.0.0.1:8081
 - Simulated mailbox: http://127.0.0.1:8081/outbox
 - Staff assistant: http://127.0.0.1:8081/admin/assistant
 - Separate agent: http://127.0.0.1:8094/health
-- Alice: `alice` / `Alice@2026`; admin: `admin` / `Admin@2026`.
+- Alice: `alice` / `<ALICE_PASSWORD>`; admin: `admin` / `<ADMIN_PASSWORD>`.
 
 Both login MFA and transfer verification codes appear in the demo inbox. Choose the latest message of the appropriate kind. Codes are not included in transfer responses or chat.
 

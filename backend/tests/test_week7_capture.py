@@ -25,12 +25,12 @@ def test_proxy_is_transparent_and_redacts_har(tmp_path):
     server = proxy(port, f'http://127.0.0.1:{upstream.server_port}', 'client-bank', recorder)
     try:
         reply = httpx.post(f'http://127.0.0.1:{port}/api/auth/login', trust_env=False,
-                           headers={'Authorization': 'Bearer secret-token'}, json={'username': 'alice', 'password': 'Alice@2026', 'otp': '123456'})
+                           headers={'Authorization': 'Bearer secret-token'}, json={'username': 'alice', 'password': '<SYNTHETIC_alice_Password_7319!>', 'otp': '123456'})
     finally:
         server.shutdown(); server.server_close(); upstream.shutdown(); upstream.server_close()
     assert reply.content == body  # untouched for the client
     har = (tmp_path / 'c.har').read_text(encoding='utf-8')
-    for secret in ('Alice@2026', '123456', 'secret-token', 'eyJhbGciOi'):
+    for secret in ('<SYNTHETIC_alice_Password_7319!>', '123456', 'secret-token', 'eyJhbGciOi'):
         assert secret not in har
     entry = json.loads(har)['log']['entries'][0]
     assert entry['comment'] == 'client-bank' and entry['response']['status'] == 200

@@ -30,7 +30,7 @@ def client(tmp_path, monkeypatch):
         assert reconcile(get_db())['balanced']
 
 def login(client, user='alice'):
-    response = client.post('/api/auth/login', json={'username': user, 'password': user.capitalize()+'@2026'})
+    response = client.post('/api/auth/login', json={'username': user, 'password': "<SYNTHETIC_" + user + "_Password_7319!>"})
     assert response.status_code == 202
     challenge = response.json()['challenge_id']
     with get_db().connect() as conn:

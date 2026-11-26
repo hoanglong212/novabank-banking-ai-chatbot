@@ -1,3 +1,4 @@
+import { syntheticPassword } from "./synthetic-credentials";
 import { test as base, expect } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -16,8 +17,11 @@ export const test = base.extend<{ bankServer: void }>({
     const health = 'http://127.0.0.1:8092/api/health';
     const occupied = await fetch(health).then(() => true, () => false);
     if (occupied) throw new Error('E2E port 8092 is already in use; refusing to use another server.');
+    // Explicit synthetic test credentials; the product no longer has seed defaults.
+    const testCredentials = Object.fromEntries(['alice', 'bob', 'charlie', 'support', 'operations', 'auditor', 'admin'].map(name =>
+      [`NOVABANK_${name.toUpperCase()}_PASSWORD`, syntheticPassword(name)]));
     const child = spawn(python, [resolve(root, 'scripts/run-e2e-server.py')], {
-      cwd: root, windowsHide: true, env: { ...process.env, E2E_PORT: '8092' },
+      cwd: root, windowsHide: true, env: { ...process.env, ...testCredentials, NOVABANK_DEV_ROUTES: '1', E2E_PORT: '8092' },
     });
     let log = '', startupError: Error | undefined;
     child.stdout.on('data', chunk => { log += chunk.toString(); });

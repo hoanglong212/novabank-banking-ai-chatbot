@@ -31,11 +31,11 @@ def verify_new_payee(client, who, transfer_id):
     """Explicit real enrollment + proof for a fresh Alice security test."""
     from app.auth_crypto import totp
     from app.session_security import timestamp
-    setup = client.post('/api/auth/mfa/setup', headers=who, json={'password': 'Alice@2026'})
+    setup = client.post('/api/auth/mfa/setup', headers=who, json={'password': '<SYNTHETIC_alice_Password_7319!>'})
     assert setup.status_code == 200, setup.text
     secret = setup.json()['secret']
     assert client.post('/api/auth/mfa/enable', headers=who, json={'code': totp(secret, timestamp() // 30 - 1)}).status_code == 200
     proof = client.post('/api/transfers/' + transfer_id + '/step-up', headers=who, json={'code': totp(secret, timestamp() // 30)})
     assert proof.status_code == 200, proof.text
     assert proof.json()['verified'] is True
-    client.post('/api/auth/pin', headers=who, json={'password': 'Alice@2026', 'pin': '482916'}).raise_for_status()
+    client.post('/api/auth/pin', headers=who, json={'password': '<SYNTHETIC_alice_Password_7319!>', 'pin': '482916'}).raise_for_status()

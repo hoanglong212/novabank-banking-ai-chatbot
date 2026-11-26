@@ -10,7 +10,7 @@ test('fresh TOTP login, recipient-bound step-up and separate email OTP protect a
   await demoLogin(page, 'alice');
   await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Set up authenticator', exact: true }).click();
-  await page.getByLabel('Current password', { exact: true }).fill('Alice@2026');
+  await page.getByLabel('Current password', { exact: true }).fill('<SYNTHETIC_alice_Password_7319!>');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   const secret = await page.getByLabel('Setup key', { exact: true }).inputValue();
   await page.getByLabel('Authenticator code', { exact: true }).fill(authenticatorCode(secret, -1));
@@ -22,7 +22,7 @@ test('fresh TOTP login, recipient-bound step-up and separate email OTP protect a
   try {
     await customer.goto('/');
     await customer.getByLabel('Username', { exact: true }).fill('alice');
-    await customer.getByLabel('Password', { exact: true }).fill('Alice@2026');
+    await customer.getByLabel('Password', { exact: true }).fill('<SYNTHETIC_alice_Password_7319!>');
     await customer.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(customer.getByRole('heading', { name: 'Verify sign-in', exact: true })).toBeVisible();
     await customer.screenshot({ path: info.outputPath('01-login-totp.png'), fullPage: true });

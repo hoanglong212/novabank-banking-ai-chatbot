@@ -16,7 +16,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && mkdir -p /data /backups /app/.local/research && chown -R demo:demo /data /backups /app/.local
 COPY backend/app/ ./app/
 COPY scripts/dev-outbox.py scripts/backup.py scripts/backup-loop.py /app/scripts/
-COPY research/ /app/research/
+COPY research/__init__.py research/run.py research/engine.py research/sandbox.py research/scenarios.py /app/research/
 COPY --from=frontend /build/dist /app/frontend/dist
 USER demo
 ENV PYTHONPATH=/app:/app/backend

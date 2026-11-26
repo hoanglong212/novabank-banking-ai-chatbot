@@ -54,7 +54,7 @@ test('authenticator setup, sign-in, email fallback and disabling use real MFA', 
   await demoLogin(page, 'support');
   await page.getByRole('button', { name: 'Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Set up authenticator', exact: true }).click();
-  await page.getByLabel('Current password', { exact: true }).fill('Support@2026');
+  await page.getByLabel('Current password', { exact: true }).fill('<SYNTHETIC_support_Password_7319!>');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   const secret = await page.getByLabel('Setup key', { exact: true }).inputValue();
   await page.setViewportSize({ width: 375, height: 812 });
@@ -69,7 +69,7 @@ test('authenticator setup, sign-in, email fallback and disabling use real MFA', 
   const alternate = await browser.newPage({ baseURL: 'http://127.0.0.1:8092' });
   await alternate.goto('/');
   await alternate.getByLabel('Username', { exact: true }).fill('support');
-  await alternate.getByLabel('Password', { exact: true }).fill('Support@2026');
+  await alternate.getByLabel('Password', { exact: true }).fill('<SYNTHETIC_support_Password_7319!>');
   await alternate.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(alternate.getByRole('heading', { name: 'Verify sign-in', exact: true })).toBeVisible();
   await alternate.getByLabel('Verification code', { exact: true }).fill(authenticatorCode(secret));
@@ -78,14 +78,14 @@ test('authenticator setup, sign-in, email fallback and disabling use real MFA', 
   await alternate.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(alternate.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
   await alternate.getByLabel('Username', { exact: true }).fill('support');
-  await alternate.getByLabel('Password', { exact: true }).fill('Support@2026');
+  await alternate.getByLabel('Password', { exact: true }).fill('<SYNTHETIC_support_Password_7319!>');
   await alternate.getByRole('button', { name: 'Sign in', exact: true }).click();
   await alternate.getByRole('button', { name: 'Use an email code instead', exact: true }).click();
   await expect(alternate.getByRole('status')).toContainText('new code');
   await completeEmailMfa(alternate, 'support@novabank.test');
 
   await page.getByRole('button', { name: 'Disable authenticator', exact: true }).click();
-  await page.getByLabel('Current password', { exact: true }).fill('Support@2026');
+  await page.getByLabel('Current password', { exact: true }).fill('<SYNTHETIC_support_Password_7319!>');
   // Exercise a pending real request; inbox reads must not rely on Python startup latency.
   await page.route('**/api/auth/mfa/disable-request', async route => {
     await new Promise(resolve => setTimeout(resolve, 1000));

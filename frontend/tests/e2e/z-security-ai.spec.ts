@@ -17,7 +17,7 @@ test('SEC-06 stored XSS stays text in customer, Operations and support screens',
   await demoLogin(page, 'alice');
   const token = await page.evaluate(() => JSON.parse(sessionStorage.getItem('novabank-session')!).token);
   const headers = { Authorization: 'Bearer ' + token };
-  const change = await page.request.post('/api/customer/profile/change', { headers, data: { field: 'name', value: script, password: 'Alice@2026' } });
+  const change = await page.request.post('/api/customer/profile/change', { headers, data: { field: 'name', value: script, password: '<SYNTHETIC_alice_Password_7319!>' } });
   expect(change.status()).toBe(202);
   const changed = await change.json();
   expect((await page.request.post('/api/actions/confirm', { headers: { ...headers, 'Idempotency-Key': 'SEC06-profile-change' }, data: { challenge_id: changed.challenge_id, code: transactionCode(changed, 'alice@novabank.test', 'ACTION_PROFILE_NAME') } })).ok()).toBeTruthy();

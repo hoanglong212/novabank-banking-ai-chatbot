@@ -1,3 +1,4 @@
+import { syntheticPassword } from "./synthetic-credentials";
 import { expect, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
@@ -26,7 +27,7 @@ export async function completeEmailMfa(page: Page, email: string) {
 export async function beginDemoLogin(page: Page, username: string) {
   await page.goto('/');
   await page.getByLabel('Username', { exact: true }).fill(username);
-  await page.getByLabel('Password', { exact: true }).fill(username[0].toUpperCase() + username.slice(1) + '@2026');
+  await page.getByLabel('Password', { exact: true }).fill(syntheticPassword(username));
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Verify sign-in', exact: true })).toBeVisible();
 }
@@ -50,7 +51,7 @@ export function authenticatorCode(secret: string, stepOffset = 0) {
 
 // Demo customers get this transaction PIN the first time a test confirms a payment.
 export const DEMO_PIN = '482916';
-const demoPassword = (username: string) => username.charAt(0).toUpperCase() + username.slice(1) + '@2026';
+const demoPassword = syntheticPassword;
 
 export async function createTransactionPin(scope: Page | Locator, username: string) {
   await scope.getByLabel('Current password', { exact: true }).fill(demoPassword(username));

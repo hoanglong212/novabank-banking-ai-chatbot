@@ -32,8 +32,11 @@ def initialize_identity(conn, stamp: str):
     )''')
     # Seed once only: startup must never restore a password changed by recovery.
     from .auth import DEMO_USERS
+    from .identity import hash_password
+    from .bootstrap_credentials import seed_passwords
+    passwords = seed_passwords(conn, DEMO_USERS)
     conn.executemany('INSERT INTO users VALUES (?,?,?,?,?,?,0,?)', [
-        (u.id, u.name, f'{u.id}@novabank.test', u.password_hash, u.role, 'ACTIVE', stamp)
+        (u.id, u.name, f'{u.id}@novabank.test', hash_password(passwords[u.id]), u.role, 'ACTIVE', stamp)
         for u in DEMO_USERS
     ])
     conn.execute('INSERT INTO schema_migrations VALUES (3,?)', (stamp,))

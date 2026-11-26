@@ -14,7 +14,7 @@ def test_ticket_workflow_and_attachment_isolation(client, alice, bob):
     assert client.get('/api/support/attachments/' + attachment, headers=bob).status_code == 404
     r = client.get('/api/support/attachments/' + attachment, headers=alice)
     assert r.content == b'Customer test note' and 'attachment;' in r.headers['Content-Disposition']
-    staff = sign_in(client, 'support', 'Support@2026')
+    staff = sign_in(client, 'support', '<SYNTHETIC_support_Password_7319!>')
     assert client.patch('/api/support/tickets/' + ticket, headers=staff, json={'status': 'IN_PROGRESS', 'assigned_to': 'support'}).status_code == 200
     assert client.post(f'/api/support/tickets/{ticket}/messages', headers=staff, json={'body': 'We are investigating.'}).status_code == 201
     assert len(client.get('/api/support/tickets/' + ticket, headers=alice).json()['messages']) == 1
@@ -24,10 +24,10 @@ def test_ticket_workflow_and_attachment_isolation(client, alice, bob):
 
 def test_admin_permissions_settings_and_revocation(client, alice):
     assert client.get('/api/admin/overview', headers=alice).status_code == 403
-    auditor = sign_in(client, 'auditor', 'Auditor@2026')
+    auditor = sign_in(client, 'auditor', '<SYNTHETIC_auditor_Password_7319!>')
     assert client.get('/api/admin/overview', headers=auditor).status_code == 200
     assert client.patch('/api/admin/settings', headers=auditor, json={'transfer_fee_vnd': 1000}).status_code == 403
-    admin = sign_in(client, 'admin', 'Admin@2026')
+    admin = sign_in(client, 'admin', '<SYNTHETIC_admin_Password_7319!>')
     assert client.patch('/api/admin/settings', headers=admin, json={'transfer_fee_vnd': 1000}).status_code == 200
     assert client.patch('/api/admin/settings', headers=admin, json={'transfer_fee_vnd': -1}).status_code == 422
     assert client.patch('/api/admin/users/alice', headers=admin, json={'status': 'DISABLED'}).status_code == 200

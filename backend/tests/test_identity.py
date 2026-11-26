@@ -1,3 +1,4 @@
+# Password/OTP/token literals in this module are synthetic validation vectors only.
 """Real SQLite / HTTP account lifecycle, including replay and migration boundaries."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -158,7 +159,7 @@ def test_seed_password_reset_is_not_undone_by_migration(client, alice):
     assert reset(client, value).status_code == 200
     get_db().initialize()
     assert client.get('/api/me', headers=alice).status_code == 401
-    assert client.post('/api/auth/login', json={'username': 'alice', 'password': 'Alice@2026'}).status_code == 401
+    assert client.post('/api/auth/login', json={'username': 'alice', 'password': '<SYNTHETIC_alice_Password_7319!>'}).status_code == 401
     assert sign_in(client, 'alice', NEW_PASSWORD)
     with get_db().connect() as conn:
         assert conn.execute("SELECT balance_vnd FROM accounts WHERE id='ACC-ALICE-001'").fetchone()[0] == 12_500_000

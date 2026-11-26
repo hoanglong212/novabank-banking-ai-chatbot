@@ -1,10 +1,12 @@
+> Hardened product builds: credentials are environment-configured or generated on first seed; developer routes require explicit loopback lab opt-in. Follow the current [product deployment guide](../../README.md). Existing databases keep their old credentials. Older commands below may require adaptation.
+
 # Chạy Agent, chia sẻ bản demo và khôi phục dữ liệu
 
 ## Agent từ bản clone mới
 
 Từ thư mục repo, chạy `docker compose -f compose.local.yaml up -d --build` rồi mở <http://127.0.0.1:8080>. Docker Compose khởi động Bank, Agent và Ollama. Job `models` tải các model còn thiếu rồi thoát với mã 0. Đợi [Agent readiness](http://127.0.0.1:8080/api/ready) báo `ready` trước khi dùng Assistant.
 
-Đăng nhập `alice / Alice@2026`, lấy mã xác thực bằng link demo inbox trên màn hình, rồi vào Assistant hỏi **What is my account balance?**. Máy chạy Docker cần internet ở lần build và tải weights đầu. Bộ mặc định gồm Qwen 7B, Llama 3B và Nomic embeddings. Dành khoảng 7 GB cho weights ngoài dung lượng image và nên có 16 GB RAM cho host. Thời gian phản hồi phụ thuộc CPU/GPU.
+Đăng nhập `alice / <ALICE_PASSWORD>`, lấy mã xác thực bằng link demo inbox trên màn hình, rồi vào Assistant hỏi **What is my account balance?**. Máy chạy Docker cần internet ở lần build và tải weights đầu. Bộ mặc định gồm Qwen 7B, Llama 3B và Nomic embeddings. Dành khoảng 7 GB cho weights ngoài dung lượng image và nên có 16 GB RAM cho host. Thời gian phản hồi phụ thuộc CPU/GPU.
 
 | Khi gặp | Cách kiểm tra |
 | --- | --- |

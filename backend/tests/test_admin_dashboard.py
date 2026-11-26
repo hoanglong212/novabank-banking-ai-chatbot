@@ -23,7 +23,7 @@ def test_dashboard_counts_unique_settled_transfers_and_vietnam_days(client, monk
         add_transfer(conn, 'pending', '2026-11-01T12:00:00+00:00', 400000, internal=False, settlement='PENDING')
         add_transfer(conn, 'draft', '2026-11-07T18:00:00+00:00', 900000, status='PENDING_OTP')
         add_transfer(conn, 'previous', '2026-11-01T12:00:00+00:00', 500000)
-    admin = sign_in(client, 'admin', 'Admin@2026')
+    admin = sign_in(client, 'admin', '<SYNTHETIC_admin_Password_7319!>')
     response = client.get('/api/admin/overview?days=7', headers=admin)
     assert response.status_code == 200, response.text
     data = response.json()['dashboard']
@@ -43,13 +43,13 @@ def test_dashboard_counts_unique_settled_transfers_and_vietnam_days(client, monk
 
 def test_dashboard_empty_period_permissions_and_bounded_queues(client, alice):
     from app.dependencies import get_db
-    admin = sign_in(client, 'admin', 'Admin@2026')
+    admin = sign_in(client, 'admin', '<SYNTHETIC_admin_Password_7319!>')
     empty = client.get('/api/admin/overview?days=30', headers=admin).json()['dashboard']
     assert empty['metrics']['volume_vnd'] == 0 and empty['metrics']['success_rate'] is None
     assert len(empty['daily']) == 30 and all(day['completed'] == 0 for day in empty['daily'])
     assert empty['recent'] == []
     assert client.get('/api/admin/overview', headers=alice).status_code == 403
-    auditor = sign_in(client, 'auditor', 'Auditor@2026')
+    auditor = sign_in(client, 'auditor', '<SYNTHETIC_auditor_Password_7319!>')
     assert client.get('/api/admin/overview?days=90', headers=auditor).status_code == 200
     assert client.post('/api/admin/reconcile', headers=auditor).status_code == 403
     assert client.get('/api/admin/overview?days=999', headers=admin).status_code == 422

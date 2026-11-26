@@ -19,7 +19,7 @@ def pdf_text(pdf):
 @pytest.mark.parametrize('payload',['<script>alert(1)</script>','<img src=x onerror=alert(1)>'])
 def test_SEC_06_stored_markup_remains_literal_in_receipt_and_statement(client,payload):
     who=login(client)
-    change=client.post('/api/customer/profile/change',headers=who,json={'field':'name','value':payload,'password':'Alice@2026'})
+    change=client.post('/api/customer/profile/change',headers=who,json={'field':'name','value':payload,'password':'<SYNTHETIC_alice_Password_7319!>'})
     assert change.status_code==202
     assert confirm(client,who,change.json()).status_code==200
     draft=client.post('/api/transfers',headers=who,json={'to_account':'ACC-BOB-001','amount_vnd':1000,'content':payload}).json()

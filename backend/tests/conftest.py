@@ -24,6 +24,7 @@ class TokenClient(TestClient):
     CONFIRM = re.compile(r'^/api/transfers/([^/?]+)/confirm$')
 
     def __init__(self, *args, **kwargs):
+        kwargs.setdefault("client", ("127.0.0.1", 50000))
         super().__init__(*args, **kwargs)
         self.confirm_tokens = {}
 
@@ -45,6 +46,19 @@ class TokenClient(TestClient):
         if isinstance(data, dict) and data.get('confirm_token') and isinstance(data.get('id'), str):
             self.confirm_tokens[data['id']] = data['confirm_token']
         return response
+
+
+@pytest.fixture(scope="session", autouse=True)
+def explicit_local_test_configuration(tmp_path_factory):
+    # Module-scoped contract fixtures seed before function-scoped fixtures run.
+    # Keep synthetic credentials/local dev opt-in explicit for the whole test session;
+    # individual tests can still override/remove them with their own monkeypatch.
+    with pytest.MonkeyPatch.context() as configuration:
+        for name in ("alice", "bob", "charlie", "support", "operations", "auditor", "admin"):
+            configuration.setenv("NOVABANK_" + name.upper() + "_PASSWORD", "<SYNTHETIC_" + name + "_Password_7319!>")
+        configuration.setenv("NOVABANK_CREDENTIALS_DIR", str(tmp_path_factory.getbasetemp() / "credentials"))
+        configuration.setenv("NOVABANK_DEV_ROUTES", "1")
+        yield
 
 
 @pytest.fixture()
@@ -79,12 +93,12 @@ def sign_in(client, username, password):
 
 @pytest.fixture()
 def alice(client):
-    return sign_in(client, 'alice', 'Alice@2026')
+    return sign_in(client, 'alice', '<SYNTHETIC_alice_Password_7319!>')
 
 
 @pytest.fixture()
 def bob(client):
-    return sign_in(client, 'bob', 'Bob@2026')
+    return sign_in(client, 'bob', '<SYNTHETIC_bob_Password_7319!>')
 
 
 def new_chat(client, headers):

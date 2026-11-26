@@ -60,7 +60,7 @@ test('register, verify, recover and revoke previous sessions through the real UI
   await prepared;
   await payer.getByRole('button', { name: 'Continue to verification' }).click();
   await expect(payer.getByRole('heading', { name: 'Set up your authenticator', exact: true })).toBeVisible();
-  await payer.getByLabel('Current password', { exact: true }).fill('Alice@2026');
+  await payer.getByLabel('Current password', { exact: true }).fill('<SYNTHETIC_alice_Password_7319!>');
   await payer.getByRole('button', { name: 'Continue', exact: true }).click();
   const secret = await payer.getByLabel('Setup key', { exact: true }).inputValue();
   await payer.getByLabel('Authenticator code', { exact: true }).fill(authenticatorCode(secret, -1));

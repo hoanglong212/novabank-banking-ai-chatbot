@@ -17,10 +17,10 @@ def confirm(client, headers, draft, key='product-test-key'):
 
 
 def test_profile_contact_requires_bound_otp_and_password_revokes(client, alice, bob):
-    pending = client.post('/api/auth/login', json={'username': 'alice', 'password': 'Alice@2026'}).json()
+    pending = client.post('/api/auth/login', json={'username': 'alice', 'password': '<SYNTHETIC_alice_Password_7319!>'}).json()
     old_login_code = code_for(pending['challenge_id'])
     r = client.post('/api/customer/profile/change', headers=alice,
-                    json={'field': 'email', 'value': 'alice.new@example.test', 'password': 'Alice@2026'})
+                    json={'field': 'email', 'value': 'alice.new@example.test', 'password': '<SYNTHETIC_alice_Password_7319!>'})
     assert r.status_code == 202, r.text
     draft = r.json()
     original_code = code_for(draft['challenge_id'])
@@ -28,12 +28,12 @@ def test_profile_contact_requires_bound_otp_and_password_revokes(client, alice, 
     assert confirm(client, bob, draft).status_code == 404
     assert confirm(client, alice, draft).status_code == 200
     assert client.get('/api/customer/profile', headers=alice).json()['email'] == 'alice.new@example.test'
-    assert client.post('/api/auth/mfa/verify', json={'challenge_id': pending['challenge_id'], 'code': old_login_code}).status_code != 200
+    assert client.post('/api/auth/mfa/verify', json={'challenge_id': pending['challenge_id'], 'code': old_login_code}).status_code == 400
     # A consumed code cannot authorize any second action; same key returns the original result.
     assert client.post('/api/actions/confirm', headers={**alice, 'Idempotency-Key': 'different-key'},
         json={'challenge_id': draft['challenge_id'], 'code': original_code}).status_code == 409
     r = client.post('/api/customer/profile/change', headers=alice,
-                    json={'field': 'password', 'value': 'a new long secure passphrase', 'password': 'Alice@2026'})
+                    json={'field': 'password', 'value': 'a new long secure passphrase', 'password': '<SYNTHETIC_alice_Password_7319!>'})
     assert r.status_code == 202, r.text
     assert confirm(client, alice, r.json(), 'new-password-key').status_code == 200
     assert client.get('/api/me', headers=alice).status_code == 401

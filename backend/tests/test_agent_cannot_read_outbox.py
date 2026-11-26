@@ -46,7 +46,7 @@ def test_every_tool_runs_without_touching_dev_outbox(client, monkeypatch, engine
     with get_db().connect() as conn:
         conn.execute("INSERT INTO support_tickets VALUES (?,?,?,?,'OPEN',?)", (TICKET, 'alice', 'Card help', 'Declined today.', '2026-11-13T00:00:00+00:00'))
     # A live sign-in code for Bob sits in the outbox while the tools run.
-    assert client.post('/api/auth/login', json={'username': 'bob', 'password': 'Bob@2026'}).status_code == 202
+    assert client.post('/api/auth/login', json={'username': 'bob', 'password': '<SYNTHETIC_bob_Password_7319!>'}).status_code == 202
     with get_db().connect() as conn:
         secrets = [r[0] for r in conn.execute('SELECT secret_text FROM dev_outbox WHERE secret_text IS NOT NULL')]
     assert secrets

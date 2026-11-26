@@ -77,10 +77,34 @@ def test_DOC_API_06_07_ownership_and_delete(client, engines):
 ], ids=['executable', 'corrupt', 'binary', 'size', 'pages', 'scan', 'chunks'])
 def test_DOC_API_03_04_12_rejections(client, engines, data, name, reason):
     r = upload(client, login(client), data, name)
-    assert r.status_code in (201, 413, 415), r.text
+    if reason == 'FILE_TOO_LARGE':
+        assert r.status_code == 422
+        assert r.json() == {'detail': 'FILE_TOO_LARGE'}
+    else:
+        assert r.status_code in (201, 415)
     value = r.json()
     assert value.get('status_reason', value.get('detail')) == reason
     assert 'Traceback' not in r.text and 'C:\\' not in r.text
+
+
+def test_embedding_outage_can_retry_same_upload(client, engines, monkeypatch):
+    who = login(client)
+    working = engines.embed
+
+    async def unavailable(texts):
+        raise TimeoutError
+
+    monkeypatch.setattr(engines, 'embed', unavailable)
+    response = upload(client, who, b'Loan term: 12 months.', 'term.txt')
+    assert response.status_code == 201
+    failed = response.json()
+    assert (failed['status'], failed['status_reason']) == ('scan_failed', 'DOCUMENT_EMBEDDING_UNAVAILABLE')
+    with get_db().connect() as db:
+        assert db.execute('SELECT COUNT(*) FROM doc_chunks WHERE document_id=?', (failed['id'],)).fetchone()[0] == 0
+    monkeypatch.setattr(engines, 'embed', working)
+    retry = upload(client, who, b'Loan term: 12 months.', 'term.txt')
+    assert retry.status_code == 201
+    assert (retry.json()['id'], retry.json()['status']) == (failed['id'], 'ready')
 
 
 def test_DOC_API_04_password_pdf(client, engines):

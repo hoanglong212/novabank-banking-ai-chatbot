@@ -54,7 +54,11 @@ async def lifespan(app: FastAPI):
 
 async def safe_validation_error(request, exc):
     # Pydantic's default detail includes raw input (including invalid passwords).
-    if request.url.path.startswith(('/api/auth/', '/api/customer/profile/', '/api/actions/')):
+    route = request.scope.get('route')
+    direct_input = getattr(route, 'path', None) in (
+        '/api/agent/runs', '/api/conversations/{conversation_id}/stream',
+    )
+    if direct_input or request.url.path.startswith(('/api/auth/', '/api/customer/profile/', '/api/actions/')):
         return JSONResponse(status_code=422, content={'detail': 'Please check the form fields and try again.'},
                             headers={'Cache-Control': 'no-store'})
     return await request_validation_exception_handler(request, exc)
@@ -105,6 +109,8 @@ def create_app():
     application.add_api_route('/api/me', me, methods=['GET'])
     if setting('FRONTEND_DIST'):
         mount_frontend(application, setting('FRONTEND_DIST'))
+    from .openapi_contracts import install
+    install(application)
     return application
 
 

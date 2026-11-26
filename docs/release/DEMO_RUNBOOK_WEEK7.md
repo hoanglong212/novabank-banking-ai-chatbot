@@ -1,3 +1,5 @@
+> Hardened product builds: credentials are environment-configured or generated on first seed; developer routes require explicit loopback lab opt-in. Follow the current [product deployment guide](../../README.md). Existing databases keep their old credentials. Older commands below may require adaptation.
+
 # Runbook demo Tuần 7: hộp thư giả lập và phiên đo gateway
 
 Áp dụng từ nhánh `week7/fix-outbox-profile-gateway` (R1–R3). Chạy với `ENV=demo`.
@@ -70,7 +72,7 @@ Luôn ghi `--out` vào một thư mục mới để không ghi đè kết quả 
 
 ### 3.1. Trên giao diện admin
 
-1. Đăng nhập `admin / Admin@2026`, nhập mã từ **local demo inbox**. Trang mặc định là **Operations** (`/admin`).
+1. Đăng nhập `admin / <ADMIN_PASSWORD>`, nhập mã từ **local demo inbox**. Trang mặc định là **Operations** (`/admin`).
 2. Trên thanh mục của Operations, bấm **Gateway**.
 3. **Tắt:** ở ô **Measure for users**, nhập user cách nhau bằng dấu phẩy, ví dụ `alice`, rồi bấm **Switch gateway OFF**. Thông báo hiện: *"Gateway is OFF for alice for 30 minutes. Everyone else stays protected."* Tiêu đề thẻ đổi thành **Agent gateway is OFF for alice**, kèm giờ hết hạn.
 4. **Bật lại (đóng phiên sớm):** bấm **Switch gateway ON**. Thông báo: *"Gateway is ON for everyone again."*

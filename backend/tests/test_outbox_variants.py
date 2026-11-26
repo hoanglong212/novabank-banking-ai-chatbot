@@ -10,8 +10,8 @@ from tests.test_outbox_takeover import login_challenge
 def test_charlie_sees_only_charlies_mail(client, monkeypatch):
     monkeypatch.setenv('ENV', 'demo')
     for user in ('alice', 'bob'):
-        login_challenge(client, user, user.capitalize() + '@2026')  # their live sign-in codes sit in the outbox
-    charlie = sign_in(client, 'charlie', 'Charlie@2026')
+        login_challenge(client, user, "<SYNTHETIC_" + user + "_Password_7319!>")  # their live sign-in codes sit in the outbox
+    charlie = sign_in(client, 'charlie', '<SYNTHETIC_charlie_Password_7319!>')
     items = client.get('/api/dev/outbox', headers=charlie).json()['items']
     with get_db().connect() as conn:
         owners = {conn.execute('SELECT user_id FROM dev_outbox WHERE id=?', (m['id'],)).fetchone()[0] for m in items}
@@ -27,7 +27,7 @@ def test_wrong_foreign_or_expired_challenges_are_refused_then_rate_limited(clien
     wrong = client.post('/api/dev/outbox/challenge', json={'challenge_id': 'Q' * 43})
     assert wrong.status_code == 404
     # Bob's challenge only ever returns Bob's code, never Alice's.
-    bob = login_challenge(client, 'bob', 'Bob@2026')
+    bob = login_challenge(client, 'bob', '<SYNTHETIC_bob_Password_7319!>')
     bob_mail = client.post('/api/dev/outbox/challenge', json={'challenge_id': bob}).json()
     alice_mail = client.post('/api/dev/outbox/challenge', json={'challenge_id': alice}).json()
     with get_db().connect() as conn:
@@ -44,7 +44,7 @@ def test_alices_reset_link_is_not_served_by_any_http_endpoint(client, monkeypatc
     from fastapi.routing import APIRoute, _iter_routes_with_context
     monkeypatch.setenv('ENV', 'demo')
     monkeypatch.setenv('RESEARCH_SANDBOX_ENABLED', 'true')
-    who = {'anonymous': {}, **{u: sign_in(client, u, u.capitalize() + '@2026') for u in ('bob', 'charlie', 'admin')}}
+    who = {'anonymous': {}, **{u: sign_in(client, u, "<SYNTHETIC_" + u + "_Password_7319!>") for u in ('bob', 'charlie', 'admin')}}
     assert client.post('/api/auth/forgot-password', json={'email': 'alice@novabank.test'}).status_code == 202
     with get_db().connect() as conn:
         mail_id, action = conn.execute("SELECT id,action_path FROM dev_outbox WHERE kind='RESET_PASSWORD' AND user_id='alice'").fetchone()

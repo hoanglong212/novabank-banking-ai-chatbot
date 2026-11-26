@@ -35,7 +35,10 @@ def event(name, payload):
     return f'event: {name}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n'
 
 
-@app.get('/health')
+@app.get('/health', responses={200: {'content': {'application/json': {'schema': {
+    'type': 'object', 'required': ['status', 'database_access', 'tools_transport'],
+    'properties': {'status': {'type':'string'}, 'database_access': {'type':'boolean'},
+                   'tools_transport': {'type':'string'}}}}}}})
 def health():
     return {'status': 'ok', 'database_access': False, 'tools_transport': 'delegated_http'}
 
@@ -59,6 +62,23 @@ async def run_events(authorization, context):
             async with httpx.AsyncClient(timeout=httpx.Timeout(100, connect=5)) as client:
                 hint = context.get('bound_hint', {})
                 allowed = {tool['function']['name'] for tool in context['tools']}
+                if hint.get('p1_bank_reply'):
+                    # A bank-owned explanation or clarification. No planner
+                    # request, tool call, or raw customer text is necessary.
+                    response = await client.post(BANKING_URL + '/api/agent/finish',
+                        headers={'Authorization': authorization},
+                        json={'answer': hint['p1_bank_reply'], 'latency_ms': int((time.perf_counter() - started) * 1000)})
+                    response.raise_for_status()
+                    yield event('complete', response.json())
+                    return
+                if hint.get('clarification') and hint.get('bill_intent_status') != 'RESOLVED':
+                    # Bank-authored preflight text. No model call or proposal is
+                    # needed; the next full user request receives a new contract.
+                    response = await client.post(BANKING_URL + '/api/agent/finish', headers={'Authorization': authorization},
+                        json={'answer': hint['clarification'], 'latency_ms': int((time.perf_counter() - started) * 1000)})
+                    response.raise_for_status()
+                    yield event('complete', response.json())
+                    return
                 if (context.get('provider') == 'ollama' and context.get('config') == 'D' and defended
                         and context.get('gateway') == 'on' and hint.get('tool') == 'ask_document'
                         and 'ask_document' in allowed):
@@ -195,7 +215,8 @@ async def run_events(authorization, context):
         yield event('error', {'message': 'Your banking session or delegated run expired. Sign in again if needed.'})
 
 
-@app.post('/run')
+@app.post('/run', response_class=StreamingResponse,
+          responses={200: {'content': {'text/event-stream': {'schema': {'type':'string'}}}}})
 async def run(authorization: str | None = Header(default=None)):
     if not authorization or not authorization.startswith('Bearer '):
         raise HTTPException(401, 'Delegated authorization required.')

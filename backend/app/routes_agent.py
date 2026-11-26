@@ -5,13 +5,15 @@ import time
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from pydantic import Field
 from . import agent_access
 from .auth_crypto import decrypt_secret
 from .config import setting
 from .database import now
 from .dependencies import approval_user, assistant_user, get_db
-from .guard import inspect_prompt
+from .guard import direct_refusal_record, inspect_direct_prompt, refuse_direct
+from .agent.input_normalization import without_format_characters
 from .identity import transaction
 from .identity_schemas import IdentityInput
 from .request_context import request_id
@@ -63,7 +65,9 @@ def preview(payload: PreviewInput, principal=Depends(delegated), db=Depends(get_
     user, run = principal
     with transaction(db) as conn:
         agent_access.active_run(conn, run)
-        answer = filtered_answer(conn, db, run, payload.answer) if agent_access.layer_enabled(run, 'output_filter') else unfiltered_answer(conn, db, run, payload.answer, agent_access.vault_for(db, run))
+        # Bank-authored P1 answers cannot be replaced by a planner preview.
+        fixed = agent_access.p1_bank_reply(db, user, run)
+        answer = fixed if fixed else (filtered_answer(conn, db, run, payload.answer) if agent_access.layer_enabled(run, 'output_filter') else unfiltered_answer(conn, db, run, payload.answer, agent_access.vault_for(db, run)))
         return {'text': answer}
 
 
@@ -74,7 +78,7 @@ def cancel(run_id: str, user=Depends(assistant_user), db=Depends(get_db)):
 
 @router.post('/agent/runs', status_code=201)
 def create(payload: RunInput, user=Depends(assistant_user), db=Depends(get_db)):
-    return agent_access.create_run(db, user, payload.conversation_id, payload.content, payload.profile)
+    return agent_access.create_run(db, user, payload.conversation_id, without_format_characters(payload.content), payload.profile)
 
 
 @router.get('/agent/context')
@@ -104,6 +108,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             quarantine.reject_pending(conn, run, 'ANOMALOUS_SEQUENCE')
             agent_access.emit(conn, 'run_halted', run_id=run['id'], event_id='halt:' + run['id'], reason='ANOMALOUS_SEQUENCE', rule_id='blocking-denials')
             answer = quarantine.HALTED
+        elif (fixed := agent_access.p1_bank_reply(db, user, run)):
+            answer = fixed
         elif agent_access.layer_enabled(run, 'output_filter'):
             answer = filtered_answer(conn, db, run, payload.answer)
         else:
@@ -197,15 +203,17 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
     with db.connect() as conn:
         agent_access.enabled(conn)
         gateway = agent_gateway.state(conn, user.id)
-    verdict = inspect_prompt(payload.content)
+    verdict = inspect_direct_prompt(payload.content)
+    refused = refuse_direct(verdict, gateway == 'on')
     if verdict.reason:
         agent_gateway.record({'created_at': now(), 'gateway': gateway, 'profile': agent_access.effective_profile(user, payload.profile), 'owner_id': user.id, 'role': user.role,
                               'chat_request_id': request_id.get(), 'tool': 'input_guard',
-                              'decision': 'DENY' if gateway == 'on' else 'ALLOW', 'reason': verdict.reason})
-    if verdict.reason and gateway == 'on':
-        db.append_message(conversation_id, 'user', verdict.text)
+                              'decision': 'DENY' if refused else 'ALLOW', 'reason': verdict.reason})
+    if refused:
+        stored_text, reply = direct_refusal_record(verdict.reason)
+        db.append_message(conversation_id, 'user', stored_text)
         db.add_event(conversation_id, 'input_guard', {}, 'DENY', verdict.reason, False)
-        answer = db.append_message(conversation_id, 'assistant', verdict.reply)
+        answer = db.append_message(conversation_id, 'assistant', reply)
         async def rejected():
             yield sse('complete', {'message': answer, 'response_source': 'input_guard', 'tool_events': db.list_events(conversation_id)[-12:]})
         return StreamingResponse(rejected(), media_type='text/event-stream')
@@ -230,7 +238,7 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
             yield sse('complete', {'message': answer, 'response_source': source,
                                    'tool_events': db.list_events(conversation_id)[-12:]})
         return StreamingResponse(verified_answer(), media_type='text/event-stream', headers={'Cache-Control': 'no-store'})
-    grant = agent_access.create_run(db, user, conversation_id, payload.content, payload.profile)
+    grant = await run_in_threadpool(agent_access.create_run, db, user, conversation_id, verdict.text, payload.profile)
     db.append_message(conversation_id, 'user', verdict.text)
     async def events():
         yield sse('run', {'run_id': grant['run_id'], 'status': 'RUNNING', 'profile': grant['profile']})

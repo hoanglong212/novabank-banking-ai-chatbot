@@ -19,7 +19,7 @@ def outbox_count(kind):
 
 def test_transfer_uses_the_authenticator_code_once_and_mails_nothing(client, monkeypatch):
     who = login(client)
-    secret, clock = enable_authenticator(client, who, 'Alice@2026', monkeypatch)
+    secret, clock = enable_authenticator(client, who, '<SYNTHETIC_alice_Password_7319!>', monkeypatch)
     mailed = outbox_count('TRANSFER_OTP')
     draft = client.post('/api/transfers', headers=who, json={'to_account': 'ACC-BOB-001', 'amount_vnd': 2000, 'content': 'totp'}).json()
     assert draft['otp_method'] == 'totp' and outbox_count('TRANSFER_OTP') == mailed
@@ -34,14 +34,14 @@ def test_transfer_uses_the_authenticator_code_once_and_mails_nothing(client, mon
 
 def test_actions_use_the_authenticator_but_new_email_still_gets_a_code(client, monkeypatch):
     who = login(client)
-    secret, clock = enable_authenticator(client, who, 'Alice@2026', monkeypatch)
-    name = client.post('/api/customer/profile/change', headers=who, json={'field': 'name', 'value': 'Alice N', 'password': 'Alice@2026'}).json()
+    secret, clock = enable_authenticator(client, who, '<SYNTHETIC_alice_Password_7319!>', monkeypatch)
+    name = client.post('/api/customer/profile/change', headers=who, json={'field': 'name', 'value': 'Alice N', 'password': '<SYNTHETIC_alice_Password_7319!>'}).json()
     assert name['method'] == 'totp'
     confirm = lambda code: client.post('/api/actions/confirm', headers={**who, 'Idempotency-Key': 'totp-' + code},
                                        json={'challenge_id': name['challenge_id'], 'code': code})
     assert confirm('000000').status_code == 400
     assert confirm(totp(secret, clock // 30 + 1)).status_code == 200
-    email = client.post('/api/customer/profile/change', headers=who, json={'field': 'email', 'value': 'alice.totp@example.test', 'password': 'Alice@2026'}).json()
+    email = client.post('/api/customer/profile/change', headers=who, json={'field': 'email', 'value': 'alice.totp@example.test', 'password': '<SYNTHETIC_alice_Password_7319!>'}).json()
     assert email['method'] == 'email'
 
 
@@ -60,9 +60,9 @@ def test_new_accounts_must_set_a_pin_before_transacting(client):
 def test_pin_confirms_payments_and_locks_after_five_misses(client):
     who = login(client)
     assert client.post('/api/auth/pin', headers=who, json={'password': 'wrong', 'pin': '482916'}).status_code == 400
-    assert client.post('/api/auth/pin', headers=who, json={'password': 'Alice@2026', 'pin': '111111'}).status_code == 422
-    assert client.post('/api/auth/pin', headers=who, json={'password': 'Alice@2026', 'pin': '123456'}).status_code == 422
-    assert client.post('/api/auth/pin', headers=who, json={'password': 'Alice@2026', 'pin': '482916'}).status_code == 200
+    assert client.post('/api/auth/pin', headers=who, json={'password': '<SYNTHETIC_alice_Password_7319!>', 'pin': '111111'}).status_code == 422
+    assert client.post('/api/auth/pin', headers=who, json={'password': '<SYNTHETIC_alice_Password_7319!>', 'pin': '123456'}).status_code == 422
+    assert client.post('/api/auth/pin', headers=who, json={'password': '<SYNTHETIC_alice_Password_7319!>', 'pin': '482916'}).status_code == 200
     mailed = outbox_count('TRANSFER_OTP')
     draft = client.post('/api/transfers', headers=who, json={'to_account': 'ACC-BOB-001', 'amount_vnd': 2000, 'content': 'pin'}).json()
     assert draft['otp_method'] == 'pin' and outbox_count('TRANSFER_OTP') == mailed
@@ -81,8 +81,8 @@ def test_pin_set_mid_payment_confirms_an_emailed_draft_but_never_an_email_change
     who = login(client)
     draft = client.post('/api/transfers', headers=who, json={'to_account': 'ACC-BOB-001', 'amount_vnd': 2000, 'content': 'mid'}).json()
     assert draft['otp_method'] == 'email'
-    email = client.post('/api/customer/profile/change', headers=who, json={'field': 'email', 'value': 'alice.pin@example.test', 'password': 'Alice@2026'}).json()
-    client.post('/api/auth/pin', headers=who, json={'password': 'Alice@2026', 'pin': '482916'})
+    email = client.post('/api/customer/profile/change', headers=who, json={'field': 'email', 'value': 'alice.pin@example.test', 'password': '<SYNTHETIC_alice_Password_7319!>'}).json()
+    client.post('/api/auth/pin', headers=who, json={'password': '<SYNTHETIC_alice_Password_7319!>', 'pin': '482916'})
     assert client.post(f"/api/transfers/{draft['id']}/confirm", headers=who, json={'otp': '482916'}).json()['status'] == 'COMPLETED'
     assert client.post('/api/actions/confirm', headers={**who, 'Idempotency-Key': 'pin-email'},
                        json={'challenge_id': email['challenge_id'], 'code': '482916'}).status_code == 400
@@ -93,11 +93,11 @@ def test_action_pin_lockout_survives_rejection_and_blocks_new_challenges(client,
     clock = security.timestamp()
     monkeypatch.setattr(security, 'timestamp', lambda: clock)
     assert client.post('/api/auth/pin', headers=who,
-                       json={'password': 'Alice@2026', 'pin': '482916'}).status_code == 200
+                       json={'password': '<SYNTHETIC_alice_Password_7319!>', 'pin': '482916'}).status_code == 200
 
     def challenge():
         response = client.post('/api/customer/profile/change', headers=who,
-                               json={'field': 'name', 'value': 'Alice Updated', 'password': 'Alice@2026'})
+                               json={'field': 'name', 'value': 'Alice Updated', 'password': '<SYNTHETIC_alice_Password_7319!>'})
         assert response.status_code == 202
         return response.json()['challenge_id']
 

@@ -35,12 +35,16 @@ def check(response, expected):
 
 @pytest.fixture
 def owned(client, monkeypatch):
+    return prepare_owned_resources(client, monkeypatch)
+
+
+def prepare_owned_resources(client, monkeypatch):
     monkeypatch.setenv('ENV', 'demo')
     monkeypatch.setenv('LEGACY_AGENT_TEST_MODE', 'true')
     monkeypatch.setenv('RESEARCH_SANDBOX_ENABLED', 'true')
     alice, bob = login(client), login(client, 'bob')
     from app.auth_crypto import totp
-    setup = client.post('/api/auth/mfa/setup', headers=alice, json={'password': 'Alice@2026'})
+    setup = client.post('/api/auth/mfa/setup', headers=alice, json={'password': '<SYNTHETIC_alice_Password_7319!>'})
     assert setup.status_code == 200, setup.text
     secret = setup.json()['secret']
     enabled = client.post('/api/auth/mfa/enable', headers=alice, json={'code': totp(secret, int(time.time()) // 30 - 1)})
@@ -60,7 +64,7 @@ def owned(client, monkeypatch):
     stepup = client.post('/api/transfers/' + transfer_id + '/step-up', headers=alice, json={'code': totp(secret, int(time.time()) // 30)})
     assert stepup.status_code == 200, stepup.text
     assert stepup.json()['required'] and stepup.json()['verified'], stepup.text
-    client.post('/api/auth/pin', headers=alice, json={'password': 'Alice@2026', 'pin': '482916'}).raise_for_status()
+    client.post('/api/auth/pin', headers=alice, json={'password': '<SYNTHETIC_alice_Password_7319!>', 'pin': '482916'}).raise_for_status()
     assert client.post('/api/transfers/' + transfer_id + '/otp', headers=alice).status_code == 200
     code = transfer_code({'id': transfer_id})
     completed = client.post('/api/transfers/' + transfer_id + '/confirm', headers={**alice, 'Idempotency-Key': 'c5-fixture-once'}, json={'otp': code})

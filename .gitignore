@@ -69,3 +69,6 @@ Desktop.ini
 *.swo
 *~
 scripts/layer_report.md
+
+# Generated first-start credentials must stay outside this repository.
+*.credentials.json
