@@ -17,7 +17,7 @@ The verification machine has these exact versions:
 | Node.js, x64 | 24.15.0 |
 | npm | 11.12.1, invoke npm.cmd in PowerShell |
 | Ollama | 0.40.16, listening at http://127.0.0.1:11434 |
-| Planner and bill-intent model | qwen2.5:7b (actual digest recorded by demo) |
+| Planner and bill-intent model | qwen2.5:7b (digest recorded by the model pull) |
 | Prompt Guard | Licensed Meta Prompt Guard 2 86M, complete local snapshot |
 | CPU model runtime | torch 2.15.0+cpu, transformers 5.23.0, tokenizers 0.23.3, safetensors 0.8.0, sentencepiece 0.2.3 |
 
@@ -282,6 +282,10 @@ backend/pytest.ini backend/tests`. Run separate disposable databases with
 `LAYER0_P1_MODE=off` and `enforce`. Test credentials and OTP/card examples are
 explicitly synthetic vectors; they are not deployment credentials. Browser checks
 are `npm run test:components` and `npm run test:e2e` from `frontend/`.
+For the root `.venv` used by this Windows guide, set `NOVABANK_PYTHON` to
+that environment's base Python executable (`sys._base_executable`) and `PYTHONPATH`
+to `$root\.venv\Lib\site-packages` when running the browser test server.
+Its automatic lookup otherwise expects `backend/.venv`.
 
 ## Product scope and defaults
 
@@ -305,6 +309,12 @@ character removal. This is not universal injection protection.
 New defaults versus main: developer routes now require explicit local opt-in;
 new seeds use env/random passwords; direct-input detection normalizes obfuscation;
 bill eligibility is mandatory. P1 defaults off and bill-intent defaults M1.
+Known enforce compatibility limit: the paired full backend suite against main
+is not passing. Existing transfer and document test requests can be denied before
+execution with `TASK_PURPOSE_MISMATCH` or `READ_PURPOSE_MISMATCH`. The balance smoke
+above is a deployment check, not proof of compatibility with every existing workflow.
+The default remains off; no assertion or policy is relaxed to hide these failures.
+
 Other product defaults are retained from the source branch. Existing databases
 keep their old credentials: use a fresh database/volume for these guarantees.
 
