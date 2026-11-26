@@ -277,8 +277,9 @@ serves frontend/OCR assets, streams a real Ollama answer, and requires an allowe
 balance read. It never approves a payment. Logs stay under `.local/verification`;
 do not commit databases, tokens, credential files or MFA key sidecars.
 
-Backend checks use `backend/requirements-dev.txt` and `python -m pytest -c
-backend/pytest.ini backend/tests`. Run separate disposable databases with
+Backend and browser checks require the test dependencies in the selected venv:
+run `$py -m pip install -r backend/requirements-dev.txt` from the repository root.
+Backend checks then use `python -m pytest -c backend/pytest.ini backend/tests`. Run separate disposable databases with
 `LAYER0_P1_MODE=off` and `enforce`. Test credentials and OTP/card examples are
 explicitly synthetic vectors; they are not deployment credentials. Browser checks
 are `npm run test:components` and `npm run test:e2e` from `frontend/`.
