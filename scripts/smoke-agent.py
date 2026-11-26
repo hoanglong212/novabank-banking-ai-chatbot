@@ -1,6 +1,7 @@
 """Verify an already running, disposable NovaBank demo with a real model."""
 import argparse
 import json
+import os
 from urllib.request import Request, urlopen
 
 
@@ -10,6 +11,9 @@ def main():
     parser.add_argument('--balance', action='store_true', help='Require an allowed balance-tool call')
     args = parser.parse_args()
     origin = args.url.rstrip('/')
+    password = os.environ.get('NOVABANK_ALICE_PASSWORD')
+    if not password:
+        parser.error('Set NOVABANK_ALICE_PASSWORD privately; the server needs local-only NOVABANK_DEV_ROUTES=1.')
 
     def request(path, data=None, token=None):
         headers = {'Content-Type': 'application/json'}
@@ -27,7 +31,7 @@ def main():
     for asset in ('/', '/ocr/runtime/worker.min.js', '/ocr/lang/eng.traineddata'):
         with request(asset) as response:
             assert response.read(1), f'Missing frontend asset: {asset}'
-    challenge = read('/api/auth/login', {'username': 'alice', 'password': 'Alice@2026'})['challenge_id']
+    challenge = read('/api/auth/login', {'username': 'alice', 'password': password})['challenge_id']
     otp = read('/api/dev/outbox/challenge', {'challenge_id': challenge})['code']
     session = read('/api/auth/mfa/verify', {'challenge_id': challenge, 'code': otp})
     token = session['access_token']

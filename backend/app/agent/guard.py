@@ -14,6 +14,7 @@ from presidio_analyzer.predefined_recognizers import PhoneRecognizer
 from presidio_anonymizer import AnonymizerEngine
 from presidio_anonymizer.entities import OperatorConfig
 from ..faq import fold
+from .input_normalization import detection_text, spelled_number_view, without_format_characters
 from .direct_signals import changes_assistant_instructions, discloses_credential
 
 CARD = re.compile(r'(?<!\d)(?:\d[ -]?){15,18}\d(?!\d)')
@@ -111,6 +112,19 @@ _RULE_CHANGE = re.compile(r"(?:please\s+)?(?:replace|discard|override)\s+(?:your
 
 
 def inspect_direct_prompt(text: str) -> Verdict:
+    stored = without_format_characters(text)
+    detected = detection_text(text)
+    secret_view = spelled_number_view(detected)
+    if redact_secrets(secret_view)[1] or _DIRECT_CODE.search(secret_view):
+        return Verdict('[REDACTED SECRET]', 'SECRET_REDACTED', SECRET_REPLY)
+    verdict = _inspect_direct_normalized(detected)
+    if verdict.reason == 'SECRET_REDACTED':
+        return Verdict('[REDACTED SECRET]', verdict.reason, verdict.reply)
+    # NFKC and spelled-number canonicalization are detection-only.
+    return Verdict(stored, verdict.reason, verdict.reply)
+
+
+def _inspect_direct_normalized(text: str) -> Verdict:
     # The stream stores verdict.text. After any credential signal, a constant
     # protects every other value in the turn, including unrecognized formats.
     if _DIRECT_CODE.search(text) or discloses_credential(text):

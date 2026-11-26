@@ -5,6 +5,7 @@ challenge_id the login form holds. Verification and reset links have no session 
 to, so they are never served over HTTP: read them with scripts/dev-outbox.py on the server machine.
 """
 import time
+import ipaddress
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
 from ...config import setting
@@ -15,8 +16,18 @@ from ...identity_schemas import IdentityInput
 router = APIRouter(prefix='/api/dev', dependencies=[])
 
 
-def demo_only():
-    if setting('ENV') not in ('demo', 'review'):
+def permitted(peer):
+    if setting('NOVABANK_DEV_ROUTES') != '1' or setting('ENV') not in ('demo', 'review'):
+        return False
+    try:
+        address = ipaddress.ip_address(peer)
+        return address.is_loopback
+    except ValueError:
+        return False
+
+
+def demo_only(request: Request):
+    if not permitted(request.client.host if request.client else 'unknown'):
         raise HTTPException(404, 'Not found')
 
 

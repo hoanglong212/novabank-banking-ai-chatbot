@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { AuthHeading, AuthSubmit } from './AuthUi';
 
 interface LoginProps {
@@ -8,8 +8,6 @@ interface LoginProps {
   success?: string | null;
   onNavigate?: (mode: 'register' | 'forgot' | 'resend') => void;
 }
-
-const DEMO_ACCOUNTS = [['alice', 'Alice@2026'], ['bob', 'Bob@2026']];
 
 export function Login({ onLogin, notice, success, onNavigate }: LoginProps) {
   const [username, setUsername] = useState('');
@@ -60,19 +58,6 @@ export function Login({ onLogin, notice, success, onNavigate }: LoginProps) {
           <AuthSubmit busy={busy} busyText="Signing in…" disabled={!username.trim() || !password}>Sign in</AuthSubmit>
           <p className="auth-switch">New around here? <button className="auth-text-button" type="button"
             disabled={busy || !onNavigate} onClick={() => onNavigate?.('register')}>Create an account</button></p>
-          <section className="auth-demo" aria-labelledby="signin-demo-title">
-            <div className="auth-demo-heading"><h2 id="signin-demo-title">Take a look around</h2><span>DEMO ACCOUNTS</span></div>
-            <p>Choose a profile. We’ll fill in the details.</p>
-            <div className="auth-demo-options">
-            {DEMO_ACCOUNTS.map(([name, secret]) => (
-              <button type="button" key={name} disabled={busy} onClick={() => { setUsername(name); setPassword(secret); }}>
-                <span className="auth-avatar" aria-hidden="true">{name[0].toUpperCase()}</span>
-                <span>{name[0].toUpperCase() + name.slice(1)}</span>
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
-            ))}
-            </div>
-          </section>
           <p className="auth-verify-link">Already registered? <button className="auth-text-button" type="button"
             disabled={busy || !onNavigate} onClick={() => onNavigate?.('resend')}>Verify your email</button></p>
         </form>

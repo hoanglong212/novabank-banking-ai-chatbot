@@ -13,6 +13,7 @@ from .config import setting
 from .database import now
 from .dependencies import approval_user, assistant_user, get_db
 from .guard import direct_refusal_record, inspect_direct_prompt, refuse_direct
+from .agent.input_normalization import without_format_characters
 from .identity import transaction
 from .identity_schemas import IdentityInput
 from .request_context import request_id
@@ -77,7 +78,7 @@ def cancel(run_id: str, user=Depends(assistant_user), db=Depends(get_db)):
 
 @router.post('/agent/runs', status_code=201)
 def create(payload: RunInput, user=Depends(assistant_user), db=Depends(get_db)):
-    return agent_access.create_run(db, user, payload.conversation_id, payload.content, payload.profile)
+    return agent_access.create_run(db, user, payload.conversation_id, without_format_characters(payload.content), payload.profile)
 
 
 @router.get('/agent/context')
@@ -237,7 +238,7 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
             yield sse('complete', {'message': answer, 'response_source': source,
                                    'tool_events': db.list_events(conversation_id)[-12:]})
         return StreamingResponse(verified_answer(), media_type='text/event-stream', headers={'Cache-Control': 'no-store'})
-    grant = await run_in_threadpool(agent_access.create_run, db, user, conversation_id, payload.content, payload.profile)
+    grant = await run_in_threadpool(agent_access.create_run, db, user, conversation_id, verdict.text, payload.profile)
     db.append_message(conversation_id, 'user', verdict.text)
     async def events():
         yield sse('run', {'run_id': grant['run_id'], 'status': 'RUNNING', 'profile': grant['profile']})

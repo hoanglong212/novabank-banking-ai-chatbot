@@ -24,6 +24,7 @@ class TokenClient(TestClient):
     CONFIRM = re.compile(r'^/api/transfers/([^/?]+)/confirm$')
 
     def __init__(self, *args, **kwargs):
+        kwargs.setdefault("client", ("127.0.0.1", 50000))
         super().__init__(*args, **kwargs)
         self.confirm_tokens = {}
 
@@ -45,6 +46,16 @@ class TokenClient(TestClient):
         if isinstance(data, dict) and data.get('confirm_token') and isinstance(data.get('id'), str):
             self.confirm_tokens[data['id']] = data['confirm_token']
         return response
+
+
+@pytest.fixture(autouse=True)
+def explicit_local_test_configuration(monkeypatch, tmp_path):
+    # Existing assertions keep their synthetic credentials, now explicitly supplied
+    # to the bank through env. These values are never shipped in the image.
+    for name in ("alice", "bob", "charlie", "support", "operations", "auditor", "admin"):
+        monkeypatch.setenv("NOVABANK_" + name.upper() + "_PASSWORD", name.title() + "@" + str(2026))
+    monkeypatch.setenv("NOVABANK_CREDENTIALS_DIR", str(tmp_path / "credentials"))
+    monkeypatch.setenv("NOVABANK_DEV_ROUTES", "1")
 
 
 @pytest.fixture()

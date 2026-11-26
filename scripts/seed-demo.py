@@ -2,6 +2,7 @@
 import argparse
 from datetime import date, datetime, timezone
 import json
+import os
 from pathlib import Path
 import sys
 import uuid
@@ -13,6 +14,9 @@ sys.path.insert(0, str(ROOT / 'backend'))
 def seed(target):
     if target.exists():
         raise ValueError('Choose a new database path; existing databases are never reseeded.')
+    extra_passwords = {name: os.environ.get("NOVABANK_" + name.upper() + "_PASSWORD") for name in ("dana", "emma")}
+    if not all(extra_passwords.values()):
+        raise ValueError("Set NOVABANK_DANA_PASSWORD and NOVABANK_EMMA_PASSWORD before this optional rich seed.")
     from app import database, products
     from app.banking_schema import ensure_products
     from app.identity import hash_password, lookup_principal, transaction
@@ -30,7 +34,7 @@ def seed(target):
     with transaction(db) as conn:
         for name in ('dana', 'emma'):
             conn.execute("INSERT INTO users VALUES (?,?,?,?, 'customer','ACTIVE',0,?)",
-                (name, name.title() + ' Nguyen', name + '@novabank.test', hash_password(name.title() + '@2026'), database.now()))
+                (name, name.title() + ' Nguyen', name + '@novabank.test', hash_password(extra_passwords[name]), database.now()))
             account = 'ACC-' + name.upper() + '-001'
             conn.execute("INSERT INTO accounts(id,owner_id,holder_name,balance_vnd,status) VALUES (?,?,?,0,'ACTIVE')", (account, name, name.title() + ' Nguyen'))
             conn.execute("INSERT INTO ledger_accounts VALUES (?,?,'CUSTOMER')", (account, account))
