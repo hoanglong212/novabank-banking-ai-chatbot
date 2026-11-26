@@ -332,3 +332,9 @@ Independent artifact review confirmed the gate totals, third-run output hash and
 protected-path scope, and requested the explicit A-control disclosure and initial
 UI-timeout record above. No requested finding was addressed by changing P1.1, F5/F6,
 the agent API contract, frozen evidence, REVIEW.md or Layer 1.
+
+Git initially normalized the Windows demo output from CRLF to LF while committing
+the verification record. The final build adds a narrow .gitattributes -text rule
+for demo-output.txt only, preserving the original third-run bytes and recorded
+SHA-256 in the Git object itself. No model rerun, output editing, product change
+or protected-evidence normalization was performed for this correction.

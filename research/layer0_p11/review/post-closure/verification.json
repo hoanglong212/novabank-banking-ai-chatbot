@@ -93,7 +93,8 @@
     "c9174f6a46d7d6183896139754fc6ce68d98b769 Verification: use manual UI login and categorical demo argument metadata",
     "d214eef237d70904042f2988026672372e2901d5 Tests: configure lab identities before module-scoped contract fixtures",
     "a9b349c373d8e92b417c508bf2eb2366eaa6bf4f Docs: replace legacy login passwords with hardened local deployment guidance",
-    "7f431c34015f57784ef99dffc1cc75f12cefae1f Security: configure lab helper credentials and redact escaped JSON secrets"
+    "7f431c34015f57784ef99dffc1cc75f12cefae1f Security: configure lab helper credentials and redact escaped JSON secrets",
+    "d7bdbce918e4219c4b1abacee87bffd46144c5d5 Demo: verify post-closure hardening, clean deploy and three stable runs"
   ],
   "source_scan": {
     "files": 262,
@@ -212,5 +213,10 @@
       "ui-verification/command.json": "6197900283fc2c8ea14ee0bc4145cc7b94a3ae08178dc4e4a16425bee03f6bfa",
       "ui-verification-rerun/command.json": "1ae67657270d95520e2726bb731fcf0cb2a0f43034f6e85731439b6e4fe87a6c"
     }
+  },
+  "demo_evidence_bytes": {
+    "git_attribute": "research/layer0_p11/demo/demo-output.txt -text",
+    "reason": "Preserve the exact original Windows CRLF output bytes rather than Git text normalization",
+    "raw_sha256": "c68b42d0a393c48b67140dac57aa7133933a62fb759315229ec736ad29c1d7d7"
   }
 }

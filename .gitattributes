@@ -4,3 +4,6 @@ research/layer0b/evaluation_*/dataset_frozen.json text eol=lf
 research/layer0b/evaluation_*/dataset_manifest.json text eol=lf
 docs/research/layer0b-m2/runs/**/*.jsonl -text
 backend/app/agent/bill_extractor.py text eol=lf
+
+# Preserve the exact bytes of the recorded Windows demo output.
+research/layer0_p11/demo/demo-output.txt -text
