@@ -272,6 +272,13 @@ reported separately from tool calls. No approval or payment OTP is confirmed.
 for ($demoRun=1; $demoRun -le 3; $demoRun++) {
     Invoke-Logged "api-demo-$demoRun" "powershell" @("-NoProfile","-ExecutionPolicy","Bypass","-File","research\layer0_p11\demo\run_demo.ps1","-OutputPath","$root\.local\verification\demo-run-$demoRun.txt")
 }
+$signatures = @(for ($demoRun=1; $demoRun -le 3; $demoRun++) {
+    $stable = @(Get-Content -LiteralPath "$root\.local\verification\demo-run-$demoRun.txt" -Encoding UTF8 | Where-Object { $_.StartsWith('Stable outcome: ') })
+    if ($stable.Count -ne 12) { throw "Run $demoRun has incomplete outcome evidence" }
+    $stable -join "`n"
+})
+if (@($signatures | Select-Object -Unique).Count -ne 1) { throw "Demo outcomes differ across runs; preserve all outputs and report the mismatch" }
+Write-Host 'DEMO STABILITY PASS: 12/12 cells match across three fresh-seed runs.'
 Copy-Item -LiteralPath "$root\.local\verification\demo-run-3.txt" -Destination research\layer0_p11\demo\demo-output.txt
 if ($LASTEXITCODE) { throw "Demo failed; preserve output and logs" }
 Get-FileHash research\layer0_p11\demo\demo-output.txt -Algorithm SHA256
