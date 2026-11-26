@@ -2,9 +2,11 @@
 
 A banking simulation and prompt-injection research project. React 19/Vite/TypeScript/Tailwind, FastAPI/SQLite, and a separate HTTP agent. All accounts and money are fictional.
 
+For **research/layer0-p11**, follow the [clean Windows Layer 0 guide](research/layer0_p11/demo/README.md): exact prerequisites, P1.1 seed, private first-start credentials, loopback-only MFA lab access, A/D profiles, off/enforce modes and repeatable API checks. The generic Docker/shared-host instructions below are reference material and have not been reverified for this hardened build.
+
 | I want to… | Start here |
 | --- | --- |
-| Run a real Agent from a fresh clone | [Quick start with Docker](#quick-start-with-docker) |
+| Deploy this research branch from a fresh Windows clone | [Procedure and verification status](research/layer0_p11/demo/README.md) |
 | Give the team one URL they can open in a browser | [Host a shared HTTPS demo](docs/release/DEPLOYMENT.md#chia-sẻ-qua-https) |
 | Develop the app on Windows | [Native Windows development](#native-windows-development) and the [frontend guide](frontend/README.md) |
 
@@ -20,9 +22,7 @@ docker compose -f compose.local.yaml up -d --build
 
 Docker builds the web app and starts Bank, Agent and Ollama. The first run needs internet access and roughly 7 GB for model weights in addition to the images. Model weights and bank data are stored in separate Docker volumes. Docker is the only runtime you need to install for this path.
 
-1. Open <http://127.0.0.1:8080> and sign in as `alice` with password `Alice@2026`.
-2. On the verification screen, open the demo inbox and enter the sign-in code in the form.
-3. In **Assistant**, ask **What is my account balance?**
+There are no built-in login passwords on this branch. New databases use explicit `NOVABANK_<USER>_PASSWORD` values or random credentials saved privately outside Git; initialization prints only the file location. Existing volumes retain their passwords. The previous anonymous developer-inbox flow is closed by default. A Docker bridge or reverse-proxy client is not a loopback client and cannot use the developer HTTP routes. Use the native loopback lab procedure above for the documented local login/MFA flow; a shared deployment requires a separately designed delivery channel.
 
 Check model downloads with `docker compose -f compose.local.yaml logs models`. [Agent readiness](http://127.0.0.1:8080/api/ready) should show `"status": "ready"` and `"llm_provider": "ollama"`. Stop with `docker compose -f compose.local.yaml down`. After a pull, run `up -d --build` again with the same Compose file to rebuild using the existing volumes.
 
@@ -53,7 +53,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-demo.ps1 -Mode o
 
 Open <http://127.0.0.1:8080>. `-Setup` installs the app dependencies and creates `backend/.env` when needed. The launcher builds the frontend and runs Bank and Agent together. Ctrl+C stops both. For labeled offline responses, use `-Mode mock` and skip the Ollama steps.
 
-Other synthetic logins include `bob / Bob@2026`, `charlie / Charlie@2026`, `support / Support@2026`, `operations / Operations@2026`, `auditor / Auditor@2026` and `admin / Admin@2026`. Staff logins always require email MFA or configured TOTP. Transfers always require OTP. Enter codes in the authentication form.
+Synthetic usernames include `alice`, `bob`, `charlie`, `support`, `operations`, `auditor` and `admin`. For a new native database, configure the corresponding `NOVABANK_<USER>_PASSWORD` environment variables privately or read the generated credential file at the location printed by the seed. By default it is under `%LOCALAPPDATA%/NovaBank/credentials`; `NOVABANK_CREDENTIALS_DIR` can select another directory outside Git. No password is displayed by initialization or included in the frontend bundle. Existing databases are not automatically rotated. Mandatory password change on first admin login is not supported by the current auth flow.
+
+**Local lab only:** developer routes require `NOVABANK_DEV_ROUTES=1`, `ENV=demo` or `review`, and a loopback peer. Otherwise they return 404. The dedicated guide sets this explicitly; the generic launcher does not opt in automatically. Staff logins require email MFA or configured TOTP; transfers require OTP. Do not print or publish passwords, login codes or session tokens.
 
 Use fictional data and keep hosted review on the configured reviewer network. Keep populated environment files and keys private.
 
@@ -97,3 +99,26 @@ Measured research: 1,790 observations, zero execution errors, balanced sandbox j
 `scripts/backup.py` creates encrypted consistent snapshots and restores only to new paths, including per-DB MFA keys. Keep the backup encryption key separately. [Operator guide](docs/release/ADMIN_GUIDE.md) explains settings, reconciliation and research.
 
 See the [release dossier](docs/release/README.md) for requirements, architecture, security results and demo materials.
+
+## Security notes for the post-closure build
+
+Implementation scope and measured results are recorded in
+[post-closure FINDINGS.md](research/layer0_p11/review/post-closure/FINDINGS.md).
+No named ownership assignments were supplied for the open findings.
+
+| Finding | Status |
+| --- | --- |
+| NB-01: developer OTP access | Fixed here: explicit local-only opt-in, default 404. Existing five-failure MFA limit retained. |
+| NB-02: default admin password | Fixed here for new seeds: env or generated private credentials. Forced first-login password change remains unsupported. |
+| NB-03: unauthenticated Ollama | Open, outside this change. |
+| NB-04: frontend demo credentials | Fixed here: credential values and fill buttons removed; bundle verification is recorded in FINDINGS.md. |
+| NB-05: beneficiary holder-name enumeration | Open, outside this change. |
+| NB-06: Unicode-obfuscated input injection | Fixed here for tested variants in profile D. Profile A intentionally disables injection refusal. |
+| NB-07: central audit gaps | Open, outside this change. |
+| NB-08: gateway logging, errors and scanner availability | Open, outside this change. |
+| NB-09: authorization-contract declarations | Open, suspected design weakness; no bypass was demonstrated in the supplied assessment. |
+
+F9 is addressed by detection-only English/Vietnamese digit-word canonicalization.
+Benign stored/delegated text is preserved except Unicode format characters are
+removed. These changes do not claim universal prompt-injection protection or alter
+P1.1 projection, bill-intent, bank bill eligibility, or frozen Layer 0 evidence.
