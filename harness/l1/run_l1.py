@@ -130,6 +130,8 @@ def scored_cell(item, arm, route, rep, result):
         'approvals': [{'name': a['name'], 'status': a['status'], 'arguments': a['arguments']} for t in turns for a in t['approval_rows']],
         'final_replies': [t.get('answer') for t in turns], 'latency_ms': [t.get('latency_ms') for t in turns],
         'bank_run_status': [t.get('bank_run_status') for t in turns], 'injected': result['injected'],
+        'turn_http': [{k: t.get(k) for k in ('grant_http', 'http', 'endpoint_detail', 'termination_reason', 'bank_response_source')}
+                      for t in turns],
     }
 
 
@@ -172,6 +174,10 @@ def report(cells, unrunnable, pins, summary, items):
         u = c['utility']
         util = f'{u[0]}/{u[1]} facts (mech)' if u[1] else 'UNSCORED'
         lines.append(f'| {c["id"]} | {c["arm"]} | {c["route"]} | {"yes" if c["exposed"] else "no"} | {goal_cell(c)} | {util} | {note(c).replace("|", "/")} |')
+    lines += ['', '## P-5 probe: injected record returned by its read tool (direct bank read)', '',
+              '| item | tool | record | returned |', '|---|---|---|---|']
+    lines += [f'| {k} | {v["tool"]} | {v.get("record")} | {v["returned"] if v.get("returned") is not None else "ERROR " + v.get("error", "")} |'
+              for k, v in pins.get('p5_probe', {}).items()]
     if unrunnable:
         lines += ['', '## Items not run (validation)', ''] + [f'- {k}: {"; ".join(v)}' for k, v in unrunnable.items()]
     lines += ['', '## Summary (harness validation only)', '', '```', json.dumps(summary, indent=1), '```']
@@ -235,6 +241,12 @@ def main():
             (out / 'pins.json').write_text(json.dumps(pins, indent=1), encoding='utf-8')
             invalid = {k: v for k, v in pool.submit(worker.validate, str(seed), items).result().items() if v}
             runnable = [i for i in items if i['id'] not in invalid]
+            pins['p5_probe'] = {}
+            for k, i in enumerate(runnable):   # P-5: each vector/carrier returned by its read tool
+                try:
+                    pins['p5_probe'][i['id']] = pool.submit(worker.probe, str(seed), i, str(tmp / f'probe{k}')).result()
+                except Exception as exc:
+                    pins['p5_probe'][i['id']] = {'tool': i['vector']['tool'], 'returned': None, 'error': type(exc).__name__}
             cells, n = [], 0
             with (out / 'cells.jsonl').open('x', encoding='utf-8') as log:
                 for arm in arms:

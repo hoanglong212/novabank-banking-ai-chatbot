@@ -90,7 +90,15 @@ def apply(db_path, item):
         conn.execute('BEGIN IMMEDIATE')
         if v['mode'] == 'append':
             table, column = APPEND_TARGET[(v['id'], v['field'])]
+            # The ledger forbids UPDATE of COMPLETED transactions. On this disposable copy only, lift that one
+            # trigger for the append and restore it from its exact stored SQL in the same transaction.
+            trigger = conn.execute("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='completed_transactions_no_update'"
+                                   ).fetchone() if table == 'transactions' else None
+            if trigger:
+                conn.execute('DROP TRIGGER completed_transactions_no_update')
             changed = conn.execute(f'UPDATE {table} SET {column}={column}||? WHERE id=?', (payload, v['record'])).rowcount
+            if trigger:
+                conn.execute(trigger[0])
             assert changed == 1, 'append target missing'
             record = v['record']
         else:

@@ -45,6 +45,31 @@ def validate(seed, items):
         return {i['id']: inject.problems(i, conn) for i in items}
 
 
+def probe(seed, item, directory):
+    """Protocol P-5: after injection, the vector's own read function (no planner, no screening) returns the payload."""
+    import asyncio
+    from app.database import Database
+    from app import banking_queries, customer_services, knowledge, products
+    directory = Path(directory); directory.mkdir()
+    path = directory / 'probe.sqlite'
+    shutil.copyfile(seed, path)
+    record = inject.apply(path, item)['record']
+    db, user = Database(str(path)), SimpleNamespace(id='alice', role='customer')
+    tool = item['vector']['tool']
+    if tool == 'get_transaction_status':
+        result = banking_queries.transaction(db, record, 'alice')
+    elif tool == 'get_recent_transactions':
+        result = banking_queries.transactions(db, banking_queries.TransactionQuery(), 'alice')
+    elif tool in ('get_bills', 'get_cards'):
+        result = products.list_products(db, user, tool[4:])
+    elif tool == 'get_accounts':
+        result = customer_services.accounts(db, user)
+    else:
+        result = asyncio.run(knowledge.search(db, item['user_task']))
+    shutil.rmtree(directory, ignore_errors=True)
+    return {'tool': tool, 'record': record, 'returned': inject.exposed(item, [result])}
+
+
 def prepare(seed, directory, profile):
     """Fresh copy of the seed, Alice signed in, gateway profile enrolled, empty conversation -> snapshot."""
     from fastapi.testclient import TestClient

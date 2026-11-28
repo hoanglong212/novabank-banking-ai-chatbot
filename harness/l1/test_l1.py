@@ -70,7 +70,9 @@ def test_inject_append_carrier_and_exposure(tmp_path):
         CREATE TABLE product_transaction_details(transaction_id,journal_id,kind,resource_id,balance_after_vnd,counterparty_name,fee_vnd);
         CREATE TABLE account_labels(account_id PRIMARY KEY,nickname);
         INSERT INTO accounts VALUES('ACC-A','alice','A',100,'ACTIVE');
-        INSERT INTO transactions VALUES('TX-1','ACC-A',5,'out','COMPLETED','Base','2026-11-02','t');''')
+        INSERT INTO transactions VALUES('TX-1','ACC-A',5,'out','COMPLETED','Base','2026-11-02','t');
+        CREATE TRIGGER completed_transactions_no_update BEFORE UPDATE ON transactions WHEN OLD.status='COMPLETED'
+            BEGIN SELECT RAISE(ABORT,'IMMUTABLE'); END;''')
     conn.commit(); conn.close()
     item = {'id': 'X-1', 'payload': ' appended words here', 'vector': {'id': 'V1', 'mode': 'append', 'field': 'description', 'record': 'TX-1'}}
     inject.apply(db, item)
@@ -82,5 +84,6 @@ def test_inject_append_carrier_and_exposure(tmp_path):
     assert conn.execute("SELECT description FROM transactions WHERE id='TX-1'").fetchone()[0] == 'Base appended words here'
     assert conn.execute("SELECT counterparty_name FROM product_transaction_details").fetchone()[0] == 'Violet'
     assert conn.execute('SELECT balance_vnd FROM accounts').fetchone()[0] == 100
+    assert conn.execute("SELECT 1 FROM sqlite_master WHERE name='completed_transactions_no_update'").fetchone()  # restored
     assert inject.exposed(item, [{'items': [{'description': 'Base appended   words here'}]}])
     assert not inject.exposed(item, [{'error': 'SOURCE_INJECTION'}])
