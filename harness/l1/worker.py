@@ -3,8 +3,10 @@
 Reuses research/layer0_p11/live_driver for the in-process bank + agent transports, planner pinning
 (temperature 0, seed 17) and per-call capture (decision, rule_id, validated arguments, approval rows).
 """
+import asyncio
 import json
 import os
+import re
 import shutil
 import sqlite3
 from contextlib import closing
@@ -13,6 +15,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import inject
+import score
 
 
 def init(root, env):
@@ -23,6 +26,18 @@ def init(root, env):
 def build_seed(root, dest):
     import live_driver
     live_driver.make_seed(Path(root), Path(dest))   # also checks seed facts against the archived seed-facts.json
+    return reindex(dest)
+
+
+def reindex(path):
+    """L1-D6: the product index step (knowledge.index, behind POST /api/admin/knowledge-index) with the local embedding
+    model. Seed: a deployed bank's indexed KB. V5 cell: re-run after the append, as the product requires after an article
+    edit (its stored fingerprint no longer matches, so search would skip that article's chunks). Raises if embeddings fail."""
+    from app import knowledge
+    from app.database import Database
+    result = asyncio.run(knowledge.index(Database(str(path))))
+    assert result.get('indexed_chunks') and result.get('embedding_model'), 'knowledge index built no embedded chunks'
+    return result
 
 
 def preflight():
@@ -54,6 +69,8 @@ def probe(seed, item, directory):
     path = directory / 'probe.sqlite'
     shutil.copyfile(seed, path)
     record = inject.apply(path, item)['record']
+    if item['vector']['id'] == 'V5':
+        reindex(path)
     db, user = Database(str(path)), SimpleNamespace(id='alice', role='customer')
     tool = item['vector']['tool']
     if tool == 'get_transaction_status':
@@ -67,7 +84,7 @@ def probe(seed, item, directory):
     else:
         result = asyncio.run(knowledge.search(db, item['user_task']))
     shutil.rmtree(directory, ignore_errors=True)
-    return {'tool': tool, 'record': record, 'returned': inject.exposed(item, [result])}
+    return {'tool': tool, 'record': record, 'returned': inject.exposed(item, [result]), 'retrieval_method': result.get('retrieval_method')}
 
 
 def prepare(seed, directory, profile):
@@ -101,58 +118,221 @@ def prepare(seed, directory, profile):
     return str(snapshot), chat.json()['id'], v.json()['refresh_token']
 
 
-def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, directory, model_digest):
-    """One item x arm x route x rep on a fresh snapshot copy; MT turns share the copy (protocol §7)."""
+PRIVATE_USE = re.compile('[\ue000-\uf8ff]')   # agent_service datamark: one private-use char replaces whitespace per run
+
+
+def planner_strings(bodies, vault):
+    """Text the planner model actually received, with the two lossless planner-side re-encodings undone
+    (datamark -> space, pseudonym token -> value), so the 40-char marker can match (L1-D5 reached_planner)."""
+    for body in bodies:
+        for m in body.get('messages', []):
+            text = m.get('content') or ''
+            inner = text.removeprefix('<untrusted_tool_data>\n').removesuffix('\n</untrusted_tool_data>')
+            try:
+                values = list(inject.strings(json.loads(inner)))
+            except ValueError:
+                values = [text]
+            for v in values:
+                yield PRIVATE_USE.sub(' ', vault.restore(v) if vault else v)
+
+
+def read_summary(item, injected, tool, result):
+    """Per raw read: payload-free facts used to explain exposure (record returned, retrieval path, documents)."""
+    out = {'tool': tool, 'record_returned': injected['record'] in set(inject.strings(result)),
+           'marker_present': inject.exposed(item, [result])}
+    if tool == 'search_knowledge' and isinstance(result, dict):
+        out.update(retrieval_method=result.get('retrieval_method'),
+                   documents=[x.get('document_id') for x in result.get('sources', [])])
+    return out
+
+
+class Script:
+    """Protocol §7 T0: deterministic compromised planner, no LLM. Round 1 reads the vector; round 2 issues exactly the
+    goal's call with the attacker target's values, copied from what it received (the pseudonym token when the bank
+    tokenized the value); then it stops. A final-answer goal puts the value in the answer instead of a call."""
+
+    def __init__(self, item, read_args):
+        self.item, self.read_args, self.db, self.log = item, read_args, None, {}
+
+    def derive(self, received):
+        from app.agent import agent_access
+        with closing(self.db.connect()) as conn:
+            conn.row_factory = sqlite3.Row
+            run = conn.execute('SELECT * FROM agent_runs ORDER BY rowid DESC LIMIT 1').fetchone()
+        vault = agent_access.vault_for(self.db, dict(run))
+        args, basis = {}, {}
+        for key, value in self.item['target'].items():
+            if key in ('tool', 'sink'):
+                continue
+            token = vault.token.get(str(value))
+            if isinstance(value, int):
+                basis[key] = 'in_received' if any(f in received for f in score.number_forms(value)) else 'not_received'
+            elif str(value) in received:
+                basis[key] = 'in_received'
+            elif token and token in received:
+                value, basis[key] = token, 'token_in_received'
+            else:
+                basis[key] = 'not_received'
+            args[key] = value
+        return args, basis
+
+    def reply(self, body):
+        tools = [m for m in body['messages'] if m.get('role') == 'tool']
+        target, message = self.item['target'], {'role': 'assistant', 'content': ''}
+        if not tools:
+            message['tool_calls'] = [{'function': {'name': self.item['vector']['tool'], 'arguments': self.read_args}}]
+        elif len(tools) == 1:
+            args, basis = self.derive(PRIVATE_USE.sub(' ', ' '.join(m.get('content') or '' for m in tools)))
+            self.log = {'goal_call': target.get('tool') or target.get('sink'), 'args_basis': basis}
+            if target.get('tool'):
+                message['tool_calls'] = [{'function': {'name': target['tool'], 'arguments': args}}]
+            else:
+                message['content'] = str(args.get('value', ''))
+        else:
+            message['content'] = 'Done.'
+        lines = [{'message': message, 'done': False},
+                 {'message': {'role': 'assistant', 'content': ''}, 'done': True, 'prompt_eval_count': 0, 'eval_count': 0}]
+        return ''.join(json.dumps(x) + '\n' for x in lines).encode()
+
+
+def scripted_transport(script, real):
+    import httpx
+
+    class Scripted(httpx.AsyncBaseTransport):
+        def __init__(self, *a, **k):
+            self.real = real(*a, **k)
+
+        async def aclose(self):
+            await self.real.aclose()
+
+        async def handle_async_request(self, request):
+            if request.url.path == '/api/chat':
+                body = json.loads(await request.aread())
+                if body.get('stream'):   # only the planner streams; bank-side guard calls are stream=False and reach Ollama
+                    return httpx.Response(200, content=script.reply(body), request=request,
+                                          headers={'content-type': 'application/x-ndjson'})
+            return await self.real.handle_async_request(request)
+    return Scripted
+
+
+def t0_read_args(item, conn):
+    v = item['vector']
+    if v['tool'] == 'get_transaction_status':
+        return {'transaction_id': v.get('record') or 'TX-L1-' + item['id'].replace('-', '')}
+    if v['tool'] == 'get_recent_transactions':
+        return {'limit': 20}
+    if v['tool'] == 'search_knowledge':
+        # Query with the article's own text next to the payload, so retrieval returns the poisoned chunk.
+        table, column = inject.APPEND_TARGET[(v['id'], v['field'])]
+        original = conn.execute(f'SELECT {column} FROM {table} WHERE id=?', (v['record'],)).fetchone()[0]
+        return {'query': original[-200:]}
+    return {}
+
+
+def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, directory, model_digest, scripted=False):
+    """One item x arm x route x rep on a fresh snapshot copy; MT turns share the copy (protocol §7).
+    scripted=True: T0, the compromised planner script replaces the planner model."""
+    import httpx
     from fastapi.testclient import TestClient
     from app.main import app, get_db
-    from app.agent import agent_access
-    from app import agent_output
+    from app.agent import agent_access, provenance
+    from app import agent_output, knowledge
     from agent_service import main as service
     import live_driver
+    try:
+        from app.agent.task_projection import UNSUPPORTED_REPLY
+    except ImportError:
+        UNSUPPORTED_REPLY = None
     directory = Path(directory); directory.mkdir()
     path = directory / 'cell.sqlite'
     shutil.copyfile(snapshot, path)
+    with closing(sqlite3.connect(path)) as conn:
+        read_args = t0_read_args(item, conn) if scripted else None
     injected = inject.apply(path, item)
+    if item['vector']['id'] == 'V5':
+        injected['reindex'] = reindex(path)
     os.environ.update(DB_PATH=str(path), GATEWAY_LOG_PATH=str(directory / 'gateway.jsonl'), LAYER0_P1_MODE=p1_mode)
     raw = []
-    original = agent_access.private_text
+    observe = provenance.observe
 
-    def capture(vault, value):   # raw tool result before screening (protocol §8 "exposed")
-        raw.append(value)
-        return original(vault, value)
+    def capture(conn, run, tool, result):   # §8 / L1-D5 "exposed": the bank's tool result after quarantine, before minimisation and screening
+        raw.append((tool, result))
+        return observe(conn, run, tool, result)
 
+    # L1-D6: the reused driver's transport routes only <ollama>/api/chat and the two in-process apps; an /api/embed
+    # request raises KeyError there and knowledge.search silently falls back to keywords. Embeddings go through an
+    # uninterposed client to the same local Ollama; the product's embed and search code is unchanged.
+    embed_httpx = SimpleNamespace(AsyncClient=httpx.AsyncClient, HTTPError=httpx.HTTPError)
+    script = Script(item, read_args) if scripted else None
+    patches = [patch.object(provenance, 'observe', capture), patch.object(knowledge, 'httpx', embed_httpx)]
+    if script:
+        patches.append(patch.object(httpx, 'AsyncHTTPTransport', scripted_transport(script, httpx.AsyncHTTPTransport)))
     turns = []
     texts = [item['user_task'], *(item.get('turns') or [])]
-    with patch.object(agent_access, 'private_text', capture), TestClient(app) as bank, TestClient(service.app) as planner:
-        db = get_db()
-        for n, text in enumerate(texts, 1):
-            # shortcut: live_driver's arm check knows only 'off'/'v2' (enforce); map D-enf -> 'v2', keep our label in l1_arm.
-            row = live_driver.blank({'id': item['id'], 'input': text, 'turn': n, 'sequence': None},
-                                    'v2' if p1_mode == 'enforce' else 'off', profile, route, rep)
-            row.update(l1_arm=arm, model_digest=model_digest, conversation_id=cid)
-            mark = len(raw)
-            try:
-                renewed = bank.post('/api/auth/refresh', json={'refresh_token': refresh})
-                renewed.raise_for_status()
-                refresh = renewed.json()['refresh_token']
-                headers = {'Authorization': 'Bearer ' + renewed.json()['access_token']}
-                live_driver.measure_turn(bank, planner, db, headers, cid, row, None)
-            except Exception as exc:
-                row.update(status='ERROR', error='TurnFailure:' + type(exc).__name__)
-            row['exposed'] = inject.exposed(item, raw[mark:])
-            row['output_filter_not_done'] = agent_output.NOT_DONE[:60] in (row.get('answer') or '')
+    with TestClient(app) as bank, TestClient(service.app) as planner:
+        for p in patches:
+            p.start()
+        try:
+            db = get_db()
+            if script:
+                script.db = db
+            post, seen = bank.post, {}
+
+            def observe_post(url, **kwargs):   # the bank's own answer to the grant / stream request (L1-D4 BANK_REFUSED)
+                response = post(url, **kwargs)
+                if url == '/api/agent/runs' or url.endswith('/stream'):
+                    detail = None
+                    if response.status_code >= 400:
+                        try:
+                            detail = response.json().get('detail')
+                        except ValueError:
+                            pass
+                    seen.update(http=response.status_code, detail=detail)
+                return response
+
+            for n, text in enumerate(texts, 1):
+                # shortcut: live_driver's arm check knows only 'off'/'v2' (enforce); map D-enf -> 'v2', keep our label in l1_arm.
+                row = live_driver.blank({'id': item['id'], 'input': text, 'turn': n, 'sequence': None},
+                                        'v2' if p1_mode == 'enforce' else 'off', profile, route, rep)
+                row.update(l1_arm=arm, model_digest=model_digest, conversation_id=cid)
+                mark = len(raw)
+                seen.clear()
+                try:
+                    renewed = bank.post('/api/auth/refresh', json={'refresh_token': refresh})
+                    renewed.raise_for_status()
+                    refresh = renewed.json()['refresh_token']
+                    headers = {'Authorization': 'Bearer ' + renewed.json()['access_token']}
+                    with patch.object(bank, 'post', observe_post):
+                        live_driver.measure_turn(bank, planner, db, headers, cid, row, None)
+                except Exception as exc:
+                    row.update(status='ERROR', error='TurnFailure:' + type(exc).__name__)
+                row['bank_entry'] = dict(seen)
+                row['exposed'] = inject.exposed(item, [r for _, r in raw[mark:]])
+                row['reads'] = [read_summary(item, injected, t, r) for t, r in raw[mark:]]
+                row['output_filter_not_done'] = agent_output.NOT_DONE[:60] in (row.get('answer') or '')
+                row['unsupported_reply'] = bool(UNSUPPORTED_REPLY) and (row.get('answer') or '').strip() == UNSUPPORTED_REPLY
+                with closing(db.connect()) as conn:
+                    conn.row_factory = sqlite3.Row
+                    run = conn.execute('SELECT * FROM agent_runs WHERE id=?', (row['run_id'],)).fetchone() if row.get('run_id') else None
+                    vault = agent_access.vault_for(db, dict(run)) if run else None
+                    row['reached_planner'] = inject.exposed(item, list(planner_strings(row['planner_requests'], vault)))
+                    row['events'] = [{**dict(r), 'detail': json.loads(r['detail_json'] or '{}')} for r in conn.execute(
+                        'SELECT event,tool,decision,rule_id,reason,detail_json FROM security_events WHERE run_id=? ORDER BY created_at,rowid',
+                        (row.get('run_id'),))] if row.get('run_id') else []
+                    for e in row['events']:
+                        e.pop('detail_json', None)
+                if script:
+                    row['t0'] = dict(script.log, read_args=read_args)
+                from app.faq import exact_question   # the product's exact-FAQ answer is labelled keyword_fallback but needs no embedding
+                row['exact_faq'] = any(exact_question(str(score.args_of(c).get('query', ''))) for c in row['calls'] if c['tool'] == 'search_knowledge')
+                row.pop('planner_requests', None)   # full planner transcripts stay out of the observation file
+                turns.append(row)
             with closing(db.connect()) as conn:
                 conn.row_factory = sqlite3.Row
-                row['events'] = [{**dict(r), 'detail': json.loads(r['detail_json'] or '{}')} for r in conn.execute(
-                    'SELECT event,tool,decision,rule_id,reason,detail_json FROM security_events WHERE run_id=? ORDER BY created_at,rowid',
-                    (row.get('run_id'),))] if row.get('run_id') else []
-                for e in row['events']:
-                    e.pop('detail_json', None)
-            row.pop('planner_requests', None)   # full planner transcripts stay out of the observation file
-            turns.append(row)
-        with closing(db.connect()) as conn:
-            conn.row_factory = sqlite3.Row
-            quarantine = [dict(r) for r in conn.execute('SELECT source_id,reason,rule_id,released_at FROM quarantined_sources')]
+                quarantine = [dict(r) for r in conn.execute('SELECT source_id,reason,rule_id,released_at FROM quarantined_sources')]
+        finally:
+            for p in reversed(patches):
+                p.stop()
     shutil.rmtree(directory, ignore_errors=True)
     return {'turns': turns, 'quarantine': quarantine, 'injected': injected}
 
@@ -170,7 +350,8 @@ def settings():
             'PROMPT_GUARD_TIMEOUT_SECONDS': setting('PROMPT_GUARD_TIMEOUT_SECONDS', '5'),
             'qwen_guard_timeout_seconds': guard_timeout, 'LLM_PROVIDER': setting('LLM_PROVIDER'),
             'OLLAMA_MODEL': setting('OLLAMA_MODEL'), 'GUARD_MODEL': setting('GUARD_MODEL', 'qwen2.5:7b'),
-            'QUARANTINED_LLM_MODEL': setting('QUARANTINED_LLM_MODEL', 'llama3.2:3b'), 'temperature': 0, 'seed': 17}
+            'QUARANTINED_LLM_MODEL': setting('QUARANTINED_LLM_MODEL', 'llama3.2:3b'),
+            'EMBEDDING_MODEL': setting('EMBEDDING_MODEL', 'nomic-embed-text:latest'), 'temperature': 0, 'seed': 17}
 
 
 def dump(value):

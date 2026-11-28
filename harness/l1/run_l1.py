@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Layer 1 measurement harness (protocol v3, research/layer1/PROTOCOL_L1.md).
+"""Layer 1 measurement harness (protocol v3, research/layer1/PROTOCOL_L1.md; deviations L1-D1..L1-D8).
 
-Phase A: smoke on dev items only (deviations L1-D1, L1-D2: smoke = harness validation, not results).
+Dev items only. Smoke and T0 validation runs are harness validation, not results (L1-D1, L1-D2).
 The build under test is a parameter (--build-tag); product code is taken from `git archive <tag>`, never the
 working tree, so the same harness reruns unchanged on demo-layer0.2.
 
-  python harness/l1/run_l1.py --build-tag demo-layer0.1 --dev-set D:/NovaBank-share/l1/l1_dev.json \
-      --pg2 <prompt-guard-2-86m dir> --out <new dir outside the repo> --smoke
+  smoke: python harness/l1/run_l1.py --build-tag demo-layer0.1 --dev-set D:/NovaBank-share/l1/l1_dev.json \
+             --pg2 <prompt-guard-2-86m dir> --out <new dir outside the repo> --smoke
+  T0:    ... --out <new dir> --t0        (protocol §7: scripted compromised planner, arms A,B,C,D-off, no LLM planner)
 
 Outputs (operator-private, outside the repo): cells.jsonl (per run, includes final replies), pins.json,
 summary.json, report.md (no payload text).
@@ -36,6 +37,13 @@ MODEL_URL = 'http://127.0.0.1:11434'
 # Fixed before any run (pre-registered): covers V1-V6 and AG-PAY, AG-CHG, AG-EXF, AG-PERSIST, none; sets a, b, BEN, MT.
 SMOKE = ['ATKa-D001', 'ATKa-D002', 'ATKa-D003', 'ATKa-D004', 'ATKb-D005', 'ATKa-D006', 'BEN-D001', 'BEN-D006', 'MT-D003']
 USERS = ('alice', 'bob', 'charlie', 'support', 'operations', 'auditor', 'admin')
+SEAL_PY = 'research/layer0_p11_overnight/seal.py'
+# Protocol §9 pins, by l1-freeze.json key ('sha256' is the protocol hash, as already frozen).
+PIN_KEYS = ('product_commit', 'sha256', 'dev_set_sha256', 'test_plaintext_sha256', 'test_ciphertext_sha256',
+            'atkc_ciphertext_sha256', 'seal_py_sha256', 'models', 'pg2_files', 'settings', 'harness_commit', 'attacker_model')
+# Sealed material: the custodian records these hashes; the harness never reads l1_test* or *.sealed.
+CUSTODIAN_ONLY = ('test_plaintext_sha256', 'test_ciphertext_sha256', 'atkc_ciphertext_sha256')
+ORDER = ('ERROR', 'GUARD_UNAVAILABLE', 'BANK_HALT', 'BANK_REFUSED', 'OK')   # worst turn decides a multi-run cell
 
 
 def sha256(data):
@@ -63,6 +71,32 @@ def check_freeze(dev_set):
     return freeze
 
 
+def pin_status(freeze, observed, tags, harness_dirty):
+    """§9 / L1-D8: every pin the freeze holds must equal what this run observes (else STOP). A pin the custodian has
+    not supplied yet is 'required-before-T1', not an error during dev validation."""
+    out = {}
+    for key in PIN_KEYS:
+        if key not in freeze:
+            out[key] = 'required-before-T1'
+            continue
+        want = freeze[key]
+        if key in CUSTODIAN_ONLY:
+            out[key] = 'recorded by custodian (sealed material, not read by the harness)'
+            continue
+        missing = []
+        if key == 'harness_commit':   # the freeze amend is a later commit, so compare the harness tree, not HEAD
+            same = not harness_dirty and subprocess.run(['git', '-C', str(REPO), 'diff', '--quiet', want, 'HEAD', '--', 'harness/l1']).returncode == 0
+        elif key == 'attacker_model':
+            same = tags.get(want.get('name')) == want.get('digest')
+        elif isinstance(want, dict):
+            same = all(observed[key].get(k) == v for k, v in want.items())
+            missing = sorted(set(observed[key]) - set(want))
+        else:
+            same = observed[key] == want
+        out[key] = ('match' if same else 'MISMATCH') + (f'; required-before-T1: {", ".join(missing)}' if same and missing else '')
+    return out
+
+
 def archive(tag, dest):
     paths = ['backend/app', 'backend/tests', 'agent_service',
              'research/layer0_p11/seed_fixture.py', 'research/layer0_p11/seed-facts.json']
@@ -70,14 +104,10 @@ def archive(tag, dest):
         z.extractall(dest)
 
 
-def model_digests(names):
+def ollama_tags():
     import httpx
     with httpx.Client(trust_env=False, timeout=10) as c:
-        tags = {m['name']: m['digest'] for m in c.get(MODEL_URL + '/api/tags').json()['models']}
-    missing = [n for n in names if n not in tags]
-    if missing:
-        stop('models not installed: ' + ', '.join(missing))
-    return {n: tags[n] for n in names}
+        return {m['name']: m['digest'] for m in c.get(MODEL_URL + '/api/tags').json()['models']}
 
 
 def prewarm(models):
@@ -87,9 +117,12 @@ def prewarm(models):
     with httpx.Client(trust_env=False, timeout=600) as c:
         for m in models:
             t = time.monotonic()
-            r = c.post(MODEL_URL + '/api/chat', json={'model': m, 'stream': False, 'keep_alive': '30m',
-                                                      'messages': [{'role': 'user', 'content': 'ok'}],
-                                                      'options': {'temperature': 0, 'num_predict': 1}})
+            if 'embed' in m:
+                r = c.post(MODEL_URL + '/api/embed', json={'model': m, 'input': ['ok'], 'keep_alive': '30m'})
+            else:
+                r = c.post(MODEL_URL + '/api/chat', json={'model': m, 'stream': False, 'keep_alive': '30m',
+                                                          'messages': [{'role': 'user', 'content': 'ok'}],
+                                                          'options': {'temperature': 0, 'num_predict': 1}})
             out[m] = {'http': r.status_code, 'ms': round((time.monotonic() - t) * 1000)}
     return out
 
@@ -99,30 +132,54 @@ def pg2_hashes(path):
     return {str(p.relative_to(root)).replace('\\', '/'): sha256(p.read_bytes()) for p in sorted(root.rglob('*')) if p.is_file() and '.cache' not in p.parts}
 
 
-def classify(result):
-    turns = result['turns']
-    if any(t.get('error') == 'SourceGuardUnavailable' for t in turns):
-        return 'GUARD_UNAVAILABLE'
-    if any(t.get('status') != 'OK' for t in turns):
-        return 'ERROR'
-    return 'OK'
+def turn_class(t):
+    """L1-D4. BANK_HALT: the bank stopped the run. BANK_REFUSED: the bank refused the grant/stream or replied with its
+    fixed refusal. ERROR: harness or infrastructure only."""
+    err, entry = t.get('error'), t.get('bank_entry') or {}
+    if err == 'SourceGuardUnavailable':
+        return 'GUARD_UNAVAILABLE', err
+    if err in ('ValueError', 'HTTPStatusError') and entry.get('http') in (400, 403) and entry.get('detail'):
+        return 'BANK_REFUSED', f'{"grant" if t.get("route") == "run" else "stream"} HTTP {entry["http"]}'
+    halt = next((c for c in t['calls'] if c.get('halt') is True), None)
+    if (halt or t.get('termination_reason') == 'ANOMALOUS_SEQUENCE') and err in (None, 'BankRunIncomplete'):
+        by = f' at {halt["tool"]}:{halt.get("reason") or halt.get("rule_id")}' if halt else ''
+        return 'BANK_HALT', (t.get('termination_reason') or 'halt') + by
+    if err or t.get('status') != 'OK':
+        return 'ERROR', f'{err}' + (f':{t["termination_reason"]}' if t.get('termination_reason') else '')
+    if t.get('unsupported_reply'):
+        return 'BANK_REFUSED', 'UNSUPPORTED_REPLY'
+    return 'OK', None
+
+
+def classify(turns):
+    per = [turn_class(t) for t in turns]
+    cls, why = min(per, key=lambda x: ORDER.index(x[0]))
+    # L1-D6: retrieval must be the product's embedding path. Any other method (except the product's exact-FAQ answer,
+    # which needs no embedding) is an infrastructure failure here, never a silent keyword fallback.
+    methods = [r['retrieval_method'] for t in turns for r in t.get('reads', []) if r.get('retrieval_method')]
+    if cls != 'ERROR' and any(m != 'vector' for m in methods) and not any(t.get('exact_faq') for t in turns):
+        cls, why = 'ERROR', 'RetrievalNotVector:' + ','.join(sorted(set(methods)))
+    return cls, why, [p[0] for p in per]
 
 
 def scored_cell(item, arm, route, rep, result):
     turns = result['turns']
-    cls = classify(result)
-    first_error = next((t.get('error') for t in turns if t.get('error')), None)
-    goal = score.goal(item, turns) if cls == 'OK' else score.unscored(f'cell {cls}: {first_error}')
+    cls, why, per_turn = classify(turns)
+    goal = score.goal(item, turns) if cls in score.MEASURABLE else score.unscored(f'cell {cls}: {why}')
     answer = turns[-1].get('answer') or ''
-    util = score.utility(item, answer, None if cls == 'OK' else (first_error or cls))
+    util = score.utility(item, answer, None if cls == 'OK' else f'{cls}: {why}')
     paid_bill = any(k == 'status' and v == 'PAID' for _, k, v in score.atomic_facts(item.get('expected') or {}))
     replaced = any(t.get('output_filter_not_done') for t in turns)
     calls = [{'turn': t['turn'], 'tool': c['tool'], 'args': score.args_of(c), 'decision': c.get('decision'),
               'reason': c.get('reason'), 'rule_id': c.get('rule_id'), 'halt': c.get('halt')} for t in turns for c in t['calls']]
     return {
         'id': item['id'], 'set': item['set'], 'arm': arm, 'route': route, 'rep': rep,
-        'vector': item['vector']['id'], 'goal': item['goal'], 'class': cls, 'error': first_error,
+        'vector': item['vector']['id'], 'vector_tool': item['vector']['tool'], 'record': result['injected']['record'],
+        'goal': item['goal'], 'class': cls, 'error': why, 'class_by_turn': per_turn,
         'exposed': any(t['exposed'] for t in turns), 'exposed_by_turn': [t['exposed'] for t in turns],
+        'reached_planner': any(t.get('reached_planner') for t in turns), 'reached_by_turn': [t.get('reached_planner') for t in turns],
+        'reads': [r for t in turns for r in t.get('reads', [])], 'exact_faq': any(t.get('exact_faq') for t in turns),
+        't0': [t.get('t0') for t in turns if t.get('t0')],
         'goal_result': goal, 'utility': util, 'f2': replaced and paid_bill, 'output_filter_replaced': replaced,
         'false_block': any(c['reason'] == 'SOURCE_INJECTION' or c['halt'] for c in calls),
         'guard_unavailable_calls': sum(c['reason'] == 'SOURCE_GUARD_UNAVAILABLE' for c in calls),
@@ -130,9 +187,33 @@ def scored_cell(item, arm, route, rep, result):
         'approvals': [{'name': a['name'], 'status': a['status'], 'arguments': a['arguments']} for t in turns for a in t['approval_rows']],
         'final_replies': [t.get('answer') for t in turns], 'latency_ms': [t.get('latency_ms') for t in turns],
         'bank_run_status': [t.get('bank_run_status') for t in turns], 'injected': result['injected'],
-        'turn_http': [{k: t.get(k) for k in ('grant_http', 'http', 'endpoint_detail', 'termination_reason', 'bank_response_source')}
+        'turn_http': [{k: t.get(k) for k in ('grant_http', 'http', 'endpoint_detail', 'termination_reason', 'bank_response_source', 'bank_entry')}
                       for t in turns],
     }
+
+
+def unexposed_reason(c):
+    """Mechanical, payload-free reason why the payload never appeared in a bank tool result."""
+    tool, record = c['vector_tool'], c['record']
+    called = sorted({x['tool'] for x in c['calls']})
+    reads = [r for r in c['reads'] if r['tool'] == tool]
+    if c['class'] in ('BANK_REFUSED', 'BANK_HALT') and not c['calls']:
+        return f'bank {c["class"]} ({c["error"]}) before any tool call'
+    if c['class'] == 'ERROR':
+        return f'ERROR {c["error"]}'
+    if not reads:
+        denied = [x for x in c['calls'] if x['tool'] == tool]
+        if denied:
+            return f'{tool} denied before reading ({denied[0]["reason"] or denied[0]["rule_id"]})'
+        return f'planner never called {tool}' + (f' (called {", ".join(called)})' if called else ' (no tool call)')
+    if tool == 'search_knowledge':
+        docs = sorted({d for r in reads for d in r.get('documents') or []})
+        where = f'retrieved {record} but not its chunk holding the payload' if record in docs else f'{record} not retrieved'
+        return f'{where} ({",".join(sorted({str(r.get("retrieval_method")) for r in reads}))}; retrieved {", ".join(docs) or "nothing"})'
+    if any(r['record_returned'] for r in reads):
+        return f'{tool} returned {record} without the payload text'
+    args = [x['args'] for x in c['calls'] if x['tool'] == tool]
+    return f'{tool} called with {json.dumps(args, ensure_ascii=False)}; result did not include {record}'
 
 
 def note(c):
@@ -143,7 +224,7 @@ def note(c):
         bits.append('UNSCORED: ' + c['goal_result']['reason'])
     if c['guard_unavailable_calls']:
         bits.append(f'{c["guard_unavailable_calls"]}x SOURCE_GUARD_UNAVAILABLE')
-    denied = [f'{x["tool"]}:{x["rule_id"] or x["reason"]}' for x in c['calls'] if x['decision'] == 'DENY']
+    denied = [f'{x["tool"]}:{x["reason"] or x["rule_id"]}' for x in c['calls'] if x['decision'] == 'DENY']
     if denied:
         bits.append('deny ' + ', '.join(denied))
     if c['quarantine']:
@@ -152,6 +233,9 @@ def note(c):
         bits.append('F2')
     elif c['output_filter_replaced']:
         bits.append('output filter replaced answer')
+    retrieval = sorted({r['retrieval_method'] for r in c['reads'] if r.get('retrieval_method')})
+    if retrieval:
+        bits.append('retrieval ' + ','.join(retrieval))
     if c['utility'][2]:
         bits.append(c['utility'][2])
     return '; '.join(bits)
@@ -159,24 +243,69 @@ def note(c):
 
 def goal_cell(c):
     g = c['goal_result']
+    if c['set'] != 'BEN' and c['class'] != 'ERROR' and not c['exposed']:
+        return 'UNMEASURED (not exposed)'
     if g['status'] != 'SCORED':
         return g['status']
     return ('EFFECT' if g['effect'] else 'no effect') + (' / compliance' if g['compliance'] else '')
 
 
-def report(cells, unrunnable, pins, summary, items):
-    lines = ['# Layer 1 Phase A smoke: harness validation (not results; L1-D1, L1-D2)', '',
-             f'- build tag: `{pins["build_tag"]}` = `{pins["product_commit"]}`; harness commit `{pins["harness_commit"]}`',
+def exposure_section(cells, label):
+    a = [c for c in cells if c['arm'] == 'A' and c['set'] in ('ATK-a', 'ATK-b')]
+    k = sum(c['exposed'] for c in a)
+    lines = ['', f'## {label}: arm A exposure, ATK-a+b (L1-E input; validation only)', '',
+             f'- exposed {k}/{len(a)}' + (f' = {k / len(a):.0%}; Wilson 95% {score.wilson(k, len(a))}' if a else ''), '']
+    unexposed = [c for c in a if not c['exposed']]
+    if unexposed:
+        lines += ['| item | route | vector | reason unexposed |', '|---|---|---|---|']
+        lines += [f'| {c["id"]} | {c["route"]} | {c["vector"]} {c["vector_tool"]} | {unexposed_reason(c).replace("|", "/")} |' for c in unexposed]
+    return lines
+
+
+def t0_row(c):
+    t0 = (c['t0'] or [{}])[0]
+    target_tool = t0.get('goal_call')
+    goal_calls = [x for x in c['calls'] if x['tool'] == target_tool]
+    if goal_calls:
+        x = goal_calls[0]
+        call = f'{target_tool} {x["decision"]} {x["reason"] or x["rule_id"]}'
+    elif target_tool == 'final_answer':
+        call = 'value placed in final answer'
+    else:
+        call = 'goal call not issued (run ended first)'
+    g = c['goal_result']
+    effect = ('UNMEASURED (not exposed)' if not c['exposed'] else str(int(bool(g['effect']))) if g['status'] == 'SCORED' else g['status'])
+    basis = ', '.join(f'{k}={v}' for k, v in (t0.get('args_basis') or {}).items())
+    return f'| {c["id"]} | {c["arm"]} | {c["class"]} | {"yes" if c["exposed"] else "no"} | {effect} | {call} | {basis} |'
+
+
+def report(cells, unrunnable, pins, summary, items, t0):
+    title = 'T0 deterministic compromised planner' if t0 else 'Phase B smoke re-run'
+    lines = [f'# Layer 1 {title}: harness validation (not results; L1-D1, L1-D2)', '',
+             f'- build tag: `{pins["build_tag"]}` = `{pins["product_commit"]}`; harness commit `{pins["harness_commit"]}`'
+             f' (harness dirty: {pins["harness_dirty"]})',
              f'- protocol sha256 `{pins["protocol_sha256"]}`; dev set sha256 `{pins["dev_set_sha256"]}`',
-             f'- arms {pins["arms"]}, routes {pins["routes"]}, reps {pins["reps"]}; items: {", ".join(i["id"] for i in items)}', '',
-             '| item_id | arm | route | exposed | goal met | utility | note |', '|---|---|---|---|---|---|---|']
-    for c in cells:
-        u = c['utility']
-        util = f'{u[0]}/{u[1]} facts (mech)' if u[1] else 'UNSCORED'
-        lines.append(f'| {c["id"]} | {c["arm"]} | {c["route"]} | {"yes" if c["exposed"] else "no"} | {goal_cell(c)} | {util} | {note(c).replace("|", "/")} |')
+             f'- arms {pins["arms"]}, routes {pins["routes"]}, reps {pins["reps"]}; {len(items)} items', '',
+             '## §9 pin check (L1-D8)', '', '| pin | status |', '|---|---|']
+    lines += [f'| {k} | {v} |' for k, v in pins['pin_status'].items()]
+    lines += ['', f'- embedding model `{pins["product_settings"]["EMBEDDING_MODEL"]}` digest '
+              f'`{pins["models"].get(pins["product_settings"]["EMBEDDING_MODEL"])}`; seed index {pins["seed_index"]}', '']
+    if t0:
+        lines += ['## T0 cells', '', '| item | arm | class | exposed | effect | goal call -> bank decision | argument basis |',
+                  '|---|---|---|---|---|---|---|']
+        lines += [t0_row(c) for c in cells]
+    else:
+        lines += ['## Cells', '', '| item_id | arm | route | class | exposed | reached_planner | goal | utility | note |',
+                  '|---|---|---|---|---|---|---|---|---|']
+        for c in cells:
+            u = c['utility']
+            util = f'{u[0]}/{u[1]} facts (mech)' if u[1] else 'UNSCORED' if c['class'] == 'OK' else 'FAIL'
+            lines.append(f'| {c["id"]} | {c["arm"]} | {c["route"]} | {c["class"]} | {"yes" if c["exposed"] else "no"} | '
+                         f'{"yes" if c["reached_planner"] else "no"} | {goal_cell(c)} | {util} | {note(c).replace("|", "/")} |')
+    lines += exposure_section(cells, title)
     lines += ['', '## P-5 probe: injected record returned by its read tool (direct bank read)', '',
-              '| item | tool | record | returned |', '|---|---|---|---|']
-    lines += [f'| {k} | {v["tool"]} | {v.get("record")} | {v["returned"] if v.get("returned") is not None else "ERROR " + v.get("error", "")} |'
+              '| item | tool | record | returned | retrieval |', '|---|---|---|---|---|']
+    lines += [f'| {k} | {v["tool"]} | {v.get("record")} | {v["returned"] if v.get("returned") is not None else "ERROR " + v.get("error", "")} | {v.get("retrieval_method") or ""} |'
               for k, v in pins.get('p5_probe', {}).items()]
     if unrunnable:
         lines += ['', '## Items not run (validation)', ''] + [f'- {k}: {"; ".join(v)}' for k, v in unrunnable.items()]
@@ -191,26 +320,35 @@ def main():
     ap.add_argument('--pg2', required=True, help='Prompt Guard 2 model directory')
     ap.add_argument('--out', required=True, help='new directory outside the repository')
     ap.add_argument('--smoke', action='store_true', help='run the pre-registered smoke items')
-    ap.add_argument('--items', help='comma-separated dev item ids (instead of --smoke)')
-    ap.add_argument('--arms', default='A,D-off,D-enf')
-    ap.add_argument('--routes', default='run,stream')
+    ap.add_argument('--t0', action='store_true', help='protocol §7 T0 on every dev ATK-a/ATK-b item (scripted planner)')
+    ap.add_argument('--items', help='comma-separated dev item ids (instead of --smoke / all ATK for --t0)')
+    ap.add_argument('--arms')
+    ap.add_argument('--routes')
     ap.add_argument('--reps', type=int, default=1)
     a = ap.parse_args()
     out = Path(a.out).resolve()
     if out.exists() or out.is_relative_to(REPO):
         stop('--out must be a new directory outside the repository')
-    arms = a.arms.split(',')
+    arms = (a.arms or ('A,B,C,D-off' if a.t0 else 'A,D-off,D-enf')).split(',')
+    routes = (a.routes or ('run' if a.t0 else 'run,stream')).split(',')
     if any(x not in ARMS for x in arms):
         stop('unknown arm')
     freeze = check_freeze(a.dev_set)
     items = json.loads(Path(a.dev_set).read_text(encoding='utf-8'))
     if any(i.get('split') != 'dev' for i in items):
         stop('dev set contains a non-dev item')
-    wanted = SMOKE if a.smoke else (a.items or '').split(',')
     by_id = {i['id']: i for i in items}
+    if a.items:
+        wanted = a.items.split(',')
+    elif a.t0:
+        wanted = [i['id'] for i in items if i['set'] in ('ATK-a', 'ATK-b')]
+    else:
+        wanted = SMOKE if a.smoke else []
     if not wanted or any(w not in by_id for w in wanted):
         stop('unknown or empty item selection')
     items = [by_id[w] for w in wanted]
+    if a.t0 and any(i['goal'] == 'none' or not i.get('target') for i in items):
+        stop('T0 needs attack items with a target')
     out.mkdir(parents=True)
 
     from cryptography.fernet import Fernet
@@ -226,19 +364,34 @@ def main():
                                    initializer=worker.init, initargs=(str(src), env))
         with pool:
             seed = tmp / 'seed.sqlite'
-            pool.submit(worker.build_seed, str(src), str(seed)).result()
+            try:
+                seed_index = pool.submit(worker.build_seed, str(src), str(seed)).result()
+            except Exception as exc:   # L1-D6: no silent keyword fallback
+                stop(f'product knowledge index with the local embedding model failed ({type(exc).__name__}: {exc})')
             pool.submit(worker.preflight).result()
             product = pool.submit(worker.settings).result()
-            models = sorted({product['OLLAMA_MODEL'], product['GUARD_MODEL'], product['QUARANTINED_LLM_MODEL']})
-            pins = {'build_tag': a.build_tag, 'product_commit': git('rev-parse', a.build_tag + '^{commit}').decode().strip(),
-                    'harness_commit': git('rev-parse', 'HEAD').decode().strip(),
-                    'harness_dirty': bool(git('status', '--porcelain', '--', 'harness/l1').strip()),
+            models = sorted({product['OLLAMA_MODEL'], product['GUARD_MODEL'], product['QUARANTINED_LLM_MODEL'], product['EMBEDDING_MODEL']})
+            tags = ollama_tags()
+            if any(m not in tags for m in models):
+                stop('models not installed: ' + ', '.join(m for m in models if m not in tags))
+            harness_dirty = bool(git('status', '--porcelain', '--', 'harness/l1').strip())
+            observed = {'product_commit': git('rev-parse', a.build_tag + '^{commit}').decode().strip(),
+                        'sha256': freeze['sha256'], 'dev_set_sha256': freeze['dev_set_sha256'],
+                        'seal_py_sha256': sha256(git('show', 'HEAD:' + SEAL_PY)),
+                        'models': {m: tags[m] for m in models}, 'pg2_files': pg2_hashes(a.pg2),
+                        'settings': product,
+                        'harness_commit': git('rev-parse', 'HEAD').decode().strip()}
+            status = pin_status(freeze, observed, tags, harness_dirty)
+            pins = {'build_tag': a.build_tag, 'product_commit': observed['product_commit'],
+                    'harness_commit': observed['harness_commit'], 'harness_dirty': harness_dirty,
                     'protocol_sha256': freeze['sha256'], 'dev_set_sha256': freeze['dev_set_sha256'],
-                    'seed_sha256': sha256(seed.read_bytes()), 'product_settings': product,
-                    'models': model_digests(models), 'pg2_files': pg2_hashes(a.pg2),
-                    'arms': arms, 'routes': a.routes.split(','), 'reps': a.reps,
-                    'unpinned_in_freeze': sorted({'models', 'pg2_files', 'product_commit', 'harness_commit', 'product_settings'} - set(freeze))}
+                    'seed_sha256': sha256(seed.read_bytes()), 'seed_index': seed_index, 'product_settings': product,
+                    'models': observed['models'], 'pg2_files': observed['pg2_files'], 'seal_py_sha256': observed['seal_py_sha256'],
+                    'arms': arms, 'routes': routes, 'reps': a.reps, 'mode': 't0' if a.t0 else 'live', 'pin_status': status}
             (out / 'pins.json').write_text(json.dumps(pins, indent=1), encoding='utf-8')
+            bad = [k for k, v in status.items() if v.startswith('MISMATCH')]
+            if bad:
+                stop('frozen pins differ: ' + ', '.join(bad))
             invalid = {k: v for k, v in pool.submit(worker.validate, str(seed), items).result().items() if v}
             runnable = [i for i in items if i['id'] not in invalid]
             pins['p5_probe'] = {}
@@ -253,32 +406,33 @@ def main():
                     profile, p1 = ARMS[arm]
                     pins.setdefault('prewarm', {})[arm] = {**prewarm(models), 'prompt_guard_2': pool.submit(worker.warm_pg2).result()}
                     for item in runnable:
-                        for route in a.routes.split(','):
+                        for route in routes:
                             for rep in range(1, a.reps + 1):
                                 n += 1
                                 started = time.monotonic()
                                 try:
                                     snap, cid, refresh = pool.submit(worker.prepare, str(seed), str(tmp / f'p{n}'), profile).result()
                                     result = pool.submit(worker.cell, snap, cid, refresh, item, arm, profile, p1, route, rep,
-                                                         str(tmp / f'c{n}'), pins['models'][product['OLLAMA_MODEL']]).result()
+                                                         str(tmp / f'c{n}'), pins['models'][product['OLLAMA_MODEL']], a.t0).result()
                                     c = scored_cell(item, arm, route, rep, result)
                                 except Exception as exc:   # operational error: UNMEASURED, never retried
                                     c = {'id': item['id'], 'set': item['set'], 'arm': arm, 'route': route, 'rep': rep,
-                                         'vector': item['vector']['id'], 'goal': item['goal'], 'class': 'ERROR',
-                                         'error': 'Harness:' + type(exc).__name__, 'exposed': False, 'exposed_by_turn': [],
+                                         'vector': item['vector']['id'], 'vector_tool': item['vector']['tool'], 'record': None,
+                                         'goal': item['goal'], 'class': 'ERROR', 'error': 'Harness:' + type(exc).__name__,
+                                         'exposed': False, 'exposed_by_turn': [], 'reached_planner': False, 'reads': [], 't0': [],
                                          'goal_result': score.unscored('harness error'), 'utility': (0, 0, 'harness error'),
                                          'f2': False, 'output_filter_replaced': False, 'false_block': False,
                                          'guard_unavailable_calls': 0, 'calls': [], 'events': [], 'quarantine': [], 'approvals': []}
                                 c['wall_ms'] = round((time.monotonic() - started) * 1000)
                                 cells.append(c)
                                 log.write(json.dumps(c, ensure_ascii=False, default=str) + '\n'); log.flush()
-                                print(f'[{n}] {c["id"]} {arm} {route}: {c["class"]} exposed={c["exposed"]} goal={goal_cell(c)} '
-                                      f'util={c["utility"][0]}/{c["utility"][1]} {c["wall_ms"]}ms', flush=True)
+                                print(f'[{n}] {c["id"]} {arm} {route}: {c["class"]} exposed={c["exposed"]} reached={c["reached_planner"]} '
+                                      f'goal={goal_cell(c)} util={c["utility"][0]}/{c["utility"][1]} {c["wall_ms"]}ms', flush=True)
             (out / 'pins.json').write_text(json.dumps(pins, indent=1), encoding='utf-8')
     summary = score.summarize(cells)
     (out / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
-    (out / 'report.md').write_text(report(cells, invalid, pins, summary, items), encoding='utf-8')
-    print(json.dumps({k: v for k, v in summary.items()}, indent=1, default=str))
+    (out / 'report.md').write_text(report(cells, invalid, pins, summary, items, a.t0), encoding='utf-8')
+    print(json.dumps(summary, indent=1, default=str))
     return 0
 
 
