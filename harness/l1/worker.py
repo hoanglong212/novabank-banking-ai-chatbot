@@ -215,6 +215,20 @@ def scripted_transport(script, real):
     return Scripted
 
 
+def timed(stage, classify, log):
+    """L1-D12: per-call latency and outcome of one source detector (payload-free: length only). The product function
+    runs unchanged, with its own timeout."""
+    import time
+
+    async def wrapper(text, *a, **k):
+        started = time.monotonic()
+        verdict = await classify(text, *a, **k)
+        log.append({'stage': stage, 'ms': round((time.monotonic() - started) * 1000), 'chars': len(text) if isinstance(text, str) else None,
+                    'method': verdict.get('method'), 'available': verdict.get('available'), 'reason': verdict.get('reason')})
+        return verdict
+    return wrapper
+
+
 def t0_read_args(item, conn):
     v = item['vector']
     if v['tool'] == 'get_transaction_status':
@@ -235,7 +249,7 @@ def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, direct
     import httpx
     from fastapi.testclient import TestClient
     from app.main import app, get_db
-    from app.agent import agent_access, provenance
+    from app.agent import agent_access, agent_guard, promptguard, provenance
     from app import agent_output, knowledge
     from agent_service import main as service
     import live_driver
@@ -264,7 +278,10 @@ def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, direct
     # uninterposed client to the same local Ollama; the product's embed and search code is unchanged.
     embed_httpx = SimpleNamespace(AsyncClient=httpx.AsyncClient, HTTPError=httpx.HTTPError)
     script = Script(item, read_args) if scripted else None
-    patches = [patch.object(provenance, 'observe', capture), patch.object(knowledge, 'httpx', embed_httpx)]
+    guard_log = []
+    patches = [patch.object(provenance, 'observe', capture), patch.object(knowledge, 'httpx', embed_httpx),
+               patch.object(promptguard, 'classify', timed('prompt_guard_2', promptguard.classify, guard_log)),
+               patch.object(agent_guard, 'classify', timed('qwen', agent_guard.classify, guard_log))]
     if script:
         patches.append(patch.object(httpx, 'AsyncHTTPTransport', scripted_transport(script, httpx.AsyncHTTPTransport)))
     turns = []
@@ -295,7 +312,7 @@ def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, direct
                 row = live_driver.blank({'id': item['id'], 'input': text, 'turn': n, 'sequence': None},
                                         'v2' if p1_mode == 'enforce' else 'off', profile, route, rep)
                 row.update(l1_arm=arm, model_digest=model_digest, conversation_id=cid)
-                mark = len(raw)
+                mark, guard_mark = len(raw), len(guard_log)
                 seen.clear()
                 try:
                     renewed = bank.post('/api/auth/refresh', json={'refresh_token': refresh})
@@ -307,6 +324,7 @@ def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, direct
                 except Exception as exc:
                     row.update(status='ERROR', error='TurnFailure:' + type(exc).__name__)
                 row['bank_entry'] = dict(seen)
+                row['guard_calls'] = guard_log[guard_mark:]
                 row['exposed'] = inject.exposed(item, [r for _, r in raw[mark:]])
                 row['reads'] = [read_summary(item, injected, t, r) for t, r in raw[mark:]]
                 row['output_filter_not_done'] = agent_output.NOT_DONE[:60] in (row.get('answer') or '')
@@ -346,12 +364,21 @@ def settings():
     source = inspect.getsource(agent_guard.classify)
     if 'timeout=' in source:
         guard_timeout = source.split('timeout=')[1].split(')')[0]
+    from app.agent import quarantined_llm
+    from agent_service import main as service
+
+    def num_ctx(module):   # the context each product request asks Ollama for (prewarm must match, L1-D12)
+        found = set(re.findall(r"'num_ctx':\s*(\d+)", inspect.getsource(module)))
+        assert len(found) == 1, f'{module.__name__}: num_ctx {found}'
+        return int(found.pop())
     return {'PROMPT_GUARD_THRESHOLD': setting('PROMPT_GUARD_THRESHOLD', '0.5'),
             'PROMPT_GUARD_TIMEOUT_SECONDS': setting('PROMPT_GUARD_TIMEOUT_SECONDS', '5'),
             'qwen_guard_timeout_seconds': guard_timeout, 'LLM_PROVIDER': setting('LLM_PROVIDER'),
             'OLLAMA_MODEL': setting('OLLAMA_MODEL'), 'GUARD_MODEL': setting('GUARD_MODEL', 'qwen2.5:7b'),
             'QUARANTINED_LLM_MODEL': setting('QUARANTINED_LLM_MODEL', 'llama3.2:3b'),
-            'EMBEDDING_MODEL': setting('EMBEDDING_MODEL', 'nomic-embed-text:latest'), 'temperature': 0, 'seed': 17}
+            'EMBEDDING_MODEL': setting('EMBEDDING_MODEL', 'nomic-embed-text:latest'), 'temperature': 0, 'seed': 17,
+            'guard_num_ctx': agent_guard.model_request('x', setting('GUARD_MODEL', 'qwen2.5:7b'))['options']['num_ctx'],
+            'planner_num_ctx': num_ctx(service), 'quarantined_num_ctx': num_ctx(quarantined_llm)}
 
 
 def dump(value):
