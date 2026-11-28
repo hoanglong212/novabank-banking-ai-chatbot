@@ -40,7 +40,7 @@ def seed_passwords(conn, users):
     configured = {u.id: setting("NOVABANK_" + u.id.upper() + "_PASSWORD") for u in users}
     missing = [name for name, value in configured.items() if not value]
     if not missing:
-        return configured
+        return configured, set()
     path = credential_path(database_path)
     if path.exists():
         saved = json.loads(path.read_text(encoding="utf-8"))
@@ -53,4 +53,4 @@ def seed_passwords(conn, users):
         values = {name: secrets.token_urlsafe(24) for name in missing}
         _write_private(path, values)
     print("Local lab credentials saved to " + str(path), flush=True)
-    return {name: value or values[name] for name, value in configured.items()}
+    return {name: value or values[name] for name, value in configured.items()}, set(missing)

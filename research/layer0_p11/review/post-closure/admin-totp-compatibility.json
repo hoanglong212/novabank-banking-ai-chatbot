@@ -1,0 +1,18 @@
+{
+  "tag": {
+    "test": "tests/test_sessions_mfa.py::test_staff_never_get_trusted_device",
+    "recorded_round1": "PASS",
+    "outcome": "passed",
+    "pytest_exit": 0,
+    "required_enrollment_response_present": false,
+    "expected_conflict_403_vs_202": false
+  },
+  "mandatory-totp": {
+    "test": "tests/test_sessions_mfa.py::test_staff_never_get_trusted_device",
+    "recorded_round1": "PASS",
+    "outcome": "failed",
+    "pytest_exit": 1,
+    "required_enrollment_response_present": true,
+    "expected_conflict_403_vs_202": true
+  }
+}

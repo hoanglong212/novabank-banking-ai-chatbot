@@ -4,8 +4,9 @@ import re
 import uuid
 from fastapi import HTTPException
 from . import action_security, session_security as security
+from .auth import PasswordChangeRequired
 from .database import now
-from .identity import transaction, hash_password, audit
+from .identity import transaction, hash_password, audit, validate_admin_password
 from .identity_schemas import EmailInput, RegisterInput
 from .mfa_settings import check_password
 
@@ -19,6 +20,8 @@ def profile(db, user):
 
 
 def change_profile(db, user, field, value, password):
+    if user.must_change_password and field != 'password':
+        raise PasswordChangeRequired()
     check_password(db, user, password)
     recipient = None
     if field == 'email':
@@ -32,6 +35,10 @@ def change_profile(db, user, field, value, password):
             raise HTTPException(422, 'Enter 9 to 15 digits, with an optional + prefix.')
         recipient = value  # Simulated SMS delivery uses the same local developer outbox.
     elif field == 'password':
+        if user.role == 'admin':
+            validate_admin_password(value)
+            if value == password:
+                raise HTTPException(400, 'Choose a different administrator password.')
         if not 15 <= len(value) <= 128:
             raise HTTPException(422, 'Use a password of 15 to 128 characters.')
     elif field == 'name':
@@ -55,6 +62,7 @@ def apply_profile_change(conn, user, kind, payload, stamp):
     iso = datetime.fromtimestamp(stamp, timezone.utc).isoformat(timespec='seconds')
     if kind == 'PROFILE_PASSWORD':
         conn.execute('UPDATE users SET password_hash=?,auth_version=auth_version+1 WHERE id=?', (payload['password_hash'], user.id))
+        conn.execute('DELETE FROM must_change_password WHERE user_id=?', (user.id,))
         security.revoke_user(conn, user.id, stamp, 'PASSWORD_CHANGED')
         conn.execute('UPDATE identity_tokens SET consumed_at=? WHERE user_id=? AND consumed_at IS NULL', (stamp, user.id))
     elif kind == 'PROFILE_EMAIL':

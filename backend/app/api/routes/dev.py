@@ -8,6 +8,7 @@ import time
 import ipaddress
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
+from ...mfa import binding_cookie
 from ...config import setting
 from ...dependencies import get_db, current_user
 from ...identity import digest, quota, timestamp, transaction
@@ -77,8 +78,11 @@ def challenge_limit(request: Request, db):
 def challenge_mail(payload: ChallengeInput, request: Request, db=Depends(get_db)):
     challenge_limit(request, db)
     with db.connect() as conn:
-        row = conn.execute("SELECT * FROM dev_outbox WHERE challenge_id=? AND kind='LOGIN_OTP' ORDER BY rowid DESC LIMIT 1",
-                           (digest(payload.challenge_id),)).fetchone()
+        binding = request.cookies.get(binding_cookie(payload.challenge_id))
+        if not binding:
+            raise HTTPException(404, "Message not found")
+        row = conn.execute("SELECT d.* FROM dev_outbox d JOIN mfa_challenges c ON c.id=d.challenge_id WHERE c.session_id=? AND d.challenge_id=? AND d.kind='LOGIN_OTP' ORDER BY d.rowid DESC LIMIT 1",
+                           (digest(binding), digest(payload.challenge_id))).fetchone()
         if row is None:
             raise HTTPException(404, 'Message not found')
         return view(row)

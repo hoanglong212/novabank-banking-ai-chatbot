@@ -22,6 +22,14 @@ class PrivateAccessLog(logging.Filter):
         return True
 
 
+PASSWORD_CHANGE_ROUTES = {
+    ('GET', '/api/me'),
+    ('POST', '/api/auth/logout'),
+    ('POST', '/api/customer/profile/change'),
+    ('POST', '/api/actions/confirm'),
+}
+
+
 class HttpSecurity:
     def __init__(self, app):
         self.app = app
@@ -32,6 +40,14 @@ class HttpSecurity:
     async def __call__(self, scope, receive, send):
         if scope['type'] != 'http':
             return await self.app(scope, receive, send)
+        # Limit even public endpoints when a signed first-login bearer is presented.
+        if (scope['method'], scope.get('path')) not in PASSWORD_CHANGE_ROUTES:
+            from .auth import restricted_bearer
+            if any(restricted_bearer(value) for name, value in scope.get('headers', []) if name == b'authorization'):
+                from starlette.responses import JSONResponse
+                await JSONResponse({'code': 'PASSWORD_CHANGE_REQUIRED'}, status_code=403,
+                                   headers={'Cache-Control': 'no-store'})(scope, receive, send)
+                return
         # Reject the entire developer namespace before body parsing/authentication.
         # Use the ASGI peer only; forwarded headers cannot grant local-lab access.
         if scope.get('path', '').rstrip('/').startswith('/api/dev/') or scope.get('path', '').rstrip('/') == '/api/dev':

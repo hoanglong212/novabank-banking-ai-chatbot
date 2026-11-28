@@ -144,11 +144,30 @@ def verify_email(db, raw):
     return {'message': 'Email verified. Your demo account is ready. Please sign in.'}
 
 
+def validate_admin_password(password):
+    # Normalize predictable variations of common and previously published passwords.
+    import re
+    import unicodedata
+    folded = unicodedata.normalize("NFKC", password).casefold()
+    stem = re.sub(r"[^a-z]", "", folded.translate(str.maketrans({"@": "a", "$": "s"})))
+    common = {"admin", "admina", "administrator", "novabank", "novabankadmin",
+              "password", "passwordpassword", "paassword", "passwrd", "qwerty", "letmein",
+              "welcome", "changeme", "iloveyou", "abcdefgh", "abc"}
+    if not 15 <= len(password) <= 128 or stem in common or len(set(folded)) < 5:
+        raise HTTPException(400, "Choose a stronger administrator password (15 to 128 characters).")
+
+
 def reset_password(db, raw, password):
     hashed = hash_password(password)
     with transaction(db) as conn:
         stamp = timestamp()
         user_id = valid_token(conn, raw, 'RESET_PASSWORD', stamp)
+        account = conn.execute('SELECT role,password_hash FROM users WHERE id=?', (user_id,)).fetchone()
+        if account['role'] == 'admin':
+            from .auth import verify_password
+            validate_admin_password(password)
+            if verify_password(password, account['password_hash']):
+                raise HTTPException(400, 'Choose a different administrator password.')
         conn.execute('UPDATE users SET password_hash=?,auth_version=auth_version+1 WHERE id=?', (hashed, user_id))
         invalidate(conn, user_id, 'RESET_PASSWORD', stamp)
         from .session_security import revoke_user, clear_failures

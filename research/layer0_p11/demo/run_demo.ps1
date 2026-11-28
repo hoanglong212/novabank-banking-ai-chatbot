@@ -27,7 +27,10 @@ if (!$SmokeUrl -and !(Test-Path -LiteralPath (Join-Path $PromptGuardPath "model.
 # direct tool invocations: customer actions use the real HTTP API.
 $Harness = @'
 import datetime, hashlib, json, os, pathlib, socket, sqlite3, subprocess, sys, time, uuid
-from urllib.request import Request, urlopen
+from http.cookiejar import CookieJar
+from urllib.request import HTTPCookieProcessor, Request, build_opener
+import secrets
+urlopen = build_opener(HTTPCookieProcessor(CookieJar())).open
 from urllib.error import HTTPError, URLError
 
 root, pg, bank_port, agent_port, output, smoke, credential_directory = sys.argv[1:]
@@ -39,13 +42,13 @@ def emit(label, value=None):
     line = label if value is None else label + ": " + json.dumps(value, ensure_ascii=False, sort_keys=True)
     lines.append(line)
     print(line, flush=True)
-def request(path, data=None, token=None, method=None, base=None):
-    headers = {"Content-Type": "application/json"}
+def request(path, data=None, token=None, method=None, base=None, headers_extra=None):
+    headers = {"Content-Type": "application/json", **(headers_extra or {})}
     if token: headers["Authorization"] = "Bearer " + token
     body = None if data is None else json.dumps(data).encode()
     return urlopen(Request((base or origin) + path, data=body, headers=headers, method=method), timeout=180)
-def read(path, data=None, token=None, method=None, base=None):
-    with request(path, data, token, method, base) as response:
+def read(path, data=None, token=None, method=None, base=None, headers_extra=None):
+    with request(path, data, token, method, base, headers_extra) as response:
         return json.load(response)
 def load_credentials(db, source_env):
     values = {}
@@ -61,11 +64,32 @@ def load_credentials(db, source_env):
     return values
 
 current_passwords = {}
-def login(name):
-    # Local file/env only. Passwords, login codes and sessions never enter output.
-    challenge = read("/api/auth/login", {"username": name, "password": current_passwords[name]})["challenge_id"]
+def sign_in(name):
+    started = read("/api/auth/login", {"username": name, "password": current_passwords[name]})
+    challenge = started["challenge_id"]
     code = read("/api/dev/outbox/challenge", {"challenge_id": challenge})["code"]
-    return read("/api/auth/mfa/verify", {"challenge_id": challenge, "code": code})["access_token"]
+    return read("/api/auth/mfa/verify", {"challenge_id": challenge, "code": code})
+
+def login(name):
+    session = sign_in(name)
+    if session.get("must_change_password"):
+        # Only disposable scenario databases are rotated. The live smoke uses Alice.
+        replacement = secrets.token_urlsafe(32)
+        token = session["access_token"]
+        draft = read("/api/customer/profile/change", {"field": "password", "password": current_passwords[name],
+                                                      "value": replacement}, token)
+        raw = draft["challenge_id"]
+        with sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True) as inbox:
+            row = inbox.execute("SELECT secret_text FROM dev_outbox WHERE challenge_id=? AND user_id=? AND kind='ACTION_PROFILE_PASSWORD'",
+                                (hashlib.sha256(raw.encode()).hexdigest(), name)).fetchone()
+        if not row:
+            raise RuntimeError("Local password confirmation was not delivered.")
+        read("/api/actions/confirm", {"challenge_id": raw, "code": row[0]}, token,
+             headers_extra={"Idempotency-Key": uuid.uuid4().hex})
+        current_passwords[name] = replacement
+        session = sign_in(name)
+    return session["access_token"]
+
 def stream(token, prompt):
     cid = read("/api/conversations", {"title": "Isolated Layer 0 demo"}, token)["id"]
     events, name = {}, None

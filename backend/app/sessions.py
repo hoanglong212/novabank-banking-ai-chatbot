@@ -6,12 +6,13 @@ from dataclasses import replace
 from fastapi import HTTPException
 from . import session_security as security
 from .identity import transaction, digest, lookup_principal, audit
-from .auth import issue_token, TTL_SECONDS
+from .auth import issue_token, TTL_SECONDS, PasswordChangeRequired
 
 
 def response(user, row, refresh_token):
     principal = replace(user, session_id=row['id'])
-    return {'access_token': issue_token(principal), 'refresh_token': refresh_token, 'token_type': 'bearer',
+    return {**({'must_change_password': True} if user.must_change_password else {}),
+            'access_token': issue_token(principal), 'refresh_token': refresh_token, 'token_type': 'bearer',
             'expires_in': TTL_SECONDS, 'session_id': row['id'], 'idle_expires_at': row['last_active_at'] + security.IDLE_SECONDS,
             'absolute_expires_at': row['absolute_expires_at'],
             'user': {'id': user.id, 'name': user.name, 'role': user.role, 'permissions': sorted(user.permissions)}}
@@ -36,6 +37,8 @@ def create(conn, user, ip, ua, method, stamp):
             (uuid.uuid4().hex, stamp, f'A new sign-in was detected. Device: {ua}. IP: {ip}. Review your sessions in Profile.', user.id))
     audit(conn, user.id, 'SESSION_CREATED', stamp)
     row = conn.execute('SELECT * FROM user_sessions WHERE id=?', (session_id,)).fetchone()
+    if conn.execute('SELECT 1 FROM must_change_password WHERE user_id=?', (user.id,)).fetchone():
+        user = replace(user, must_change_password=True)
     return response(user, row, mint_refresh(conn, session_id, stamp))
 
 
@@ -58,6 +61,8 @@ def rotate(db, raw):
                 except HTTPException as exc:
                     rejection = exc
                 if rejection is None:
+                    if conn.execute('SELECT 1 FROM must_change_password WHERE user_id=?', (row['user_id'],)).fetchone():
+                        raise PasswordChangeRequired()
                     user = lookup_principal(db, row['user_id'])
                     conn.execute('UPDATE refresh_tokens SET used_at=? WHERE token_hash=?', (stamp, digest(raw)))
                     result = response(user, row, mint_refresh(conn, row['id'], stamp))

@@ -120,7 +120,9 @@ async def run_events(authorization, context):
                 for turn in range(min(context['max_rounds'], 6)):
                     yield event('progress', {'stage': 'thinking', 'round': turn + 1})
                     content, calls, previewed = '', [], ''
-                    async with client.stream('POST', OLLAMA_URL + '/api/chat', json={
+                    proxy_token = os.environ.get('NOVABANK_OLLAMA_TOKEN')
+                    model_auth = {'headers': {'Authorization': 'Bearer ' + proxy_token}} if proxy_token else {}
+                    async with client.stream('POST', OLLAMA_URL + '/api/chat', **model_auth, json={
                         'model': context['model'], 'messages': messages, 'tools': context['tools'], 'stream': True,
                         'options': {'temperature': 0, 'num_predict': 512, 'num_ctx': 8192}, 'keep_alive': '15m',
                         **({'think': False} if context['model'].lower().startswith('qwen3') else {}),

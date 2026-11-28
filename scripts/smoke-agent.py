@@ -2,7 +2,8 @@
 import argparse
 import json
 import os
-from urllib.request import Request, urlopen
+from http.cookiejar import CookieJar
+from urllib.request import HTTPCookieProcessor, Request, build_opener
 
 
 def main():
@@ -15,12 +16,14 @@ def main():
     if not password:
         parser.error('Set NOVABANK_ALICE_PASSWORD privately; the server needs local-only NOVABANK_DEV_ROUTES=1.')
 
+    opener = build_opener(HTTPCookieProcessor(CookieJar()))
+
     def request(path, data=None, token=None):
         headers = {'Content-Type': 'application/json'}
         if token:
             headers['Authorization'] = 'Bearer ' + token
         body = json.dumps(data).encode() if data is not None else None
-        return urlopen(Request(origin + path, data=body, headers=headers), timeout=150)
+        return opener.open(Request(origin + path, data=body, headers=headers), timeout=150)
 
     def read(path, data=None, token=None):
         with request(path, data, token) as response:

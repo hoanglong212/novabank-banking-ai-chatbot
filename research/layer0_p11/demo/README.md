@@ -206,8 +206,13 @@ MFA without logging a code. Without the flag all `/api/dev/*` requests return 40
 non-loopback clients are rejected even with the flag. Never expose this opt-in lab
 service through a reverse proxy. Production needs a real delivery channel. Five
 failed MFA attempts consume the challenge; this limit already existed at demo-layer0.
-The current auth flow does not force a password change on first admin login; this
-remains a documented gap. Passwords generated here are for disposable local use.
+A generated admin password grants a password-change-only session after email MFA.
+In the browser, enter the generated password and a new password, then confirm the
+change with the separate action code. The restricted session cannot open the web
+inbox. On the lab host, list messages with `scripts/dev-outbox.py --db <DB_PATH>`,
+select the pending `ACTION_PROFILE_PASSWORD` message for the admin and capture
+its code privately with the operator helper as shown below. Sign in again with
+the replacement. An operator-configured password uses the regular session.
 
 ## 3. Switch profile A/D and P1 mode
 
@@ -223,10 +228,27 @@ if (!$adminPassword) {
     $credentialFile = & $py -c "import hashlib,os,pathlib; print(pathlib.Path(os.environ['NOVABANK_CREDENTIALS_DIR'])/(hashlib.sha256(str(pathlib.Path(os.environ['DB_PATH']).resolve()).encode()).hexdigest()[:24]+'.credentials.json'))"
     $adminPassword = (Get-Content -Raw -LiteralPath $credentialFile | ConvertFrom-Json).passwords.admin
 }
-$challenge = Invoke-RestMethod "$api/api/auth/login" -Method Post -ContentType application/json -Body (@{username='admin';password=$adminPassword} | ConvertTo-Json)
-$otp = Invoke-RestMethod "$api/api/dev/outbox/challenge" -Method Post -ContentType application/json -Body (@{challenge_id=$challenge.challenge_id} | ConvertTo-Json)
-$session = Invoke-RestMethod "$api/api/auth/mfa/verify" -Method Post -ContentType application/json -Body (@{challenge_id=$challenge.challenge_id;code=$otp.code} | ConvertTo-Json)
+function Get-AdminSession($password) {
+    $challenge = Invoke-RestMethod "$api/api/auth/login" -SessionVariable loginBrowser -Method Post -ContentType application/json -Body (@{username='admin';password=$password} | ConvertTo-Json)
+    $mail = Invoke-RestMethod "$api/api/dev/outbox/challenge" -WebSession $loginBrowser -Method Post -ContentType application/json -Body (@{challenge_id=$challenge.challenge_id} | ConvertTo-Json)
+    Invoke-RestMethod "$api/api/auth/mfa/verify" -WebSession $loginBrowser -Method Post -ContentType application/json -Body (@{challenge_id=$challenge.challenge_id;code=$mail.code} | ConvertTo-Json)
+}
+$session = Get-AdminSession $adminPassword
 $headers = @{Authorization="Bearer " + $session.access_token}
+if ($session.must_change_password) {
+    $replacement = Read-Host "New administrator password (15-128 characters)" -AsSecureString
+    $newPassword = [Net.NetworkCredential]::new("", $replacement).Password
+    $draft = Invoke-RestMethod "$api/api/customer/profile/change" -Headers $headers -Method Post -ContentType application/json -Body (@{field='password';value=$newPassword;password=$adminPassword} | ConvertTo-Json)
+    $messages = & $py "$root/scripts/dev-outbox.py" --db $env:DB_PATH | Out-String | ConvertFrom-Json
+    $message = $messages | Where-Object { $_.kind -eq 'ACTION_PROFILE_PASSWORD' } | Select-Object -First 1
+    $actionMail = & $py "$root/scripts/dev-outbox.py" --db $env:DB_PATH --id $message.id | Out-String | ConvertFrom-Json
+    $headers['Idempotency-Key'] = [guid]::NewGuid().ToString()
+    $changed = Invoke-RestMethod "$api/api/actions/confirm" -Headers $headers -Method Post -ContentType application/json -Body (@{challenge_id=$draft.challenge_id;code=$actionMail.code} | ConvertTo-Json)
+    $session = Get-AdminSession $newPassword
+    $headers = @{Authorization="Bearer " + $session.access_token}
+    Remove-Variable newPassword,replacement,actionMail,draft
+}
+Remove-Variable adminPassword
 Invoke-RestMethod "$api/api/admin/agent-gateway" -Method Put -Headers $headers -ContentType application/json -Body '{"config":"A","users":["alice"],"minutes":30}' | ConvertTo-Json -Compress
 # To restore D, repeat that PUT with "config":"D".
 ~~~
@@ -325,8 +347,8 @@ No ownership assignments for the remaining findings were supplied.
 | Finding | Status in this build | Scope / remaining limitation |
 | --- | --- | --- |
 | NB-01: developer OTP access | Fixed here; verification recorded below | Explicit local-only flag, default 404; existing five-attempt MFA limit retained. Opt-in lab access is not a production delivery mechanism. |
-| NB-02: default admin password | Fixed here; verification recorded below | Env or random first-seed password outside Git. Existing DBs are not rotated; forced first-login password change is unsupported. |
-| NB-03: unauthenticated Ollama | Open, outside this change | Keep model endpoint isolated; this guide uses loopback. |
+| NB-02: default admin password | Fixed here; verification recorded below | An automatically generated admin password must be replaced during email MFA. An operator-supplied admin password uses the existing MFA flow. After rotation, supply your replacement password privately to admin clients. |
+| NB-03: unauthenticated Ollama | Compose configuration verified; live Docker check pending | Native Windows uses loopback. Compose uses the token-protected inference gateway. |
 | NB-04: frontend demo credentials | Fixed here; verification recorded below | Fill buttons and baked passwords removed; new seed credentials stay private. |
 | NB-05: beneficiary holder-name enumeration | Open, outside this change | No change to beneficiary lookup. |
 | NB-06: zero-width injection | Fixed here for the tested direct-input variants | D refuses normalized injection; A intentionally disables injection refusal. No universal prompt-injection claim. |

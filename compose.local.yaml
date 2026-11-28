@@ -18,10 +18,19 @@ services:
   agent:
     extends: {file: compose.agent.yaml, service: agent}
     image: novabank-agent:local
+  model-gateway:
+    extends: {file: compose.agent.yaml, service: model-gateway}
+    network_mode: service:agent
+  bank-model-client:
+    extends: {file: compose.agent.yaml, service: bank-model-client}
+    network_mode: service:bank
   ollama:
     extends: {file: compose.agent.yaml, service: ollama}
   models:
     extends: {file: compose.agent.yaml, service: models}
+networks:
+  inference: {internal: true}
+  provision: {}
 volumes:
   bank-data:
   ollama-models:

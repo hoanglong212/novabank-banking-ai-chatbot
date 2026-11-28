@@ -4,13 +4,15 @@ services:
     build: .
     environment:
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
-      OLLAMA_URL: http://ollama:11434
+      OLLAMA_URL: http://127.0.0.1:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
       GUARD_MODEL: ${GUARD_MODEL:-qwen2.5:7b}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text:latest}
       QUARANTINED_LLM_MODEL: ${QUARANTINED_LLM_MODEL:-llama3.2:3b}
       AGENT_SERVICE_URL: http://agent:8093
       BANK_REQUIRE_AGENT: "true"
+      NOVABANK_ADMIN_PASSWORD: ${NOVABANK_ADMIN_PASSWORD:-}
+      NOVABANK_CREDENTIALS_DIR: /data/credentials
     depends_on:
       agent: {condition: service_healthy}
       models: {condition: service_completed_successfully}
@@ -22,7 +24,9 @@ services:
     build: {context: ., dockerfile: Dockerfile.agent}
     environment:
       BANKING_API_URL: http://bank:8000
-      OLLAMA_URL: http://ollama:11434
+      OLLAMA_URL: http://127.0.0.1:11435
+      NOVABANK_OLLAMA_TOKEN: ${NOVABANK_OLLAMA_TOKEN:?Set the private inference proxy token}
+    networks: [default, inference]
     depends_on:
       models: {condition: service_completed_successfully}
     read_only: true
@@ -32,6 +36,11 @@ services:
     cap_drop: [ALL]
 
   ollama:
+    networks: [inference]
+    cpus: 4
+    mem_limit: 8g
+    depends_on:
+      models: {condition: service_completed_successfully}
     image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
     environment:
       OLLAMA_MAX_LOADED_MODELS: "1"
@@ -49,15 +58,33 @@ services:
   models:
     image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
     environment:
-      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_HOST: 127.0.0.1:11434
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
       GUARD_MODEL: ${GUARD_MODEL:-qwen2.5:7b}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text:latest}
       QUARANTINED_LLM_MODEL: ${QUARANTINED_LLM_MODEL:-llama3.2:3b}
     entrypoint: ["/bin/sh", "/bootstrap-models.sh"]
-    volumes: [./deploy/bootstrap-models.sh:/bootstrap-models.sh:ro]
-    depends_on:
-      ollama: {condition: service_healthy}
+    networks: [provision]
+    cpus: 2
+    mem_limit: 2g
+    volumes: [ollama-models:/root/.ollama, ./deploy/bootstrap-models.sh:/bootstrap-models.sh:ro]
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
+
+  model-gateway:
+    image: caddy:2
+    environment:
+      NOVABANK_OLLAMA_TOKEN: ${NOVABANK_OLLAMA_TOKEN:?Set the private inference proxy token}
+    volumes: [./deploy/Caddyfile.inference:/etc/caddy/Caddyfile:ro]
+    read_only: true
+    tmpfs: [/config, /data, /tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cpus: 1
+    mem_limit: 128m
+    restart: unless-stopped
+
+  bank-model-client:
+    extends: {service: model-gateway}
+    volumes: [./deploy/Caddyfile.model-client:/etc/caddy/Caddyfile:ro]

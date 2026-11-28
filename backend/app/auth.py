@@ -37,6 +37,7 @@ class DemoPrincipal:
     role: str = 'customer'
     auth_version: int = 0
     session_id: str | None = None
+    must_change_password: bool = False
 
     @property
     def permissions(self) -> frozenset[str]:
@@ -78,9 +79,29 @@ def verify_password(password: str, stored: str) -> bool:
 
 def issue_token(user: DemoPrincipal) -> str:
     now = int(time.time())
-    return jwt.encode({'sub': user.id, 'name': user.name, 'iss': ISSUER, 'iat': now, 'exp': now + TTL_SECONDS,
-                       'ver': user.auth_version, 'sid': user.session_id},
-                      SECRET, algorithm='HS256')
+    claims = {'sub': user.id, 'name': user.name, 'iss': ISSUER, 'iat': now, 'exp': now + TTL_SECONDS,
+              'ver': user.auth_version, 'sid': user.session_id}
+    if user.must_change_password:
+        claims['must_change_password'] = True
+    return jwt.encode(claims, SECRET, algorithm='HS256')
+
+
+def session_claims(token):
+    return jwt.decode(token, SECRET, algorithms=['HS256'], issuer=ISSUER,
+                      options={'require': ['sub', 'exp', 'iat', 'iss', 'sid', 'ver']})
+
+
+class PasswordChangeRequired(Exception):
+    pass
+
+
+def restricted_bearer(value):
+    if not value.startswith(b'Bearer '):
+        return False
+    try:
+        return session_claims(value[7:]).get('must_change_password') is True
+    except jwt.InvalidTokenError:
+        return False
 
 
 def authenticate(authorization: str | None) -> DemoPrincipal:
@@ -92,8 +113,7 @@ def authenticate(authorization: str | None) -> DemoPrincipal:
     if not authorization or not authorization.startswith('Bearer '):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Please sign in')
     try:
-        claims = jwt.decode(authorization[7:], SECRET, algorithms=['HS256'], issuer=ISSUER,
-                            options={'require': ['sub', 'exp', 'iat', 'iss', 'sid', 'ver']})
+        claims = session_claims(authorization[7:])
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Session expired. Please sign in again.')
     except jwt.InvalidTokenError:
@@ -103,4 +123,4 @@ def authenticate(authorization: str | None) -> DemoPrincipal:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid session. Please sign in again.')
     with closing(get_db().connect()) as conn:
         security.active_session(conn, claims['sid'], user.id, user.auth_version, security.timestamp())
-    return replace(user, session_id=claims['sid'])
+    return replace(user, session_id=claims['sid'], must_change_password=claims.get('must_change_password') is True)

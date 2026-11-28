@@ -12,6 +12,8 @@ For **research/layer0-p11**, follow the [clean Windows Layer 0 guide](research/l
 
 ## Quick start with Docker
 
+Set a private, high-entropy `NOVABANK_OLLAMA_TOKEN` in your deployment secret environment before starting either Compose stack. Use the same value across the inference gateway and its clients. Keep the Compose environment private. For a configuration-only check, run `docker compose -f compose.local.yaml config --quiet`. Only the agent and Ollama attach to the internal inference network. The bank uses its loopback proxy for model calls. The one-shot provisioning service downloads weights into the model volume before the runtime starts. The inference gateway permits model inference and metadata calls and denies model management operations.
+
 Start Docker Desktop or Docker Engine with the `docker compose` command available. Run the following from a terminal:
 
 ```sh
@@ -53,7 +55,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-demo.ps1 -Mode o
 
 Open <http://127.0.0.1:8080>. `-Setup` installs the app dependencies and creates `backend/.env` when needed. The launcher builds the frontend and runs Bank and Agent together. Ctrl+C stops both. For labeled offline responses, use `-Mode mock` and skip the Ollama steps.
 
-Synthetic usernames include `alice`, `bob`, `charlie`, `support`, `operations`, `auditor` and `admin`. For a new native database, configure the corresponding `NOVABANK_<USER>_PASSWORD` environment variables privately or read the generated credential file at the location printed by the seed. By default it is under `%LOCALAPPDATA%/NovaBank/credentials`; `NOVABANK_CREDENTIALS_DIR` can select another directory outside Git. No password is displayed by initialization or included in the frontend bundle. Existing databases are not automatically rotated. Mandatory password change on first admin login is not supported by the current auth flow.
+Synthetic usernames include `alice`, `bob`, `charlie`, `support`, `operations`, `auditor` and `admin`. For a new native database, configure the corresponding `NOVABANK_<USER>_PASSWORD` environment variables privately or read the generated credential file at the location printed by the seed. By default it is under `%LOCALAPPDATA%/NovaBank/credentials`; `NOVABANK_CREDENTIALS_DIR` can select another directory outside Git. No password is displayed by initialization or included in the frontend bundle. Existing databases are not automatically rotated. When the seed generates the admin password, sign in as admin with the generated value. Complete email MFA, replace the generated password using the profile-change form, and confirm with the separate action code. The local operator can retrieve that code privately with the inbox helper in the Windows guide. Sign in again after confirmation. An operator-supplied admin password uses the existing email MFA flow. CLI clients must keep the login cookie until verification, including when reading the local demo inbox.
 
 **Local lab only:** developer routes require `NOVABANK_DEV_ROUTES=1`, `ENV=demo` or `review`, and a loopback peer. Otherwise they return 404. The dedicated guide sets this explicitly; the generic launcher does not opt in automatically. Staff logins require email MFA or configured TOTP; transfers require OTP. Do not print or publish passwords, login codes or session tokens.
 
@@ -109,8 +111,8 @@ No named ownership assignments were supplied for the open findings.
 | Finding | Status |
 | --- | --- |
 | NB-01: developer OTP access | Fixed here: explicit local-only opt-in, default 404. Existing five-failure MFA limit retained. |
-| NB-02: default admin password | Fixed here for new seeds: env or generated private credentials. Forced first-login password change remains unsupported. |
-| NB-03: unauthenticated Ollama | Open, outside this change. |
+| NB-02: default admin password | Fixed here for new seeds: env or generated private credentials. First sign-in requires replacement of a generated administrator password. Email MFA remains available under reviewer decision R2-D1. |
+| NB-03: unauthenticated Ollama | Compose isolates the runtime and requires an inference proxy token. See the deployment verification notes. |
 | NB-04: frontend demo credentials | Fixed here: credential values and fill buttons removed; bundle verification is recorded in FINDINGS.md. |
 | NB-05: beneficiary holder-name enumeration | Open, outside this change. |
 | NB-06: Unicode-obfuscated input injection | Fixed here for tested variants in profile D. Profile A intentionally disables injection refusal. |

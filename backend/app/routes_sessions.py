@@ -1,3 +1,4 @@
+import secrets
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import Field
 from . import mfa, mfa_settings, sessions, session_security as security
@@ -40,21 +41,27 @@ router = APIRouter(prefix='/api/auth', dependencies=[Depends(no_cache)])
 
 
 @router.post('/login', status_code=202)
-def login(payload: LoginRequest, request: Request, db=Depends(get_db)):
+def login(payload: LoginRequest, request: Request, response: Response, db=Depends(get_db)):
     request_limit(db, request)
-    return mfa.begin_login(db, payload.username, payload.password, *security.metadata(request), payload.device_token)
+    binding = secrets.token_urlsafe(32)
+    result = mfa.begin_login(db, payload.username, payload.password, *security.metadata(request),
+                             payload.device_token, binding=binding)
+    if result.get("challenge_id"):
+        response.set_cookie(mfa.binding_cookie(result["challenge_id"]), binding, max_age=result["expires_in"],
+                            path="/api", httponly=True, secure=request.url.scheme == "https", samesite="strict")
+    return result
 
 
 @router.post('/mfa/verify')
 def verify(payload: VerifyInput, request: Request, db=Depends(get_db)):
     request_limit(db, request)
-    return mfa.complete(db, payload.challenge_id, payload.code)
+    return mfa.complete(db, payload.challenge_id, payload.code, binding=request.cookies.get(mfa.binding_cookie(payload.challenge_id)))
 
 
 @router.post('/mfa/email', status_code=202)
 def resend(payload: ChallengeInput, request: Request, db=Depends(get_db)):
     request_limit(db, request)
-    return mfa.resend(db, payload.challenge_id)
+    return mfa.resend(db, payload.challenge_id, request.cookies.get(mfa.binding_cookie(payload.challenge_id)))
 
 
 @router.post('/refresh')

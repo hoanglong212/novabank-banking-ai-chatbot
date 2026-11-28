@@ -338,3 +338,12 @@ the verification record. The final build adds a narrow .gitattributes -text rule
 for demo-output.txt only, preserving the original third-run bytes and recorded
 SHA-256 in the Git object itself. No model rerun, output editing, product change
 or protected-evidence normalization was performed for this correction.
+
+## Round 2, Group 1
+
+| Finding and step | Status | Verification |
+| --- | --- | --- |
+| NB-01 login challenge binding | Implemented | Login verification, email resend and local challenge-code retrieval require the issuing browser cookie. |
+| NB-02 step 3, mandatory admin TOTP | PARTIAL | Mandatory TOTP changes the admin login flow covered by the frozen round-1 regression (test_staff_never_get_trusted_device expects 202 email MFA). The email OTP is no longer exposed (NB-01). TOTP deferred until after the Layer 1 evaluation. Reviewer decision R2-D1. [Compatibility result](admin-totp-compatibility.json). |
+| NB-02 first use of a generated admin password | R2-D2 and R2-D3 | After MFA, the generated-password session can read its identity, sign out, request a password change and confirm its own pending password challenge. Scope denials preserve the action and attempt count. Successful confirmation rotates the password, clears the flag and revokes prior sessions in one transaction. Recovery retains the restriction. Operator and fixture passwords use the existing flow. |
+| NB-03 peer-container runtime check | config verified (docker compose config), peer-container NOT VERIFIED: Docker engine unreachable | Local and hosted Compose files validated with and without the Prompt Guard overlay. Runtime retest is assigned to the independent verifier. |

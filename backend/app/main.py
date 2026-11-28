@@ -8,7 +8,7 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.responses import JSONResponse
 from .agent import make_agent
 from . import transfers, vietqr
-from .auth import DemoPrincipal
+from .auth import DemoPrincipal, restricted_bearer
 from .config import provider, setting, legacy_test_mode
 from .database import Database
 from .gateway import PolicyGateway
@@ -55,6 +55,12 @@ async def lifespan(app: FastAPI):
 async def safe_validation_error(request, exc):
     # Pydantic's default detail includes raw input (including invalid passwords).
     route = request.scope.get('route')
+    if request.url.path in ('/api/customer/profile/change', '/api/actions/confirm'):
+        body = exc.body
+        outside_scope = (request.url.path == '/api/actions/confirm' or not isinstance(body, dict)
+                         or body.get('field') != 'password' or bool(body.keys() - {'field', 'password', 'value'}))
+        if outside_scope and any(restricted_bearer(v) for k, v in request.scope['headers'] if k == b'authorization'):
+            return JSONResponse(status_code=403, content={'code': 'PASSWORD_CHANGE_REQUIRED'})
     direct_input = getattr(route, 'path', None) in (
         '/api/agent/runs', '/api/conversations/{conversation_id}/stream',
     )
@@ -76,7 +82,8 @@ async def health():
 async def me(user: DemoPrincipal = Depends(current_user)):
     # Direct read of the signed-in customer's own demo data; the agent still goes through ToolDispatcher.
     db = get_db()
-    return {'id': user.id, 'name': user.name, 'role': user.role, 'permissions': sorted(user.permissions),
+    return {**({'must_change_password': True} if user.must_change_password else {}),
+            'id': user.id, 'name': user.name, 'role': user.role, 'permissions': sorted(user.permissions),
             'accounts': [{'id': a['id'], 'holder_name': a['holder_name'], 'balance_vnd': a['balance_vnd'], 'currency': 'VND'}
                          for a in db.accounts_of(user.id)],
             'transactions': db.transactions_of(user.id)}
@@ -91,6 +98,12 @@ from .api.routes.dev import router as dev_router
 def create_app():
     from .routes_documents import router as documents_router
     application = FastAPI(title='NovaBank Banking Chatbot (Demo Only)', version='0.1.0', lifespan=lifespan)
+    from .auth import PasswordChangeRequired
+
+    @application.exception_handler(PasswordChangeRequired)
+    async def require_password_change(request, exc):
+        return JSONResponse({'code': 'PASSWORD_CHANGE_REQUIRED'}, status_code=403)
+
     application.add_exception_handler(RequestValidationError, safe_validation_error)
     origins = [value.strip() for value in setting('CORS_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173').split(',') if value.strip()]
     if '*' in origins:

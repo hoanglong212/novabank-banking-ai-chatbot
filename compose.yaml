@@ -14,6 +14,12 @@ services:
       - research-data:/app/.local/research
   agent:
     extends: {file: compose.agent.yaml, service: agent}
+  model-gateway:
+    extends: {file: compose.agent.yaml, service: model-gateway}
+    network_mode: service:agent
+  bank-model-client:
+    extends: {file: compose.agent.yaml, service: bank-model-client}
+    network_mode: service:bank
   ollama:
     extends: {file: compose.agent.yaml, service: ollama}
   models:
@@ -54,6 +60,8 @@ secrets:
   backup_key:
     file: ${BACKUP_KEY_FILE:?Set the separate backup key file path}
 networks:
+  inference: {internal: true}
+  provision: {}
   edge:
     ipam:
       config:

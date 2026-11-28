@@ -1,4 +1,5 @@
 """Shared persisted security controls. Call mutations inside identity.transaction."""
+import logging
 import time
 import unicodedata
 import uuid
@@ -23,6 +24,9 @@ def metadata(request):
 
 
 def history(conn, user_id, result, method, ip, ua, stamp):
+    if user_id and conn.execute("SELECT 1 FROM users WHERE id=? AND role='admin'", (user_id,)).fetchone():
+        audit(conn, user_id, "ADMIN_LOGIN_" + result, stamp)
+        logging.getLogger(__name__).warning("Administrator login: %s", result)
     conn.execute('INSERT INTO login_attempts VALUES (?,?,?,?,?,?,?)', (uuid.uuid4().hex, user_id, stamp, result, method, ip, ua))
 
 
