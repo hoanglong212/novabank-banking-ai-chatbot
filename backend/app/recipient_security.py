@@ -1,7 +1,7 @@
 """Bank-owned recipient lookup budgets and audit records."""
 import json
 import re
-from contextvars import ContextVar
+from .request_context import source_ip as peer_address
 
 import jwt
 from fastapi import HTTPException
@@ -9,7 +9,6 @@ from starlette.concurrency import run_in_threadpool
 
 from .identity import digest, quota, timestamp, transaction
 
-peer_address = ContextVar('recipient_peer_address', default='local')
 WINDOW = 300
 
 
@@ -66,7 +65,8 @@ def record_lookup(scope, body, status):
         pass
     result = {200: 'FOUND', 404: 'UNAVAILABLE', 429: 'RATE_LIMITED'}.get(status, f'HTTP_{status}')
     with transaction(get_db()) as conn:
-        audit(conn, caller, 'BENEFICIARY_LOOKUP', target, result, now())
+        audit(conn, caller, 'BENEFICIARY_LOOKUP', target, result, now(), outcome=result,
+              ip=(scope.get('client') or ('unknown',))[0])
 
 
 async def audited_lookup(app, scope, receive, send):

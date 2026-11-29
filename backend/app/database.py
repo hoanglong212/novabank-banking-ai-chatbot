@@ -170,6 +170,8 @@ class Database:
             initialize_bill_shadows(conn, now())
             from .agent.task_projection import initialize as initialize_p1
             initialize_p1(conn, now())
+            from .central_audit import initialize as initialize_audit
+            initialize_audit(conn, now())
 
     def create_conversation(self, owner_id: str, title: str):
         result = dict(id=str(uuid.uuid4()), owner_id=owner_id, title=title, created_at=now(), updated_at=now())

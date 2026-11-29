@@ -118,6 +118,7 @@ async def prepare(db: Database, user: DemoPrincipal, args: dict) -> dict:
         conn.execute('INSERT INTO transfers (id,owner_id,from_account,to_bank,to_account,to_name,internal,amount_vnd,'
                      'content,status,created_at) VALUES (:id,:owner_id,:from_account,:to_bank,:to_account,:to_name,'
                      ':internal,:amount_vnd,:content,:status,:created_at)', transfer)
+        audit(conn, user.id, 'TRANSFER_PREPARED', transfer['id'], 'PENDING_OTP', transfer['created_at'])
         conn.execute('INSERT INTO transfer_quotes VALUES (?,?)', (transfer['id'], transfer['fee_vnd']))
         conn.execute('INSERT INTO transfer_sources VALUES (?,?)', (transfer['id'], transfer['source_origin']))
     return transfer

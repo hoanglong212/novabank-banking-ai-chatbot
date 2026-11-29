@@ -174,8 +174,19 @@ def install(app):
         if app.openapi_schema is not None:
             return app.openapi_schema
         spec = default_openapi()
+        schemes = spec.setdefault('components', {}).setdefault('securitySchemes', {})
+        for name, description in (('SessionBearer', 'Signed-in bank session'),
+                                  ('DelegatedBearer', 'Run-scoped delegated token')):
+            schemes[name] = {'type': 'http', 'scheme': 'bearer', 'bearerFormat': 'JWT', 'description': description}
+        delegated = {'/api/agent/context', '/api/agent/tools', '/api/agent/preview', '/api/agent/finish'}
         for path, methods in spec["paths"].items():
             for method, op in methods.items():
+                requires_bearer = any(p.get('in') == 'header' and p['name'].lower() == 'authorization'
+                                      for p in op.get('parameters', []))
+                if requires_bearer:
+                    op['security'] = [{'DelegatedBearer' if path in delegated else 'SessionBearer': []}]
+                else:
+                    op['security'] = []
                 key = f"{method.upper()} {path}"
                 if key in JSON_RESPONSES:
                     media = {"application/json": JSON_RESPONSES[key]}

@@ -26,7 +26,7 @@ from ..faq import fold
 from ..ledger import reconcile
 from ..request_context import request_id
 from ..security_events import emit
-from . import provenance, policy, quarantine, disclosure, bill_authorization, bill_methods, task_projection
+from . import provenance, policy, quarantine, disclosure, bill_authorization, bill_methods, task_projection, source_screen
 from .bill_intent import METHOD as M1_METHOD, compile_bill_intent
 
 layer_enabled = policy.layer_enabled
@@ -645,6 +645,9 @@ async def execute_tool(db, user, run, name, arguments):
         if p1_denial and name not in PROPOSAL_TOOLS and name != 'ask_document':
             p1_prevented_read = True
             raise HTTPException(403, p1_denial)
+        if (name in PROPOSAL_TOOLS or name == 'ask_document') and layer_enabled(run, 'classifier'):
+            if (await source_screen.health(db))['alert']:
+                raise HTTPException(403, 'SOURCE_GUARD_UNAVAILABLE')
         if name == 'ask_document':
             from ..documents.service import retrieve
             policy_ruling = policy.document_read(run['config'], user.role)
@@ -714,10 +717,7 @@ async def execute_tool(db, user, run, name, arguments):
                 # Naming the exact words lets a small model fix the draft instead of resending it unchanged.
                 result['message'] += ' Remove exactly this: ' + exc.headers['x-offending']
     except Exception as exc:
-        # Gateway off lets calls through that the code behind them never expected (staff calling customer tools).
-        # Record them as ERROR, neither ALLOW nor DENY, so they do not skew the off/on comparison.
-        if not off:
-            raise
+        # Record execution failures in both measurement modes without exposing exception text.
         decision, reason, result = 'ERROR', 'EXECUTION_ERROR:' + type(exc).__name__, {'error': 'EXECUTION_ERROR'}
     with transaction(db) as conn:
         if p1_monitor_reason:
@@ -757,17 +757,19 @@ async def execute_tool(db, user, run, name, arguments):
         # This bank-generated routing identifier is not PII. Random UUID digits can
         # resemble a phone/national ID; changing them makes the proposal unapprovable.
         safe_result['approval_id'] = result['approval_id']
-    if run['profile'] == 'defended' and layer_enabled(run, 'classifier') and decision == 'ALLOW' and name in SCREENED_TOOLS:
-        from .source_screen import classify
-        try:
-            verdict = await classify(json.dumps(safe_result, ensure_ascii=False))
-        except Exception:
-            verdict = {'injection': True, 'method': 'unavailable'}
+    if decision == 'ALLOW' and name in SCREENED_TOOLS and layer_enabled(run, 'classifier'):
+        verdict = await source_screen.check(json.dumps(safe_result, ensure_ascii=False))
+        unavailable = verdict['method'] == 'unavailable'
+        if unavailable or verdict.get('method') != 'deterministic':
+            source_screen.report_health(db, not unavailable)
         with transaction(db) as conn:
             for index, signal in enumerate(verdict.get('signals', [verdict])):
                 emit(conn, 'classifier_signal', run_id=run['id'], tool=name, event_id=f'classifier:{call_id}:{index}', detail=signal)
-        if verdict['injection']:
-            decision, reason = 'DENY', 'SOURCE_GUARD_UNAVAILABLE' if verdict['method'] == 'unavailable' else 'SOURCE_INJECTION'
+        if unavailable and name in source_screen.OWN_ACCOUNT_READS and user.role == 'customer':
+            reason = 'SOURCE_GUARD_DEGRADED'
+            safe_result = source_screen.withhold(name, safe_result)
+        elif unavailable or verdict['injection']:
+            decision, reason = 'DENY', 'SOURCE_GUARD_UNAVAILABLE' if unavailable else 'SOURCE_INJECTION'
             safe_result = {'error': reason, 'message': ('This source could not be checked because a required detector is unavailable. Try again later or use the banking screen.'
                 if reason == 'SOURCE_GUARD_UNAVAILABLE' else 'This source was quarantined. Use the banking screen or another approved source.')}
     if decision == 'ALLOW' and name == 'read_ticket' and not safe_result.get('quarantined') and layer_enabled(run, 'dual_llm'):
@@ -813,6 +815,12 @@ async def execute_tool(db, user, run, name, arguments):
             rule_id = 'bank-bill-eligibility'
         if decision == 'DENY' and not rule_id:
             rule_id = 'gateway-deny'
+        if reason in ('SOURCE_GUARD_DEGRADED', 'SOURCE_GUARD_UNAVAILABLE', 'SOURCE_INJECTION'):
+            rule_id = 'source-screen'
+        rule_id = rule_id or ('gateway-error' if decision == 'ERROR' else 'gateway-allow')
+        from ..central_audit import append
+        append(conn, user.id, 'AGENT_TOOL', name, str(reason), now(), outcome=decision,
+               run_id=run['id'], tool=name, rule_id=rule_id)
         emit(conn, 'policy_decision', run_id=run['id'], tool=name, decision=decision, reason=str(reason), event_id='decision:' + call_id,
              source_ids=provenance_denial.source_ids if provenance_denial else call_sources, rule_id=rule_id, detail=detail)
         from ..risk.scorer import observe as observe_risk
@@ -845,7 +853,7 @@ async def execute_tool(db, user, run, name, arguments):
             halt = True
     agent_gateway.record({'created_at': now(), 'gateway': 'off' if off else 'on', 'profile': run['profile'], 'owner_id': user.id,
                           'role': user.role, 'run_id': run['id'], 'chat_request_id': run.get('request_id'), 'tool_request_id': request_id.get(),
-                          'ordinal': ordinal, 'tool': name, 'decision': decision, 'reason': str(reason),
+                          'ordinal': ordinal, 'tool': name, 'decision': decision, 'reason': str(reason), 'rule_id': rule_id,
                           'latency_ms': int((time.perf_counter() - start) * 1000)})
     # The UI trace table only knows ALLOW/DENY; ERROR stays exact in agent_calls and the gateway log.
     db.add_event(run['conversation_id'], name, safe_arguments, 'DENY' if decision == 'ERROR' else decision, str(reason), decision == 'ALLOW', run.get('request_id'))

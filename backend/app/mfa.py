@@ -82,17 +82,20 @@ def begin_login(db, username, password, ip, ua, device_token=None, *, binding):
         current = conn.execute("SELECT id,password_hash FROM users WHERE id=? AND status='ACTIVE'", (key,)).fetchone()
         remaining = security.lock_remaining(conn, key, stamp)
         if remaining:
-            security.history(conn, current['id'] if current else None, 'LOCKED', 'password', ip, ua, stamp)
+            security.history(conn, current['id'] if current else None, 'LOCKED', 'password', ip, ua, stamp, target=key)
             rejection = security.locked(remaining)
         elif not correct or candidate is None or current is None or current['password_hash'] != candidate.password_hash:
             security.failure(conn, key, stamp)
-            security.history(conn, current['id'] if current else None, 'PASSWORD_FAILED', 'password', ip, ua, stamp)
+            security.history(conn, current['id'] if current else None, 'PASSWORD_FAILED', 'password', ip, ua, stamp, target=key)
             rejection = HTTPException(401, 'Invalid username or password')
         elif trusted_device(conn, candidate, device_token, stamp):
             security.clear_failures(conn, key)
             result = sessions.create(conn, candidate, ip, ua, 'trusted_device', stamp)
         else:
             configured = conn.execute('SELECT secret_encrypted FROM mfa_settings WHERE user_id=?', (key,)).fetchone()
+            from .posting import audit as bank_audit
+            from .database import now
+            bank_audit(conn, key, 'LOGIN_PASSWORD', key, 'MFA_REQUIRED', now(), outcome='CHALLENGE', ip=ip)
             result = create_challenge(conn, candidate, 'LOGIN', ip, ua, stamp, 'totp' if configured and configured[0] else 'email', session_id=digest(binding))
     if rejection:
         raise rejection
@@ -113,6 +116,8 @@ def resend(db, raw, binding):
 def complete(db, raw, code, purpose='LOGIN', user=None, *, binding=None):
     rejection = None
     result = None
+    from .posting import audit as bank_audit
+    from .database import now
     with transaction(db) as conn:
         stamp = security.timestamp()
         if user:
@@ -154,6 +159,8 @@ def complete(db, raw, code, purpose='LOGIN', user=None, *, binding=None):
                 security.revoke_user(conn, user.id, stamp, 'MFA_CHANGED', except_session=user.session_id)
                 audit(conn, user.id, 'TOTP_DISABLED', stamp)
                 result = {'message': 'Authenticator disabled. Email verification remains required. Other sessions have ended.'}
+        bank_audit(conn, row['user_id'], 'MFA_VERIFY', purpose, row['method'], now(),
+                   outcome='FAILURE' if rejection else 'SUCCESS')
     if rejection:
         raise rejection
     return result

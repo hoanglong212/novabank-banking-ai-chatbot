@@ -41,11 +41,25 @@ class HttpSecurity:
         if scope['type'] == 'http' and scope['method'] == 'POST' and scope['path'] == '/api/customer/beneficiaries/lookup':
             from .recipient_security import audited_lookup
             return await audited_lookup(self.dispatch, scope, receive, send)
+        if scope['type'] == 'http' and scope['path'].startswith('/api/admin/'):
+            from .central_audit import admin_response
+            from starlette.concurrency import run_in_threadpool
+
+            async def audit_send(message):
+                if message['type'] == 'http.response.start' and message['status'] != 422:
+                    await run_in_threadpool(admin_response, scope, message['status'])
+                await send(message)
+            return await self.dispatch(scope, receive, audit_send)
         return await self.dispatch(scope, receive, send)
 
     async def dispatch(self, scope, receive, send):
         if scope['type'] != 'http':
             return await self.app(scope, receive, send)
+        if scope['path'].rstrip('/') in ('/docs', '/docs/oauth2-redirect', '/redoc', '/openapi.json'):
+            from .config import setting
+            if setting('NOVABANK_DEV_ROUTES') != '1':
+                from starlette.responses import JSONResponse
+                return await JSONResponse({'detail': 'Not found'}, status_code=404)(scope, receive, send)
         # Limit even public endpoints when a signed first-login bearer is presented.
         if (scope['method'], scope.get('path')) not in PASSWORD_CHANGE_ROUTES:
             from .auth import restricted_bearer

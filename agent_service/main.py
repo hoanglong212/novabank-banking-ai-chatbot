@@ -16,7 +16,22 @@ from .spotlighting import for_context
 
 BANKING_URL = os.environ.get('BANKING_API_URL', 'http://127.0.0.1:8000').rstrip('/')
 OLLAMA_URL = os.environ.get('OLLAMA_URL', 'http://127.0.0.1:11434').rstrip('/')
-app = FastAPI(title='NovaBank isolated agent', version='1.0.0')
+dev_docs = os.environ.get('NOVABANK_DEV_ROUTES') == '1'
+app = FastAPI(title='NovaBank isolated agent', version='1.0.0',
+              openapi_url='/openapi.json' if dev_docs else None)
+
+
+_openapi = app.openapi
+
+
+def agent_openapi():
+    spec = _openapi()
+    spec.setdefault('components', {}).setdefault('securitySchemes', {})['DelegatedBearer'] = {
+        'type': 'http', 'scheme': 'bearer', 'bearerFormat': 'JWT'}
+    return spec
+
+
+app.openapi = agent_openapi
 
 
 def event(name, payload):
@@ -199,7 +214,7 @@ async def run_events(authorization, context):
         yield event('error', {'message': 'Your banking session or delegated run expired. Sign in again if needed.'})
 
 
-@app.post('/run', response_class=StreamingResponse,
+@app.post('/run', response_class=StreamingResponse, openapi_extra={'security': [{'DelegatedBearer': []}]},
           responses={200: {'content': {'text/event-stream': {'schema': {'type':'string'}}}}})
 async def run(authorization: str | None = Header(default=None)):
     if not authorization or not authorization.startswith('Bearer '):

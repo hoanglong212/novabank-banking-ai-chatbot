@@ -72,6 +72,9 @@ def request_limit(db, request):
 
 
 def audit(conn, user_id, action, stamp):
+    if action in ('PROFILE_PASSWORD', 'PASSWORD_RESET', 'TOTP_ENABLED', 'TOTP_DISABLED'):
+        from .posting import audit as bank_audit
+        bank_audit(conn, user_id, action, user_id, action, datetime.fromtimestamp(stamp, timezone.utc).isoformat(timespec='seconds'))
     conn.execute('INSERT INTO identity_audit VALUES (?,?,?,?)', (uuid.uuid4().hex, user_id, action, stamp))
 
 

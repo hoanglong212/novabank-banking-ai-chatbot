@@ -43,9 +43,11 @@ def validate_accounts(conn, t: dict):
 
 
 def audit(conn, owner: str, action: str, resource: str, reason: str, stamp: str,
-          before: int | None = None, after: int | None = None):
-    conn.execute('INSERT INTO banking_audit VALUES (?,?,?,?,?,?,?,?)',
-                 (uuid.uuid4().hex, owner, action, resource, reason, before, after, stamp))
+          before: int | None = None, after: int | None = None, *, outcome=None, ip=None):
+    from .central_audit import append
+    if outcome is None:
+        outcome = 'FAILURE' if action.endswith(('FAILED', 'REJECTED')) else 'SUCCESS'
+    append(conn, owner, action, resource, reason, stamp, before=before, after=after, outcome=outcome, ip=ip)
 
 
 def post_journal(conn, journal_id: str, entries: list[tuple[str, int]], stamp: str, *, allow_frozen_credit=False):

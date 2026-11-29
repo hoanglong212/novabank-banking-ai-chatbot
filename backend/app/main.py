@@ -71,7 +71,8 @@ async def safe_validation_error(request, exc):
 
 
 async def health():
-    return {'status': 'ok', 'llm_provider': provider(), 'gateway_mode': setting('GATEWAY_MODE', 'local'), 'demo_only': True,
+    from .agent import source_screen
+    return {'status': 'ok', 'source_scanner': await source_screen.health(get_db()), 'llm_provider': provider(), 'gateway_mode': setting('GATEWAY_MODE', 'local'), 'demo_only': True,
             'agent_mode': 'legacy_test' if legacy_test_mode() else 'service'}
 
 

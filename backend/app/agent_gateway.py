@@ -13,6 +13,7 @@ owner-scoped data queries, and the human approval plus OTP/PIN verification befo
 import csv
 import io
 import json
+import logging
 from pathlib import Path
 import time
 from fastapi import HTTPException
@@ -22,7 +23,7 @@ from .posting import audit
 
 LAB_ENVIRONMENTS = ('demo', 'lab')
 COLUMNS = ('created_at', 'gateway', 'profile', 'owner_id', 'role', 'run_id', 'chat_request_id', 'tool_request_id',
-           'ordinal', 'tool', 'decision', 'reason', 'latency_ms')
+           'ordinal', 'tool', 'decision', 'reason', 'latency_ms', 'rule_id')
 
 
 def lab():
@@ -113,12 +114,14 @@ def record(entry):
         with path.open('a', encoding='utf-8') as handle:
             handle.write(json.dumps({k: entry.get(k) for k in COLUMNS}, ensure_ascii=False) + '\n')
     except OSError:
-        pass
+        logging.getLogger(__name__).error('Gateway JSONL append failed. Decision retained in database.')
 
 
 SELECT = '''SELECT c.created_at, r.gateway, r.profile, r.owner_id, u.role, c.run_id, r.request_id AS chat_request_id,
-    c.tool_request_id, c.ordinal, c.name AS tool, c.decision, c.reason, c.latency_ms
-    FROM agent_calls c JOIN agent_runs r ON r.id=c.run_id LEFT JOIN users u ON u.id=r.owner_id'''
+    c.tool_request_id, c.ordinal, c.name AS tool, c.decision, c.reason, c.latency_ms,
+    COALESCE(e.rule_id, 'gateway-' || LOWER(c.decision)) AS rule_id
+    FROM agent_calls c JOIN agent_runs r ON r.id=c.run_id LEFT JOIN users u ON u.id=r.owner_id
+    LEFT JOIN security_events e ON e.id='decision:' || c.id'''
 
 
 def entries(conn, gateway=None, decision=None, limit=100, offset=0):

@@ -198,7 +198,12 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
     verdict = inspect_direct_prompt(payload.content)
     refused = refuse_direct(verdict, gateway == 'on')
     if verdict.reason:
-        agent_gateway.record({'created_at': now(), 'gateway': gateway, 'profile': agent_access.effective_profile(user, payload.profile), 'owner_id': user.id, 'role': user.role,
+        from .central_audit import append
+        guard_id = 'input:' + request_id.get()
+        with transaction(db) as conn:
+            append(conn, user.id, 'INPUT_GUARD', conversation_id, verdict.reason, now(),
+                   outcome='DENY' if refused else 'ALLOW', run_id=guard_id, tool='input_guard', rule_id='input-guard')
+        agent_gateway.record({'run_id': guard_id, 'rule_id': 'input-guard', 'created_at': now(), 'gateway': gateway, 'profile': agent_access.effective_profile(user, payload.profile), 'owner_id': user.id, 'role': user.role,
                               'chat_request_id': request_id.get(), 'tool': 'input_guard',
                               'decision': 'DENY' if refused else 'ALLOW', 'reason': verdict.reason})
     if refused:

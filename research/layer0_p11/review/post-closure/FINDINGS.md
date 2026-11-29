@@ -359,3 +359,29 @@ or protected-evidence normalization was performed for this correction.
 **NB-06 — input screening.** Direct input is screened in its original normalized form and in single-layer, UTF-8 Base64, hex and URL-decoded views. Each view receives NFKC normalization and format-character removal. Credential signals take priority over manipulation signals. Decoded prose is used for detection only. The streaming and delegated-run paths retain their existing profile decisions: A permits manipulation signals, while secret disclosure is refused in every profile. The opted-in legacy chat route also checks direct input when its original guard allows a message. Each conversation turn is screened separately.
 
 **NB-06 — output screening.** Planner previews and final messages in every profile withhold replies containing 60 consecutive characters from the planner, hardened, document, spotlight, graph or legacy system text. The bank checks raw and restored text before citation handling, and checks changed rendered text before delivery. The bank records SYSTEM_PROMPT_ECHO without logging the echoed prompt. The legacy chat route also screens its final reply. Existing bank-authored P1 answers retain priority. System text sent to the planner is preserved. This changes Layer 0 and Layer 1 input-refusal and verbatim-disclosure measurements, including the baseline A output control. Shorter excerpts and paraphrases fall outside this exact-span rule.
+
+## Group 3
+
+**NB-07.** The central audit retains the original banking event and adds its peer IP and outcome in the same SQLite transaction. The admin audit and transfer-specific audit read this store. Event coverage includes password authentication, login success and failure, MFA, password changes, admin requests including list reads, transfer drafts and postings, product payments, validated beneficiary lookups, and finalized agent decisions. HTTP 422 beneficiary requests retain the R2-D4 exception. SQLite rejects updates, deletes and replacements of recorded events. Historical records without a captured IP show `unavailable`; local worker events use `local`.
+
+**NB-08.** The gateway API, CSV and JSONL expose a rule ID for each finalized tool decision. The central record carries the same run, actor, tool, decision and rule. Tool execution exceptions record ERROR without returning the exception message. The gateway status response and its admin screen omit the internal log filename. The bank health endpoint probes the source scanner with fixed text and reports its status and alert. Availability transitions enter the central audit.
+
+**L1-D1 amendment (R2-D6).** In classifier-enabled profiles B and D, on a scanner outage, authorized customer reads retain permitted structured fields and replace the following lower-trust fields wherever they occur with `[withheld: source check unavailable]`. The gateway records ALLOW with SOURCE_GUARD_DEGRADED. Ownership, task purpose and existing financial-disclosure checks still apply.
+
+| Own-account tool | Withheld fields |
+|---|---|
+| get_accounts | nickname |
+| get_recent_transactions, get_transaction_status | description, counterparty_name |
+| get_beneficiaries | nickname, holder_name |
+| get_cards | merchant |
+| get_savings | label |
+| get_bills | provider, customer_code |
+| get_spending_summary | description, label |
+
+In B and D, proposal tools and document retrieval check scanner availability before preparing an approval or retrieving document content. Knowledge and ticket content, staff reads subject to source screening, and detected injections retain denial. Profiles A and C skip the source scanner for tool calls, including availability probes. Their results are independent of scanner availability. The B/D changes affect planner-visible results, refusal reasons, run termination and latency during outages. The separate service health endpoint probes the scanner; document ingestion retains its bank-owned screening policy. P1 purpose and delegation checks continue to precede result release.
+
+**NB-09.** The banking schema declares session and delegated bearer schemes from the operations' authorization dependencies. The isolated agent declares delegated bearer security on its run operation. The existing `NOVABANK_DEV_ROUTES=1` opt-in enables HTTP documentation and the OpenAPI document. The existing session-scoped test fixture sets this flag. Delegation issuance, binding, expiry and replay checks retain their existing implementation.
+
+**R2-D5, approved difference.** In the off gate, `tests/test_benign_calibration_regressions.py::test_detector_outage_revokes_run_without_quarantining_or_learning_an_attack` changes from PASS to FAIL. Its frozen assertion requires denial and revocation for an owned transaction status read. B/D instead return the authorized structured result with the lower-trust fields withheld. This exact test, mode and transition are the only approved difference.
+
+**MFA enrollment rollover.** The failed off fixture opened enrollment at Unix second 1795949459 and recorded the failed check at 1795949460. The fixture submitted the preceding 30-second interval's code, which fell outside the verifier window on rollover. An already-open enrollment accepts a code that was valid one second earlier at the interval boundary and records its matched step. Session binding, enrollment expiry, attempt limits and subsequent login and transaction replay checks continue to apply.

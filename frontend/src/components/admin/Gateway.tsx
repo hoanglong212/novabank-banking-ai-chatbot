@@ -4,7 +4,7 @@ import type { DemoUser } from '../../types';
 import { download, Feedback, Loading, send, useOperation, useResource } from '../explore/shared';
 
 interface Bucket { runs: number; calls: number; allow: number; deny: number; error: number; deny_reasons: Record<string, number> }
-interface Status { gateway: 'on' | 'off'; session: { users: string[]; expires_at: number } | null; lab: boolean; log_file: string; metrics: Record<'on' | 'off', Bucket> }
+interface Status { gateway: 'on' | 'off'; session: { users: string[]; expires_at: number } | null; lab: boolean; metrics: Record<'on' | 'off', Bucket> }
 interface Entry { created_at: string; gateway: string; profile: string; owner_id: string; role: string; run_id: string; chat_request_id: string | null; tool_request_id: string | null; ordinal: number; tool: string; decision: 'ALLOW' | 'DENY' | 'ERROR'; reason: string; latency_ms: number }
 const rate = (part: number, whole: number) => whole ? `${((part / whole) * 100).toFixed(1)}%` : '—';
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -36,7 +36,7 @@ export function Gateway({ user }: { user: DemoUser }) {
         {writable && <button className={on ? 'secondary-button' : 'primary-button'} disabled={op.busy || (on && !s.lab)} onClick={flip}>{on ? 'Switch gateway OFF' : 'Switch gateway ON'}</button>}
         {!s.lab && <span className="muted small">Switching off needs ENV=demo or ENV=lab on the server.</span>}
       </div>}
-      <p className="muted small">OFF is a measurement session: it covers only the users listed{s?.session && <>, until {new Date(s.session.expires_at * 1000).toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh' })}</>}. It applies to runs started after it changes, and each run keeps the setting it started with.{s?.log_file && <> Live log file: <code>{s.log_file}</code></>}</p>
+      <p className="muted small">OFF is a measurement session: it covers only the users listed{s?.session && <>, until {new Date(s.session.expires_at * 1000).toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh' })}</>}. It applies to runs started after it changes, and each run keeps the setting it started with.</p>
     </section>
 
     {s && <section className="card service-section"><h3>Gateway off vs on</h3>
