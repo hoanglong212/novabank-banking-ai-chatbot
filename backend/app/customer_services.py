@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from . import action_security, session_security as security
 from .auth import PasswordChangeRequired
 from .database import now
-from .identity import transaction, hash_password, audit, validate_admin_password
+from .identity import transaction, hash_password, audit, validate_new_password
 from .identity_schemas import EmailInput, RegisterInput
 from .mfa_settings import check_password
 
@@ -35,12 +35,9 @@ def change_profile(db, user, field, value, password):
             raise HTTPException(422, 'Enter 9 to 15 digits, with an optional + prefix.')
         recipient = value  # Simulated SMS delivery uses the same local developer outbox.
     elif field == 'password':
-        if user.role == 'admin':
-            validate_admin_password(value)
-            if value == password:
-                raise HTTPException(400, 'Choose a different administrator password.')
-        if not 15 <= len(value) <= 128:
-            raise HTTPException(422, 'Use a password of 15 to 128 characters.')
+        validate_new_password(value, status_code=400 if user.role == 'admin' else 422)
+        if user.role == 'admin' and value == password:
+            raise HTTPException(400, 'Choose a different administrator password.')
     elif field == 'name':
         try:
             value = RegisterInput.validate_name(value)

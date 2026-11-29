@@ -12,7 +12,7 @@ For **research/layer0-p11**, follow the [clean Windows Layer 0 guide](research/l
 
 ## Quick start with Docker
 
-Set a private, high-entropy `NOVABANK_OLLAMA_TOKEN` in your deployment secret environment before starting either Compose stack. Use the same value across the inference gateway and its clients. Keep the Compose environment private. For a configuration-only check, run `docker compose -f compose.local.yaml config --quiet`. Only the agent and Ollama attach to the internal inference network. The bank uses its loopback proxy for model calls. The one-shot provisioning service downloads weights into the model volume before the runtime starts. The inference gateway permits model inference and metadata calls and denies model management operations.
+Set a private, high-entropy `NOVABANK_OLLAMA_TOKEN` in your deployment secret environment before starting either Compose stack. Use the same value across the inference gateway and its clients. Keep the Compose environment private. For a configuration-only check, run `docker compose -f compose.local.yaml config --quiet`. Only model-gateway and Ollama attach to the internal inference network. The agent reaches the gateway on the separate internal model-clients network. The bank reaches the same gateway through its loopback proxy. The one-shot provisioning service downloads weights into the model volume before the runtime starts. The inference gateway permits model inference and metadata calls and denies model management operations.
 
 Start Docker Desktop or Docker Engine with the `docker compose` command available. Run the following from a terminal:
 

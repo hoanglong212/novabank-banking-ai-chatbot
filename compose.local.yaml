@@ -20,7 +20,6 @@ services:
     image: novabank-agent:local
   model-gateway:
     extends: {file: compose.agent.yaml, service: model-gateway}
-    network_mode: service:agent
   bank-model-client:
     extends: {file: compose.agent.yaml, service: bank-model-client}
     network_mode: service:bank
@@ -29,6 +28,7 @@ services:
   models:
     extends: {file: compose.agent.yaml, service: models}
 networks:
+  model-clients: {internal: true}
   inference: {internal: true}
   provision: {}
 volumes:

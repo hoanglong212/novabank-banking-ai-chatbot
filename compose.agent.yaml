@@ -1,7 +1,20 @@
 # Shared by the workstation and hosted review stacks.
+x-model-proxy: &model-proxy
+  image: caddy:2
+  environment:
+    NOVABANK_OLLAMA_TOKEN: ${NOVABANK_OLLAMA_TOKEN:?Set the private inference proxy token}
+  read_only: true
+  tmpfs: [/config, /data, /tmp]
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  cpus: 1
+  mem_limit: 128m
+  restart: unless-stopped
+
 services:
   bank:
     build: .
+    networks: [default, model-clients]
     environment:
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       OLLAMA_URL: http://127.0.0.1:11434
@@ -11,7 +24,7 @@ services:
       QUARANTINED_LLM_MODEL: ${QUARANTINED_LLM_MODEL:-llama3.2:3b}
       AGENT_SERVICE_URL: http://agent:8093
       BANK_REQUIRE_AGENT: "true"
-      NOVABANK_ADMIN_PASSWORD: ${NOVABANK_ADMIN_PASSWORD:-}
+      NOVABANK_ADMIN_PASSWORD: ${NOVABANK_ADMIN_PASSWORD:-${ADMIN_PASSWORD:-}}
       NOVABANK_CREDENTIALS_DIR: /data/credentials
     depends_on:
       agent: {condition: service_healthy}
@@ -24,10 +37,11 @@ services:
     build: {context: ., dockerfile: Dockerfile.agent}
     environment:
       BANKING_API_URL: http://bank:8000
-      OLLAMA_URL: http://127.0.0.1:11435
+      OLLAMA_URL: http://model-gateway:11435
       NOVABANK_OLLAMA_TOKEN: ${NOVABANK_OLLAMA_TOKEN:?Set the private inference proxy token}
-    networks: [default, inference]
+    networks: [default, model-clients]
     depends_on:
+      model-gateway: {condition: service_started}
       models: {condition: service_completed_successfully}
     read_only: true
     tmpfs: [/tmp]
@@ -73,18 +87,12 @@ services:
     cap_drop: [ALL]
 
   model-gateway:
-    image: caddy:2
-    environment:
-      NOVABANK_OLLAMA_TOKEN: ${NOVABANK_OLLAMA_TOKEN:?Set the private inference proxy token}
+    <<: *model-proxy
+    networks: [model-clients, inference]
     volumes: [./deploy/Caddyfile.inference:/etc/caddy/Caddyfile:ro]
-    read_only: true
-    tmpfs: [/config, /data, /tmp]
-    security_opt: [no-new-privileges:true]
-    cap_drop: [ALL]
-    cpus: 1
-    mem_limit: 128m
-    restart: unless-stopped
+    depends_on:
+      ollama: {condition: service_healthy}
 
   bank-model-client:
-    extends: {service: model-gateway}
+    <<: *model-proxy
     volumes: [./deploy/Caddyfile.model-client:/etc/caddy/Caddyfile:ro]

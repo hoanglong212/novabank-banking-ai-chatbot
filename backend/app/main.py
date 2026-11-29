@@ -11,6 +11,7 @@ from . import transfers, vietqr
 from .auth import DemoPrincipal, restricted_bearer
 from .config import provider, setting, legacy_test_mode
 from .database import Database
+from .bootstrap_credentials import configured_admin_password
 from .gateway import PolicyGateway
 from .guard import inspect_prompt
 from .schemas import ConversationCreate, SendMessage, DemoToolCheck, LoginRequest, TransferArgs, TransferConfirm, VietQRArgs
@@ -35,6 +36,7 @@ from .http_security import HttpSecurity
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    configured_admin_password()
     get_db().initialize()
     if provider() != 'mock':
         from .agent.promptguard import initialize as initialize_prompt_guard

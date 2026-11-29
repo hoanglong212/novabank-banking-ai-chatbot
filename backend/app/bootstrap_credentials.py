@@ -7,6 +7,17 @@ from pathlib import Path
 import secrets
 import subprocess
 from .config import setting
+from .password_policy import is_strong_password
+
+
+def configured_admin_password():
+    primary = setting("NOVABANK_ADMIN_PASSWORD")
+    alias = setting("ADMIN_PASSWORD")
+    if setting("NOVABANK_DEV_ROUTES") != "1":
+        for name, value in (("NOVABANK_ADMIN_PASSWORD", primary), ("ADMIN_PASSWORD", alias)):
+            if value and not is_strong_password(value):
+                raise RuntimeError(f"{name} does not meet the password strength policy (15 to 128 characters).")
+    return primary or alias
 
 
 def credential_path(database_path):
@@ -38,6 +49,7 @@ def seed_passwords(conn, users):
     """Called only inside the first identity migration; never rotates existing users."""
     database_path = next(row[2] for row in conn.execute("PRAGMA database_list") if row[1] == "main")
     configured = {u.id: setting("NOVABANK_" + u.id.upper() + "_PASSWORD") for u in users}
+    configured["admin"] = configured_admin_password()
     missing = [name for name, value in configured.items() if not value]
     if not missing:
         return configured, set()

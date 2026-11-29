@@ -8,7 +8,7 @@ services:
       DB_PATH: /data/novabank_demo.sqlite3
       CORS_ORIGINS: https://${DEMO_DOMAIN:?Set your HTTPS hostname}
       FORWARDED_ALLOW_IPS: ${NOVABANK_PROXY_IP:-172.31.86.2}
-    networks: [default, edge]
+    networks: [default, model-clients, edge]
     volumes:
       - bank-data:/data
       - research-data:/app/.local/research
@@ -16,7 +16,6 @@ services:
     extends: {file: compose.agent.yaml, service: agent}
   model-gateway:
     extends: {file: compose.agent.yaml, service: model-gateway}
-    network_mode: service:agent
   bank-model-client:
     extends: {file: compose.agent.yaml, service: bank-model-client}
     network_mode: service:bank
@@ -60,6 +59,7 @@ secrets:
   backup_key:
     file: ${BACKUP_KEY_FILE:?Set the separate backup key file path}
 networks:
+  model-clients: {internal: true}
   inference: {internal: true}
   provision: {}
   edge:

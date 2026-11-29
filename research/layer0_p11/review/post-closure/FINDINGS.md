@@ -385,3 +385,22 @@ In B and D, proposal tools and document retrieval check scanner availability bef
 **R2-D5, approved difference.** In the off gate, `tests/test_benign_calibration_regressions.py::test_detector_outage_revokes_run_without_quarantining_or_learning_an_attack` changes from PASS to FAIL. Its frozen assertion requires denial and revocation for an owned transaction status read. B/D instead return the authorized structured result with the lower-trust fields withheld. This exact test, mode and transition are the only approved difference.
 
 **MFA enrollment rollover.** The failed off fixture opened enrollment at Unix second 1795949459 and recorded the failed check at 1795949460. The fixture submitted the preceding 30-second interval's code, which fell outside the verifier window on rollover. An already-open enrollment accepts a code that was valid one second earlier at the interval boundary and records its matched step. Session binding, enrollment expiry, attempt limits and subsequent login and transaction replay checks continue to apply.
+
+## Round 2, Group 4
+
+**NB-02.** Registration, profile password changes for every role, and password recovery apply the same 15–128 character, diversity, and normalized weak-password checks. Rejections precede credential writes and password-change challenges. Existing stored password hashes remain usable. Before database initialization, startup checks any supplied `NOVABANK_ADMIN_PASSWORD` or `ADMIN_PASSWORD` and reports a policy error without logging its value. The existing explicit `NOVABANK_DEV_ROUTES=1` fixture flag exempts the configured startup credential only. A new database uses the namespaced variable first, then the alias, then the existing private generation mechanism.
+
+**NB-03.** Only `ollama` and `model-gateway` share the internal `inference` network. The gateway has its own namespace and also joins internal `model-clients`. The agent sends authenticated model requests to the gateway. The bank uses its loopback-only client proxy, which adds the token and forwards to the same gateway. The provisioning job runs on `provision` and populates the shared model volume. The gateway configuration requires a bearer token and allows only the listed inference and metadata operations.
+
+| Service | Local networks | Hosted networks |
+| --- | --- | --- |
+| bank | default, model-clients | default, model-clients, edge |
+| agent | default, model-clients | default, model-clients |
+| bank-model-client | shares bank namespace | shares bank namespace |
+| model-gateway | model-clients, inference | model-clients, inference |
+| ollama | inference | inference |
+| models | provision | provision |
+| proxy | absent | edge |
+| backup | absent | default |
+
+`docker compose config` verified these memberships in both stacks with and without the Prompt Guard overlay. **Runtime NOT VERIFIED** because the Docker Desktop Linux engine was unreachable. The independent verifier still needs to observe direct Ollama isolation from the bank and agent, the gateway's unauthenticated 401, and its authenticated 403 for pull, create, delete, copy, and push.

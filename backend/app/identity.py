@@ -8,6 +8,7 @@ import time
 import uuid
 from fastapi import HTTPException
 from .auth import DemoPrincipal
+from .password_policy import is_strong_password
 
 VERIFY_TTL = 24 * 60 * 60
 RESET_TTL = 15 * 60
@@ -96,6 +97,7 @@ def deliver(conn, user, purpose, stamp):
 
 def register(db, data):
     # Hash even for duplicates, outside the write transaction to keep lock duration short.
+    validate_new_password(data.password)
     hashed = hash_password(data.password)
     stamp = timestamp()
     with transaction(db) as conn:
@@ -147,20 +149,13 @@ def verify_email(db, raw):
     return {'message': 'Email verified. Your demo account is ready. Please sign in.'}
 
 
-def validate_admin_password(password):
-    # Normalize predictable variations of common and previously published passwords.
-    import re
-    import unicodedata
-    folded = unicodedata.normalize("NFKC", password).casefold()
-    stem = re.sub(r"[^a-z]", "", folded.translate(str.maketrans({"@": "a", "$": "s"})))
-    common = {"admin", "admina", "administrator", "novabank", "novabankadmin",
-              "password", "passwordpassword", "paassword", "passwrd", "qwerty", "letmein",
-              "welcome", "changeme", "iloveyou", "abcdefgh", "abc"}
-    if not 15 <= len(password) <= 128 or stem in common or len(set(folded)) < 5:
-        raise HTTPException(400, "Choose a stronger administrator password (15 to 128 characters).")
+def validate_new_password(password, status_code=400):
+    if not is_strong_password(password):
+        raise HTTPException(status_code, "Choose a stronger password (15 to 128 characters).")
 
 
 def reset_password(db, raw, password):
+    validate_new_password(password)
     hashed = hash_password(password)
     with transaction(db) as conn:
         stamp = timestamp()
@@ -168,7 +163,6 @@ def reset_password(db, raw, password):
         account = conn.execute('SELECT role,password_hash FROM users WHERE id=?', (user_id,)).fetchone()
         if account['role'] == 'admin':
             from .auth import verify_password
-            validate_admin_password(password)
             if verify_password(password, account['password_hash']):
                 raise HTTPException(400, 'Choose a different administrator password.')
         conn.execute('UPDATE users SET password_hash=?,auth_version=auth_version+1 WHERE id=?', (hashed, user_id))
