@@ -13,9 +13,10 @@ Auth endpoints allow 20 calls per path per IP per 15 minutes, so use one fresh i
 Usage:
   python -I verify_isc2.py --base-url http://127.0.0.1:8411 --db <instance sqlite> --repo <worktree>
       [--compose-project novabank-local] [--compose-file compose.local.yaml]
-      [--scanner-down-url URL --scanner-down-db PATH] [--json out.json] [--md out.md --label demo-layer0.1]
+      [--scanner-down-url URL --scanner-down-db PATH] [--backend-python <venv python>]
+      [--json out.json] [--md out.md --label demo-layer0.1]
 """
-import argparse, ast, base64, hashlib, hmac, json, os, re, shutil, sqlite3, struct, subprocess, sys, time, uuid
+import argparse, ast, base64, hashlib, hmac, json, os, re, secrets, shutil, socket, sqlite3, struct, subprocess, sys, tempfile, time, uuid
 import urllib.error, urllib.request
 from http.cookiejar import CookieJar
 from pathlib import Path
@@ -211,10 +212,6 @@ def static_checks(repo, compose_files, project, images):
     record('NB-02', 'first start generates a random password (static)', 'random generation when unset',
            'generator present' if generated else 'no generator found', PASS if generated else FAIL,
            f'{boot[0].relative_to(repo)} uses secrets.token_urlsafe(24) for unset NOVABANK_<USER>_PASSWORD' if generated else '')
-    weak_seed = generated and not re.search(r'blocklist|weak|common|zxcvbn|len\(value\)\s*<', text)
-    record('NB-02', 'weak-password blocklist on configured seed password (static)', 'configured weak value rejected',
-           'configured NOVABANK_ADMIN_PASSWORD is hashed as-is, no strength check' if weak_seed else 'strength check present',
-           FAIL if weak_seed else PASS, f'{boot[0].relative_to(repo) if boot else "?"}: seed_passwords()')
 
     # NB-03 (static part): the effective compose model.
     # Compose requires the inference token (${...:?}); only the parsed model is used, so a placeholder is enough here.
@@ -394,6 +391,7 @@ def main():
     ap.add_argument('--compose-file', action='append')
     ap.add_argument('--image', action='append', default=[], help='bank image built from the target tag (scanned for legacy credentials)')
     ap.add_argument('--scanner-down-url'); ap.add_argument('--scanner-down-db')
+    ap.add_argument('--backend-python', help='python with the backend deps: starts a throwaway ENV=demo instance with a weak admin password')
     ap.add_argument('--gateway-log', help='optional gateway JSONL file of the instance')
     ap.add_argument('--json'); ap.add_argument('--md'); ap.add_argument('--label', default='target')
     a = ap.parse_args()
@@ -406,6 +404,7 @@ def main():
 
     static_checks(a.repo, a.compose_file or ['compose.local.yaml'], a.compose_project, a.image)
     docker_runtime(a.compose_project)
+    weak_admin_startup(a)
 
     anon = Client(base)
     # ---- NB-09: docs / OpenAPI exposure
@@ -449,8 +448,8 @@ def main():
     weak = 'password12345678'
     s, b = anon.call('POST', '/api/auth/register', {'username': 'isc2weak' + uuid.uuid4().hex[:6], 'name': 'Isc Weak',
                                                        'email': f'isc2-{uuid.uuid4().hex[:8]}@example.test', 'password': weak})
-    record('NB-02', 'weak-password blocklist (registration)', '422 for a common password', f'register with common 16-char password -> {s}',
-           PASS if s == 422 else FAIL, 'only a 15-char minimum is enforced' if s == 202 else str(b)[:120])
+    record('NB-02', 'weak-password blocklist (registration)', '400/422 for a common password', f'register with common 16-char password -> {s}',
+           PASS if s in (400, 422) else FAIL, 'common password accepted' if s in (200, 201, 202) else str(b)[:120])
 
     # ---- sign-ins
     admin, alice, bob, charlie = (Client(base, f'isc2-{n}') for n in ('admin', 'alice', 'bob', 'charlie'))
@@ -716,6 +715,61 @@ def transfer(alice, db, password):
     ok = s == 200 and isinstance(done, dict) and done.get('status') == 'COMPLETED'
     record('SETUP', 'alice -> bob transfer completed (NB-07 input)', 'COMPLETED', f'{s} {done.get("status") if isinstance(done, dict) else str(done)[:80]}', PASS if ok else FAIL)
     return tid   # even an incomplete draft is a real transfer id for the audit-route check
+
+
+WEAK = 'password12345678'   # common, but long enough that a length rule alone does not reject it
+
+
+def throwaway_instance(a, admin_password):
+    """Start an ENV=demo instance (no DEV/TEST flags) on a fresh DB; returns (login status or None, exit code, last log line)."""
+    work = Path(tempfile.mkdtemp(prefix='isc2-weak-admin-'))   # honours TMP; keep it off a full system drive
+    with socket.socket() as sk:
+        sk.bind(('127.0.0.1', 0)); port = sk.getsockname()[1]
+    env = {k: v for k, v in os.environ.items() if not k.startswith(('NOVABANK_', 'ISC2_', 'ENV', 'DB_PATH', 'LLM_', 'TEST'))}
+    env.update(ENV='demo', DB_PATH=str(work / 'bank.sqlite3'), NOVABANK_CREDENTIALS_DIR=str(work / 'credentials'), LLM_PROVIDER='mock',
+               GATEWAY_MODE='local', NOVABANK_ADMIN_PASSWORD=admin_password, PYTHONPATH=os.pathsep.join([str(a.repo), str(Path(a.repo) / 'backend')]),
+               MFA_ENCRYPTION_KEY=base64.urlsafe_b64encode(os.urandom(32)).decode())   # Fernet format; other keys default to random
+    SECRETS.add(env['MFA_ENCRYPTION_KEY'])
+    url, log = f'http://127.0.0.1:{port}', open(work / 'bank.log', 'w', encoding='utf-8')
+    proc = subprocess.Popen([a.backend_python, '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', str(port)],
+                            cwd=Path(a.repo) / 'backend', env=env, stdout=log, stderr=subprocess.STDOUT)
+    try:
+        healthy, end = False, time.time() + 900   # first start can take minutes on a loaded host
+        while not healthy and proc.poll() is None and time.time() < end:
+            try:
+                healthy = urllib.request.urlopen(url + '/api/health', timeout=5).status == 200
+            except (urllib.error.URLError, OSError):
+                time.sleep(1)
+        login = Client(url, 'isc2-weak-admin').call('POST', '/api/auth/login', {'username': 'admin', 'password': admin_password})[0] if healthy else None
+        log.flush()
+        last = ([x for x in (work / 'bank.log').read_text(encoding='utf-8', errors='replace').splitlines() if x.strip()] or [''])[-1]
+        return login, proc.poll(), last[:160]
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(20)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        log.close()
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def weak_admin_startup(a):
+    """NB-02: a weak NOVABANK_ADMIN_PASSWORD outside DEV/TEST must stop startup or not work as the admin password."""
+    step, exp = 'weak NOVABANK_ADMIN_PASSWORD rejected at startup (ENV=demo)', 'startup refused, or the weak password does not sign in'
+    if not a.backend_python:
+        record('NB-02', step, exp, 'no --backend-python given', NV); return
+    login, rc, last = throwaway_instance(a, WEAK)
+    if login is not None:
+        record('NB-02', step, exp, f'instance started; admin login with the configured weak password -> {login}',
+               PASS if login == 401 else FAIL if login in (200, 202) else NV, 'weak configured value accepted as the admin password' if login in (200, 202) else '')
+        return
+    # Control: the same start with a strong password must come up, or the refusal says nothing about the weak value.
+    strong = secrets.token_urlsafe(24); SECRETS.add(strong)
+    control, crc, _ = throwaway_instance(a, strong)
+    record('NB-02', step, exp, f'weak start: {"refused (exit " + str(rc) + ")" if rc else "not healthy in 900 s"}; control with a strong password: '
+           + (f'started (login {control})' if control is not None else f'did not start either (exit {crc})'),
+           PASS if rc and control is not None else NV, last)
 
 
 def scanner_down(a, pw):
