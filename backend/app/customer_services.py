@@ -120,7 +120,7 @@ def edit_beneficiary(db, user, beneficiary_id, nickname):
         return dict(conn.execute('SELECT * FROM beneficiaries WHERE id=? AND owner_id=?', (beneficiary_id, user.id)).fetchone())
 
 
-async def lookup_recipient(db, user, account_id, bank):
+async def _resolve_recipient(db, user, account_id, bank):
     from .recipient_security import limit
     limit(db, user)
     bank = bank.strip()
@@ -138,10 +138,21 @@ async def lookup_recipient(db, user, account_id, bank):
         return {'account_id': account_id, 'bank': 'NovaBank', 'holder_name': row[0]}
 
 
+async def lookup_recipient(db, user, account_id, bank):
+    recipient = await _resolve_recipient(db, user, account_id, bank)
+    with closing(db.connect()) as conn:
+        confirmed = conn.execute('''SELECT 1 FROM beneficiaries
+            WHERE owner_id=? AND account_id=? AND bank=? AND holder_name=?''',
+            (user.id, recipient['account_id'], recipient['bank'], recipient['holder_name'])).fetchone()
+    if confirmed:
+        return recipient
+    return {**recipient, 'holder_name': ' '.join(word[0] + '*****' for word in recipient['holder_name'].split())}
+
+
 async def save_beneficiary(db, user, account_id, bank, nickname):
     if not nickname.strip():
         raise HTTPException(422, 'Enter a recipient nickname.')
-    recipient = await lookup_recipient(db, user, account_id, bank)
+    recipient = await _resolve_recipient(db, user, account_id, bank)
     account_id, bank, name = recipient['account_id'], recipient['bank'], recipient['holder_name']
     with transaction(db) as conn:
         if conn.execute('SELECT 1 FROM beneficiaries WHERE owner_id=? AND bank=? AND account_id=?', (user.id, bank, account_id)).fetchone():

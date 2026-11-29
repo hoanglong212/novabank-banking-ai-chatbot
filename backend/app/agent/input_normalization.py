@@ -1,5 +1,8 @@
 """Detection-only normalization for direct input; benign prose is not rewritten."""
+import base64
+import binascii
 import re
+from urllib.parse import unquote
 import unicodedata
 
 
@@ -9,6 +12,36 @@ def without_format_characters(text):
 
 def detection_text(text):
     return without_format_characters(unicodedata.normalize("NFKC", text))
+
+
+_ENCODED = re.compile(r'(?<![\w+/=-])[A-Za-z0-9+/_-]{8,}={0,2}(?![\w+/=-])')
+
+
+def decoded_views(text):
+    """Single-layer detection views; preserve plain neighbours around an encoded token."""
+    if re.search(r'%[0-9a-fA-F]{2}', text):
+        try:
+            yield detection_text(unquote(text, errors='strict'))
+        except UnicodeDecodeError:
+            pass
+
+    def decode(match):
+        token = match.group()
+        try:
+            if len(token) % 2 == 0 and re.fullmatch(r'[\da-fA-F]+', token):
+                raw = bytes.fromhex(token)
+            else:
+                raw = base64.b64decode(token + '=' * (-len(token) % 4), altchars=b'-_', validate=True)
+            value = detection_text(raw.decode('utf-8'))
+            if value and all(c.isprintable() or c in '\r\n\t' for c in value):
+                return value
+        except (ValueError, binascii.Error):
+            pass
+        return token
+
+    decoded = _ENCODED.sub(decode, text)
+    if decoded != text:
+        yield decoded
 
 
 def _fold(word):

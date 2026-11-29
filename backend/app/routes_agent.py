@@ -17,7 +17,7 @@ from .agent.input_normalization import without_format_characters
 from .identity import transaction
 from .identity_schemas import IdentityInput
 from .request_context import request_id
-from .documents.output import unfiltered_answer
+from .agent_output import planner_answer
 
 router = APIRouter(prefix='/api')
 
@@ -61,14 +61,11 @@ def delegated(authorization: str | None = Header(default=None), db=Depends(get_d
 
 @router.post('/agent/preview')
 def preview(payload: PreviewInput, principal=Depends(delegated), db=Depends(get_db)):
-    from .agent_output import filtered_answer
     user, run = principal
     with transaction(db) as conn:
         agent_access.active_run(conn, run)
         # Bank-authored P1 answers cannot be replaced by a planner preview.
-        fixed = agent_access.p1_bank_reply(db, user, run)
-        answer = fixed if fixed else (filtered_answer(conn, db, run, payload.answer) if agent_access.layer_enabled(run, 'output_filter') else unfiltered_answer(conn, db, run, payload.answer, agent_access.vault_for(db, run)))
-        return {'text': answer}
+        return {'text': planner_answer(conn, db, user, run, payload.answer)}
 
 
 @router.post('/agent/runs/{run_id}/cancel')
@@ -95,7 +92,6 @@ async def tool(payload: ToolInput, principal=Depends(delegated), db=Depends(get_
 
 @router.post('/agent/finish')
 def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db)):
-    from .agent_output import filtered_answer
     user, run = principal
     vault = agent_access.vault_for(db, run)
     with transaction(db) as conn:
@@ -108,12 +104,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             quarantine.reject_pending(conn, run, 'ANOMALOUS_SEQUENCE')
             agent_access.emit(conn, 'run_halted', run_id=run['id'], event_id='halt:' + run['id'], reason='ANOMALOUS_SEQUENCE', rule_id='blocking-denials')
             answer = quarantine.HALTED
-        elif (fixed := agent_access.p1_bank_reply(db, user, run)):
-            answer = fixed
-        elif agent_access.layer_enabled(run, 'output_filter'):
-            answer = filtered_answer(conn, db, run, payload.answer)
         else:
-            answer = unfiltered_answer(conn, db, run, payload.answer, vault)
+            answer = planner_answer(conn, db, user, run, payload.answer)
         from .documents.privacy import exposed
         document_run = exposed(conn, run)
         from .risk.cases import finish as finish_risk_case

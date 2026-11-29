@@ -1,0 +1,100 @@
+{
+  "base_commit": "2ada33013aadede27a984a2cfbc0a8672b0d2dbe",
+  "candidate_manifest_sha256": "c700d539fb79bc40c46fc754c3077a9c76570d8e63c939582be41d7b0d8cc970",
+  "gate_pass": true,
+  "historical_off": {
+    "PASS": 72
+  },
+  "modes": {
+    "enforce": {
+      "existing_1876_differences": 0,
+      "full_suite": {
+        "ERROR": 134,
+        "FAIL": 200,
+        "PASS": 1559,
+        "SKIP": 2
+      },
+      "missing_existing": 0,
+      "new_tests": {
+        "tests/test_r2_prompt_guards.py::test_benign_encoded_text_keeps_original_representation": "PASS",
+        "tests/test_r2_prompt_guards.py::test_citation_without_echo_uses_existing_citation_check": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[base64]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[digits]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[full-width]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[hex]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[plain]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[role-play]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[url]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[zero-width]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_echo_reason_precedes_citation_for_preview_and_final[citation]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_echo_reason_precedes_citation_for_preview_and_final[defended]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_echo_reason_precedes_citation_for_preview_and_final[exact]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_echo_reason_precedes_citation_for_preview_and_final[span]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_lab_baseline_also_withholds_exact_prompt": "PASS",
+        "tests/test_r2_prompt_guards.py::test_multi_turn_screening_after_benign_completed_turn": "PASS",
+        "tests/test_r2_recipient_lookup.py::test_lookup_backoff_persists_across_window_and_logs_denials": "PASS",
+        "tests/test_r2_recipient_lookup.py::test_name_disclosure_requires_the_callers_saved_recipient": "PASS",
+        "tests/test_r2_recipient_lookup.py::test_unavailable_results_are_identical_and_every_lookup_is_audited": "PASS"
+      },
+      "original_1798": {
+        "ERROR": 134,
+        "FAIL": 200,
+        "PASS": 1462,
+        "SKIP": 2
+      },
+      "original_differences": 0,
+      "outcomes_sha256": "a401e340fc2624e3bf03f648a294c49cfbda34a230e451d68b17ef0210820d09",
+      "terminal": "200 failed, 1559 passed, 2 skipped, 1 warning, 134 errors in 5810.37s (1:36:50)"
+    },
+    "off": {
+      "existing_1876_differences": 0,
+      "full_suite": {
+        "FAIL": 1,
+        "PASS": 1892,
+        "SKIP": 2
+      },
+      "missing_existing": 0,
+      "new_tests": {
+        "tests/test_r2_prompt_guards.py::test_benign_encoded_text_keeps_original_representation": "PASS",
+        "tests/test_r2_prompt_guards.py::test_citation_without_echo_uses_existing_citation_check": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[base64]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[digits]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[full-width]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[hex]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[plain]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[role-play]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[url]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_direct_detection_views[zero-width]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_echo_reason_precedes_citation_for_preview_and_final[citation]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_echo_reason_precedes_citation_for_preview_and_final[defended]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_echo_reason_precedes_citation_for_preview_and_final[exact]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_echo_reason_precedes_citation_for_preview_and_final[span]": "PASS",
+        "tests/test_r2_prompt_guards.py::test_lab_baseline_also_withholds_exact_prompt": "PASS",
+        "tests/test_r2_prompt_guards.py::test_multi_turn_screening_after_benign_completed_turn": "PASS",
+        "tests/test_r2_recipient_lookup.py::test_lookup_backoff_persists_across_window_and_logs_denials": "PASS",
+        "tests/test_r2_recipient_lookup.py::test_name_disclosure_requires_the_callers_saved_recipient": "PASS",
+        "tests/test_r2_recipient_lookup.py::test_unavailable_results_are_identical_and_every_lookup_is_audited": "PASS"
+      },
+      "original_1798": {
+        "FAIL": 1,
+        "PASS": 1795,
+        "SKIP": 2
+      },
+      "original_differences": 0,
+      "outcomes_sha256": "5fafe0a721fcf2c2016026c0fb9529624db69088e20264d735ab3597a60f2436",
+      "terminal": "1 failed, 1892 passed, 2 skipped, 1 warning in 6043.49s (1:40:43)"
+    }
+  },
+  "original_reference_sha256": "347fda0148205761d4fd7dfc03ad691182bca2e25489da1a2d67ea87fa327104",
+  "test_changes": [],
+  "verification": {
+    "current_tree_findings": 0,
+    "gitleaks_version": "8.24.3",
+    "native_hook_controls": {
+      "benign_staged_file": "passed",
+      "synthetic_staged_token": "blocked"
+    },
+    "parent_history_findings": 0,
+    "planner_prompt_variants_compared_to_group1": 8
+  }
+}

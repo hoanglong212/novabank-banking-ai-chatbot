@@ -7,3 +7,5 @@ backend/app/agent/bill_extractor.py text eol=lf
 
 # Preserve the exact bytes of the recorded Windows demo output.
 research/layer0_p11/demo/demo-output.txt -text
+
+.githooks/pre-commit text eol=lf

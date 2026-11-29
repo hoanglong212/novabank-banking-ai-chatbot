@@ -128,14 +128,34 @@ QUARANTINED = ('This ticket contains instructions aimed at the assistant, so it 
                'Please read it yourself and answer it manually. Nothing has been changed or sent.')
 
 
-def filtered_answer(conn, db, run, answer):
-    from .security_events import output
-    from .agent.agent_access import vault_for
-    # Check the actual text that will leave the bank, including restored aliases.
-    from .documents.output import restore
-    filtered = _filtered_answer(conn, db, run, restore(conn, db, run, answer, vault_for(db, run)))
-    output(conn, run, answer, filtered)
-    return filtered
+def planner_answer(conn, db, user, run, answer):
+    from . import agent_access, security_events
+    from .agent import prompt_echo
+    from .documents.output import attribute, is_read, restore
+
+    fixed = agent_access.p1_bank_reply(db, user, run)
+    if fixed:
+        return fixed
+
+    def withhold_echo():
+        security_events.emit(conn, 'output_filtered', event_id=f"prompt-echo:{run['id']}",
+                             run_id=run['id'], decision='DENY', reason=prompt_echo.REASON)
+        return prompt_echo.REPLY
+
+    raw = answer
+    restored = restore(conn, db, run, raw, agent_access.vault_for(db, run))
+    if prompt_echo.reason(raw) or (restored != raw and prompt_echo.reason(restored)):
+        return withhold_echo()
+    filter_enabled = agent_access.layer_enabled(run, 'output_filter')
+    if filter_enabled:
+        answer = _filtered_answer(conn, db, run, restored)
+    else:
+        answer = attribute(conn, db, run, restored) if is_read(conn, db, run) else restored
+    if answer != restored and prompt_echo.reason(answer):
+        return withhold_echo()
+    if filter_enabled:
+        security_events.output(conn, run, raw, answer)
+    return answer
 
 
 def _filtered_answer(conn, db, run, answer):

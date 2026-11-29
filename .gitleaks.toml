@@ -1,0 +1,42 @@
+title = "NovaBank secret scanning"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+# Frozen research and release manifests map source filenames or digest fields to SHA-256.
+[[rules.allowlists]]
+description = "SHA-256 values in reviewed source manifests"
+condition = "AND"
+paths = ['\A(?:docs/release|research)/.*[.]json$']
+regexTarget = "match"
+regexes = ["^(?:AuthArtwork\\.tsx|AuthFlow\\.tsx|AuthShell\\.tsx|AuthUi\\.tsx|agent_access\\.py|api\\.ts|api_adapter\\.py|auth\\-experience\\.css|auth\\-helpers\\.ts|auth\\.css|auth\\.py|authLink\\.ts|auth_crypto\\.py|candidate_agent_access_sha256|credential_relations\\.py|openapi_contracts\\.py|openapi_examples\\.py|special_tokens_map\\.json|test_auth\\.py|test_documents_api\\.py|test_key_separation\\.py|test_openapi_contracts\\.py|test_transfer_token\\.py|test_week8_api_matrix\\.py|tokenizer\\.json|tokenizer_config\\.json|transfer_token\\.py|user_fields_except_password_hash_sha256)\": \"[a-f0-9]{64}\"$"]
+
+[[rules.allowlists]]
+description = "Exact public test vector or synthetic fixture"
+condition = "AND"
+paths = ["^backend/tests/test_document_review\\.py$"]
+regexTarget = "match"
+regexes = ["^key='342602d3\\-de16\\-4040\\-b2c6\\-7b972207151d'$"]
+
+[[rules.allowlists]]
+description = "Exact public test vector or synthetic fixture"
+condition = "AND"
+paths = ["^backend/tests/test_sessions_mfa\\.py$"]
+regexTarget = "match"
+regexes = ["^secret\\ =\\ 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'$"]
+
+[[rules.allowlists]]
+description = "Exact public test vector or synthetic fixture"
+condition = "AND"
+paths = ["^backend/tests/test_week7_capture\\.py$"]
+regexTarget = "match"
+regexes = ["^access_token':\\ 'eyJhbGciOi\\.eyJzdWIi\\.c2lnbmF0dXJl'$"]
+
+[[rules.allowlists]]
+description = "Exact public test vector or synthetic fixture"
+condition = "AND"
+paths = ["^backend/tests/test_week8_api_matrix\\.py$"]
+regexTarget = "match"
+regexes = ["^Idempotency\\-Key':\\ 'c5\\-fixture\\-once'$"]

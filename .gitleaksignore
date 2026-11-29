@@ -1,0 +1,4 @@
+# These historical example files have an empty JWT_SECRET assignment.
+# The generic rule consumed the following JWT_TTL_MINUTES variable name.
+09afd0c152e9741a678c72e071d5f7f7d2037cf9:backend/.env.example:generic-api-key:21
+29de3a18fc90a0be8b03a2faac11c8b563b1fe5b:backend/.env.example:generic-api-key:21

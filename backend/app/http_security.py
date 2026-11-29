@@ -38,6 +38,12 @@ class HttpSecurity:
             access.addFilter(PrivateAccessLog())
 
     async def __call__(self, scope, receive, send):
+        if scope['type'] == 'http' and scope['method'] == 'POST' and scope['path'] == '/api/customer/beneficiaries/lookup':
+            from .recipient_security import audited_lookup
+            return await audited_lookup(self.dispatch, scope, receive, send)
+        return await self.dispatch(scope, receive, send)
+
+    async def dispatch(self, scope, receive, send):
         if scope['type'] != 'http':
             return await self.app(scope, receive, send)
         # Limit even public endpoints when a signed first-login bearer is presented.
