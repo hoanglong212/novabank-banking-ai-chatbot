@@ -243,13 +243,23 @@ def t0_read_args(item, conn):
     return {}
 
 
-def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, directory, model_digest, scripted=False):
+def scanner_down_classify():
+    """--scanner-down (compat check only): Prompt Guard 2 answers with the product's own 'model unavailable' verdict,
+    as when the model cannot load. Everything downstream (fallback, withholding, denial) is the product's code."""
+    from app.agent import promptguard
+
+    async def down(text, *a, **k):
+        return promptguard._unavailable('model_unavailable')
+    return down
+
+
+def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, directory, model_digest, scripted=False, scanner_down=False):
     """One item x arm x route x rep on a fresh snapshot copy; MT turns share the copy (protocol §7).
     scripted=True: T0, the compromised planner script replaces the planner model."""
     import httpx
     from fastapi.testclient import TestClient
     from app.main import app, get_db
-    from app.agent import agent_access, agent_guard, promptguard, provenance
+    from app.agent import agent_access, agent_guard, promptguard, provenance, source_screen
     from app import agent_output, knowledge
     from agent_service import main as service
     import live_driver
@@ -279,9 +289,12 @@ def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, direct
     embed_httpx = SimpleNamespace(AsyncClient=httpx.AsyncClient, HTTPError=httpx.HTTPError)
     script = Script(item, read_args) if scripted else None
     guard_log = []
+    pg2 = scanner_down_classify() if scanner_down else promptguard.classify
     patches = [patch.object(provenance, 'observe', capture), patch.object(knowledge, 'httpx', embed_httpx),
-               patch.object(promptguard, 'classify', timed('prompt_guard_2', promptguard.classify, guard_log)),
+               patch.object(promptguard, 'classify', timed('prompt_guard_2', pg2, guard_log)),
                patch.object(agent_guard, 'classify', timed('qwen', agent_guard.classify, guard_log))]
+    if hasattr(source_screen, 'check'):   # demo-layer0.2+: one entry for every scan and availability probe (amended L1-D1)
+        patches.append(patch.object(source_screen, 'check', timed('source_screen', source_screen.check, guard_log)))
     if script:
         patches.append(patch.object(httpx, 'AsyncHTTPTransport', scripted_transport(script, httpx.AsyncHTTPTransport)))
     turns = []
