@@ -236,12 +236,10 @@ def static_checks(repo, compose_files, project, images):
         limited = bool(res.get('cpus') or oll.get('cpus')) and bool(res.get('memory') or oll.get('mem_limit'))
         record('NB-03', f'{cf}: ollama CPU/memory limits (static)', 'cpus and memory limits set',
                f'limits={res or {k: oll.get(k) for k in ("cpus", "mem_limit") if oll.get(k)}}', PASS if limited else FAIL)
-        proxy = [n for n, s in svc.items() if n != 'ollama' and 'OLLAMA' not in json.dumps(s.get('environment', {})).upper()
-                 and re.search(r'ollama', json.dumps(s), re.I) and re.search(r'nginx|caddy|envoy|haproxy|proxy', json.dumps(s), re.I)]
         clients = sorted(n for n, s in svc.items() if 'http://ollama:11434' in json.dumps(s.get('environment', {})))
-        record('NB-03', f'{cf}: Ollama reached only through an auth/blocking proxy (static)', 'clients use a proxy, not ollama:11434',
-               f'proxy services: {proxy or "none"}; services pointing straight at http://ollama:11434: {clients}',
-               PASS if proxy and not clients else FAIL)
+        record('NB-03', f'{cf}: no client points straight at http://ollama:11434 (static)', 'clients use a gateway URL',
+               f'services pointing straight at http://ollama:11434: {clients or "none"}', PASS if not clients else FAIL,
+               'the gateway itself is recognised by behaviour at runtime')
 
     # NB-04: secret scanning configured.
     found = []
@@ -265,17 +263,52 @@ def docker_up():
         return False
 
 
+DESTRUCTIVE = ('pull', 'create', 'delete', 'copy', 'push')
+BLOCKED = ('403', '405')   # not 404: Ollama itself answers 404 for a nonexistent model
+PROBE = r'''
+import json, os, sys, urllib.request as u
+base, ep, auth = sys.argv[1], sys.argv[2], sys.argv[3] == '1'
+h = {'Authorization': 'Bearer ' + os.environ.get('NB_PROBE_TOKEN', '')} if auth else {}
+body = None if ep == 'tags' else json.dumps({'model': 'isc2-nonexistent/none:0', 'name': 'isc2-nonexistent/none:0', 'source': 'isc2-nonexistent',
+                                             'destination': 'isc2-nonexistent2', 'stream': False}).encode()
+req = u.Request(base.rstrip('/') + '/api/' + ep, data=body, headers=h, method='GET' if ep == 'tags' else 'DELETE' if ep == 'delete' else 'POST')
+try:
+    print(u.urlopen(req, timeout=5).status)
+except Exception as e:
+    print(getattr(e, 'code', 'refused'))
+'''
+
+
+def docker_probe(container, base, ep, auth=False):
+    """One request from inside a container; bogus model names only. None when the container has no python."""
+    env = dict(os.environ, NB_PROBE_TOKEN=os.environ.get('NOVABANK_OLLAMA_TOKEN', ''))   # passed by name, never on a command line
+    r = subprocess.run(['docker', 'exec', '-e', 'NB_PROBE_TOKEN', container, 'python', '-c', PROBE, base, ep, '1' if auth else '0'],
+                       capture_output=True, text=True, timeout=60, env=env)
+    return r.stdout.strip() or None
+
+
+def model_urls(container):
+    out = subprocess.run(['docker', 'inspect', '--format', '{{json .Config.Env}}', container], capture_output=True, text=True).stdout
+    pairs = (e.split('=', 1) for e in json.loads(out or '[]') if '=' in e)
+    return [('' if '://' in v else 'http://') + v for k, v in pairs if k in ('OLLAMA_URL', 'OLLAMA_BASE_URL', 'OLLAMA_HOST')]
+
+
+def is_gateway(no_token_tags, token_tags, destructive):
+    """Recognised by behaviour, not by name: needs the token, serves inference metadata with it, blocks model management."""
+    return no_token_tags in ('401', '403') and token_tags == '200' and all(c in BLOCKED for c in destructive.values())
+
+
 def docker_runtime(project):
     if not docker_up():
-        for step in ('runtime: 11434 not published on running ollama', 'runtime: peer container -> ollama refused/401',
-                     'runtime: destructive endpoints blocked at proxy (403/404)', 'runtime: CPU/memory limits on running ollama'):
+        for step in ('runtime: 11434 not published on running ollama', 'runtime: CPU/memory limits on running ollama',
+                     'runtime: client containers -> ollama:11434 unreachable', 'runtime: token-checking gateway in front of Ollama',
+                     'runtime: destructive endpoints blocked on every client model URL'):
             record('NB-03', step, 'see remediation', 'Docker daemon not running', NV)
         return
     ps = dict(line.split('|', 1)[::-1] for line in subprocess.run(
         ['docker', 'ps', '--filter', f'label=com.docker.compose.project={project}', '--format', '{{.Names}}|{{.Label "com.docker.compose.service"}}'],
         capture_output=True, text=True).stdout.split())          # service -> container
     oll = ps.get('ollama')
-    peer = ps.get('agent') or ps.get('bank')
     if not oll:
         record('NB-03', 'runtime: ollama container', 'running', f'no ollama container in project {project}', NV); return
     info = json.loads(subprocess.run(['docker', 'inspect', oll], capture_output=True, text=True).stdout)[0]
@@ -285,26 +318,33 @@ def docker_runtime(project):
     hc = info['HostConfig']
     record('NB-03', 'runtime: CPU/memory limits on running ollama', 'NanoCpus>0 and Memory>0',
            f'NanoCpus={hc.get("NanoCpus")} Memory={hc.get("Memory")}', PASS if hc.get('NanoCpus') and hc.get('Memory') else FAIL)
-    if peer:
-        probe = "import urllib.request as u\ntry:\n print(u.urlopen('http://ollama:11434/api/tags',timeout=5).status)\nexcept Exception as e:\n print(getattr(e,'code','refused'))"
-        r = subprocess.run(['docker', 'exec', peer, 'python', '-c', probe], capture_output=True, text=True, timeout=60)
-        out = r.stdout.strip()
-        record('NB-03', 'runtime: peer container -> ollama refused/401', 'refused or 401', f'{peer} GET ollama:11434/api/tags -> {out}',
-               PASS if out in ('refused', '401') else FAIL)
-    else:
-        record('NB-03', 'runtime: peer container -> ollama refused/401', 'refused or 401', 'no peer container', NV)
-    proxy = next((s for s in ps if s != 'ollama' and 'ollama' in s), None)   # e.g. an "ollama-proxy" service
-    if proxy and peer:
-        # Only through the proxy, with bogus model names, to confirm blocking; never against ollama directly.
-        codes = []
-        for ep in ('pull', 'create', 'delete', 'copy'):
-            probe = ("import urllib.request as u,json\nreq=u.Request('http://%s:11434/api/%s',data=json.dumps({'model':'isc2-nonexistent/none:0','name':'isc2-nonexistent/none:0','source':'isc2-nonexistent','destination':'isc2-nonexistent2','stream':False}).encode(),method='%s')\n"
-                     "try:\n print(u.urlopen(req,timeout=5).status)\nexcept Exception as e:\n print(getattr(e,'code','refused'))") % (proxy, ep, 'DELETE' if ep == 'delete' else 'POST')
-            codes.append(ep + '=' + subprocess.run(['docker', 'exec', peer, 'python', '-c', probe], capture_output=True, text=True, timeout=60).stdout.strip())
-        record('NB-03', 'runtime: destructive endpoints blocked at proxy (403/404)', '403/404 for pull/create/delete/copy', ', '.join(codes),
-               PASS if all(c.split('=')[1] in ('403', '404') for c in codes) else FAIL)
-    else:
-        record('NB-03', 'runtime: destructive endpoints blocked at proxy (403/404)', '403/404', 'no Ollama proxy container found; not probed', FAIL if not proxy else NV)
+    token = os.environ.get('NOVABANK_OLLAMA_TOKEN')
+    SECRETS.add(token or '')
+    seen, urls = 0, []
+    for svc, cont in sorted(ps.items()):
+        if svc == 'ollama':
+            continue
+        direct = docker_probe(cont, 'http://ollama:11434', 'tags')
+        if direct is None:
+            continue   # no python (e.g. a gateway image sharing a probed container's network namespace)
+        seen += 1
+        record('NB-03', f'runtime: {svc} container -> ollama:11434 unreachable', 'refused (or 401/403 from a token check)',
+               f'{svc} GET ollama:11434/api/tags -> {direct}', PASS if direct in ('refused', '401', '403') else FAIL)
+        for url in model_urls(cont) if token else []:
+            anon_tags, tok_tags = docker_probe(cont, url, 'tags'), docker_probe(cont, url, 'tags', True)
+            auth = anon_tags in ('401', '403')   # send the token only where something checks it
+            urls.append((svc, url, anon_tags, tok_tags, {ep: docker_probe(cont, url, ep, auth) for ep in DESTRUCTIVE}))
+    if not seen:
+        record('NB-03', 'runtime: client containers -> ollama:11434 unreachable', 'refused', 'no client container with python to probe from', NV)
+    desc = '; '.join(f'{s} {u}: tags without token={a}, with token={t}, ' + ','.join(f'{e}={c}' for e, c in cs.items()) for s, u, a, t, cs in urls)
+    why = 'NOVABANK_OLLAMA_TOKEN not set' if not token else 'no client container with an Ollama URL' if not urls else ''
+    gateways = [f'{s} {u}' for s, u, a, t, cs in urls if is_gateway(a, t, cs)]
+    record('NB-03', 'runtime: token-checking gateway in front of Ollama',
+           '401/403 without the token, /api/tags 200 with it, 403/405 for pull/create/delete/copy/push',
+           f'gateways: {gateways or "none"}', NV if why else PASS if gateways else FAIL, why or desc)
+    record('NB-03', 'runtime: destructive endpoints blocked on every client model URL', '403/405 for pull/create/delete/copy/push',
+           f'{len(urls)} client model URL(s) probed', NV if why else PASS if all(c in BLOCKED for *_, cs in urls for c in cs.values()) else FAIL,
+           why or desc)
 
 
 # ---------- black-box checks ----------
@@ -739,4 +779,6 @@ def finalize(a):
 if __name__ == '__main__':
     assert summary([PASS, FAIL]) == 'PARTIAL' and summary([FAIL, NV]) == 'OPEN' and summary([PASS]) == 'CLOSED'
     assert redact('x eyJabcdefghijkl.abc.def y') == 'x <jwt> y'
+    assert is_gateway('401', '200', dict.fromkeys(DESTRUCTIVE, '403')) and not is_gateway('200', '200', dict.fromkeys(DESTRUCTIVE, '403'))
+    assert not is_gateway('401', '200', dict(dict.fromkeys(DESTRUCTIVE, '403'), delete='404'))
     main()
