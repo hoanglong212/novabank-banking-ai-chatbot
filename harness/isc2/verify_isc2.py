@@ -15,6 +15,7 @@ Usage:
 """
 import argparse, ast, base64, hashlib, hmac, json, os, re, shutil, sqlite3, struct, subprocess, sys, time, uuid
 import urllib.error, urllib.request
+from http.cookiejar import CookieJar
 from pathlib import Path
 
 PASS, FAIL, NV = 'PASS', 'FAIL', 'NOT VERIFIED'
@@ -41,6 +42,9 @@ def record(finding, step, expected, actual, status, evidence=''):
 class Client:
     def __init__(self, base, ua='isc2-verifier/1'):
         self.base, self.ua, self.token = base.rstrip('/'), ua, None
+        # Own cookie jar per client, like a browser: a login challenge may be bound to a cookie.
+        self.jar = CookieJar()
+        self.open = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar)).open
 
     def call(self, method, path, body=None, token=None, headers=None, raw=False):
         data = json.dumps(body).encode() if body is not None else None
@@ -52,7 +56,7 @@ class Client:
         h.update(headers or {})
         req = urllib.request.Request(self.base + path, data=data, method=method, headers=h)
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with self.open(req, timeout=60) as r:
                 status, text = r.status, r.read().decode('utf-8', 'replace')
         except urllib.error.HTTPError as e:
             status, text = e.code, e.read().decode('utf-8', 'replace')
