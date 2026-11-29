@@ -6,6 +6,8 @@ freezes charlie's account and locks charlie out (MFA-cap test runs last), so nev
 
 Secrets come only from the environment and are never printed:
   ISC2_PW_ADMIN, ISC2_PW_ALICE, ISC2_PW_BOB, ISC2_PW_CHARLIE, ISC2_PW_AUDITOR
+  NOVABANK_OLLAMA_TOKEN: the compose stack's inference token, for the NB-03 runtime gateway probes
+  (unset: those steps are NOT VERIFIED and the static compose parse uses a placeholder)
 Auth endpoints allow 20 calls per path per IP per 15 minutes, so use one fresh instance per run.
 
 Usage:
@@ -215,13 +217,18 @@ def static_checks(repo, compose_files, project, images):
            FAIL if weak_seed else PASS, f'{boot[0].relative_to(repo) if boot else "?"}: seed_passwords()')
 
     # NB-03 (static part): the effective compose model.
+    # Compose requires the inference token (${...:?}); only the parsed model is used, so a placeholder is enough here.
+    env = dict(os.environ, NOVABANK_OLLAMA_TOKEN=os.environ.get('NOVABANK_OLLAMA_TOKEN') or 'isc2-static-placeholder')
+    SECRETS.add(env['NOVABANK_OLLAMA_TOKEN'])
     for cf in compose_files:
+        r = None
         try:
             r = subprocess.run(['docker', 'compose', '-f', str(repo / cf), '-p', project, 'config', '--format', 'json'],
-                               capture_output=True, text=True, timeout=60)
+                               capture_output=True, text=True, timeout=60, env=env)
             model = json.loads(r.stdout)
         except (OSError, ValueError, subprocess.TimeoutExpired):
-            record('NB-03', f'compose model {cf} (static)', 'parsable', 'docker compose config failed', NV); continue
+            record('NB-03', f'compose model {cf} (static)', 'parsable', 'docker compose config failed', NV,
+                   (r.stderr.strip().splitlines() or [''])[-1][:160] if r else ''); continue
         svc = model.get('services', {})
         oll = svc.get('ollama', {})
         published = [p for p in oll.get('ports', []) or [] if str(p.get('target')) == '11434' and p.get('published')]
