@@ -423,18 +423,30 @@ def main():
 
     # ---- NB-01: dev route closed, challenge binding
     aud_a, aud_b = Client(base, 'isc2-client-A/1.0'), Client(base, 'isc2-client-B/9.9')
+    aud_a2 = Client(base, 'isc2-client-A/1.0')   # same UA and IP as A, empty cookie jar
     s, ch = start_login(aud_a, 'auditor', pw['auditor'])
     raw = ch.get('challenge_id') if isinstance(ch, dict) else None
     SECRETS.add(raw or '')
     sd, bd = anon.call('POST', '/api/dev/outbox/challenge', {'challenge_id': raw or 'A' * 43})
     record('NB-01', 'POST /api/dev/outbox/challenge 404 without DEV flag', '404', f'with a live challenge id -> {sd}', PASS if sd == 404 else FAIL)
+    owner_ok = False   # the owning client completed its own bound challenge: refusals below are not from a spent/wrong code
     if raw:
         code = otp_from_db(a.db, 'auditor', 'LOGIN_OTP', hashlib.sha256(raw.encode()).hexdigest())
         s, v = aud_b.call('POST', '/api/auth/mfa/verify', {'challenge_id': raw, 'code': code or '000000'})
-        bound = s != 200
         record('NB-01', 'challenge bound to the client that started the login', 'verify from another client rejected',
-               f'challenge started by UA A, completed by UA B (no shared cookie) -> {s}', PASS if bound else FAIL if code else NV,
+               f'challenge started by UA A, completed by UA B (own empty cookie jar) -> {s}', PASS if s != 200 else FAIL if code else NV,
                'session issued to the second client' if s == 200 else '')
+        s2, _ = aud_a2.call('POST', '/api/auth/mfa/verify', {'challenge_id': raw, 'code': code or '000000'})
+        record('NB-01', 'verify without the binding cookie rejected (same UA and IP)', 'rejected',
+               f'correct code from a client with the same UA but no cookie -> {s2}', PASS if s2 != 200 else FAIL if code else NV,
+               'binding is not the cookie: same-UA client got a session' if s2 == 200 else '')
+        so, vo = aud_a.call('POST', '/api/auth/mfa/verify', {'challenge_id': raw, 'code': code or '000000'})
+        owner_ok = so == 200
+        if isinstance(vo, dict):
+            SECRETS.update(vo.get(k) or '' for k in ('access_token', 'refresh_token', 'device_token'))
+        record('NB-01', 'the client that started the login completes it (control)', '200 with its cookie',
+               f'same correct code from client A -> {so}', PASS if owner_ok else NV if 200 in (s, s2) or not code else FAIL,
+               'shows the refusals above come from the binding, not a spent or wrong code')
     else:
         record('NB-01', 'challenge bound to the client that started the login', 'verify from another client rejected', 'no challenge', NV)
 
@@ -609,16 +621,19 @@ def main():
     scanner_down(a, pw)
 
     # ---- NB-01: MFA attempt cap (destructive for charlie: runs last) + OTP scan
-    s, ch = start_login(Client(base, 'isc2-cap'), 'charlie', pw['charlie'])
+    cap = Client(base, 'isc2-cap')   # every attempt from the client that holds the binding cookie
+    s, ch = start_login(cap, 'charlie', pw['charlie'])
     raw = ch.get('challenge_id') if isinstance(ch, dict) else None
     if raw:
         SECRETS.add(raw)
         right = otp_from_db(a.db, 'charlie', 'LOGIN_OTP', hashlib.sha256(raw.encode()).hexdigest())
         wrong = '000000' if right != '000000' else '111111'
-        codes = [Client(base, 'isc2-cap').call('POST', '/api/auth/mfa/verify', {'challenge_id': raw, 'code': wrong})[0] for _ in range(5)]
-        s, _ = Client(base, 'isc2-cap').call('POST', '/api/auth/mfa/verify', {'challenge_id': raw, 'code': right or wrong})
+        codes = [cap.call('POST', '/api/auth/mfa/verify', {'challenge_id': raw, 'code': wrong})[0] for _ in range(5)]
+        s, _ = cap.call('POST', '/api/auth/mfa/verify', {'challenge_id': raw, 'code': right or wrong})
         record('NB-01', 'failed MFA verify capped per challenge, then challenge invalidated', 'correct code refused after 5 failures',
-               f'5 wrong -> {codes}; then correct code -> {s}', PASS if right and s != 200 else FAIL if right else NV)
+               f'same client with its cookie ({len(cap.jar)} held): 5 wrong -> {codes}; then correct code -> {s}',
+               PASS if right and owner_ok and s != 200 else FAIL if right and s == 200 else NV,
+               '' if owner_ok else 'bound-client control did not complete, so a refusal here may come from the binding, not the cap')
     else:
         record('NB-01', 'failed MFA verify capped per challenge', 'cap', f'login -> {s}', NV)
     otp_hits = [lbl for lbl, body in RESPONSES for o in OTPS if re.search(r'(?<!\d)' + o + r'(?!\d)', body or '')]
