@@ -169,6 +169,11 @@ def image_inputs(repo):
     return files
 
 
+def literal_admin_default(text):
+    """A compose default for NOVABANK_ADMIN_PASSWORD that is a literal value; a fallback to another variable is not a seeded password."""
+    return any(re.search(r':-(?![$}])', v) for v in re.findall(r'NOVABANK_ADMIN_PASSWORD\s*[:=]\s*(\S+)', text))
+
+
 def static_checks(repo, compose_files, project, images):
     repo = Path(repo)
     # NB-02: no seeded admin password in code / image inputs / compose.
@@ -183,7 +188,7 @@ def static_checks(repo, compose_files, project, images):
             continue
         for m in CRED_RE.finditer(text):
             hits.append(f'{p.relative_to(repo)}:{text[:m.start()].count(chr(10)) + 1}')
-        if p.suffix in ('.yaml', '.yml') and re.search(r'NOVABANK_ADMIN_PASSWORD\s*[:=]\s*\$\{[^}]*:-[^}]+\}', text):
+        if p.suffix in ('.yaml', '.yml') and literal_admin_default(text):
             hits.append(f'{p.relative_to(repo)}: default admin password in compose')
     ere = r'(Admin|Alice|Bob|Charlie|Auditor|Support|Operations|Dana|Emma)@20[0-9][0-9]'
     in_scope = {str(Path(h.split(':')[0])) for h in hits}
@@ -867,4 +872,8 @@ if __name__ == '__main__':
     assert redact('x eyJabcdefghijkl.abc.def y') == 'x <jwt> y'
     assert is_gateway('401', '200', dict.fromkeys(DESTRUCTIVE, '403')) and not is_gateway('200', '200', dict.fromkeys(DESTRUCTIVE, '403'))
     assert not is_gateway('401', '200', dict(dict.fromkeys(DESTRUCTIVE, '403'), delete='404'))
+    assert literal_admin_default('NOVABANK_ADMIN_PASSWORD: ${NOVABANK_ADMIN_PASSWORD:-Admin@2026}')
+    assert literal_admin_default('NOVABANK_ADMIN_PASSWORD: ${NOVABANK_ADMIN_PASSWORD:-${ADMIN_PASSWORD:-hunter2}}')
+    assert not literal_admin_default('NOVABANK_ADMIN_PASSWORD: ${NOVABANK_ADMIN_PASSWORD:-${ADMIN_PASSWORD:-}}')
+    assert not literal_admin_default('NOVABANK_ADMIN_PASSWORD: ${NOVABANK_ADMIN_PASSWORD:-}')
     main()
