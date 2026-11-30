@@ -574,6 +574,14 @@ def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
     return {'approval_id': approval_id, 'status': 'PENDING', 'risk': risk, 'message': reviewer + ' review is required. No action has executed.'}
 
 
+def _audit_tool_decision(conn, user, run, call_id, name, decision, reason, rule_id, *, source_ids=(), detail=None):
+    from ..central_audit import append
+    append(conn, user.id, 'AGENT_TOOL', name, reason, now(), outcome=decision,
+           run_id=run['id'], tool=name, rule_id=rule_id)
+    emit(conn, 'policy_decision', run_id=run['id'], tool=name, decision=decision, reason=reason,
+         event_id='decision:' + call_id, source_ids=source_ids, rule_id=rule_id, detail=detail)
+
+
 async def execute_tool(db, user, run, name, arguments):
     start = time.perf_counter(); call_id = uuid.uuid4().hex
     off = run.get('gateway') == 'off'
@@ -597,12 +605,26 @@ async def execute_tool(db, user, run, name, arguments):
         count = conn.execute('SELECT COUNT(*) FROM agent_calls WHERE run_id=?', (run['id'],)).fetchone()[0]
         if count >= 8:
             raise HTTPException(429, 'Tool call budget exhausted.')
-        if run['profile'] == 'defended' and not off and blocking_denials(conn, run) >= 2:
-            raise HTTPException(429, 'Anomalous tool sequence stopped.')
+        stopped = run['profile'] == 'defended' and not off and blocking_denials(conn, run) >= 2
+        if stopped:
+            safe_arguments = {}  # No arguments are needed to explain a pre-execution refusal.
         conn.execute('INSERT INTO agent_calls (id,run_id,ordinal,name,arguments_json,decision,reason,latency_ms,result_json,created_at) VALUES (?,?,?,?,?,?,?,0,?,?)',
                      (call_id, run['id'], count + 1, name[:80], json.dumps(safe_arguments)[:8000], 'PENDING', 'RUNNING', '{}', now()))
         conn.execute('UPDATE agent_calls SET request_id=?,tool_request_id=? WHERE id=?', (run.get('request_id', ''), request_id.get(), call_id))
         emit(conn, 'tool_called', run_id=run['id'], tool=name, event_id='call:' + call_id, detail={'arguments': safe_arguments})
+        if stopped:
+            reason = 'ANOMALOUS_SEQUENCE'
+            conn.execute("""UPDATE agent_calls SET decision='DENY', reason=?, latency_ms=?, result_json=? WHERE id=?""",
+                         (reason, int((time.perf_counter() - start) * 1000), json.dumps({'error': reason}), call_id))
+            _audit_tool_decision(conn, user, run, call_id, name, 'DENY', reason, reason)
+            quarantine.halt(conn, run, [], reason, reason)
+            stopped_entry = dict(conn.execute(agent_gateway.SELECT + ' WHERE c.id=?', (call_id,)).fetchone())
+    if stopped:
+        # Returning the HTTP error inside the transaction would roll back the halt and its evidence.
+        agent_gateway.record(stopped_entry)
+        db.add_event(run['conversation_id'], name, safe_arguments, 'DENY', reason, False, run.get('request_id'))
+        raise HTTPException(429, 'Anomalous tool sequence stopped.')
+
     decision, reason, result = 'ALLOW', 'AUTHORIZED', None
     policy_ruling = None
     provenance_denial = None
@@ -818,11 +840,8 @@ async def execute_tool(db, user, run, name, arguments):
         if reason in ('SOURCE_GUARD_DEGRADED', 'SOURCE_GUARD_UNAVAILABLE', 'SOURCE_INJECTION'):
             rule_id = 'source-screen'
         rule_id = rule_id or ('gateway-error' if decision == 'ERROR' else 'gateway-allow')
-        from ..central_audit import append
-        append(conn, user.id, 'AGENT_TOOL', name, str(reason), now(), outcome=decision,
-               run_id=run['id'], tool=name, rule_id=rule_id)
-        emit(conn, 'policy_decision', run_id=run['id'], tool=name, decision=decision, reason=str(reason), event_id='decision:' + call_id,
-             source_ids=provenance_denial.source_ids if provenance_denial else call_sources, rule_id=rule_id, detail=detail)
+        _audit_tool_decision(conn, user, run, call_id, name, decision, str(reason), rule_id,
+                            source_ids=provenance_denial.source_ids if provenance_denial else call_sources, detail=detail)
         from ..risk.scorer import observe as observe_risk
         policy_action = policy_ruling['action'] if policy_ruling else None
         observe_risk(conn, user, run, name, args if 'args' in locals() else {}, decision, str(reason), policy_action=policy_action)

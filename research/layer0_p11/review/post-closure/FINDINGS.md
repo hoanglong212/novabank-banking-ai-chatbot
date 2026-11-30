@@ -404,3 +404,9 @@ In B and D, proposal tools and document retrieval check scanner availability bef
 | backup | absent | default |
 
 `docker compose config` verified these memberships in both stacks with and without the Prompt Guard overlay. **Runtime NOT VERIFIED** because the Docker Desktop Linux engine was unreachable. The independent verifier still needs to observe direct Ollama isolation from the bank and agent, the gateway's unauthenticated 401, and its authenticated 403 for pull, create, delete, copy, and push.
+
+## Round 2, Group 5
+
+**NB-08 anomaly stop.** When the bank refuses a tool call with HTTP 429 for an anomalous sequence, it records the attempted tool as DENY with rule and reason `ANOMALOUS_SEQUENCE`. The call row, policy decision, central audit entry and bank-owned halt commit together. The run becomes `CANCELLED` with that termination reason and any pending proposals are rejected. The gateway JSONL uses the committed decision fields. Refused arguments are withheld. A subsequent finish request cannot overwrite the halt.
+
+**R2-D7.** Clean-clone acceptance requires every test outcome to match the paired off run. The approved R2-D5 failure and the existing D9 card-redaction failure are expected.
