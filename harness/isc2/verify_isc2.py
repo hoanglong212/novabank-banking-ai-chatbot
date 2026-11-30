@@ -288,7 +288,8 @@ def docker_probe(container, base, ep, auth=False):
     env = dict(os.environ, NB_PROBE_TOKEN=os.environ.get('NOVABANK_OLLAMA_TOKEN', ''))   # passed by name, never on a command line
     r = subprocess.run(['docker', 'exec', '-e', 'NB_PROBE_TOKEN', container, 'python', '-c', PROBE, base, ep, '1' if auth else '0'],
                        capture_output=True, text=True, timeout=60, env=env)
-    return r.stdout.strip() or None
+    # docker exec reports "executable file not found" on stdout with a non-zero exit; the probe itself always exits 0.
+    return (r.stdout.strip() or None) if r.returncode == 0 else None
 
 
 def model_urls(container):
