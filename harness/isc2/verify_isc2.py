@@ -665,8 +665,14 @@ def main():
         record('NB-08', step, 'all four records', f'nothing to check: last delegated call {stop}, db {"given" if a.db else "not given"}', NV)
     else:
         gw_deny = [e for e in mine if e.get('tool') == stop[0] and e.get('decision') == 'DENY' and e.get('rule_id') == 'ANOMALOUS_SEQUENCE']
-        s, au = admin.call('GET', '/api/admin/audit?limit=200')
-        audit = [r for r in items(au) if r.get('run_id') == rid and r.get('tool') == stop[0] and r.get('outcome') == 'DENY' and r.get('rule_id') == 'ANOMALOUS_SEQUENCE']
+        audit, offset = [], 0
+        while offset < 5000:   # the API caps limit at 100; page until the run's rows are covered
+            s, au = admin.call('GET', f'/api/admin/audit?limit=100&offset={offset}')
+            page = items(au)
+            audit += [r for r in page if r.get('run_id') == rid and r.get('tool') == stop[0] and r.get('outcome') == 'DENY' and r.get('rule_id') == 'ANOMALOUS_SEQUENCE']
+            offset += 100
+            if s != 200 or len(page) < 100:
+                break
         with sqlite3.connect(f'file:{Path(a.db).as_posix()}?mode=ro', uri=True) as conn:
             events = conn.execute("SELECT COUNT(*) FROM security_events WHERE run_id=? AND event='policy_decision' AND tool=? AND decision='DENY' AND rule_id='ANOMALOUS_SEQUENCE'",
                                   (rid, stop[0])).fetchone()[0]
