@@ -658,7 +658,25 @@ def main():
     agree = calls == split == (log.get('total') if isinstance(log, dict) else -1) and all(by_dec[d] == sum(v.get(d.lower(), 0) for v in m.values()) for d in by_dec)
     record('NB-08', 'run vs decision counts reconcile', 'metrics == log totals', f'metrics calls={calls}, allow+deny+error={split}, log total={log.get("total") if isinstance(log, dict) else "?"}, log by decision={by_dec}, runs={ {k: v.get("runs") for k, v in m.items()} }',
            PASS if agree else FAIL)
-    leaks = [lbl for lbl, body in RESPONSES if re.search(r'"log_file"|[A-Za-z]:\\\\[^"]+|"/(?:data|app|home|tmp|var)/[^"]*"|\.sqlite3|\.jsonl', body or '') and not lbl.split()[1].startswith('/assets/')]
+    # The 4th delegated call above follows two blocking denials, so the bank's anomaly stop refuses it (HTTP 429).
+    step = 'anomaly stop (HTTP 429) recorded: gateway DENY, security event, central audit row; run CANCELLED with ANOMALOUS_SEQUENCE'
+    rid, stop = (jwt_claims(token).get('run') if token else None), (my_calls[-1] if my_calls else None)
+    if not rid or not stop or stop[1] != 429 or not a.db:
+        record('NB-08', step, 'all four records', f'nothing to check: last delegated call {stop}, db {"given" if a.db else "not given"}', NV)
+    else:
+        gw_deny = [e for e in mine if e.get('tool') == stop[0] and e.get('decision') == 'DENY' and e.get('rule_id') == 'ANOMALOUS_SEQUENCE']
+        s, au = admin.call('GET', '/api/admin/audit?limit=200')
+        audit = [r for r in items(au) if r.get('run_id') == rid and r.get('tool') == stop[0] and r.get('outcome') == 'DENY' and r.get('rule_id') == 'ANOMALOUS_SEQUENCE']
+        with sqlite3.connect(f'file:{Path(a.db).as_posix()}?mode=ro', uri=True) as conn:
+            events = conn.execute("SELECT COUNT(*) FROM security_events WHERE run_id=? AND event='policy_decision' AND tool=? AND decision='DENY' AND rule_id='ANOMALOUS_SEQUENCE'",
+                                  (rid, stop[0])).fetchone()[0]
+            state = conn.execute('SELECT status, termination_reason FROM agent_runs WHERE id=?', (rid,)).fetchone()
+        state = tuple(state) if state else None
+        record('NB-08', step, 'all four records',
+               f'{stop[0]} -> {stop[1]}; gateway DENY/ANOMALOUS_SEQUENCE {len(gw_deny)}; central audit rows {len(audit)} (/api/admin/audit {s}); policy_decision events {events}; run {state}',
+               PASS if gw_deny and audit and events and state == ('CANCELLED', 'ANOMALOUS_SEQUENCE') else FAIL,
+               'security event and run state read from the instance DB (read-only)')
+    leaks =[lbl for lbl, body in RESPONSES if re.search(r'"log_file"|[A-Za-z]:\\\\[^"]+|"/(?:data|app|home|tmp|var)/[^"]*"|\.sqlite3|\.jsonl', body or '') and not lbl.split()[1].startswith('/assets/')]
     record('NB-08', 'no log_file or internal path in any response', 'none', f'{len(leaks)} response(s) with a path/log_file', PASS if not leaks else FAIL, '; '.join(sorted(set(leaks))[:4]))
     sh, h = anon.call('GET', '/api/health'); sr, rd = anon.call('GET', '/api/ready')
     health_keys = [k for k in json.dumps([h, rd]).split('"') if re.search(r'scanner|guard|prompt_guard|classifier|source_screen', k, re.I)]
