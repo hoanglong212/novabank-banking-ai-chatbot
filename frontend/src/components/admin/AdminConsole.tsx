@@ -9,6 +9,8 @@ import { Research } from './Research';
 import { Gateway } from './Gateway';
 import { Quarantine } from './Quarantine';
 import { Feedback, Field, Loading, send, useOperation, useResource } from '../explore/shared';
+import { Pagination } from '../ui/Pagination';
+import { bankTime } from './dashboardTypes';
 
 interface Person { id: string; name: string; email: string; role: string; status: string; kyc_status: string }
 interface Account { id: string; owner_id: string; balance_vnd: number; status: string }
@@ -30,6 +32,22 @@ function BankSettings({ user }: { user: DemoUser }) {
   return <section className="card service-section"><h2 className="card-title">Payment and assistant settings</h2><Loading state={state} /><Feedback state={op} />{state.data && <form key={JSON.stringify(state.data)} className="service-form" onSubmit={e => { e.preventDefault(); const data = new FormData(e.currentTarget); void op.run(async () => { if (!window.confirm('Apply these payment limits, fee and assistant settings?')) return; await send(user, '/admin/settings', { transfer_fee_vnd: Number(data.get('fee')), transfer_limit_vnd: Number(data.get('limit')), daily_limit_vnd: Number(data.get('daily')), agent_enabled: data.get('agent') === 'on' }, 'PATCH'); state.reload(); op.setMessage('Settings saved. New drafts use the updated fee.'); }); }}><Field label="Transfer fee (VND)"><input name="fee" type="number" min={0} max={100000} required defaultValue={state.data.transfer_fee_vnd} disabled={!writable} /></Field><Field label="Per-transfer limit (VND)"><input name="limit" type="number" min={1000} max={100000000} required defaultValue={state.data.transfer_limit_vnd} disabled={!writable} /></Field><Field label="Daily transfer limit (VND)"><input name="daily" type="number" min={1000} max={200000000} required defaultValue={state.data.daily_limit_vnd} disabled={!writable} /></Field><label className="check-field"><input name="agent" type="checkbox" defaultChecked={state.data.agent_enabled} disabled={!writable} />Enable assistant</label>{writable && <button className="primary-button" disabled={op.busy}>Save settings</button>}</form>}</section>;
 }
 function Audit({ user }: { user: DemoUser }) {
-  const [offset, setOffset] = useState(0); const state = useResource<{ items: { id: string; action: string; owner_id: string; resource_id: string; reason_code: string; created_at: string }[]; total: number }>(user, '/admin/audit?offset=' + offset);
-  return <section className="card service-section"><h2 className="card-title">Banking audit</h2><Loading state={state} /><ol className="audit-list">{state.data?.items.map(e => <li key={e.id}><strong>{e.action.replaceAll('_', ' ')}</strong><span>{e.reason_code} · {e.resource_id}</span><small className="muted">{e.owner_id} · {e.created_at}</small></li>)}</ol><div className="inline-actions"><button className="secondary-button" disabled={!offset || state.busy} onClick={() => setOffset(n => Math.max(0, n - 50))}>Previous</button><button className="secondary-button" disabled={!state.data || offset + 50 >= state.data.total || state.busy} onClick={() => setOffset(n => n + 50)}>Next</button></div></section>;
+  const [offset, setOffset] = useState(0);
+  const state = useResource<{ items: { id: string; owner_id: string; action: string; resource_id: string; reason_code: string; before_balance_vnd: number | null; after_balance_vnd: number | null; created_at: string }[]; total: number; offset: number; limit: number }>(user, '/admin/audit?offset=' + offset);
+  const page = !state.busy && !state.error && state.data?.offset === offset ? state.data : null;
+  return <section className="card service-section"><h2 className="card-title">Banking audit</h2><Loading state={state} />
+    {page && <>
+      {page.items.length ? <div className="audit-table" role="region" aria-label="Banking audit entries" tabIndex={0}>
+        <table><thead><tr><th>Time</th><th>Action</th><th>Owner ID</th><th>Resource ID</th><th>Reason code</th></tr></thead>
+          <tbody>{page.items.map(event => <tr key={event.id}>
+            <td><time dateTime={event.created_at}>{bankTime(event.created_at)}</time></td>
+            <td><strong>{event.action.replaceAll('_', ' ')}</strong></td>
+            <td><code>{event.owner_id}</code></td>
+            <td><code>{event.resource_id}</code></td>
+            <td>{event.reason_code}</td>
+          </tr>)}</tbody></table>
+      </div> : <p className="muted">No banking audit entries on this page.</p>}
+      <Pagination offset={page.offset} limit={page.limit} total={page.total} busy={state.busy} change={setOffset} />
+    </>}
+  </section>;
 }

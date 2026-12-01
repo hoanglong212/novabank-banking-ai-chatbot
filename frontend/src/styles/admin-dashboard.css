@@ -9,6 +9,12 @@
 .admin-tabs .secondary-button[aria-pressed=true] { color: var(--brand-700); border-bottom-color: var(--brand-700); }
 .admin-tabs .secondary-button:hover { background: transparent; color: var(--ink); }
 .quarantine-release-form { width: min(100%, 420px); min-width: min(100%, 260px); }
+.audit-table { width: 100%; overflow-x: auto; }
+.audit-table table { width: 100%; min-width: 680px; border-collapse: collapse; text-align: left; }
+.audit-table th, .audit-table td { padding: 12px; border-bottom: 1px solid var(--line-strong); vertical-align: top; }
+.audit-table th { color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.audit-table td { font-size: 13px; overflow-wrap: anywhere; }
+.audit-table td code { overflow-wrap: anywhere; }
 .admin-dashboard { display: grid; gap: 22px; min-width: 0; animation: admin-enter .3s ease-out both; }
 .admin-dashboard-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .admin-dashboard-toolbar h2 { font-size: 18px; font-weight: 550; letter-spacing: -.025em; }
@@ -167,4 +173,8 @@ button.admin-attention-row:hover { background: var(--brand-50); }
 .gateway-pill.is-deny, .gateway-pill.is-off { background: var(--danger-bg, #fde8e7); color: var(--danger, #b42318); }
 .gateway-pill.is-error { background: #fff4e0; color: #8b5a17; }
 .gateway-ids small { display: block; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.gateway-decision-table { width: 100%; overflow-x: auto; }
+.gateway-decision-table table { min-width: 820px; }
+.gateway-decision-table td, .gateway-decision-table th { vertical-align: top; }
+.gateway-decision-table td code { overflow-wrap: anywhere; }
 .operations-table td small { display: block; color: var(--muted); }
