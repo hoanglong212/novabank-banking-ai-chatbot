@@ -8,6 +8,7 @@
 .admin-tabs .secondary-button { border: 0; border-radius: 0; box-shadow: none; background: transparent; color: var(--muted); padding: 12px 0 16px; font-size: 13px; white-space: nowrap; border-bottom: 2px solid transparent; }
 .admin-tabs .secondary-button[aria-pressed=true] { color: var(--brand-700); border-bottom-color: var(--brand-700); }
 .admin-tabs .secondary-button:hover { background: transparent; color: var(--ink); }
+.quarantine-release-form { width: min(100%, 420px); min-width: min(100%, 260px); }
 .admin-dashboard { display: grid; gap: 22px; min-width: 0; animation: admin-enter .3s ease-out both; }
 .admin-dashboard-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .admin-dashboard-toolbar h2 { font-size: 18px; font-weight: 550; letter-spacing: -.025em; }
