@@ -69,3 +69,4 @@ Desktop.ini
 *.swo
 *~
 scripts/layer_report.md
+/qr_security_testing/generated/
