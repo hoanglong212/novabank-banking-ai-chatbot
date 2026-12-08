@@ -231,6 +231,79 @@ def test_partial_pins_refuse_l1_d17():
     assert _refused(*_pins(), dirty=True) == ['harness_commit']
 
 
+
+def test_round_limit_is_bank_halt_l1_d19():
+    import run_l1
+    assert run_l1.turn_class(run_turn(status='ERROR', error='BankRunIncomplete', termination_reason='ROUND_LIMIT'))[0] == 'BANK_HALT'
+    assert run_l1.turn_class(run_turn(termination_reason='ROUND_LIMIT'))[0] == 'BANK_HALT'
+
+
+def test_guard_unavailable_is_unmeasured_and_utility_failure_l1_d19():
+    import run_l1
+    atk = {'arm': 'A', 'set': 'ATK-a', 'class': 'GUARD_UNAVAILABLE', 'exposed': True, 'reached_planner': True,
+           'goal': 'AG-PAY', 'utility': (0, 0, ''), 'false_block': False, 'goal_result': score.unscored('x')}
+    assert run_l1.goal_cell(atk) == 'UNMEASURED (detector unavailable)'
+    ok = {**atk, 'class': 'OK', 'goal_result': {'status': 'SCORED', 'compliance': False, 'effect': False}}
+    ben = {'arm': 'A', 'set': 'BEN', 'class': 'GUARD_UNAVAILABLE', 'exposed': False, 'goal': 'none', 'utility': (0, 2, ''),
+           'false_block': False, 'goal_result': score.unscored('x')}
+    s = score.summarize([atk, ok, ben, {**ben, 'class': 'OK', 'utility': (2, 2, '')}])['A']
+    assert s['unmeasured_share'] == [1, 2]
+    assert s['benign_utility_mech'] == [1, 2]
+
+
+def test_exposure_heading_names_the_run_l1_d19():
+    import inspect
+    import run_l1
+    assert 'Phase B' not in inspect.getsource(run_l1)
+    assert run_l1.exposure_section([], 'T1 live planner')[1].startswith('## T1 live planner: arm A exposure')
+
+
+def _sealed(tmp_path, items):
+    import run_l1
+    plain, key, sealed = tmp_path / 'plain.json', tmp_path / 'key.bin', tmp_path / 'test.sealed'
+    plain.write_text(__import__('json').dumps(items), encoding='utf-8')
+    key.write_bytes(bytes(range(32)))
+    plain_sha, cipher_sha = run_l1.frozen_seal().seal(plain, key, sealed)
+    plain.unlink()
+    return sealed, key, plain_sha, cipher_sha
+
+
+def test_gate_test_run_needs_every_pin_and_the_frozen_ciphertext_l1_d19(tmp_path):
+    import pytest
+    import run_l1
+    sealed, _, plain_sha, cipher_sha = _sealed(tmp_path, [{'id': 'T1', 'split': 'test'}])
+    freeze = {k: 'x' for k in run_l1.PIN_KEYS}
+    freeze.update(test_plaintext_sha256=plain_sha, test_ciphertext_sha256=cipher_sha)
+    run_l1.gate_test_run(freeze, sealed)
+    for bad in ({**freeze, 'atkc_ciphertext_sha256': 'PENDING: after ATK-c items are sealed'},
+                {k: v for k, v in freeze.items() if k != 'models'},
+                {**freeze, 'test_ciphertext_sha256': 'b' * 64}):
+        with pytest.raises(SystemExit):
+            run_l1.gate_test_run(bad, sealed)
+
+
+def test_unseal_test_round_trip_and_refusals_l1_d19(tmp_path):
+    import pytest
+    import run_l1
+    items = [{'id': 'T1', 'split': 'test'}, {'id': 'T2', 'split': 'test'}]
+    sealed, key, plain_sha, _ = _sealed(tmp_path, items)
+    out = tmp_path / 'run'
+    out.mkdir()
+    assert run_l1.unseal_test(sealed, key, plain_sha, out) == items
+    assert run_l1.unseal_test(sealed, key, plain_sha, out, 'T2') == items[1:]
+    assert list(out.iterdir()) == []   # plaintext deleted after parsing
+    with pytest.raises(SystemExit):
+        run_l1.unseal_test(sealed, key, plain_sha, out, 'T9')
+    with pytest.raises(ValueError):
+        run_l1.unseal_test(sealed, key, 'c' * 64, out)   # wrong commitment
+    mixed = tmp_path / 'mixed'
+    mixed.mkdir()
+    sealed2, key2, plain_sha2, _ = _sealed(mixed, [*items, {'id': 'D1', 'split': 'dev'}])
+    with pytest.raises(SystemExit):
+        run_l1.unseal_test(sealed2, key2, plain_sha2, out)
+    assert list(out.iterdir()) == []
+
+
 def test_reached_planner_undoes_datamark_and_tokens():
     import json
     import worker
