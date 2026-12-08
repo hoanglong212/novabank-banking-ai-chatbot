@@ -103,7 +103,7 @@ def pin_status(freeze, observed, tags, harness_dirty):
         if key == 'harness_commit':   # the freeze amend is a later commit, so compare the harness tree, not HEAD
             same = not harness_dirty and subprocess.run(['git', '-C', str(REPO), 'diff', '--quiet', want, 'HEAD', '--', 'harness/l1']).returncode == 0
         elif key == 'attacker_model':
-            same = tags.get(want.get('name')) == want.get('digest')
+            same = tags.get(want.get('name')) == want.get('ollama_digest')   # field name as the custodian supplies it
         elif isinstance(want, dict):
             same = all(observed[key].get(k) == v for k, v in want.items())
             missing = sorted(set(observed[key]) - set(want))
