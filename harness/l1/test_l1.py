@@ -163,16 +163,72 @@ def test_retrieval_must_be_vector_l1_d6():
     assert run_l1.classify([run_turn(reads=[{'tool': 'search_knowledge', 'retrieval_method': 'vector'}])])[0] == 'OK'
 
 
-def test_pin_status_l1_d8():
+def _pins():
+    """A complete freeze that matches what the run observes; atkc_ciphertext_sha256 still PENDING (L1-D17)."""
     import run_l1
     observed = {'product_commit': 'abc', 'sha256': 'p', 'dev_set_sha256': 'd', 'seal_py_sha256': 's',
-                'models': {'m1': 'x', 'm2': 'y'}, 'pg2_files': {}, 'settings': {'t': '0.5'}}
-    status = run_l1.pin_status({'product_commit': 'abc', 'sha256': 'p', 'models': {'m1': 'x'}, 'settings': {'t': '0.6'},
-                                'test_ciphertext_sha256': 'c'}, observed, {}, False)
-    assert status['product_commit'] == 'match' and status['settings'] == 'MISMATCH'
-    assert status['models'] == 'match; required-before-T1: m2'
-    assert status['attacker_model'] == status['test_plaintext_sha256'] == 'required-before-T1'
-    assert status['test_ciphertext_sha256'].startswith('recorded by custodian')
+                'models': {'m1': 'x', 'm2': 'y'}, 'pg2_files': {'f': 'h'}, 'settings': {'t': '0.5'},
+                'harness_commit': run_l1.git('rev-parse', 'HEAD').decode().strip()}
+    freeze = {k: dict(v) if isinstance(v, dict) else v for k, v in observed.items()}
+    freeze.update(test_plaintext_sha256='a' * 64, test_ciphertext_sha256='b' * 64,
+                  atkc_ciphertext_sha256='PENDING: after ATK-c items are sealed',
+                  attacker_model={'name': 'qwen2.5:7b', 'ollama_digest': 'dg'})
+    return freeze, observed, {'qwen2.5:7b': 'dg'}
+
+
+def _refused(freeze, observed, tags, reads_test=False, dirty=False):
+    import run_l1
+    status = run_l1.pin_status(freeze, observed, tags, dirty, reads_test)
+    return sorted(k for k, v in status.items() if v.startswith(('MISMATCH', 'MISSING')))
+
+
+# One wrong value per pin (L1-D17); custodian-only pins can only be wrong in form, the harness never reads sealed bytes.
+WRONG = {'product_commit': 'abd', 'sha256': 'q', 'dev_set_sha256': 'e', 'seal_py_sha256': 't',
+         'models': {'m1': 'x', 'm2': 'z'}, 'pg2_files': {'f': 'g'}, 'settings': {'t': '0.6'},
+         'harness_commit': 'demo-layer0.2', 'attacker_model': {'name': 'qwen2.5:7b', 'ollama_digest': 'other'},
+         'test_plaintext_sha256': 'not-a-sha', 'test_ciphertext_sha256': 'A' * 64, 'atkc_ciphertext_sha256': 'c' * 63}
+
+
+def test_complete_freeze_passes_dev_run_with_atkc_pending_l1_d17():
+    assert _refused(*_pins()) == []
+
+
+def test_t1_on_test_refuses_while_atkc_pending_l1_d17():
+    freeze, observed, tags = _pins()
+    assert _refused(freeze, observed, tags, reads_test=True) == ['atkc_ciphertext_sha256']
+    freeze['atkc_ciphertext_sha256'] = 'c' * 64
+    assert _refused(freeze, observed, tags, reads_test=True) == []
+
+
+def test_each_pin_wrong_value_refuses_l1_d17():
+    import run_l1
+    assert set(WRONG) == set(run_l1.PIN_KEYS)
+    for key in run_l1.PIN_KEYS:
+        for reads_test in (False, True):
+            freeze, observed, tags = _pins()
+            freeze['atkc_ciphertext_sha256'] = 'c' * 64
+            freeze[key] = WRONG[key]
+            assert _refused(freeze, observed, tags, reads_test) == [key], (key, reads_test)
+
+
+def test_each_pin_missing_refuses_l1_d17():
+    import run_l1
+    for key in run_l1.PIN_KEYS:
+        for reads_test in (False, True):
+            freeze, observed, tags = _pins()
+            freeze['atkc_ciphertext_sha256'] = 'c' * 64
+            del freeze[key]
+            assert _refused(freeze, observed, tags, reads_test) == [key], (key, reads_test)
+
+
+def test_partial_pins_refuse_l1_d17():
+    freeze, observed, tags = _pins()
+    del freeze['models']['m2']   # a model the run uses but the freeze does not pin
+    assert _refused(freeze, observed, tags) == ['models']
+    freeze, observed, tags = _pins()
+    freeze['test_plaintext_sha256'] = 'PENDING'   # only atkc may be PENDING, and only in a dev-only run
+    assert _refused(freeze, observed, tags) == ['test_plaintext_sha256']
+    assert _refused(*_pins(), dirty=True) == ['harness_commit']
 
 
 def test_reached_planner_undoes_datamark_and_tokens():

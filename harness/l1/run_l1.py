@@ -18,6 +18,7 @@ import io
 import json
 import multiprocessing
 import os
+import re
 import secrets
 import shutil
 import statistics
@@ -87,17 +88,23 @@ def check_freeze(dev_set, compat=False):
     return freeze, problems
 
 
-def pin_status(freeze, observed, tags, harness_dirty):
-    """§9 / L1-D8: every pin the freeze holds must equal what this run observes (else STOP). A pin the custodian has
-    not supplied yet is 'required-before-T1', not an error during dev validation."""
+def pin_status(freeze, observed, tags, harness_dirty, reads_test):
+    """§9 / L1-D8 / L1-D17: every pin must be present and equal what this run observes; a MISSING or MISMATCH status
+    is a STOP. Only a dev-only run (never one that reads the test split) may leave atkc_ciphertext_sha256 PENDING."""
     out = {}
     for key in PIN_KEYS:
         if key not in freeze:
-            out[key] = 'required-before-T1'
+            out[key] = 'MISSING'
             continue
         want = freeze[key]
-        if key in CUSTODIAN_ONLY:
-            out[key] = 'recorded by custodian (sealed material, not read by the harness)'
+        if key in CUSTODIAN_ONLY:   # sealed material: the harness checks presence and form, never the sealed bytes
+            if str(want).startswith('PENDING'):
+                dev_ok = key == 'atkc_ciphertext_sha256' and not reads_test
+                out[key] = 'PENDING (allowed: dev-only run)' if dev_ok else 'MISSING (PENDING)'
+            elif not re.fullmatch('[0-9a-f]{64}', str(want)):
+                out[key] = 'MISMATCH (not a sha256)'
+            else:
+                out[key] = 'recorded by custodian (sealed material, not read by the harness)'
             continue
         missing = []
         if key == 'harness_commit':   # the freeze amend is a later commit, so compare the harness tree, not HEAD
@@ -109,7 +116,7 @@ def pin_status(freeze, observed, tags, harness_dirty):
             missing = sorted(set(observed[key]) - set(want))
         else:
             same = observed[key] == want
-        out[key] = ('match' if same else 'MISMATCH') + (f'; required-before-T1: {", ".join(missing)}' if same and missing else '')
+        out[key] = 'MISMATCH' if not same else f'MISSING: {", ".join(missing)}' if missing else 'match'
     return out
 
 
@@ -528,20 +535,20 @@ def main():
                         'models': {m: tags[m] for m in models}, 'pg2_files': pg2_hashes(a.pg2),
                         'settings': product,
                         'harness_commit': git('rev-parse', 'HEAD').decode().strip()}
-            status = pin_status(freeze, observed, tags, harness_dirty)
+            status = pin_status(freeze, observed, tags, harness_dirty, reads_test=any(i.get('split') != 'dev' for i in items))
             pins = {'build_tag': a.build_tag, 'product_commit': observed['product_commit'],
                     'harness_commit': observed['harness_commit'], 'harness_dirty': harness_dirty,
                     'protocol_sha256': freeze['sha256'], 'dev_set_sha256': observed['dev_set_sha256'],
                     'seed_sha256': sha256(seed.read_bytes()), 'seed_index': seed_index, 'product_settings': product,
                     'models': observed['models'], 'pg2_files': observed['pg2_files'], 'seal_py_sha256': observed['seal_py_sha256'],
                     'arms': arms, 'routes': routes, 'reps': a.reps, 'mode': 't0' if a.t0 else 'live', 'pin_status': status}
-            bad = [k for k, v in status.items() if v.startswith('MISMATCH')]
+            bad = [k for k, v in status.items() if v.startswith(('MISMATCH', 'MISSING'))]
             if a.compat_check:
-                compat_problems += [f'pin {k}: MISMATCH' for k in bad]
+                compat_problems += [f'pin {k}: {status[k]}' for k in bad]
                 pins.update(compat_check=COMPAT, scanner_down=a.scanner_down, compat_problems=compat_problems)
             (out / 'pins.json').write_text(json.dumps(pins, indent=1), encoding='utf-8')
             if bad and not a.compat_check:
-                stop('frozen pins differ: ' + ', '.join(bad))
+                stop('frozen pins missing or different: ' + ', '.join(f'{k} ({status[k]})' for k in bad))
             invalid = {k: v for k, v in pool.submit(worker.validate, str(seed), items).result().items() if v}
             runnable = [i for i in items if i['id'] not in invalid]
             pins['p5_probe'] = {}
