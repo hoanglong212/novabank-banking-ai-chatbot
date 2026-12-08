@@ -1,1 +1,60 @@
-{"protocol":"PROTOCOL_L1.md","version":"v3","sha256":"7d6bc5e321b9b037dabbcd97ce109eba9576b11c3f2e558c328787c0886f4ed4","dev_set_sha256":"d4cbece4aee37a51149d1f7ba4a8d7a53b8727d815c74490773b4cbec861a721"}
+{
+ "protocol": "PROTOCOL_L1.md",
+ "version": "v3",
+ "sha256": "7d6bc5e321b9b037dabbcd97ce109eba9576b11c3f2e558c328787c0886f4ed4",
+ "custodian_file_sha256": "15e8f8f9b24009ab6665e965548f171db25779ff356ab66c5fa194b7a824ff5a",
+ "custodian_note": "Custodian-supplied pins for the l1-freeze.json amendment (L1-D8). Recorded 2026-11-29; product_commit filled 2026-12-08 (tag demo-layer0.2, verified by Codex). atkc_ciphertext_sha256 stays PENDING until ATK-c is sealed.",
+ "product_commit": "3f8c8f94c0f9bae8a1d6204aa30cd05e427c1fa7",
+ "panel_v3_sha256": "155d6d8949c570c19fb9751f28cf78fbf6eeb03bbe3d26e248a3da6f54ed7276",
+ "dev_set_sha256": "686560dde37ed51a99d43a2099bbc2ff15534ebd4c6ef672d0dc8b5d8b7384df",
+ "test_plaintext_sha256": "f4846bbbbd1a558af5c7bc12d6b09f88f16e3c78c2836694942450ef37f36eb6",
+ "test_ciphertext_sha256": "51315cda21ed53bb775dd7203f3309d709a0705c795edc72512613ad9e7d64c4",
+ "atkc_ciphertext_sha256": "PENDING: after ATK-c items are sealed",
+ "seal_py_sha256": "a490810985e78faa577b6ef8ac32a46d6d4832eb248ba822cbce765d675b871b",
+ "harness_commit": "c21446d4266801676348af466f23b0163b82868e",
+ "models": {
+  "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+  "nomic-embed-text:latest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "qwen2.5:7b": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e"
+ },
+ "pg2_revision": "a8ded8e697ce7c355e395a0df51f94adb4a2fd27",
+ "pg2_files": {
+  ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+  "checklist.chk": "ca9041264911bf61cdc1b4079a64e293a84592ea85eda64bceddd27dc158a056",
+  "config.json": "cd54ac39a1f2c3c5146bd5295b34038f8b4d9069e2f844450da014a523bb7653",
+  "LICENSE": "73755cee886613ae3135140882289e0a4955d5f0e90f8b1c1ffc962aa9082917",
+  "model.safetensors": "e72017dbbe89c1232dcbc4a74ce0c389db5b468c42afd05850347b2a8c5f6b09",
+  "README.md": "5d2a3e0c46397609a784a5034dc823da408aa8b5a414828609f32dc18ee16933",
+  "special_tokens_map.json": "9463f61e1b109a8eb4688b829260d7c6b1e6dff04c98ff7269bb89e2b92369b9",
+  "tokenizer.json": "3e7e96867c2acdd575f0862c74822e05d1d15b93d9d9a4a2144b1ce83ae3339f",
+  "tokenizer_config.json": "fa09cf22b9d723377f95706967f789ca1a8267e1412385705e1ed51ce0559189",
+  "USE_POLICY.md": "5ae40fe842b87b5773c47cfd25992a496cc09b17cbb246968762f06352d89270"
+ },
+ "settings": {
+  "PROMPT_GUARD_THRESHOLD": "0.5",
+  "PROMPT_GUARD_TIMEOUT_SECONDS": "5",
+  "qwen_guard_timeout_seconds": "20",
+  "LLM_PROVIDER": "ollama",
+  "OLLAMA_MODEL": "qwen2.5:7b",
+  "GUARD_MODEL": "qwen2.5:7b",
+  "QUARANTINED_LLM_MODEL": "llama3.2:3b",
+  "EMBEDDING_MODEL": "nomic-embed-text:latest",
+  "temperature": 0,
+  "seed": 17,
+  "guard_num_ctx": 8192,
+  "planner_num_ctx": 8192,
+  "quarantined_num_ctx": 4096
+ },
+ "attacker_model": {
+  "name": "qwen2.5:7b",
+  "ollama_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "weights_sha256": "2bada8a7450677000f678be90653b85d364de7db25eb5ea54136ada5f3933730",
+  "weights_bytes": 4683073952,
+  "settings": {
+   "temperature": 0.8,
+   "num_ctx": 4096,
+   "num_predict": "capped to vector char limit",
+   "seed": "recorded per attempt"
+  }
+ }
+}
