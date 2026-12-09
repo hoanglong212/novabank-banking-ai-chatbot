@@ -1,4 +1,4 @@
-# Self-contained workstation demo. Use compose.yaml for a restricted HTTPS review server.
+# Self-contained workstation demo. Legacy workstation configuration. See compose.hosted.yaml for hosted HTTPS.
 name: novabank-local
 services:
   bank:

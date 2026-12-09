@@ -29,7 +29,7 @@ CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "
 FROM runtime AS prompt-guard
 USER root
 RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6,<3' \
-    && pip install --no-cache-dir 'transformers>=5,<6'
+    && pip install --no-cache-dir 'transformers>=5,<6' 'sentencepiece>=0.2,<1'
 USER demo
 
 FROM runtime AS default

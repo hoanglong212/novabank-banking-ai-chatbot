@@ -76,8 +76,12 @@ def test_startup_checks_configured_value_on_existing_database(client, monkeypatc
                        "password": os.environ["NOVABANK_ALICE_PASSWORD"]}).status_code == 202
 
 
-@pytest.mark.parametrize("stack", ["compose.local.yaml", "compose.yaml"])
-def test_rendered_ollama_network_is_private_to_gateway(stack, tmp_path):
+@pytest.mark.parametrize(("stack", "bank", "agent"), [
+    ("compose.local.yaml", "bank", "agent"),
+    ("compose.hosted.yaml", "bank", "agent"),
+    ("compose.yaml", "backend", "agent_service"),
+])
+def test_rendered_ollama_network_is_private_to_gateway(stack, bank, agent, tmp_path):
     docker = shutil.which("docker")
     if not docker:
         pytest.skip("Docker Compose CLI is required to render the deployment")
@@ -96,9 +100,9 @@ def test_rendered_ollama_network_is_private_to_gateway(stack, tmp_path):
     assert not services["model-gateway"].get("network_mode")
     assert {name for name, service in services.items() if private.intersection(service.get("networks", {}))} == {
         "ollama", "model-gateway"}
-    assert private.isdisjoint(services["bank"]["networks"]) and private.isdisjoint(services["agent"]["networks"])
-    assert services["agent"]["environment"]["OLLAMA_URL"] == "http://model-gateway:11435"
-    assert services["bank-model-client"]["network_mode"] == "service:bank"
+    assert private.isdisjoint(services[bank]["networks"]) and private.isdisjoint(services[agent]["networks"])
+    assert services[agent]["environment"]["OLLAMA_URL"] == "http://model-gateway:11435"
+    assert services["bank-model-client"]["network_mode"] == f"service:{bank}"
     assert "reverse_proxy model-gateway:11435" in (root / "deploy/Caddyfile.model-client").read_text()
-    for name in ("bank", "agent"):
+    for name in (bank, agent):
         assert set(services[name]["networks"]).intersection(services["model-gateway"]["networks"])

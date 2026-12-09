@@ -9,3 +9,6 @@ backend/app/agent/bill_extractor.py text eol=lf
 research/layer0_p11/demo/demo-output.txt -text
 
 .githooks/pre-commit text eol=lf
+
+deploy/*.sh text eol=lf
+deploy/models.sha256 text eol=lf

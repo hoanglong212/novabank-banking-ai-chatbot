@@ -42,3 +42,8 @@ frontend/public/ocr/runtime/
 **/*.db
 .local
 .git
+
+!deploy/
+!deploy/Dockerfile.init
+!deploy/init-demo.sh
+!deploy/models.sha256

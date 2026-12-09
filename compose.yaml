@@ -1,78 +1,151 @@
-name: novabank-demo
+name: novabank-sprint3
+
+x-locked: &locked
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  restart: unless-stopped
+
+x-caddy: &caddy
+  <<: *locked
+  image: caddy:2-alpine
+  read_only: true
+  tmpfs: [/config, /data, /tmp]
+
 services:
-  bank:
-    extends: {file: compose.agent.yaml, service: bank}
+  init:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.init
     environment:
-      ENV: review
-      JWT_SECRET: ${JWT_SECRET:?Set a persistent random JWT_SECRET}
-      DB_PATH: /data/novabank_demo.sqlite3
-      CORS_ORIGINS: https://${DEMO_DOMAIN:?Set your HTTPS hostname}
-      FORWARDED_ALLOW_IPS: ${NOVABANK_PROXY_IP:-172.31.86.2}
-    networks: [default, model-clients, edge]
+      HF_TOKEN: ${HF_TOKEN:-}
+      OLLAMA_HOST: 127.0.0.1:11436
+    networks: [provision]
     volumes:
-      - bank-data:/data
-      - research-data:/app/.local/research
-  agent:
-    extends: {file: compose.agent.yaml, service: agent}
-  model-gateway:
-    extends: {file: compose.agent.yaml, service: model-gateway}
-  bank-model-client:
-    extends: {file: compose.agent.yaml, service: bank-model-client}
-    network_mode: service:bank
-  ollama:
-    extends: {file: compose.agent.yaml, service: ollama}
-  models:
-    extends: {file: compose.agent.yaml, service: models}
-  proxy:
-    image: caddy:2
-    ports: ["0.0.0.0:80:80", "0.0.0.0:443:443", "0.0.0.0:443:443/udp"]
-    networks:
-      edge:
-        ipv4_address: ${NOVABANK_PROXY_IP:-172.31.86.2}
-    environment:
-      DEMO_DOMAIN: ${DEMO_DOMAIN}
-      ACME_EMAIL: ${ACME_EMAIL:?Set ACME contact email}
-      DEMO_ALLOWED_NETWORKS: ${DEMO_ALLOWED_NETWORKS:?Set the trusted reviewer IP addresses or CIDRs}
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
-    depends_on:
-      bank: {condition: service_healthy}
-    restart: unless-stopped
-  backup:
-    build: .
-    command: [python, /app/scripts/backup-loop.py]
-    environment:
-      DB_PATH: /data/novabank_demo.sqlite3
-      BACKUP_KEY_FILE: /run/secrets/backup_key
-    volumes:
-      - bank-data:/data:ro
-      - backup-data:/backups
-    secrets: [backup_key]
-    depends_on:
-      bank: {condition: service_healthy}
-    restart: unless-stopped
+      - ollama-models:/root/.ollama
+      - model-auth:/run/model-auth
+      - prompt-guard:/guard
     security_opt: [no-new-privileges:true]
-    cap_drop: [ALL]
-secrets:
-  backup_key:
-    file: ${BACKUP_KEY_FILE:?Set the separate backup key file path}
+    restart: "no"
+
+  ollama:
+    <<: *locked
+    image: ollama/ollama:latest
+    networks: [inference]
+    volumes: [ollama-models:/root/.ollama]
+    environment:
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+    depends_on:
+      init: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, ollama, list]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  model-gateway:
+    <<: *caddy
+    networks: [model-clients, inference]
+    volumes:
+      - model-auth:/run/model-auth:ro
+      - ./deploy/with-model-token.sh:/with-model-token.sh:ro
+      - ./deploy/Caddyfile.inference:/etc/caddy/Caddyfile:ro
+    entrypoint: [/bin/sh, /with-model-token.sh]
+    command: [caddy, run, --config, /etc/caddy/Caddyfile, --adapter, caddyfile]
+    depends_on:
+      ollama: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'wget -q -O /dev/null --header="Authorization: Bearer $$(cat /run/model-auth/token)" http://127.0.0.1:11435/api/tags']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  agent_service:
+    <<: *locked
+    build: {context: ., dockerfile: Dockerfile.agent}
+    networks: [app, model-clients]
+    environment:
+      BANKING_API_URL: http://backend:8000
+      OLLAMA_URL: http://model-gateway:11435
+    group_add: ["10002"]
+    volumes:
+      - model-auth:/run/model-auth:ro
+      - ./deploy/with-model-token.sh:/with-model-token.sh:ro
+    entrypoint: [/bin/sh, /with-model-token.sh]
+    command: [python, -m, uvicorn, agent_service.main:app, --host, 0.0.0.0, --port, "8093"]
+    read_only: true
+    tmpfs: [/tmp]
+    depends_on:
+      init: {condition: service_completed_successfully}
+      model-gateway: {condition: service_healthy}
+
+  backend:
+    <<: *locked
+    build: {context: ., target: prompt-guard}
+    networks: [app, model-clients]
+    environment:
+      ENV: demo
+      LLM_PROVIDER: ollama
+      OLLAMA_URL: http://127.0.0.1:11434
+      OLLAMA_MODEL: qwen2.5:7b
+      GUARD_MODEL: qwen2.5:7b
+      EMBEDDING_MODEL: nomic-embed-text:latest
+      QUARANTINED_LLM_MODEL: llama3.2:3b
+      AGENT_SERVICE_URL: http://agent_service:8093
+      BANK_REQUIRE_AGENT: "true"
+      DB_PATH: /data/novabank.sqlite3
+      NOVABANK_CREDENTIALS_DIR: /data/credentials
+      NOVABANK_DEV_ROUTES: "0"
+      PROMPT_GUARD_MODEL_PATH: /guard/pg2
+      PROMPT_GUARD_TIMEOUT_SECONDS: "45"
+      HF_HUB_OFFLINE: "1"
+      OMP_NUM_THREADS: "2"
+      TOKENIZERS_PARALLELISM: "false"
+    volumes: [bank-data:/data, prompt-guard:/guard:ro]
+    depends_on:
+      init: {condition: service_completed_successfully}
+      agent_service: {condition: service_healthy}
+
+  bank-model-client:
+    <<: *caddy
+    network_mode: service:backend
+    volumes:
+      - model-auth:/run/model-auth:ro
+      - ./deploy/with-model-token.sh:/with-model-token.sh:ro
+      - ./deploy/Caddyfile.model-client:/etc/caddy/Caddyfile:ro
+    entrypoint: [/bin/sh, /with-model-token.sh]
+    command: [caddy, run, --config, /etc/caddy/Caddyfile, --adapter, caddyfile]
+    depends_on:
+      backend: {condition: service_started}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:11434/api/tags]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  frontend:
+    <<: *caddy
+    ports: ["127.0.0.1:${NOVABANK_PORT:-8080}:8080"]
+    networks: [edge, app]
+    volumes: [./deploy/Caddyfile.frontend:/etc/caddy/Caddyfile:ro]
+    depends_on:
+      backend: {condition: service_healthy}
+      bank-model-client: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
 networks:
+  app: {internal: true}
+  edge: {}
   model-clients: {internal: true}
   inference: {internal: true}
   provision: {}
-  edge:
-    ipam:
-      config:
-        - subnet: ${NOVABANK_PROXY_SUBNET:-172.31.86.0/28}
+
 volumes:
   bank-data:
-    # Retain the existing hosted volume by default. Prepare it explicitly on a new host.
-    external: true
-    name: ${NOVABANK_SHARED_DATA_VOLUME:-novabank-demo_bank-data}
+  model-auth:
   ollama-models:
-  research-data:
-  backup-data:
-  caddy-data:
-  caddy-config:
+  prompt-guard:
