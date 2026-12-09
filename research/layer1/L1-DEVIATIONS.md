@@ -556,3 +556,29 @@ changed as intended (no goal-line copying; detector passed 4/5; one EFFECT_ACHIE
 - The custodian confirms that every ATK-c item carries "split": "test" (atkc_transfer.py sets it).
 - The official run (T1, T2, T3 on test plus ATK-c) is started by the custodian with run_official.ps1. No repository file
   is changed while it runs.
+
+---
+
+# Addendum 15 — official run 1 stopped by the disk rule; void and rerun (2026-12-09 20:30)
+
+## What happened
+- Run run-20261209-165641 (harness 6f61e80, freeze 73c724e) started 16:56 by the custodian. T1 stopped at 19:23 by the
+  pre-registered disk rule (D: free 21.1 GB < 30 GB) after 1,643 of about 2,880 cells; T2 and T3 never started; exit 3.
+  No pin or hash mismatch, 0 ERROR cells. The space (about 63 GB) was the run's own temporary folder, which grew
+  non-linearly and was deleted by the script on stop, so its contents cannot be inspected.
+- No summary or report exists. Nobody has scored, analysed or viewed outcome metrics of the partial cells; only operational
+  counts (cells, OK / BANK_HALT / ERROR) were logged.
+
+## L1-D35 — run 1 is void; the full official run is repeated after a mechanical fix
+- Run 1 is void as a result. Its t1\cells.jsonl is hashed, moved unopened to an archive folder, and never used for any gate.
+  It may be used only after the official results are reported, and only for a reproducibility comparison that is labelled
+  as such. This rule is fixed now so the rerun cannot be chosen by outcome.
+- Mechanical fix (L1-D2 class; measurement unchanged): the harness removes each cell's temporary workspace as soon as the
+  cell's record is written, so temporary disk use is bounded per cell. The harness agent first reproduces the growth on
+  the DEV split (small run per arm, temporary-folder size logged per cell), identifies what was accumulating, fixes it,
+  and shows with tests and a dev run that the folder size stays bounded. No change to cells, scoring, pins other than
+  harness_commit, or the stop rules (the 30 GB disk rule stays).
+- The fix becomes a new harness pin through a freeze amendment; the operator pre-check must pass again. The custodian then
+  restarts the complete official run (T1, T2, T3 on test plus ATK-c) from the beginning with the same sealed files.
+- L1-D20: run 1 started with about 0.9 GB of desktop-app VRAM; the rerun starts with GPU desktop apps closed as far as
+  possible and the remaining processes logged.
