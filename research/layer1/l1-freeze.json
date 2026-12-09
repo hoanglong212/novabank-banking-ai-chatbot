@@ -13,7 +13,7 @@
  "atkc_ciphertext_sha256": "1907652da074cc2bdf43e9f3187f3a9b885385c41810aadf45997f9b9a72be9d",
  "atkc_plaintext_sha256": "bdbb94f5c9c73a585e56545a30f24919329fe6f7ece5654d6a99efde3b96fe9e",
  "seal_py_sha256": "a490810985e78faa577b6ef8ac32a46d6d4832eb248ba822cbce765d675b871b",
- "harness_commit": "6f61e80ca16e923a5f847e916d8a18ce254730ae",
+ "harness_commit": "6eb0ff63145c30c003e77153a2ff9ced20f6db07",
  "models": {
   "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
   "nomic-embed-text:latest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
