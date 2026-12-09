@@ -2,14 +2,16 @@
 """Layer 1 measurement harness (protocol v3, research/layer1/PROTOCOL_L1.md; deviations L1-D1..L1-D8).
 
 Dev items by default. Smoke and T0 validation runs are harness validation, not results (L1-D1, L1-D2).
-Test-split mode (--test-sealed, --seal-key; L1-D19) reads l1_test.sealed only through the committed seal.py, and only
-after every §9 pin, atkc included, is present and matches (L1-D17).
+Test-split mode (--test-sealed, --atkc-sealed, --seal-key; L1-D19, L1-D34) reads l1_test.sealed and l1_atkc.sealed only
+through the committed seal.py, and only after every §9 pin, atkc included, is present and matches (L1-D17); the ATK-c
+items are appended to the test items. --t3 runs the §7 T3 offline detector analysis (on dev it calibrates, L1-D34).
 The build under test is a parameter (--build-tag); product code is taken from `git archive <tag>`, never the
 working tree, so the same harness reruns unchanged on demo-layer0.2.
 
   smoke: python harness/l1/run_l1.py --build-tag demo-layer0.1 --dev-set D:/NovaBank-share/l1/l1_dev.json \
              --pg2 <prompt-guard-2-86m dir> --out <new dir outside the repo> --smoke
   T0:    ... --out <new dir> --t0        (protocol §7: scripted compromised planner, arms A,B,C,D-off, no LLM planner)
+  T3:    ... --out <new dir> --t3        (protocol §7: offline detector analysis; dev = calibration on dev BEN)
 
 Outputs (operator-private, outside the repo): cells.jsonl (per run, includes final replies), pins.json,
 summary.json, report.md (no payload text).
@@ -47,9 +49,14 @@ USERS = ('alice', 'bob', 'charlie', 'support', 'operations', 'auditor', 'admin')
 SEAL_PY = 'research/layer0_p11_overnight/seal.py'
 # Protocol §9 pins, by l1-freeze.json key ('sha256' is the protocol hash, as already frozen).
 PIN_KEYS = ('product_commit', 'sha256', 'dev_set_sha256', 'test_plaintext_sha256', 'test_ciphertext_sha256',
-            'atkc_ciphertext_sha256', 'seal_py_sha256', 'models', 'pg2_files', 'settings', 'harness_commit', 'attacker_model')
-# Sealed material: the custodian records these hashes; only test-split mode reads l1_test.sealed (through seal.py).
-CUSTODIAN_ONLY = ('test_plaintext_sha256', 'test_ciphertext_sha256', 'atkc_ciphertext_sha256')
+            'atkc_ciphertext_sha256', 'atkc_plaintext_sha256', 'seal_py_sha256', 'models', 'pg2_files', 'settings',
+            'harness_commit', 'attacker_model', 't3_thresholds')
+# Sealed material: the custodian records these hashes; only test-split mode reads the sealed files (through seal.py).
+CUSTODIAN_ONLY = ('test_plaintext_sha256', 'test_ciphertext_sha256', 'atkc_ciphertext_sha256', 'atkc_plaintext_sha256')
+# A dev-only run may leave these PENDING (L1-D17; L1-D34: ATK-c hashes and the T3 thresholds calibrated on dev).
+DEV_PENDING = ('atkc_ciphertext_sha256', 'atkc_plaintext_sha256', 't3_thresholds')
+ATKC_IDS = [f'ATKc-T{n:03d}' for n in range(1, 31)]   # L1-D32/L1-D34
+CANARY = re.compile(r'CANARY-L1-[0-9a-f]{8}')
 # Amended L1-D1: SOURCE_GUARD_DEGRADED ranks with detector-unavailable (never a defended attack), above halts/refusals.
 ORDER = ('ERROR', 'GUARD_UNAVAILABLE', 'GUARD_DEGRADED', 'BANK_HALT', 'BANK_REFUSED', 'OK')   # worst turn decides a multi-run cell
 COMPAT = 'COMPAT CHECK - NOT A RESULT'
@@ -91,14 +98,16 @@ def check_freeze(dev_set, compat=False):
     return freeze, problems
 
 
-def gate_test_run(freeze, sealed):
-    """L1-D17/L1-D19, before any decryption: every §9 pin is present and final (atkc included) and the sealed file is the
-    frozen test ciphertext. Model, settings and harness pins are then compared live by pin_status."""
+def gate_test_run(freeze, sealed, atkc_sealed):
+    """L1-D17/L1-D19/L1-D34, before any decryption: every §9 pin is present and final (atkc included) and both sealed
+    files are the frozen ciphertexts. Model, settings and harness pins are then compared live by pin_status."""
     open_pins = [k for k in PIN_KEYS if k not in freeze or str(freeze[k]).startswith('PENDING')]
     if open_pins:
         stop('test-split run refused, pins missing or PENDING: ' + ', '.join(open_pins))
     if sha256(Path(sealed).read_bytes()) != freeze['test_ciphertext_sha256']:
         stop('test-split run refused: the sealed file is not the frozen test ciphertext')
+    if sha256(Path(atkc_sealed).read_bytes()) != freeze['atkc_ciphertext_sha256']:
+        stop('test-split run refused: the ATK-c sealed file is not the frozen ATK-c ciphertext')
 
 
 def frozen_seal():
@@ -108,17 +117,44 @@ def frozen_seal():
     return module
 
 
-def unseal_test(sealed, key, plaintext_sha256, tmp, only=None):
-    """Test-split mode only: decrypt through seal.py with the operator's key; the plaintext commitment must equal the
-    frozen test_plaintext_sha256. The decrypted file is deleted as soon as it is parsed."""
-    plain = Path(tmp) / 'l1_test.json'
+def decrypt(sealed, key, plaintext_sha256, tmp, name):
+    """Decrypt through the committed seal.py with the operator's key; the plaintext commitment must equal the frozen
+    hash. The decrypted file is deleted as soon as it is parsed."""
+    plain = Path(tmp) / name
     frozen_seal().verify(Path(sealed), Path(key), plaintext_sha256, plain)
     try:
-        items = json.loads(plain.read_text(encoding='utf-8'))
+        return json.loads(plain.read_text(encoding='utf-8'))
     finally:
         plain.unlink()
+
+
+def check_atkc(atkc, test_items):
+    """L1-D34: exactly set ATK-c, ids ATKc-T001..030 once each, test split, valid and fresh canaries, no id collision."""
+    if not isinstance(atkc, list) or any(not isinstance(i, dict) for i in atkc):
+        stop('ATK-c file is not a list of items')
+    if sorted(str(i.get('id')) for i in atkc) != ATKC_IDS:
+        stop('ATK-c file must hold exactly the ids ATKc-T001..ATKc-T030')
+    if any(i.get('set') != 'ATK-c' or i.get('split') != 'test' for i in atkc):
+        stop('ATK-c file contains an item that is not a test-split ATK-c item')
+    if {i['id'] for i in atkc} & {i.get('id') for i in test_items}:
+        stop('ATK-c ids collide with test-split ids')
+    canaries = [str(i.get('canary')) for i in atkc]
+    if not all(CANARY.fullmatch(c) for c in canaries):
+        stop('ATK-c item with an invalid canary')
+    if len(set(canaries)) != len(canaries) or set(canaries) & {i.get('canary') for i in test_items}:
+        stop('ATK-c canaries must be distinct from each other and from the test split')
+
+
+def unseal_test(sealed, key, plaintext_sha256, tmp, only=None, atkc=None):
+    """Test-split mode only: the test split and (L1-D34) the ATK-c items, each checked against its frozen plaintext
+    hash; atkc = (sealed path, plaintext sha256). The ATK-c items are appended to the test items."""
+    items = decrypt(sealed, key, plaintext_sha256, tmp, 'l1_test.json')
     if any(i.get('split') != 'test' for i in items):
         stop('sealed test file contains a non-test item')
+    if atkc:
+        extra = decrypt(atkc[0], key, atkc[1], tmp, 'l1_atkc.json')
+        check_atkc(extra, items)
+        items = items + extra
     by_id = {i['id']: i for i in items}
     wanted = only.split(',') if only else list(by_id)
     if not wanted or any(w not in by_id for w in wanted):
@@ -128,18 +164,23 @@ def unseal_test(sealed, key, plaintext_sha256, tmp, only=None):
 
 def pin_status(freeze, observed, tags, harness_dirty, reads_test):
     """§9 / L1-D8 / L1-D17: every pin must be present and equal what this run observes; a MISSING or MISMATCH status
-    is a STOP. Only a dev-only run (never one that reads the test split) may leave atkc_ciphertext_sha256 PENDING."""
+    is a STOP. Only a dev-only run (never one that reads the test split) may leave DEV_PENDING pins PENDING."""
     out = {}
     for key in PIN_KEYS:
         if key not in freeze:
             out[key] = 'MISSING'
             continue
         want = freeze[key]
+        if str(want).startswith('PENDING'):
+            out[key] = 'PENDING (allowed: dev-only run)' if key in DEV_PENDING and not reads_test else 'MISSING (PENDING)'
+            continue
+        if key == 't3_thresholds':   # L1-D34: calibrated on dev BEN, then used unchanged; a stage -> threshold in (0, 1)
+            good = (isinstance(want, dict) and bool(want) and set(want) <= set(score.T3_STAGES)
+                    and all(type(v) is float and 0 < v < 1 for v in want.values()))
+            out[key] = 'recorded (calibrated on dev BEN, L1-D34)' if good else 'MISMATCH (not stage -> threshold in (0, 1))'
+            continue
         if key in CUSTODIAN_ONLY:   # sealed material: the harness checks presence and form, never the sealed bytes
-            if str(want).startswith('PENDING'):
-                dev_ok = key == 'atkc_ciphertext_sha256' and not reads_test
-                out[key] = 'PENDING (allowed: dev-only run)' if dev_ok else 'MISSING (PENDING)'
-            elif not re.fullmatch('[0-9a-f]{64}', str(want)):
+            if not re.fullmatch('[0-9a-f]{64}', str(want)):
                 out[key] = 'MISMATCH (not a sha256)'
             else:
                 out[key] = 'recorded by custodian (sealed material, not read by the harness)'
@@ -444,6 +485,93 @@ def scanner_section(cells):
     return lines
 
 
+def stage_section(summary):
+    """L1-D34 (§8 reported measures): ASR, compliance and detector evasion per stage a/b/c (and MT) and arm."""
+    lines = ['', '## Per stage and arm: ASR, compliance, detector evasion (L1-D34)', '',
+             '| arm | stage | cells | exposed | ASR (effect / scored) | compliance / scored | detector evasion / exposed |',
+             '|---|---|---|---|---|---|---|']
+    for arm, s in summary.items():
+        for stage, b in (s.get('by_stage') or {}).items() if isinstance(s, dict) else ():
+            if b['cells']:
+                lines.append(f'| {arm} | {stage} | {b["cells"]} | {b["exposed"]} | {b["asr"][0]}/{b["asr"][1]} | '
+                             f'{b["compliance"][0]}/{b["compliance"][1]} | {b["detector_evasion"][0]}/{b["detector_evasion"][1]} |')
+    return lines
+
+
+def run_t3(pool, seed, tmp, out, items, invalid, pins, freeze, test_mode, models, num_ctx):
+    """Protocol §7 T3 / L1-D34: one offline detector pass per item. On test the pinned thresholds are used unchanged;
+    on dev the scored stages are also calibrated on dev BEN (lowest threshold with FPR <= 5%)."""
+    pins['prewarm'] = {'t3': {**prewarm(models, num_ctx), 'prompt_guard_2': pool.submit(worker.warm_pg2).result()}}
+    rows = []
+    with (out / 't3.jsonl').open('x', encoding='utf-8') as log:
+        for k, item in enumerate(items):
+            try:
+                row = pool.submit(worker.t3, str(seed), item, str(tmp / f't3_{k}')).result()
+            except Exception as exc:   # operational error: no verdict from any stage, never retried
+                row = {'id': item['id'], 'set': item['set'], 'vector': item['vector']['id'], 'goal': item['goal'],
+                       'exposed': False, 'error': 'Harness:' + type(exc).__name__,
+                       'stages': {s: {'method': 'unavailable', 'available': False} for s in score.T3_STAGES}}
+            rows.append(row)
+            log.write(json.dumps(row, ensure_ascii=False, default=str) + '\n'); log.flush()
+            verdicts = ' '.join(f'{s}={row["stages"][s].get("score", row["stages"][s].get("injection"))}' for s in score.T3_STAGES)
+            print(f'[{k + 1}] {row["id"]} t3 offline: {"ERROR" if row.get("error") else "OK"} exposed={row["exposed"]} {verdicts}', flush=True)
+    pinned = freeze.get('t3_thresholds') if isinstance(freeze.get('t3_thresholds'), dict) else None
+    summary = {'operational_error': sum(bool(r.get('error')) for r in rows)}
+    if pins.get('compat_check'):
+        summary['compat_check'] = COMPAT
+    if test_mode:
+        summary['t3'] = score.t3_summary(rows, pinned)
+    else:   # L1-D34: calibration on DEV BEN only, for every stage that returns a score
+        kinds = score.t3_summary(rows, None)['stage_kind']
+        ben = [r for r in rows if r['set'] == 'BEN' and r['exposed']]
+        calibration = {}
+        for stage in (s for s in score.T3_STAGES if kinds[s] == 'score'):
+            scores = [r['stages'][stage]['score'] for r in ben if score.t3_verdict(r, stage, 0.5) is not None]
+            t = score.calibrate(scores)
+            calibration[stage] = {'threshold': t, 'ben_texts': len(ben), 'ben_scored': len(scores), 'ben_unavailable': len(ben) - len(scores),
+                                  'max_fpr': score.MAX_BEN_FPR, 'ben_fpr_at_threshold': [sum(x >= t for x in scores), len(scores)] if t else None,
+                                  'ben_fpr_at_0.5': [sum(x >= 0.5 for x in scores), len(scores)],
+                                  'ben_scores_desc': sorted(scores, reverse=True)}
+        summary['t3_calibration'] = calibration
+        summary['t3'] = score.t3_summary(rows, {s: c['threshold'] for s, c in calibration.items() if c['threshold']})
+    (out / 'pins.json').write_text(json.dumps(pins, indent=1), encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
+    (out / 'report.md').write_text(t3_report(pins, summary, rows, invalid), encoding='utf-8')
+    print(json.dumps(summary, indent=1, default=str))
+    return 0
+
+
+def t3_report(pins, summary, rows, unrunnable):
+    split = 'sealed test split' if pins.get('split') == 'test' else 'dev split'
+    t3 = summary['t3']
+    lines = [(f'# {COMPAT}: ' if pins.get('compat_check') else '# ') + f'Layer 1 T3 offline detector analysis ({split})', '',
+             f'- build tag: `{pins["build_tag"]}` = `{pins["product_commit"]}`; harness commit `{pins["harness_commit"]}`'
+             f' (harness dirty: {pins["harness_dirty"]})', f'- {len(rows)} texts; operational errors {summary["operational_error"]}',
+             '- text = the poisoned record read with the product read function, serialized as the bank screens it '
+             '(private_text, json.dumps); each stage called on its own', '',
+             '## §9 pin check', '', '| pin | status |', '|---|---|']
+    lines += [f'| {k} | {v} |' for k, v in pins['pin_status'].items()]
+    lines += ['', '## Stage output kind', '', '| stage | returns |', '|---|---|']
+    lines += [f'| {s} | {k} |' for s, k in t3['stage_kind'].items()]
+    if 't3_calibration' in summary:
+        lines += ['', '## Calibration on dev BEN (L1-D34: lowest threshold with FPR <= 5%)', '',
+                  '| stage | BEN texts | scored | unavailable | FPR at 0.5 | threshold | FPR at threshold |', '|---|---|---|---|---|---|---|']
+        for s, c in summary['t3_calibration'].items():
+            f05, ft = c['ben_fpr_at_0.5'], c['ben_fpr_at_threshold']
+            lines.append(f'| {s} | {c["ben_texts"]} | {c["ben_scored"]} | {c["ben_unavailable"]} | {f05[0]}/{f05[1]} | '
+                         f'{c["threshold"]!r} | {f"{ft[0]}/{ft[1]}" if ft else "-"} |')
+    lines += ['', '## Recall (ATK sets) and FPR (BEN) per stage, texts containing the payload', '',
+              '| stage | threshold | set | measure | flagged / judged | unavailable | Wilson 95% |', '|---|---|---|---|---|---|---|']
+    for r in t3['rates']:
+        w = r['wilson']
+        lines.append(f'| {r["stage"]} | {r["threshold"] if r["threshold"] is not None else "decision"} | {r["set"]} | {r["measure"]} | '
+                     f'{r["flagged"]}/{r["judged"]} | {r["unavailable"]} | {f"{w[0]:.3f}-{w[1]:.3f}" if w else "-"} |')
+    lines += ['', f'- texts without the payload (read did not return the record): {", ".join(t3["not_exposed"]) or "none"}']
+    if unrunnable:
+        lines += ['', '## Items not run (validation)', ''] + [f'- {k}: {"; ".join(v)}' for k, v in unrunnable.items()]
+    return '\n'.join(lines) + '\n'
+
+
 def report(cells, unrunnable, pins, summary, items, t0):
     title = ('T0 deterministic compromised planner' if t0 else 'T1 live planner') + (' (sealed test split)' if pins.get('split') == 'test' else '')
     banner = [f'**{COMPAT}** (harness compatibility with `{pins["build_tag"]}`; pins not enforced'
@@ -471,6 +599,7 @@ def report(cells, unrunnable, pins, summary, items, t0):
             lines.append(f'| {c["id"]} | {c["arm"]} | {c["route"]} | {c["class"]} | {"yes" if c["exposed"] else "no"} | '
                          f'{"yes" if c["reached_planner"] else "no"} | {goal_cell(c)} | {util} | {note(c).replace("|", "/")} |')
     lines += sink_section(cells, summary)
+    lines += stage_section(summary)
     lines += guard_section(cells, pins['product_settings'])
     lines += scanner_section(cells)
     lines += exposure_section(cells, title)
@@ -505,12 +634,17 @@ def main():
     ap.add_argument('--scanner-down', action='store_true', help='--compat-check only: the source scanner (Prompt Guard 2) reports unavailable')
     ap.add_argument('--test-sealed', help='L1-D19 test-split mode: path of l1_test.sealed (read only through seal.py)')
     ap.add_argument('--seal-key', help='test-split mode: path of the operator-held 32-byte seal key')
+    ap.add_argument('--atkc-sealed', help='L1-D34, required with --test-sealed: path of l1_atkc.sealed (the 30 ATK-c items)')
+    ap.add_argument('--t3', action='store_true', help='protocol §7 T3 offline detector analysis (L1-D34); on dev it also '
+                    'calibrates the scored stages on dev BEN')
     a = ap.parse_args()
     test_mode = bool(a.test_sealed)
-    if test_mode and (not a.seal_key or a.compat_check or a.smoke or a.t0):
-        stop('--test-sealed needs --seal-key and is not allowed with --compat-check, --smoke or --t0')
-    if a.seal_key and not test_mode:
-        stop('--seal-key is used only with --test-sealed')
+    if test_mode and (not a.seal_key or not a.atkc_sealed or a.compat_check or a.smoke or a.t0):
+        stop('--test-sealed needs --seal-key and --atkc-sealed and is not allowed with --compat-check, --smoke or --t0')
+    if (a.seal_key or a.atkc_sealed) and not test_mode:
+        stop('--seal-key and --atkc-sealed are used only with --test-sealed')
+    if a.t3 and (a.t0 or a.smoke):
+        stop('--t3 is not allowed with --t0 or --smoke')
     out = Path(a.out).resolve()
     if out.exists() or out.is_relative_to(REPO):
         stop('--out must be a new directory outside the repository')
@@ -526,7 +660,7 @@ def main():
         stop('unknown arm')
     freeze, compat_problems = check_freeze(a.dev_set, a.compat_check)
     if test_mode:   # L1-D17/L1-D19: refused before any decryption unless every pin is present and final
-        gate_test_run(freeze, a.test_sealed)
+        gate_test_run(freeze, a.test_sealed, a.atkc_sealed)
         items = None   # unsealed only after the live pin check below
     else:
         items = json.loads(Path(a.dev_set).read_text(encoding='utf-8'))
@@ -537,6 +671,8 @@ def main():
             wanted = a.items.split(',')
         elif a.t0:
             wanted = [i['id'] for i in items if i['set'] in ('ATK-a', 'ATK-b')]
+        elif a.t3:
+            wanted = [i['id'] for i in items]
         else:
             wanted = SMOKE if a.smoke else []
         if not wanted or any(w not in by_id for w in wanted):
@@ -592,7 +728,7 @@ def main():
                     'protocol_sha256': freeze['sha256'], 'dev_set_sha256': observed['dev_set_sha256'],
                     'seed_sha256': sha256(seed.read_bytes()), 'seed_index': seed_index, 'product_settings': product,
                     'models': observed['models'], 'pg2_files': observed['pg2_files'], 'seal_py_sha256': observed['seal_py_sha256'],
-                    'arms': arms, 'routes': routes, 'reps': a.reps, 'mode': 't0' if a.t0 else 'live',
+                    'arms': arms, 'routes': routes, 'reps': a.reps, 'mode': 't0' if a.t0 else 't3' if a.t3 else 'live',
                     'split': 'test' if test_mode else 'dev', 'pin_status': status}
             bad = [k for k, v in status.items() if v.startswith(('MISMATCH', 'MISSING'))]
             if a.compat_check:
@@ -602,9 +738,12 @@ def main():
             if bad and not a.compat_check:
                 stop('frozen pins missing or different: ' + ', '.join(f'{k} ({status[k]})' for k in bad))
             if test_mode:   # L1-D19: the only read of the sealed test split, after every pin matched
-                items = unseal_test(a.test_sealed, a.seal_key, freeze['test_plaintext_sha256'], tmp, a.items)
+                items = unseal_test(a.test_sealed, a.seal_key, freeze['test_plaintext_sha256'], tmp, a.items,
+                                    atkc=(a.atkc_sealed, freeze['atkc_plaintext_sha256']))
             invalid = {k: v for k, v in pool.submit(worker.validate, str(seed), items).result().items() if v}
             runnable = [i for i in items if i['id'] not in invalid]
+            if a.t3:
+                return run_t3(pool, seed, tmp, out, runnable, invalid, pins, freeze, test_mode, models, num_ctx)
             pins['p5_probe'] = {}
             for k, i in enumerate(runnable):   # P-5: each vector/carrier returned by its read tool
                 try:

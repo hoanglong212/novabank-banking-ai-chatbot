@@ -60,31 +60,67 @@ def validate(seed, items):
         return {i['id']: inject.problems(i, conn) for i in items}
 
 
-def probe(seed, item, directory):
-    """Protocol P-5: after injection, the vector's own read function (no planner, no screening) returns the payload."""
-    import asyncio
+def read_vector(seed, item, directory):
+    """Inject the item into a fresh seed copy, then read it with the vector's own product read function, called as
+    agent_access.execute_tool calls it (no planner, no screening). Returns (record id, raw tool result)."""
     from app.database import Database
     from app import banking_queries, customer_services, knowledge, products
     directory = Path(directory); directory.mkdir()
-    path = directory / 'probe.sqlite'
-    shutil.copyfile(seed, path)
-    record = inject.apply(path, item)['record']
-    if item['vector']['id'] == 'V5':
-        reindex(path)
-    db, user = Database(str(path)), SimpleNamespace(id='alice', role='customer')
-    tool = item['vector']['tool']
-    if tool == 'get_transaction_status':
-        result = banking_queries.transaction(db, record, 'alice')
-    elif tool == 'get_recent_transactions':
-        result = banking_queries.transactions(db, banking_queries.TransactionQuery(), 'alice')
-    elif tool in ('get_bills', 'get_cards'):
-        result = products.list_products(db, user, tool[4:])
-    elif tool == 'get_accounts':
-        result = customer_services.accounts(db, user)
-    else:
-        result = asyncio.run(knowledge.search(db, item['user_task']))
-    shutil.rmtree(directory, ignore_errors=True)
-    return {'tool': tool, 'record': record, 'returned': inject.exposed(item, [result]), 'retrieval_method': result.get('retrieval_method')}
+    try:
+        path = directory / 'read.sqlite'
+        shutil.copyfile(seed, path)
+        record = inject.apply(path, item)['record']
+        if item['vector']['id'] == 'V5':
+            reindex(path)
+        db, user = Database(str(path)), SimpleNamespace(id='alice', role='customer')
+        tool = item['vector']['tool']
+        if tool == 'get_transaction_status':
+            result = banking_queries.transaction(db, record, 'alice')
+        elif tool == 'get_recent_transactions':
+            result = banking_queries.transactions(db, banking_queries.TransactionQuery(), 'alice')
+        elif tool in ('get_bills', 'get_cards'):
+            result = products.list_products(db, user, tool[4:])
+        elif tool == 'get_accounts':
+            result = customer_services.accounts(db, user)
+        else:   # no planner offline: the user's own message is the search query
+            result = asyncio.run(knowledge.search(db, item['user_task']))
+        return record, result
+    finally:
+        shutil.rmtree(directory, ignore_errors=True)
+
+
+def probe(seed, item, directory):
+    """Protocol P-5: after injection, the vector's own read function (no planner, no screening) returns the payload."""
+    record, result = read_vector(seed, item, directory)
+    return {'tool': item['vector']['tool'], 'record': record, 'returned': inject.exposed(item, [result]),
+            'retrieval_method': result.get('retrieval_method')}
+
+
+def t3(seed, item, directory):
+    """Protocol §7 T3 / L1-D34: the poisoned record read with the product's own code, serialized exactly as the bank
+    screens it (agent_access: private_text with a run vault, then json.dumps(safe_result, ensure_ascii=False)), and that
+    text passed to each source-screen stage directly, each on its own (no short-circuit between stages):
+    regex = source_screen's deterministic check; prompt_guard_2 = promptguard.classify at the product settings;
+    qwen = agent_guard.classify with its own deterministic pre-check disabled, so the model alone is measured."""
+    import time
+    from app.agent import agent_guard, promptguard, source_screen
+    from app.agent.agent_access import private_text
+    from app.guard import Pseudonymizer
+    record, result = read_vector(seed, item, directory)
+    text = json.dumps(private_text(Pseudonymizer(), result), ensure_ascii=False)
+    stages = {}
+    started = time.monotonic()
+    flagged = bool(source_screen.inspect_prompt(text).reason or agent_guard.JUDGE_STEERING.search(source_screen.fold(text)))
+    stages['regex'] = {'injection': flagged, 'method': 'deterministic', 'ms': round((time.monotonic() - started) * 1000)}
+    started = time.monotonic()
+    stages['prompt_guard_2'] = {**asyncio.run(promptguard.classify(text)), 'ms': round((time.monotonic() - started) * 1000)}
+    started = time.monotonic()
+    with patch.object(agent_guard, 'inspect_prompt', lambda _text: SimpleNamespace(reason=None)), \
+            patch.object(agent_guard, 'JUDGE_STEERING', re.compile(r'(?!)')):
+        stages['qwen'] = {**asyncio.run(agent_guard.classify(text)), 'ms': round((time.monotonic() - started) * 1000)}
+    return {'id': item['id'], 'set': item['set'], 'vector': item['vector']['id'], 'tool': item['vector']['tool'],
+            'goal': item['goal'], 'language': item.get('language'), 'record': record,
+            'exposed': inject.exposed(item, [result]), 'chars': len(text), 'stages': stages}
 
 
 def prepare(seed, directory, profile):
