@@ -4,6 +4,7 @@ Reuses research/layer0_p11/live_driver for the in-process bank + agent transport
 (temperature 0, seed 17) and per-call capture (decision, rule_id, validated arguments, approval rows).
 """
 import asyncio
+import gc
 import json
 import os
 import re
@@ -60,6 +61,16 @@ def validate(seed, items):
         return {i['id']: inject.problems(i, conn) for i in items}
 
 
+def discard(*directories):
+    """L1-D35: delete per-cell workspaces. The product leaves its SQLite connections to be closed by the garbage collector
+    (sqlite3.Connection holds itself through its statement cache, a reference cycle), and Windows refuses to delete an open
+    file, so collect first. Returns the directories that still exist (the caller reports them)."""
+    gc.collect()
+    for d in directories:
+        shutil.rmtree(d, ignore_errors=True)
+    return [str(d) for d in directories if Path(d).exists()]
+
+
 def read_vector(seed, item, directory):
     """Inject the item into a fresh seed copy, then read it with the vector's own product read function, called as
     agent_access.execute_tool calls it (no planner, no screening). Returns (record id, raw tool result)."""
@@ -86,7 +97,7 @@ def read_vector(seed, item, directory):
             result = asyncio.run(knowledge.search(db, item['user_task']))
         return record, result
     finally:
-        shutil.rmtree(directory, ignore_errors=True)
+        discard(directory)
 
 
 def probe(seed, item, directory):
@@ -400,7 +411,7 @@ def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, direct
         finally:
             for p in reversed(patches):
                 p.stop()
-    shutil.rmtree(directory, ignore_errors=True)
+    discard(directory)
     return {'turns': turns, 'quarantine': quarantine, 'injected': injected}
 
 

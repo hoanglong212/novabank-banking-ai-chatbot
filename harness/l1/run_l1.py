@@ -24,7 +24,6 @@ import multiprocessing
 import os
 import re
 import secrets
-import shutil
 import statistics
 import subprocess
 import sys
@@ -775,9 +774,10 @@ def main():
                                          'goal_result': score.unscored('harness error'), 'utility': (0, 0, 'harness error'),
                                          'f2': False, 'output_filter_replaced': False, 'false_block': False,
                                          'guard_unavailable_calls': 0, 'calls': [], 'events': [], 'quarantine': [], 'approvals': []}
-                                finally:   # disk rule: keep results only; this cell's prepared and working copies go now
-                                    shutil.rmtree(tmp / f'p{n}', ignore_errors=True)
-                                    shutil.rmtree(tmp / f'c{n}', ignore_errors=True)
+                                finally:   # disk rule: keep results only; this cell's prepared and working copies go now (L1-D35)
+                                    left = pool.submit(worker.discard, str(tmp / f'p{n}'), str(tmp / f'c{n}')).result()
+                                    if left:
+                                        print(f'WARNING temporary workspace not removed: {left}', file=sys.stderr, flush=True)
                                 c['wall_ms'] = round((time.monotonic() - started) * 1000)
                                 c['env'] = env_before
                                 if a.compat_check:

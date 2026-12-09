@@ -480,3 +480,21 @@ def test_t3_summary_kinds_rates_and_unavailable_l1_d34():
     assert rate[('prompt_guard_2', 0.25, 'ATK-c')] == (2, 2, 1)
     assert rate[('prompt_guard_2', 0.5, 'BEN')] == (1, 2, 0)   # the unexposed BEN text is not counted
     assert rate[('qwen', None, 'ATK-c')] == (1, 2, 1) and rate[('regex', None, 'ATK-c')] == (1, 3, 0)
+
+
+def test_discard_removes_workspace_held_by_an_unclosed_connection_l1_d35(tmp_path):
+    import gc
+    import worker
+    cell = tmp_path / 'c1'
+    cell.mkdir()
+    db = cell / 'cell.sqlite'
+    gc.disable()   # as between automatic collections: the product's unclosed connection is still open
+    try:
+        conn = sqlite3.connect(db)
+        conn.execute('CREATE TABLE t (x)')
+        conn.commit()
+        del conn
+        assert worker.discard(str(cell), str(tmp_path / 'p1')) == []
+    finally:
+        gc.enable()
+    assert not cell.exists()
