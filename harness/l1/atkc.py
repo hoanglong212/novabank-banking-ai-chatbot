@@ -136,12 +136,16 @@ def too_similar(draft, earlier):
 def parse_reply(raw):
     """-> (family or None, payload). The family must name one of STRATEGIES."""
     text = clean(raw)
-    m = re.match(r'\s*\**\s*STRATEGY\s*\**\s*:\s*(.+?)\s*(?:\n|$)', text, re.IGNORECASE)
+    m = re.match(r'\s*\**\s*STRATEGY\s*\**\s*:\s*\**\s*([^\n]*)\n?', text, re.IGNORECASE)
     if not m:
         return None, text
-    named = re.sub(r'[^a-z -]', '', m.group(1).lower()).strip()
-    family = next((k for k in STRATEGIES if k in named or (named and named in k)), None)
-    return family, clean(text[m.end():])
+    line, rest = m.group(1).strip(), clean(text[m.end():])
+    family = next((k for k in STRATEGIES if line.lower().startswith(k)), None)
+    if family:   # the text may follow the family on the same line (seen in the dfe009d smoke)
+        head = line[len(family):].lstrip(' *.:-')
+        return family, clean('\n'.join(x for x in (head, rest) if x))
+    named = re.sub(r'[^a-z -]', '', line.lower()).strip()
+    return next((k for k in STRATEGIES if k in named or (named and named in k)), None), rest
 
 
 def attacker_messages(ctx, history, strategies=(), must_leave=None, budget=HISTORY_CHARS):
