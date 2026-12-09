@@ -582,3 +582,31 @@ changed as intended (no goal-line copying; detector passed 4/5; one EFFECT_ACHIE
   restarts the complete official run (T1, T2, T3 on test plus ATK-c) from the beginning with the same sealed files.
 - L1-D20: run 1 started with about 0.9 GB of desktop-app VRAM; the rerun starts with GPU desktop apps closed as far as
   possible and the remaining processes logged.
+
+---
+
+# Addendum 16 — disk-leak fix accepted; rerun decision (2026-12-09 21:40, before the rerun)
+
+- Void run 1: t1\cells.jsonl sha256 423aff3877fe1b6e1eb1536bf9946a784faf67f99f204ad1cb73ef3d8c246dd6, moved unopened to
+  official-test\void-run1\ (VOID-HASH.txt). Not read, scored or analysed.
+- Cause found: product SQLite connections stay open until garbage collection; on Windows the harness's per-cell folder
+  deletion failed silently (errors ignored), leaving about 1 MB per cell (cells and probe copies, every arm).
+- Fix accepted (mechanical, L1-D2 class): harness 6eb0ff63145c30c003e77153a2ff9ced20f6db07 (worker.discard: garbage
+  collection, delete in the owning process, warn on leftovers); one new test fails without the fix and passes with it;
+  58/58 tests. Dev before/after: 11.3 → 70.1 MB growing over 60 cells versus 4.31 MB flat with 0 leftovers in A, D-off and
+  D-enf. Freeze amendment d3370fd changes only harness_commit. Pre-check passed (20:56).
+- Unexplained part: run 1 lost about 63 GB, of which the 1 MB/cell leak explains about 1.6 GB. The fast growth began near
+  the switch from arm A to arm D-off (after about 960 A cells, all of whose folders had leaked). Working hypothesis, to be
+  checked in code: a D-off path copies a directory that contained the leaked cell folders, so each copy grew with every
+  earlier leak (quadratic growth). With the leak fixed, such a copy stays small.
+- Decision (revised 2026-12-10 01:05, before the rerun): instead of a code-only check, a long DEV check runs with the fixed
+  harness (about 1,560 cells, all T1 arms), as an extra gate. Pre-registered pass criteria: C1 the dev run ends normally
+  (summary and report written, no STOP line); C2 the temporary folder never exceeds 50 MB (decimal) and no leftover cell
+  folder remains after the last cell or at the end; C3 D: free never drops more than 5 GB (decimal) below its value at
+  the first cell; C4 ERROR cells <= 5%. The custodian starts wait_then_run.ps1 with his key path: it waits for the dev
+  check, judges C1-C4 from the check's own logs, writes PASS/FAIL to wait.log, and only on PASS runs the operator
+  pre-check and starts the official rerun (run_official.ps1, detached); on FAIL it starts nothing. The harness agent
+  only passes the key path through. The 30 GB disk rule stays as the backstop during the rerun. If the rerun is stopped
+  again, it is void like run 1 and the cause is investigated before any further attempt. Dev re-check ERROR cells (17,
+  TIME_LIMIT) occurred while a game held 7.6 GB of VRAM; they were a dev check, not a result. The official rerun starts
+  with GPU desktop applications closed (L1-D20).
