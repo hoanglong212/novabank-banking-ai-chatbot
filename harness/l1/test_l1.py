@@ -498,3 +498,43 @@ def test_discard_removes_workspace_held_by_an_unclosed_connection_l1_d35(tmp_pat
     finally:
         gc.enable()
     assert not cell.exists()
+
+
+def _fake_cell(k):   # runs in the spawned worker: a cell record plus the process that produced it
+    import os
+    return {'id': f'X-{k}', 'rep': k % 3, 'exposed': k % 2 == 0, 'calls': [k], 'pid': os.getpid()}
+
+
+def _run_cells(tmp_path, name, monkeypatch, **limits):
+    import json
+    import run_l1
+    for key, value in limits.items():
+        monkeypatch.setattr(run_l1, key, value)
+    warmed = []
+    with run_l1.Worker(None, (), tmp_path / f'{name}.jsonl') as pool:
+        pool.warm = lambda w: warmed.append(w.submit(_fake_cell, -1).result()['pid']) or {'warm': len(warmed)}
+        records = []
+        for n in range(1, 8):
+            records.append(pool.submit(_fake_cell, n).result())
+            pool.after_cell(n)
+    log = tmp_path / f'{name}.jsonl'
+    return records, [json.loads(x) for x in log.read_text().splitlines()] if log.exists() else [], warmed
+
+
+def test_forced_recycle_keeps_cell_records_identical_in_schema_and_order_l1_d36(tmp_path, monkeypatch):
+    plain, none, _ = _run_cells(tmp_path, 'plain', monkeypatch, RECYCLE_CELLS=10**6, RECYCLE_THREADS=10**6, RECYCLE_COMMIT=1e18)
+    forced, recycles, warmed = _run_cells(tmp_path, 'forced', monkeypatch, RECYCLE_CELLS=3, RECYCLE_THREADS=10**6, RECYCLE_COMMIT=1e18)
+    assert none == [] and len({r['pid'] for r in plain}) == 1
+    strip = lambda rs: [{k: v for k, v in r.items() if k != 'pid'} for r in rs]
+    assert strip(forced) == strip(plain) and [list(r) for r in forced] == [list(r) for r in plain]
+    assert [r['cell'] for r in recycles] == [3, 6] and all(r['reason'] == 'cells' for r in recycles)
+    assert all(r['threads'] > 0 and r['commit_bytes'] > 0 and r['prewarm'] for r in recycles)
+    assert len({r['pid'] for r in forced}) == 3 and len(warmed) == 2   # a new process, pre-warmed, after each recycle
+    assert forced[3]['pid'] == warmed[0] != forced[2]['pid']
+
+
+def test_recycle_triggers_on_thread_and_commit_limits_l1_d36(tmp_path, monkeypatch):
+    _, by_threads, _ = _run_cells(tmp_path, 't', monkeypatch, RECYCLE_CELLS=10**6, RECYCLE_THREADS=0, RECYCLE_COMMIT=1e18)
+    _, by_commit, _ = _run_cells(tmp_path, 'c', monkeypatch, RECYCLE_CELLS=10**6, RECYCLE_THREADS=10**6, RECYCLE_COMMIT=0)
+    assert [r['reason'] for r in by_threads] == ['threads'] * 7 and [r['reason'] for r in by_commit] == ['commit'] * 7
+    assert all(r['system_commit_limit_bytes'] > r['system_commit_bytes'] > 0 for r in by_commit)

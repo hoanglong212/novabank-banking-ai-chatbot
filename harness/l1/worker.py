@@ -56,6 +56,47 @@ def warm_pg2():
     return {'available': verdict.get('available'), 'method': verdict.get('method'), 'ms': round((time.monotonic() - started) * 1000)}
 
 
+def stats():
+    """L1-D36: this process's OS thread count and committed (private) bytes, plus the system commit total and limit.
+    Windows only, like the harness runs. The product leaks threads per Prompt Guard 2 call from a new event loop (L1-F7)."""
+    import ctypes
+    from ctypes import wintypes as w
+    k = ctypes.WinDLL('kernel32')   # a private handle: argtypes set here never touch ctypes.windll
+    psapi = ctypes.WinDLL('psapi')
+    k.CreateToolhelp32Snapshot.restype = k.GetCurrentProcess.restype = w.HANDLE
+    k.CloseHandle.argtypes = [w.HANDLE]
+    k.Thread32First.argtypes = k.Thread32Next.argtypes = [w.HANDLE, ctypes.c_void_p]
+    psapi.GetProcessMemoryInfo.argtypes = [w.HANDLE, ctypes.c_void_p, w.DWORD]
+
+    class Thread(ctypes.Structure):
+        _fields_ = [('size', w.DWORD), ('usage', w.DWORD), ('tid', w.DWORD), ('pid', w.DWORD),
+                    ('base', w.LONG), ('delta', w.LONG), ('flags', w.DWORD)]
+
+    class Memory(ctypes.Structure):   # PROCESS_MEMORY_COUNTERS_EX
+        _fields_ = [('cb', w.DWORD), ('faults', w.DWORD)] + [(f, ctypes.c_size_t) for f in (
+            'peak_ws', 'ws', 'peak_paged', 'paged', 'peak_nonpaged', 'nonpaged', 'pagefile', 'peak_pagefile', 'private')]
+
+    class Performance(ctypes.Structure):   # PERFORMANCE_INFORMATION
+        _fields_ = [('cb', w.DWORD)] + [(f, ctypes.c_size_t) for f in (
+            'commit_total', 'commit_limit', 'commit_peak', 'physical_total', 'physical_available', 'system_cache',
+            'kernel_total', 'kernel_paged', 'kernel_nonpaged', 'page_size')] + [(f, w.DWORD) for f in ('handles', 'processes', 'threads')]
+
+    pid, threads = os.getpid(), 0
+    snap = k.CreateToolhelp32Snapshot(4, 0)   # TH32CS_SNAPTHREAD
+    t = Thread(size=ctypes.sizeof(Thread))
+    ok = k.Thread32First(snap, ctypes.byref(t))
+    while ok:
+        threads += t.pid == pid
+        ok = k.Thread32Next(snap, ctypes.byref(t))
+    k.CloseHandle(snap)
+    m = Memory(cb=ctypes.sizeof(Memory))
+    assert psapi.GetProcessMemoryInfo(k.GetCurrentProcess(), ctypes.byref(m), m.cb), 'GetProcessMemoryInfo failed'
+    p = Performance(cb=ctypes.sizeof(Performance))
+    assert psapi.GetPerformanceInfo(ctypes.byref(p), p.cb), 'GetPerformanceInfo failed'
+    return {'pid': pid, 'threads': threads, 'commit_bytes': m.private,
+            'system_commit_bytes': p.commit_total * p.page_size, 'system_commit_limit_bytes': p.commit_limit * p.page_size}
+
+
 def validate(seed, items):
     with closing(sqlite3.connect(seed)) as conn:
         return {i['id']: inject.problems(i, conn) for i in items}

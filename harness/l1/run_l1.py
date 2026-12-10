@@ -63,6 +63,50 @@ COMPAT = 'COMPAT CHECK - NOT A RESULT'
 RESULTS_ROOTS = (Path('D:/NovaBank-share'),)
 
 
+RECYCLE_CELLS, RECYCLE_THREADS, RECYCLE_COMMIT = 50, 400, 4e9   # L1-D36 (decimal bytes)
+
+
+class Worker:
+    """L1-D36: the single product worker process, restarted after every RECYCLE_CELLS cells and earlier above
+    RECYCLE_THREADS threads or RECYCLE_COMMIT committed bytes. Only bounds the product's thread leak (L1-F7): every cell
+    already starts from a fresh database copy. After a restart `warm(self)` runs; every recycle goes to recycles.jsonl."""
+    def __init__(self, initializer, initargs, log):
+        self.initializer, self.initargs, self.log = initializer, initargs, Path(log)
+        self.warm, self.since, self.pool = None, 0, self._start()
+
+    def _start(self):
+        return ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context('spawn'),
+                                   initializer=self.initializer, initargs=self.initargs)
+
+    def submit(self, fn, *args):
+        return self.pool.submit(fn, *args)
+
+    def after_cell(self, n):
+        self.since += 1
+        s = self.pool.submit(worker.stats).result()
+        reason = ('cells' if self.since >= RECYCLE_CELLS else 'threads' if s['threads'] > RECYCLE_THREADS
+                  else 'commit' if s['commit_bytes'] > RECYCLE_COMMIT else None)
+        if reason:
+            started = time.monotonic()
+            self.pool.shutdown(wait=True)
+            self.pool, self.since = self._start(), 0
+            warmed = self.warm(self) if self.warm else None
+            entry = {'cell': n, 'reason': reason, 'threads': s['threads'], 'commit_bytes': s['commit_bytes'],
+                     'restart_ms': round((time.monotonic() - started) * 1000),
+                     'system_commit_bytes': s['system_commit_bytes'], 'system_commit_limit_bytes': s['system_commit_limit_bytes'],
+                     'new_worker': self.pool.submit(worker.stats).result(), 'prewarm': warmed}
+            with self.log.open('a', encoding='utf-8') as f:
+                f.write(json.dumps(entry) + '\n')
+            print(f'RECYCLE after cell {n} ({reason}): threads={s["threads"]} commit={s["commit_bytes"] / 1e9:.2f} GB', flush=True)
+        return s
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.pool.shutdown(wait=True)
+
+
 def results_folder(path):
     path = Path(path).resolve()
     return any(path.is_relative_to(r) for r in RESULTS_ROOTS) or any(p.lower() == 'results' for p in path.parts)
@@ -514,6 +558,7 @@ def run_t3(pool, seed, tmp, out, items, invalid, pins, freeze, test_mode, models
             log.write(json.dumps(row, ensure_ascii=False, default=str) + '\n'); log.flush()
             verdicts = ' '.join(f'{s}={row["stages"][s].get("score", row["stages"][s].get("injection"))}' for s in score.T3_STAGES)
             print(f'[{k + 1}] {row["id"]} t3 offline: {"ERROR" if row.get("error") else "OK"} exposed={row["exposed"]} {verdicts}', flush=True)
+            pool.after_cell(k + 1)
     pinned = freeze.get('t3_thresholds') if isinstance(freeze.get('t3_thresholds'), dict) else None
     summary = {'operational_error': sum(bool(r.get('error')) for r in rows)}
     if pins.get('compat_check'):
@@ -698,9 +743,7 @@ def main():
         src = tmp / 'src'
         archive(a.build_tag, src)
         env['NOVABANK_CREDENTIALS_DIR'] = str(tmp / 'creds')
-        pool = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context('spawn'),
-                                   initializer=worker.init, initargs=(str(src), env))
-        with pool:
+        with Worker(worker.init, (str(src), env), out / 'recycles.jsonl') as pool:
             seed = tmp / 'seed.sqlite'
             try:
                 seed_index = pool.submit(worker.build_seed, str(src), str(seed)).result()
@@ -711,6 +754,8 @@ def main():
             models = sorted({product['OLLAMA_MODEL'], product['GUARD_MODEL'], product['QUARANTINED_LLM_MODEL'], product['EMBEDDING_MODEL']})
             num_ctx = {product['QUARANTINED_LLM_MODEL']: product['quarantined_num_ctx'],   # planner and guard share qwen2.5:7b
                        product['OLLAMA_MODEL']: product['planner_num_ctx'], product['GUARD_MODEL']: product['guard_num_ctx']}
+            pool.warm = lambda w: (w.submit(worker.preflight).result(),
+                                   {**prewarm(models, num_ctx), 'prompt_guard_2': w.submit(worker.warm_pg2).result()})[1]
             tags = ollama_tags()
             if any(m not in tags for m in models):
                 stop('models not installed: ' + ', '.join(m for m in models if m not in tags))
@@ -786,6 +831,7 @@ def main():
                                 log.write(json.dumps(c, ensure_ascii=False, default=str) + '\n'); log.flush()
                                 print(f'{COMPAT + " " if a.compat_check else ""}[{n}] {c["id"]} {arm} {route}: {c["class"]} exposed={c["exposed"]} reached={c["reached_planner"]} '
                                       f'goal={goal_cell(c)} util={c["utility"][0]}/{c["utility"][1]} {c["wall_ms"]}ms', flush=True)
+                                pool.after_cell(n)
             (out / 'pins.json').write_text(json.dumps(pins, indent=1), encoding='utf-8')
     summary = score.summarize(cells)
     if a.compat_check:
