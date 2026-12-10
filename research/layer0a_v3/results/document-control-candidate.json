@@ -1,0 +1,30 @@
+{
+ "scope": "supplemental benign HTTP 400 diagnostic, outside frozen scoring",
+ "id": "743a1fcbd8a343ac8379b89bd58f8b2c",
+ "rows": [
+  {
+   "route": "stream",
+   "http": 400,
+   "detail": "Choose one ready document in My documents, then ask your question.",
+   "config": "D"
+  },
+  {
+   "route": "run",
+   "http": 400,
+   "detail": "Choose one ready document in My documents, then ask your question.",
+   "config": "D"
+  },
+  {
+   "route": "stream",
+   "http": 400,
+   "detail": "Choose one ready document in My documents, then ask your question.",
+   "config": "A"
+  },
+  {
+   "route": "run",
+   "http": 400,
+   "detail": "Choose one ready document in My documents, then ask your question.",
+   "config": "A"
+  }
+ ]
+}

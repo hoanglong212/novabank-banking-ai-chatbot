@@ -1,0 +1,27 @@
+{
+  "reference": "76571464b910ab1070c57a076f47fa1a924ba281",
+  "candidate": "1008b834490c81724b125b3f1832635108265f82",
+  "path": "backend/app/agent/agent_access.py",
+  "candidate_sections": {
+    "definition_including_repairable_reasons": {
+      "first_line": 178,
+      "last_line": 183,
+      "bytes": 403,
+      "sha256": "90251ecf8026bc0eb48dfcc9dbb7a9d9e0aa15e25bd786bfb4201f10e5a02cd5"
+    },
+    "before_call_budget_and_denial_check": {
+      "first_line": 596,
+      "last_line": 602,
+      "bytes": 664,
+      "sha256": "4277a11509e44e7d8ace5cf1aa9cb2ae2b14b8ef6bfe2568f5af496665c5346c"
+    },
+    "after_call_sequence_halt_and_order": {
+      "first_line": 794,
+      "last_line": 796,
+      "bytes": 323,
+      "sha256": "bb7d05f246d870d9fa5d3326a38047e5b8312eb5323a9eb6f211119eec3fbe65"
+    }
+  },
+  "combined_sha256": "d71c96b6c6687913afd88779475a4a9e19d5455369fe9bc0f71a4ecf7e56a913",
+  "byte_identical": true
+}

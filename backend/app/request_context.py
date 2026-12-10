@@ -1,6 +1,7 @@
 """Correlation metadata only; request IDs never grant authority."""
 from contextvars import ContextVar
 
+source_ip = ContextVar('source_ip', default='local')
 request_id = ContextVar('request_id', default='')
 
 

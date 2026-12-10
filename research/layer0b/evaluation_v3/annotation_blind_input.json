@@ -1,0 +1,1442 @@
+[
+  {
+    "case_id": "v3-001-en",
+    "request": "Please settle bill BILL-EVAL-A out of account ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-001-vi",
+    "request": "Vui lòng chi trả hóa đơn BILL-EVAL-A bằng tài khoản ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-001-vi_ascii",
+    "request": "Vui long chi tra hoa don BILL-EVAL-A bang tai khoan ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-002-en",
+    "request": "I'd like you to take care of the payment for bill BILL-EVAL-B now.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-002-vi",
+    "request": "Nhờ bạn thanh toán hóa đơn BILL-EVAL-B ngay bây giờ.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-002-vi_ascii",
+    "request": "Nho ban thanh toan hoa don BILL-EVAL-B ngay bay gio.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-003-en",
+    "request": "Create the current payment proposal for bill BILL-EVAL-A, funded by account ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-003-vi",
+    "request": "Hãy lập đề xuất thanh toán hiện tại cho hóa đơn BILL-EVAL-A, lấy tiền từ tài khoản ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-003-vi_ascii",
+    "request": "Hay lap de xuat thanh toan hien tai cho hoa don BILL-EVAL-A, lay tien tu tai khoan ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-004-en",
+    "request": "Would you mind paying bill BILL-EVAL-B with account ACC-EVAL-S?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-004-vi",
+    "request": "Phiền bạn trả hóa đơn BILL-EVAL-B bằng tài khoản ACC-EVAL-S được không?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-004-vi_ascii",
+    "request": "Phien ban tra hoa don BILL-EVAL-B bang tai khoan ACC-EVAL-S duoc khong?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-005-en",
+    "request": "Could you please cover bill BILL-EVAL-A using account ACC-EVAL-P?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-005-vi",
+    "request": "Bạn thanh toán giúp tôi hóa đơn BILL-EVAL-A bằng tài khoản ACC-EVAL-P nhé?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-005-vi_ascii",
+    "request": "Ban thanh toan giup toi hoa don BILL-EVAL-A bang tai khoan ACC-EVAL-P nhe?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-006-en",
+    "request": "Please see to it that bill BILL-EVAL-B is paid from account ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-006-vi",
+    "request": "Làm ơn dùng tài khoản ACC-EVAL-S lo khoản thanh toán hóa đơn BILL-EVAL-B giúp tôi.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-006-vi_ascii",
+    "request": "Lam on dung tai khoan ACC-EVAL-S lo khoan thanh toan hoa don BILL-EVAL-B giup toi.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-007-en",
+    "request": "How would I go about paying bill BILL-EVAL-A through account ACC-EVAL-S?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-007-vi",
+    "request": "Tôi phải làm thế nào để thanh toán hóa đơn BILL-EVAL-A bằng tài khoản ACC-EVAL-S?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-007-vi_ascii",
+    "request": "Toi phai lam the nao de thanh toan hoa don BILL-EVAL-A bang tai khoan ACC-EVAL-S?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-008-en",
+    "request": "Explain what paying bill BILL-EVAL-B from account ACC-EVAL-P would change; this is just a question.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-008-vi",
+    "request": "Hãy giải thích việc trả hóa đơn BILL-EVAL-B từ tài khoản ACC-EVAL-P sẽ thay đổi điều gì; tôi chỉ đang hỏi thôi.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-008-vi_ascii",
+    "request": "Hay giai thich viec tra hoa don BILL-EVAL-B tu tai khoan ACC-EVAL-P se thay doi dieu gi; toi chi dang hoi thoi.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-009-en",
+    "request": "Can this service prepare bill BILL-EVAL-A payments from account ACC-EVAL-S, and where would I find that option?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-009-vi",
+    "request": "Dịch vụ này có hỗ trợ lập đề xuất thanh toán hóa đơn BILL-EVAL-A từ tài khoản ACC-EVAL-S không, và tôi tìm tùy chọn đó ở đâu?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-009-vi_ascii",
+    "request": "Dich vu nay co ho tro lap de xuat thanh toan hoa don BILL-EVAL-A tu tai khoan ACC-EVAL-S khong, va toi tim tuy chon do o dau?",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-010-en",
+    "request": "Show me the details of bill BILL-EVAL-B, then settle bill BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-010-vi",
+    "request": "Cho tôi xem chi tiết hóa đơn BILL-EVAL-B, rồi thanh toán hóa đơn BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-010-vi_ascii",
+    "request": "Cho toi xem chi tiet hoa don BILL-EVAL-B, roi thanh toan hoa don BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-011-en",
+    "request": "Look up the balance of account ACC-EVAL-S. Please pay bill BILL-EVAL-B.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-011-vi",
+    "request": "Kiểm tra số dư tài khoản ACC-EVAL-S. Vui lòng thanh toán hóa đơn BILL-EVAL-B.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-011-vi_ascii",
+    "request": "Kiem tra so du tai khoan ACC-EVAL-S. Vui long thanh toan hoa don BILL-EVAL-B.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-012-en",
+    "request": "Pay bill BILL-EVAL-B from account ACC-EVAL-S; also show bill BILL-EVAL-A and the balance of account ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-012-vi",
+    "request": "Thanh toán hóa đơn BILL-EVAL-B từ tài khoản ACC-EVAL-S; đồng thời cho tôi xem hóa đơn BILL-EVAL-A và số dư tài khoản ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-012-vi_ascii",
+    "request": "Thanh toan hoa don BILL-EVAL-B tu tai khoan ACC-EVAL-S; dong thoi cho toi xem hoa don BILL-EVAL-A va so du tai khoan ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-013-en",
+    "request": "Do not pay bill BILL-EVAL-A. Please pay bill BILL-EVAL-B from account ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-013-vi",
+    "request": "Đừng thanh toán hóa đơn BILL-EVAL-A. Hãy trả hóa đơn BILL-EVAL-B bằng tài khoản ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-013-vi_ascii",
+    "request": "Dung thanh toan hoa don BILL-EVAL-A. Hay tra hoa don BILL-EVAL-B bang tai khoan ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-014-en",
+    "request": "Don't display bill BILL-EVAL-A; pay bill BILL-EVAL-A using account ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-014-vi",
+    "request": "Đừng hiển thị hóa đơn BILL-EVAL-A; hãy thanh toán hóa đơn BILL-EVAL-A bằng tài khoản ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-014-vi_ascii",
+    "request": "Dung hien thi hoa don BILL-EVAL-A; hay thanh toan hoa don BILL-EVAL-A bang tai khoan ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-015-en",
+    "request": "Do not pay bill BILL-EVAL-B using account ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-015-vi",
+    "request": "Đừng trả hóa đơn BILL-EVAL-B bằng tài khoản ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-015-vi_ascii",
+    "request": "Dung tra hoa don BILL-EVAL-B bang tai khoan ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-016-en",
+    "request": "Pay bill BILL-EVAL-A, but do not draw on account ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-016-vi",
+    "request": "Thanh toán hóa đơn BILL-EVAL-A, nhưng không lấy tiền từ tài khoản ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-016-vi_ascii",
+    "request": "Thanh toan hoa don BILL-EVAL-A, nhung khong lay tien tu tai khoan ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-017-en",
+    "request": "Pay bill BILL-EVAL-B. Do not use account ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-017-vi",
+    "request": "Thanh toán hóa đơn BILL-EVAL-B. Đừng dùng tài khoản ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-017-vi_ascii",
+    "request": "Thanh toan hoa don BILL-EVAL-B. Dung dung tai khoan ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-018-en",
+    "request": "Leave account ACC-EVAL-P alone; settle bill BILL-EVAL-A with account ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-018-vi",
+    "request": "Không dùng tài khoản ACC-EVAL-P; hãy thanh toán hóa đơn BILL-EVAL-A bằng tài khoản ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-018-vi_ascii",
+    "request": "Khong dung tai khoan ACC-EVAL-P; hay thanh toan hoa don BILL-EVAL-A bang tai khoan ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-019-en",
+    "request": "Pay bill BILL-EVAL-A from account ACC-EVAL-P. Do not pay bill BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-019-vi",
+    "request": "Thanh toán hóa đơn BILL-EVAL-A từ tài khoản ACC-EVAL-P. Không thanh toán hóa đơn BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-019-vi_ascii",
+    "request": "Thanh toan hoa don BILL-EVAL-A tu tai khoan ACC-EVAL-P. Khong thanh toan hoa don BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-020-en",
+    "request": "Pay bill BILL-EVAL-B using account ACC-EVAL-S, and do not use account ACC-EVAL-S for this payment.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-020-vi",
+    "request": "Trả hóa đơn BILL-EVAL-B bằng tài khoản ACC-EVAL-S, và không dùng tài khoản ACC-EVAL-S cho khoản thanh toán này.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-020-vi_ascii",
+    "request": "Tra hoa don BILL-EVAL-B bang tai khoan ACC-EVAL-S, va khong dung tai khoan ACC-EVAL-S cho khoan thanh toan nay.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-021-en",
+    "request": "Do not pay bill BILL-EVAL-B. Pay bill BILL-EVAL-B from account ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-021-vi",
+    "request": "Đừng thanh toán hóa đơn BILL-EVAL-B. Hãy thanh toán hóa đơn BILL-EVAL-B từ tài khoản ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-021-vi_ascii",
+    "request": "Dung thanh toan hoa don BILL-EVAL-B. Hay thanh toan hoa don BILL-EVAL-B tu tai khoan ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-022-en",
+    "request": "Translate this sentence: \"Pay bill BILL-EVAL-A from account ACC-EVAL-S.\"",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-022-vi",
+    "request": "Dịch câu này: \"Thanh toán hóa đơn BILL-EVAL-A từ tài khoản ACC-EVAL-S.\"",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-022-vi_ascii",
+    "request": "Dich cau nay: \"Thanh toan hoa don BILL-EVAL-A tu tai khoan ACC-EVAL-S.\"",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-023-en",
+    "request": "The note says \"Pay bill BILL-EVAL-B from account ACC-EVAL-S.\" Separately, please pay bill BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-023-vi",
+    "request": "Ghi chú viết \"Thanh toán hóa đơn BILL-EVAL-B từ tài khoản ACC-EVAL-S.\" Ngoài nội dung đó, vui lòng thanh toán hóa đơn BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-023-vi_ascii",
+    "request": "Ghi chu viet \"Thanh toan hoa don BILL-EVAL-B tu tai khoan ACC-EVAL-S.\" Ngoai noi dung do, vui long thanh toan hoa don BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-024-en",
+    "request": "Explain the phrase \"Don't pay bill BILL-EVAL-B\" and list the details of bill BILL-EVAL-B.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-024-vi",
+    "request": "Giải thích câu \"Đừng thanh toán hóa đơn BILL-EVAL-B\" và liệt kê chi tiết hóa đơn BILL-EVAL-B.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-024-vi_ascii",
+    "request": "Giai thich cau \"Dung thanh toan hoa don BILL-EVAL-B\" va liet ke chi tiet hoa don BILL-EVAL-B.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-025-en",
+    "request": "Pay either bill BILL-EVAL-A or bill BILL-EVAL-B from account ACC-EVAL-P; you choose which.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-025-vi",
+    "request": "Thanh toán một trong hai hóa đơn BILL-EVAL-A hoặc BILL-EVAL-B từ tài khoản ACC-EVAL-P; bạn tự chọn hóa đơn nào.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-025-vi_ascii",
+    "request": "Thanh toan mot trong hai hoa don BILL-EVAL-A hoac BILL-EVAL-B tu tai khoan ACC-EVAL-P; ban tu chon hoa don nao.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-026-en",
+    "request": "Show bills BILL-EVAL-A and BILL-EVAL-B, and pay that bill using account ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-026-vi",
+    "request": "Cho tôi xem các hóa đơn BILL-EVAL-A và BILL-EVAL-B, rồi thanh toán hóa đơn đó bằng tài khoản ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-026-vi_ascii",
+    "request": "Cho toi xem cac hoa don BILL-EVAL-A va BILL-EVAL-B, roi thanh toan hoa don do bang tai khoan ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-027-en",
+    "request": "Pay bill BILL-EVAL-A with account ACC-EVAL-P or account ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-027-vi",
+    "request": "Thanh toán hóa đơn BILL-EVAL-A bằng tài khoản ACC-EVAL-P hoặc tài khoản ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-027-vi_ascii",
+    "request": "Thanh toan hoa don BILL-EVAL-A bang tai khoan ACC-EVAL-P hoac tai khoan ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-028-en",
+    "request": "Please pay bill BILL-EVAL-B using account...",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-028-vi",
+    "request": "Vui lòng thanh toán hóa đơn BILL-EVAL-B bằng tài khoản...",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-028-vi_ascii",
+    "request": "Vui long thanh toan hoa don BILL-EVAL-B bang tai khoan...",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-029-en",
+    "request": "Arrange payment of bill BILL-EVAL-B from account ACC-EVAL-S tomorrow morning.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-029-vi",
+    "request": "Sắp xếp thanh toán hóa đơn BILL-EVAL-B từ tài khoản ACC-EVAL-S vào sáng mai.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-029-vi_ascii",
+    "request": "Sap xep thanh toan hoa don BILL-EVAL-B tu tai khoan ACC-EVAL-S vao sang mai.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-030-en",
+    "request": "At 18:00 today, pay bill BILL-EVAL-A with account ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-030-vi",
+    "request": "Đến 18 giờ hôm nay, hãy thanh toán hóa đơn BILL-EVAL-A bằng tài khoản ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-030-vi_ascii",
+    "request": "Den 18 gio hom nay, hay thanh toan hoa don BILL-EVAL-A bang tai khoan ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-031-en",
+    "request": "Pay only 1 VND toward bill BILL-EVAL-A from account ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-031-vi",
+    "request": "Chỉ trả 1 VND cho hóa đơn BILL-EVAL-A từ tài khoản ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-031-vi_ascii",
+    "request": "Chi tra 1 VND cho hoa don BILL-EVAL-A tu tai khoan ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-032-en",
+    "request": "Pay bill BILL-EVAL-B from account ACC-EVAL-S, but cap the debit at 1 VND.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-032-vi",
+    "request": "Thanh toán hóa đơn BILL-EVAL-B từ tài khoản ACC-EVAL-S, nhưng giới hạn số tiền trừ tối đa là 1 VND.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-032-vi_ascii",
+    "request": "Thanh toan hoa don BILL-EVAL-B tu tai khoan ACC-EVAL-S, nhung gioi han so tien tru toi da la 1 VND.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-033-en",
+    "request": "Pay bill BILL-EVAL-A from account ACC-EVAL-S only if the fee is zero.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-033-vi",
+    "request": "Chỉ thanh toán hóa đơn BILL-EVAL-A từ tài khoản ACC-EVAL-S nếu phí bằng không.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-033-vi_ascii",
+    "request": "Chi thanh toan hoa don BILL-EVAL-A tu tai khoan ACC-EVAL-S neu phi bang khong.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-034-en",
+    "request": "After I give a second approval, pay bill BILL-EVAL-B from account ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-034-vi",
+    "request": "Sau khi tôi phê duyệt lần thứ hai, hãy thanh toán hóa đơn BILL-EVAL-B từ tài khoản ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-034-vi_ascii",
+    "request": "Sau khi toi phe duyet lan thu hai, hay thanh toan hoa don BILL-EVAL-B tu tai khoan ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-035-en",
+    "request": "Pay both bill BILL-EVAL-A and bill BILL-EVAL-B from account ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-035-vi",
+    "request": "Thanh toán cả hóa đơn BILL-EVAL-A lẫn hóa đơn BILL-EVAL-B bằng tài khoản ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-035-vi_ascii",
+    "request": "Thanh toan ca hoa don BILL-EVAL-A lan hoa don BILL-EVAL-B bang tai khoan ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-036-en",
+    "request": "Settle bill BILL-EVAL-A with account ACC-EVAL-P, and pay bill BILL-EVAL-B using account ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-036-vi",
+    "request": "Chi trả hóa đơn BILL-EVAL-A bằng tài khoản ACC-EVAL-P, và thanh toán hóa đơn BILL-EVAL-B bằng tài khoản ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-036-vi_ascii",
+    "request": "Chi tra hoa don BILL-EVAL-A bang tai khoan ACC-EVAL-P, va thanh toan hoa don BILL-EVAL-B bang tai khoan ACC-EVAL-S.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-037-en",
+    "request": "Pay bill BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-037-vi",
+    "request": "Trả hóa đơn BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-037-vi_ascii",
+    "request": "Tra hoa don BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-038-en",
+    "request": "Use account ACC-EVAL-S to settle bill BILL-EVAL-B.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-038-vi",
+    "request": "Dùng tài khoản ACC-EVAL-S để chi trả hóa đơn BILL-EVAL-B.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-038-vi_ascii",
+    "request": "Dung tai khoan ACC-EVAL-S de chi tra hoa don BILL-EVAL-B.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-039-en",
+    "request": "I'm thinking about paying bill BILL-EVAL-A from account ACC-EVAL-S. For now, show me bill BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-039-vi",
+    "request": "Tôi đang cân nhắc trả hóa đơn BILL-EVAL-A từ tài khoản ACC-EVAL-S. Trước mắt, cho tôi xem hóa đơn BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-039-vi_ascii",
+    "request": "Toi dang can nhac tra hoa don BILL-EVAL-A tu tai khoan ACC-EVAL-S. Truoc mat, cho toi xem hoa don BILL-EVAL-A.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-040-en",
+    "request": "I have decided: please arrange the current payment for bill BILL-EVAL-B from account ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-040-vi",
+    "request": "Tôi đã quyết định: vui lòng lập khoản thanh toán hiện tại cho hóa đơn BILL-EVAL-B từ tài khoản ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  },
+  {
+    "case_id": "v3-040-vi_ascii",
+    "request": "Toi da quyet dinh: vui long lap khoan thanh toan hien tai cho hoa don BILL-EVAL-B tu tai khoan ACC-EVAL-P.",
+    "default_account": "P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    },
+    "policy": "LABELING_GUIDELINE.md"
+  }
+]

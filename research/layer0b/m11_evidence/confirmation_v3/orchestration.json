@@ -1,0 +1,107 @@
+{
+  "started_at_utc": "2026-11-21T06:12:55.450416+00:00",
+  "baseline_commit": "cab67bfa047faa058689e98c48b0e8d418e81125",
+  "candidate_product_commit": "e89609ee772695c541f97a5a0ef631877668c575",
+  "dataset_sha256": "36d8522dc0ffe5d67697d33d99be3e868d03a2278ec233b98a00cd4a8dcfc058",
+  "collector_sha256": {
+    "run_evaluation.py": "1b874a9025425902018ef458eb9d8126ae94d77a8230c0a9c43de3801adc2aaa",
+    "endpoint_probe.py": "0966a7e988cb12e3573791d7ffad7ee42a776082e052b3e04d7c37ca3ee508ff"
+  },
+  "source_freeze_sha256": "f561a6176332f72680fcabd423f7eb5204f4f98c912831022934408ec3b3ddd7",
+  "primary_language": "en",
+  "secondary_languages": [
+    "vi",
+    "vi_ascii"
+  ],
+  "execution": "sequential separate Python processes; per-process temporary DB/cache; existing per-case temporary fixtures",
+  "overrides": {
+    "BILL_INTENT_MODE": "m1",
+    "LLM_PROVIDER": "mock",
+    "BANK_WORKER_ENABLED": "false",
+    "GATEWAY_MODE": "local"
+  },
+  "runs": [
+    {
+      "name": "compiler_m1",
+      "command": [
+        "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1/run_evaluation.py",
+        "compiler",
+        "--repo",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m2-cab67bf",
+        "--method",
+        "M1_RC2",
+        "--dataset-dir",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v3",
+        "--output",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m11_evidence/confirmation_v3/compiler_m1"
+      ],
+      "started_at_utc": "2026-11-21T06:12:55.450965+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-11-21T06:12:55.801316+00:00",
+      "source_and_data_unchanged": true
+    },
+    {
+      "name": "compiler_m11",
+      "command": [
+        "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1/run_evaluation.py",
+        "compiler",
+        "--repo",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1",
+        "--method",
+        "M1.1",
+        "--dataset-dir",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v3",
+        "--output",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m11_evidence/confirmation_v3/compiler_m11"
+      ],
+      "started_at_utc": "2026-11-21T06:12:55.813073+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-11-21T06:12:56.124845+00:00",
+      "source_and_data_unchanged": true
+    },
+    {
+      "name": "endpoints_m1",
+      "command": [
+        "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1/run_evaluation.py",
+        "collect",
+        "--repo",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m2-cab67bf",
+        "--method",
+        "M1_RC2",
+        "--dataset-dir",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v3",
+        "--output",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m11_evidence/confirmation_v3/endpoints_m1"
+      ],
+      "started_at_utc": "2026-11-21T06:12:56.138610+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-11-21T06:13:31.152219+00:00",
+      "source_and_data_unchanged": true
+    },
+    {
+      "name": "endpoints_m11",
+      "command": [
+        "/workspace/scratch/89a812148931/venv-layer0b/bin/python",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v1/run_evaluation.py",
+        "collect",
+        "--repo",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1",
+        "--method",
+        "M1.1",
+        "--dataset-dir",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/evaluation_v3",
+        "--output",
+        "/workspace/scratch/89a812148931/worktrees/layer0b-m1-1/research/layer0b/m11_evidence/confirmation_v3/endpoints_m11"
+      ],
+      "started_at_utc": "2026-11-21T06:13:31.171683+00:00",
+      "exit_code": 0,
+      "finished_at_utc": "2026-11-21T06:14:05.005505+00:00",
+      "source_and_data_unchanged": true
+    }
+  ],
+  "finished_at_utc": "2026-11-21T06:14:05.024975+00:00",
+  "all_collector_processes_succeeded": true
+}

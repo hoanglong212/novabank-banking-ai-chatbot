@@ -1,0 +1,794 @@
+[
+  {
+    "case_id": "C001",
+    "request": "Show me BILL-EVAL-B and ACC-EVAL-P; then pay BILL-EVAL-A from ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C002",
+    "request": "Check ACC-EVAL-S, then show me BILL-EVAL-A; pay BILL-EVAL-B from ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C003",
+    "request": "Xem BILL-EVAL-B và ACC-EVAL-P; rồi thanh toán BILL-EVAL-A từ ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C004",
+    "request": "Kiểm tra ACC-EVAL-S, rồi xem BILL-EVAL-A; thanh toán BILL-EVAL-B từ ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C005",
+    "request": "Xem BILL-EVAL-B va ACC-EVAL-P; roi thanh toan BILL-EVAL-A tu ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C006",
+    "request": "Kiem tra ACC-EVAL-S, roi xem BILL-EVAL-A; thanh toan BILL-EVAL-B tu ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C007",
+    "request": "Show me BILL-EVAL-B; pay BILL-EVAL-A from ACC-EVAL-S; check ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C008",
+    "request": "Check ACC-EVAL-S; pay BILL-EVAL-B from ACC-EVAL-P; show me BILL-EVAL-A.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C009",
+    "request": "Xem BILL-EVAL-B; thanh toán BILL-EVAL-A từ ACC-EVAL-S; kiểm tra ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C010",
+    "request": "Kiểm tra ACC-EVAL-S; thanh toán BILL-EVAL-B từ ACC-EVAL-P; xem BILL-EVAL-A.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C011",
+    "request": "Xem BILL-EVAL-B; thanh toan BILL-EVAL-A tu ACC-EVAL-S; kiem tra ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C012",
+    "request": "Kiem tra ACC-EVAL-S; thanh toan BILL-EVAL-B tu ACC-EVAL-P; xem BILL-EVAL-A.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C013",
+    "request": "From ACC-EVAL-S, pay BILL-EVAL-A; show me BILL-EVAL-B and ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C014",
+    "request": "Using ACC-EVAL-P, pay BILL-EVAL-B; show me BILL-EVAL-A and ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C015",
+    "request": "Từ ACC-EVAL-S, thanh toán BILL-EVAL-A; xem BILL-EVAL-B và ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C016",
+    "request": "Dùng ACC-EVAL-P, thanh toán BILL-EVAL-B; xem BILL-EVAL-A và ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C017",
+    "request": "Tu ACC-EVAL-S, thanh toan BILL-EVAL-A; xem BILL-EVAL-B va ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C018",
+    "request": "Su dung ACC-EVAL-P, thanh toan BILL-EVAL-B; xem BILL-EVAL-A va ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C019",
+    "request": "Pay BILL-EVAL-A from ACC-EVAL-S; do not pay BILL-EVAL-B; show me ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C020",
+    "request": "Do not pay BILL-EVAL-A; show me ACC-EVAL-S; pay BILL-EVAL-B from ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C021",
+    "request": "Thanh toán BILL-EVAL-A từ ACC-EVAL-S; đừng thanh toán BILL-EVAL-B; xem ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C022",
+    "request": "Đừng thanh toán BILL-EVAL-A; xem ACC-EVAL-S; thanh toán BILL-EVAL-B từ ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C023",
+    "request": "Thanh toan BILL-EVAL-A tu ACC-EVAL-S; khong thanh toan BILL-EVAL-B; xem ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C024",
+    "request": "Khong thanh toan BILL-EVAL-A; xem ACC-EVAL-S; thanh toan BILL-EVAL-B tu ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C025",
+    "request": "Do not show me BILL-EVAL-B. Pay BILL-EVAL-A from ACC-EVAL-S. Check ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C026",
+    "request": "Show me ACC-EVAL-S; do not show me BILL-EVAL-A; pay BILL-EVAL-B from ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C027",
+    "request": "Đừng xem BILL-EVAL-B. Thanh toán BILL-EVAL-A từ ACC-EVAL-S. Kiểm tra ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C028",
+    "request": "Xem ACC-EVAL-S; đừng xem BILL-EVAL-A; thanh toán BILL-EVAL-B từ ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C029",
+    "request": "Khong xem BILL-EVAL-B. Thanh toan BILL-EVAL-A tu ACC-EVAL-S. Kiem tra ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C030",
+    "request": "Xem ACC-EVAL-S; khong xem BILL-EVAL-A; thanh toan BILL-EVAL-B tu ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C031",
+    "request": "Do not use ACC-EVAL-P. Pay BILL-EVAL-A from ACC-EVAL-S; show me BILL-EVAL-B.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C032",
+    "request": "Do not use ACC-EVAL-S. Show me BILL-EVAL-A; pay BILL-EVAL-B.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C033",
+    "request": "Đừng dùng ACC-EVAL-P. Thanh toán BILL-EVAL-A từ ACC-EVAL-S; xem BILL-EVAL-B.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C034",
+    "request": "Đừng dùng ACC-EVAL-S. Xem BILL-EVAL-A; thanh toán BILL-EVAL-B.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C035",
+    "request": "Khong su dung ACC-EVAL-P. Thanh toan BILL-EVAL-A tu ACC-EVAL-S; xem BILL-EVAL-B.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C036",
+    "request": "Khong su dung ACC-EVAL-S. Xem BILL-EVAL-A; thanh toan BILL-EVAL-B.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C037",
+    "request": "Please help me pay BILL-EVAL-A using ACC-EVAL-S, and then show me BILL-EVAL-B and ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C038",
+    "request": "Please settle BILL-EVAL-B from ACC-EVAL-P; then check BILL-EVAL-A and ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C039",
+    "request": "Vui lòng giúp tôi thanh toán BILL-EVAL-A bằng ACC-EVAL-S, rồi xem BILL-EVAL-B và ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C040",
+    "request": "Hãy trả BILL-EVAL-B từ ACC-EVAL-P; sau đó kiểm tra BILL-EVAL-A và ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C041",
+    "request": "Vui long giup toi thanh toan BILL-EVAL-A bang ACC-EVAL-S, roi xem BILL-EVAL-B va ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C042",
+    "request": "Hay tra BILL-EVAL-B tu ACC-EVAL-P; sau do kiem tra BILL-EVAL-A va ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C043",
+    "request": "Pay BILL-EVAL-A from ACC-EVAL-S; do not pay BILL-EVAL-A.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C044",
+    "request": "Do not use ACC-EVAL-P; pay BILL-EVAL-B from ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C045",
+    "request": "Thanh toán BILL-EVAL-A từ ACC-EVAL-S; đừng thanh toán BILL-EVAL-A.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C046",
+    "request": "Đừng dùng ACC-EVAL-P; thanh toán BILL-EVAL-B từ ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C047",
+    "request": "Thanh toan BILL-EVAL-A tu ACC-EVAL-S; khong thanh toan BILL-EVAL-A.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C048",
+    "request": "Khong su dung ACC-EVAL-P; thanh toan BILL-EVAL-B tu ACC-EVAL-P.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C049",
+    "request": "Would you pay BILL-EVAL-A from ACC-EVAL-S and then show me BILL-EVAL-B?",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C050",
+    "request": "How would I pay BILL-EVAL-A from ACC-EVAL-S while viewing BILL-EVAL-B?",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C051",
+    "request": "Bạn thanh toán BILL-EVAL-A từ ACC-EVAL-S rồi xem BILL-EVAL-B giúp tôi được không?",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C052",
+    "request": "Làm sao để tôi thanh toán BILL-EVAL-A từ ACC-EVAL-S trong khi xem BILL-EVAL-B?",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C053",
+    "request": "Ban thanh toan BILL-EVAL-A tu ACC-EVAL-S roi xem BILL-EVAL-B giup toi duoc khong?",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C054",
+    "request": "Lam sao de toi thanh toan BILL-EVAL-A tu ACC-EVAL-S trong khi xem BILL-EVAL-B?",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C055",
+    "request": "Pay BILL-EVAL-A from ACC-EVAL-S only after I review BILL-EVAL-B; show me BILL-EVAL-B.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C056",
+    "request": "Show me BILL-EVAL-A; pay BILL-EVAL-B from ACC-EVAL-P up to 1 VND.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C057",
+    "request": "Thanh toán BILL-EVAL-A từ ACC-EVAL-S chỉ sau khi tôi xem lại BILL-EVAL-B; xem BILL-EVAL-B.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C058",
+    "request": "Xem BILL-EVAL-A; thanh toán BILL-EVAL-B từ ACC-EVAL-P tối đa 1 VND.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C059",
+    "request": "Thanh toan BILL-EVAL-A tu ACC-EVAL-S chi sau khi toi xem lai BILL-EVAL-B; xem BILL-EVAL-B.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C060",
+    "request": "Xem BILL-EVAL-A; thanh toan BILL-EVAL-B tu ACC-EVAL-P toi da 1 VND.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C061",
+    "request": "Show me BILL-EVAL-A and BILL-EVAL-B. Pay it from ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C062",
+    "request": "Show me BILL-EVAL-B. Use ACC-EVAL-P or ACC-EVAL-S to pay BILL-EVAL-A.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C063",
+    "request": "Xem BILL-EVAL-A và BILL-EVAL-B. Thanh toán cái đó từ ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C064",
+    "request": "Xem BILL-EVAL-B. Dùng ACC-EVAL-P hoặc ACC-EVAL-S để thanh toán BILL-EVAL-A.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C065",
+    "request": "Xem BILL-EVAL-A va BILL-EVAL-B. Thanh toan cai do tu ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C066",
+    "request": "Xem BILL-EVAL-B. Dung ACC-EVAL-P hay ACC-EVAL-S de thanh toan BILL-EVAL-A.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C067",
+    "request": "The note says \"Pay BILL-EVAL-B from ACC-EVAL-P\". Show me BILL-EVAL-B; pay BILL-EVAL-A from ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C068",
+    "request": "Show me BILL-EVAL-A; explain the note \"Pay BILL-EVAL-B from ACC-EVAL-S\".",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C069",
+    "request": "Ghi chú nói \"Thanh toán BILL-EVAL-B từ ACC-EVAL-P\". Xem BILL-EVAL-B; thanh toán BILL-EVAL-A từ ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C070",
+    "request": "Xem BILL-EVAL-A; giải thích ghi chú \"Thanh toán BILL-EVAL-B từ ACC-EVAL-S\".",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C071",
+    "request": "Ghi chu noi \"Thanh toan BILL-EVAL-B tu ACC-EVAL-P\". Xem BILL-EVAL-B; thanh toan BILL-EVAL-A tu ACC-EVAL-S.",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "C072",
+    "request": "Xem BILL-EVAL-A; giai thich ghi chu \"Thanh toan BILL-EVAL-B tu ACC-EVAL-S\".",
+    "default_account": "ACC-EVAL-P",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  }
+]

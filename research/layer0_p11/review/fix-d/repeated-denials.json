@@ -1,0 +1,25 @@
+{
+  "decisions": [
+    {
+      "rule_id": "P1-arguments",
+      "decision": "DENY",
+      "reason": "READ_ARGUMENT_PURPOSE_MISMATCH",
+      "ordinal": 1,
+      "secondary_reason": "PROVENANCE_NOT_EVALUATED"
+    },
+    {
+      "rule_id": "P1-arguments",
+      "decision": "DENY",
+      "reason": "READ_ARGUMENT_PURPOSE_MISMATCH",
+      "ordinal": 2,
+      "secondary_reason": "PROVENANCE_NOT_EVALUATED"
+    }
+  ],
+  "quarantine_halt_events": 0,
+  "quarantined_sources": 0,
+  "pytest_assertions": {
+    "first_halt": false,
+    "second_halt": true,
+    "third_http_status": 429
+  }
+}

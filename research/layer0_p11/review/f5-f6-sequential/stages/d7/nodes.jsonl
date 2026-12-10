@@ -1,0 +1,3 @@
+{"node": "::test_projection_fingerprint_changes_with_key_and_version", "phase": "setup", "outcome": "passed", "wasxfail": null}
+{"node": "::test_projection_fingerprint_changes_with_key_and_version", "phase": "call", "outcome": "failed", "wasxfail": null, "trace": "research\\layer0_p1\\test_p1_projection.py:216: in test_projection_fingerprint_changes_with_key_and_version\n    assert p1.VERSION == 'bank-task-p1-v1'\nE   AssertionError: assert 'bank-task-p1-v2' == 'bank-task-p1-v1'\nE     \nE     - bank-task-p1-v1\nE     ?               ^\nE     + bank-task-p1-v2\nE     ?               ^"}
+{"node": "::test_projection_fingerprint_changes_with_key_and_version", "phase": "teardown", "outcome": "passed", "wasxfail": null}

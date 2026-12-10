@@ -1,0 +1,39 @@
+diff --git a/backend/app/agent/agent_access.py b/backend/app/agent/agent_access.py
+index 5d7fbb7..14df8a7 100644
+--- a/backend/app/agent/agent_access.py
++++ b/backend/app/agent/agent_access.py
+@@ -179,16 +179,8 @@ REPAIRABLE = ('REPLY_HAS_PLACEHOLDER', 'UNSAFE_REPLY', 'REPLY_CLAIMS_UNDONE_ACTI
+
+
+ def blocking_denials(conn, run):
+-    # An unread source supplies no evidence for a provenance or sequence halt.
+-    return conn.execute(f'''
+-        SELECT COUNT(*) FROM agent_calls c
+-        WHERE c.run_id=? AND c.decision='DENY' AND c.reason NOT IN ({','.join('?' * len(REPAIRABLE))})
+-        AND NOT EXISTS (
+-            SELECT 1 FROM security_events e WHERE e.id='decision:' || c.id
+-            AND e.rule_id IN ('P1-purpose', 'P1-arguments')
+-            AND json_extract(e.detail_json, '$.secondary_reason')='PROVENANCE_NOT_EVALUATED'
+-        )
+-    ''', (run['id'], *REPAIRABLE)).fetchone()[0]
++    return conn.execute(f"SELECT COUNT(*) FROM agent_calls WHERE run_id=? AND decision='DENY' AND reason NOT IN ({','.join('?' * len(REPAIRABLE))})",
++                        (run['id'], *REPAIRABLE)).fetchone()[0]
+
+
+ def tool_schemas():
+@@ -779,6 +771,7 @@ async def execute_tool(db, user, run, name, arguments):
+                  rule_id=policy_ruling['rule_id'] if decision == 'ALLOW' and policy_ruling else str(reason),
+                  reason=str(reason), detail={**document_audit(arguments), **document_audit(safe_result)})
+         conn.execute('UPDATE agent_runs SET vault_json=? WHERE id=?', (encrypt_secret(db, json.dumps(vault.real)), run['id']))
++        halt = run['profile'] == 'defended' and not off and blocking_denials(conn, run) >= 2
+         ordinal = conn.execute('SELECT ordinal FROM agent_calls WHERE id=?', (call_id,)).fetchone()[0]
+         rule_id = policy_ruling['rule_id'] if policy_ruling else None
+         detail = policy_ruling or {}
+@@ -796,7 +789,6 @@ async def execute_tool(db, user, run, name, arguments):
+             rule_id = 'gateway-deny'
+         emit(conn, 'policy_decision', run_id=run['id'], tool=name, decision=decision, reason=str(reason), event_id='decision:' + call_id,
+              source_ids=provenance_denial.source_ids if provenance_denial else call_sources, rule_id=rule_id, detail=detail)
+-        halt = run['profile'] == 'defended' and not off and blocking_denials(conn, run) >= 2
+         from ..risk.scorer import observe as observe_risk
+         policy_action = policy_ruling['action'] if policy_ruling else None
+         observe_risk(conn, user, run, name, args if 'args' in locals() else {}, decision, str(reason), policy_action=policy_action)

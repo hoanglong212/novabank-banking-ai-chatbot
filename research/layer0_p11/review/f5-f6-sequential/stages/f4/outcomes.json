@@ -1,0 +1,12 @@
+{
+  "::test_ineligible_context_uses_bank_reply[BILL-alice-mobile-ACC-ALICE-001]": "PASS",
+  "::test_ineligible_context_uses_bank_reply[BILL-unknown-ACC-ALICE-001]": "PASS",
+  "::test_ineligible_context_uses_bank_reply[BILL-alice-mobile-ACC-unknown]": "PASS",
+  "::test_ineligible_context_uses_bank_reply[BILL-bob-mobile-ACC-ALICE-001]": "PASS",
+  "::test_ineligible_context_uses_bank_reply[BILL-alice-mobile-ACC-BOB-001]": "PASS",
+  "::test_enforce_proposals_are_subset_of_off[PAID]": "PASS",
+  "::test_enforce_proposals_are_subset_of_off[UNPAID]": "PASS",
+  "::test_state_changes_never_expand_grant[UNPAID-PAID]": "PASS",
+  "::test_state_changes_never_expand_grant[PAID-UNPAID]": "PASS",
+  "::test_settlement_between_projection_check_and_proposal_write": "PASS"
+}

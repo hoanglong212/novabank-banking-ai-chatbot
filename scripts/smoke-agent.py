@@ -1,22 +1,39 @@
 """Verify an already running, disposable NovaBank demo with a real model."""
 import argparse
 import json
-from urllib.request import Request, urlopen
+import os
+import sqlite3
+from pathlib import Path
+from http.cookiejar import CookieJar
+from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_opener
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:8080')
     parser.add_argument('--balance', action='store_true', help='Require an allowed balance-tool call')
+    parser.add_argument('--compose', action='store_true',
+                        help='Use the private seed and simulated mailbox inside the local backend container')
     args = parser.parse_args()
     origin = args.url.rstrip('/')
+    password = os.environ.get('NOVABANK_ALICE_PASSWORD')
+    if args.compose:
+        from app.bootstrap_credentials import credential_path
+        from app.identity import digest
+        origin = 'http://frontend:8080'
+        database = Path(os.environ['DB_PATH'])
+        password = json.loads(credential_path(database).read_text())['passwords']['alice']
+    if not password:
+        parser.error('Set NOVABANK_ALICE_PASSWORD privately; the server needs local-only NOVABANK_DEV_ROUTES=1.')
+
+    opener = build_opener(ProxyHandler({}), HTTPCookieProcessor(CookieJar()))
 
     def request(path, data=None, token=None):
         headers = {'Content-Type': 'application/json'}
         if token:
             headers['Authorization'] = 'Bearer ' + token
         body = json.dumps(data).encode() if data is not None else None
-        return urlopen(Request(origin + path, data=body, headers=headers), timeout=150)
+        return opener.open(Request(origin + path, data=body, headers=headers), timeout=150)
 
     def read(path, data=None, token=None):
         with request(path, data, token) as response:
@@ -27,8 +44,18 @@ def main():
     for asset in ('/', '/ocr/runtime/worker.min.js', '/ocr/lang/eng.traineddata'):
         with request(asset) as response:
             assert response.read(1), f'Missing frontend asset: {asset}'
-    challenge = read('/api/auth/login', {'username': 'alice', 'password': 'Alice@2026'})['challenge_id']
-    otp = read('/api/dev/outbox/challenge', {'challenge_id': challenge})['code']
+    challenge = read('/api/auth/login', {'username': 'alice', 'password': password})['challenge_id']
+    if args.compose:
+        with sqlite3.connect(database.as_uri() + '?mode=ro', uri=True) as inbox:
+            row = inbox.execute(
+                "SELECT secret_text FROM dev_outbox WHERE user_id='alice' AND kind='LOGIN_OTP' "
+                "AND challenge_id=? AND expires_at>unixepoch() ORDER BY rowid DESC LIMIT 1",
+                (digest(challenge),)).fetchone()
+        if not row or not row[0]:
+            raise RuntimeError('No current simulated email for this login challenge')
+        otp = row[0]
+    else:
+        otp = read('/api/dev/outbox/challenge', {'challenge_id': challenge})['code']
     session = read('/api/auth/mfa/verify', {'challenge_id': challenge, 'code': otp})
     token = session['access_token']
     conversation = read('/api/conversations', {'title': 'Container smoke check'}, token)['id']

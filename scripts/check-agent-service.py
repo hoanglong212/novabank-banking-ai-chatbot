@@ -29,6 +29,8 @@ def main():
     env = os.environ.copy(); env.update(DB_PATH=str(db), JWT_SECRET=secrets.token_urlsafe(48),
         LLM_PROVIDER='ollama', OLLAMA_MODEL='qwen2.5:7b', BANK_WORKER_ENABLED='false',
         AGENT_SERVICE_URL=agent_url, BANKING_API_URL=bank_url, PYTHONIOENCODING='utf-8')
+    login_passwords = {name: secrets.token_urlsafe(24) for name in ('alice', 'admin')}
+    env.update({'NOVABANK_' + name.upper() + '_PASSWORD': value for name, value in login_passwords.items()})
     flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
     children, logs = [], []
     report = {'output': str(output), 'checks': []}
@@ -36,8 +38,11 @@ def main():
         for name, module, cwd, number in [('bank', 'app.main:app', ROOT / 'backend', bank_port), ('agent', 'agent_service.main:app', ROOT, agent_port)]:
             local_env = env.copy()
             if name == 'agent':
-                for key in ('DB_PATH', 'JWT_SECRET', 'QR_SIGNING_KEY', 'OTP_HASH_KEY', 'TRANSFER_TOKEN_KEY', 'MFA_ENCRYPTION_KEY'):
-                    local_env.pop(key, None)
+                for key in list(local_env):
+                    if (key.startswith('NOVABANK_') and key.endswith('_PASSWORD')) or key in (
+                            'NOVABANK_CREDENTIALS_DIR', 'DB_PATH', 'JWT_SECRET', 'QR_SIGNING_KEY',
+                            'OTP_HASH_KEY', 'TRANSFER_TOKEN_KEY', 'MFA_ENCRYPTION_KEY'):
+                        local_env.pop(key, None)
             log = (output / (name + '.log')).open('w', encoding='utf-8'); logs.append(log)
             children.append(subprocess.Popen([sys.executable, '-m', 'uvicorn', module, '--host', '127.0.0.1', '--port', str(number)],
                 cwd=cwd, env=local_env, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=flags))
@@ -52,7 +57,7 @@ def main():
             else:
                 raise RuntimeError('Test services did not start')
             def login(name):
-                challenge = client.post('/api/auth/login', json={'username': name, 'password': name.capitalize() + '@2026'}).json()['challenge_id']
+                challenge = client.post('/api/auth/login', json={'username': name, 'password': login_passwords[name]}).json()['challenge_id']
                 import hashlib
                 with sqlite3.connect(db) as conn:
                     code = conn.execute('SELECT secret_text FROM dev_outbox WHERE challenge_id=? ORDER BY rowid DESC LIMIT 1', (hashlib.sha256(challenge.encode()).hexdigest(),)).fetchone()[0]

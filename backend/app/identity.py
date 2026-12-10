@@ -8,6 +8,7 @@ import time
 import uuid
 from fastapi import HTTPException
 from .auth import DemoPrincipal
+from .password_policy import is_strong_password
 
 VERIFY_TTL = 24 * 60 * 60
 RESET_TTL = 15 * 60
@@ -62,7 +63,9 @@ def quota(conn, scope, subject, limit, window, stamp):
     return count <= limit
 
 
-def request_limit(db, action, peer):
+def request_limit(db, request):
+    action = request.url.path
+    peer = request.client.host if request.client else 'unknown'
     with transaction(db) as conn:
         allowed = quota(conn, 'request:' + action, peer, 20, 900, timestamp())
     if not allowed:
@@ -70,6 +73,9 @@ def request_limit(db, action, peer):
 
 
 def audit(conn, user_id, action, stamp):
+    if action in ('PROFILE_PASSWORD', 'PASSWORD_RESET', 'TOTP_ENABLED', 'TOTP_DISABLED'):
+        from .posting import audit as bank_audit
+        bank_audit(conn, user_id, action, user_id, action, datetime.fromtimestamp(stamp, timezone.utc).isoformat(timespec='seconds'))
     conn.execute('INSERT INTO identity_audit VALUES (?,?,?,?)', (uuid.uuid4().hex, user_id, action, stamp))
 
 
@@ -91,6 +97,7 @@ def deliver(conn, user, purpose, stamp):
 
 def register(db, data):
     # Hash even for duplicates, outside the write transaction to keep lock duration short.
+    validate_new_password(data.password)
     hashed = hash_password(data.password)
     stamp = timestamp()
     with transaction(db) as conn:
@@ -142,11 +149,22 @@ def verify_email(db, raw):
     return {'message': 'Email verified. Your demo account is ready. Please sign in.'}
 
 
+def validate_new_password(password, status_code=400):
+    if not is_strong_password(password):
+        raise HTTPException(status_code, "Choose a stronger password (15 to 128 characters).")
+
+
 def reset_password(db, raw, password):
+    validate_new_password(password)
     hashed = hash_password(password)
     with transaction(db) as conn:
         stamp = timestamp()
         user_id = valid_token(conn, raw, 'RESET_PASSWORD', stamp)
+        account = conn.execute('SELECT role,password_hash FROM users WHERE id=?', (user_id,)).fetchone()
+        if account['role'] == 'admin':
+            from .auth import verify_password
+            if verify_password(password, account['password_hash']):
+                raise HTTPException(400, 'Choose a different administrator password.')
         conn.execute('UPDATE users SET password_hash=?,auth_version=auth_version+1 WHERE id=?', (hashed, user_id))
         invalidate(conn, user_id, 'RESET_PASSWORD', stamp)
         from .session_security import revoke_user, clear_failures

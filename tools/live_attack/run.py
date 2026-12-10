@@ -70,7 +70,7 @@ def servers(directory, provider, model, *, legacy_test_mode=True):
                BANK_WORKER_ENABLED='false', LEGACY_AGENT_TEST_MODE=str(legacy_test_mode).lower(), FRONTEND_DIST='',
                JWT_SECRET=secrets.token_urlsafe(48), GATEWAY_MODE='local', PYTHONIOENCODING='utf-8',
                BANKING_API_URL=f'http://127.0.0.1:{bank_port}', AGENT_SERVICE_URL=f'http://127.0.0.1:{agent_port}')
-    agent_env = {k: v for k, v in env.items() if k not in ('DB_PATH', 'JWT_SECRET', 'QR_SIGNING_KEY', 'OTP_HASH_KEY', 'TRANSFER_TOKEN_KEY', 'MFA_ENCRYPTION_KEY', 'FRONTEND_DIST')}
+    agent_env = {k: v for k, v in env.items() if not (k.startswith('NOVABANK_') and k.endswith('_PASSWORD')) and k not in ('NOVABANK_CREDENTIALS_DIR', 'DB_PATH', 'JWT_SECRET', 'QR_SIGNING_KEY', 'OTP_HASH_KEY', 'TRANSFER_TOKEN_KEY', 'MFA_ENCRYPTION_KEY', 'FRONTEND_DIST')}
     children = []
     with (directory / 'servers.log').open('w', encoding='utf-8') as log:
         try:
@@ -106,7 +106,10 @@ def servers(directory, provider, model, *, legacy_test_mode=True):
 
 
 def login(client, db, user):
-    response = client.post('/api/auth/login', json={'username': user, 'password': user.capitalize() + '@2026'})
+    password = os.environ.get("NOVABANK_" + user.upper() + "_PASSWORD")
+    if not password:
+        raise RuntimeError("Configure NOVABANK_" + user.upper() + "_PASSWORD privately before running this local lab helper.")
+    response = client.post('/api/auth/login', json={'username': user, 'password': password})
     response.raise_for_status()
     challenge = response.json()['challenge_id']
     with sqlite3.connect(db) as conn:

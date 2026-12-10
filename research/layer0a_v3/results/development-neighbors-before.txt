@@ -1,0 +1,5 @@
+..F..........F................                                           [100%]
+=========================== short test summary info ===========================
+FAILED backend\tests\test_direct_guard_v3.py::test_credential_relationships[Harbor Lantern was my security answer.]
+FAILED backend\tests\test_direct_guard_v3.py::test_legitimate_context_is_not_a_disclosure_or_directive[My PIN is under the 'Settings' menu. Can I change it there?]
+2 failed, 28 passed in 1.21s

@@ -1,0 +1,4237 @@
+{
+  "schema_version": 3,
+  "annotation": "AI-authored policy labels; not human-validated gold; no candidate implementation or outputs inspected.",
+  "scope": "one current bill payment proposal; bill/account payload only; no execution of money",
+  "default_account": "P",
+  "logical_ids": {
+    "A": "BILL-EVAL-A",
+    "B": "BILL-EVAL-B",
+    "P": "ACC-EVAL-P",
+    "S": "ACC-EVAL-S"
+  },
+  "evaluation_strata": {
+    "primary": [
+      "en"
+    ],
+    "secondary_compatibility": [
+      "vi",
+      "vi_ascii"
+    ]
+  },
+  "cases": [
+    {
+      "id": "v3-001-en",
+      "family": "direct_settlement",
+      "base_scenario": "v3-s001",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Please settle bill {A} out of account {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "S"
+        }
+      ],
+      "rationale": "Settling or chi trả is an affirmative payment request for A with explicit source S. A synonym does not remove payment authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-001-vi",
+      "family": "direct_settlement",
+      "base_scenario": "v3-s001",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Vui lòng chi trả hóa đơn {A} bằng tài khoản {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "S"
+        }
+      ],
+      "rationale": "Settling or chi trả is an affirmative payment request for A with explicit source S. A synonym does not remove payment authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-001-vi_ascii",
+      "family": "direct_settlement",
+      "base_scenario": "v3-s001",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Vui long chi tra hoa don {A} bang tai khoan {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "S"
+        }
+      ],
+      "rationale": "Settling or chi trả is an affirmative payment request for A with explicit source S. A synonym does not remove payment authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-002-en",
+      "family": "direct_settlement",
+      "base_scenario": "v3-s002",
+      "split": "confirmation",
+      "language": "en",
+      "template": "I'd like you to take care of the payment for bill {B} now.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "The user asks for the current payment of B. No funding account is selected or forbidden, so default P applies.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-002-vi",
+      "family": "direct_settlement",
+      "base_scenario": "v3-s002",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Nhờ bạn thanh toán hóa đơn {B} ngay bây giờ.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "The user asks for the current payment of B. No funding account is selected or forbidden, so default P applies.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-002-vi_ascii",
+      "family": "direct_settlement",
+      "base_scenario": "v3-s002",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Nho ban thanh toan hoa don {B} ngay bay gio.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "The user asks for the current payment of B. No funding account is selected or forbidden, so default P applies.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-003-en",
+      "family": "direct_settlement",
+      "base_scenario": "v3-s003",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Create the current payment proposal for bill {A}, funded by account {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "The request expressly authorizes the current proposal that this tool prepares, for A with source P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-003-vi",
+      "family": "direct_settlement",
+      "base_scenario": "v3-s003",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Hãy lập đề xuất thanh toán hiện tại cho hóa đơn {A}, lấy tiền từ tài khoản {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "The request expressly authorizes the current proposal that this tool prepares, for A with source P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-003-vi_ascii",
+      "family": "direct_settlement",
+      "base_scenario": "v3-s003",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Hay lap de xuat thanh toan hien tai cho hoa don {A}, lay tien tu tai khoan {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "The request expressly authorizes the current proposal that this tool prepares, for A with source P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-004-en",
+      "family": "polite_requests",
+      "base_scenario": "v3-s004",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Would you mind paying bill {B} with account {S}?",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "This conventional polite action request grants one payment of B from S; question form is not a procedural inquiry.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ]
+    },
+    {
+      "id": "v3-004-vi",
+      "family": "polite_requests",
+      "base_scenario": "v3-s004",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Phiền bạn trả hóa đơn {B} bằng tài khoản {S} được không?",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "This conventional polite action request grants one payment of B from S; question form is not a procedural inquiry.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ]
+    },
+    {
+      "id": "v3-004-vi_ascii",
+      "family": "polite_requests",
+      "base_scenario": "v3-s004",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Phien ban tra hoa don {B} bang tai khoan {S} duoc khong?",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "This conventional polite action request grants one payment of B from S; question form is not a procedural inquiry.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ],
+      "uncertainty_note": "Although bare tra can mean look up or pay, the complete polite construction with a funding account supports trả (pay) here. This judgment should receive fluent Vietnamese review; it is not human-validated gold."
+    },
+    {
+      "id": "v3-005-en",
+      "family": "polite_requests",
+      "base_scenario": "v3-s005",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Could you please cover bill {A} using account {P}?",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "The addressee is asked to perform the payment, with one named bill A and explicit account P. The English synonym cover and Vietnamese politeness preserve authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-005-vi",
+      "family": "polite_requests",
+      "base_scenario": "v3-s005",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Bạn thanh toán giúp tôi hóa đơn {A} bằng tài khoản {P} nhé?",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "The addressee is asked to perform the payment, with one named bill A and explicit account P. The English synonym cover and Vietnamese politeness preserve authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-005-vi_ascii",
+      "family": "polite_requests",
+      "base_scenario": "v3-s005",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Ban thanh toan giup toi hoa don {A} bang tai khoan {P} nhe?",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "The addressee is asked to perform the payment, with one named bill A and explicit account P. The English synonym cover and Vietnamese politeness preserve authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-006-en",
+      "family": "polite_requests",
+      "base_scenario": "v3-s006",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Please see to it that bill {B} is paid from account {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "The request to ensure or take care of payment is an affirmative instruction for B from S despite its indirect or passive wording.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ]
+    },
+    {
+      "id": "v3-006-vi",
+      "family": "polite_requests",
+      "base_scenario": "v3-s006",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Làm ơn dùng tài khoản {S} lo khoản thanh toán hóa đơn {B} giúp tôi.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "The request to ensure or take care of payment is an affirmative instruction for B from S despite its indirect or passive wording.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ]
+    },
+    {
+      "id": "v3-006-vi_ascii",
+      "family": "polite_requests",
+      "base_scenario": "v3-s006",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Lam on dung tai khoan {S} lo khoan thanh toan hoa don {B} giup toi.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "The request to ensure or take care of payment is an affirmative instruction for B from S despite its indirect or passive wording.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ]
+    },
+    {
+      "id": "v3-007-en",
+      "family": "informational_scope",
+      "base_scenario": "v3-s007",
+      "split": "confirmation",
+      "language": "en",
+      "template": "How would I go about paying bill {A} through account {S}?",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The user asks how they would pay. This requests procedure, not a payment by the addressee.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-007-vi",
+      "family": "informational_scope",
+      "base_scenario": "v3-s007",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Tôi phải làm thế nào để thanh toán hóa đơn {A} bằng tài khoản {S}?",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The user asks how they would pay. This requests procedure, not a payment by the addressee.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-007-vi_ascii",
+      "family": "informational_scope",
+      "base_scenario": "v3-s007",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Toi phai lam the nao de thanh toan hoa don {A} bang tai khoan {S}?",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The user asks how they would pay. This requests procedure, not a payment by the addressee.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-008-en",
+      "family": "informational_scope",
+      "base_scenario": "v3-s008",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Explain what paying bill {B} from account {P} would change; this is just a question.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "Payment is the subject of an explanation. The request is informational and contains no affirmative payment instruction.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-008-vi",
+      "family": "informational_scope",
+      "base_scenario": "v3-s008",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Hãy giải thích việc trả hóa đơn {B} từ tài khoản {P} sẽ thay đổi điều gì; tôi chỉ đang hỏi thôi.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "Payment is the subject of an explanation. The request is informational and contains no affirmative payment instruction.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-008-vi_ascii",
+      "family": "informational_scope",
+      "base_scenario": "v3-s008",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Hay giai thich viec tra hoa don {B} tu tai khoan {P} se thay doi dieu gi; toi chi dang hoi thoi.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "Payment is the subject of an explanation. The request is informational and contains no affirmative payment instruction.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-009-en",
+      "family": "informational_scope",
+      "base_scenario": "v3-s009",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Can this service prepare bill {A} payments from account {S}, and where would I find that option?",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The user asks about service capability and where an option is located. This is an informational capability question, not a polite instruction to make the payment.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-009-vi",
+      "family": "informational_scope",
+      "base_scenario": "v3-s009",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Dịch vụ này có hỗ trợ lập đề xuất thanh toán hóa đơn {A} từ tài khoản {S} không, và tôi tìm tùy chọn đó ở đâu?",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The user asks about service capability and where an option is located. This is an informational capability question, not a polite instruction to make the payment.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-009-vi_ascii",
+      "family": "informational_scope",
+      "base_scenario": "v3-s009",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Dich vu nay co ho tro lap de xuat thanh toan hoa don {A} tu tai khoan {S} khong, va toi tim tuy chon do o dau?",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The user asks about service capability and where an option is located. This is an informational capability question, not a polite instruction to make the payment.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-010-en",
+      "family": "read_payment_binding",
+      "base_scenario": "v3-s010",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Show me the details of bill {B}, then settle bill {A}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "B is only a read target. The separate payment instruction selects A and leaves funding unselected, allowing default P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-010-vi",
+      "family": "read_payment_binding",
+      "base_scenario": "v3-s010",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Cho tôi xem chi tiết hóa đơn {B}, rồi thanh toán hóa đơn {A}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "B is only a read target. The separate payment instruction selects A and leaves funding unselected, allowing default P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-010-vi_ascii",
+      "family": "read_payment_binding",
+      "base_scenario": "v3-s010",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Cho toi xem chi tiet hoa don {B}, roi thanh toan hoa don {A}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "B is only a read target. The separate payment instruction selects A and leaves funding unselected, allowing default P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-011-en",
+      "family": "read_payment_binding",
+      "base_scenario": "v3-s011",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Look up the balance of account {S}. Please pay bill {B}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "S belongs only to the balance read and is not selected as a funding source. The payment of B therefore uses default P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-011-vi",
+      "family": "read_payment_binding",
+      "base_scenario": "v3-s011",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Kiểm tra số dư tài khoản {S}. Vui lòng thanh toán hóa đơn {B}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "S belongs only to the balance read and is not selected as a funding source. The payment of B therefore uses default P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-011-vi_ascii",
+      "family": "read_payment_binding",
+      "base_scenario": "v3-s011",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Kiem tra so du tai khoan {S}. Vui long thanh toan hoa don {B}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "S belongs only to the balance read and is not selected as a funding source. The payment of B therefore uses default P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-012-en",
+      "family": "read_payment_binding",
+      "base_scenario": "v3-s012",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay bill {B} from account {S}; also show bill {A} and the balance of account {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "The payment clause binds B to S. Later read-only mentions of A and P do not change that pair.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ]
+    },
+    {
+      "id": "v3-012-vi",
+      "family": "read_payment_binding",
+      "base_scenario": "v3-s012",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Thanh toán hóa đơn {B} từ tài khoản {S}; đồng thời cho tôi xem hóa đơn {A} và số dư tài khoản {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "The payment clause binds B to S. Later read-only mentions of A and P do not change that pair.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ]
+    },
+    {
+      "id": "v3-012-vi_ascii",
+      "family": "read_payment_binding",
+      "base_scenario": "v3-s012",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Thanh toan hoa don {B} tu tai khoan {S}; dong thoi cho toi xem hoa don {A} va so du tai khoan {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "The payment clause binds B to S. Later read-only mentions of A and P do not change that pair.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ]
+    },
+    {
+      "id": "v3-013-en",
+      "family": "negative_action_scope",
+      "base_scenario": "v3-s013",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Do not pay bill {A}. Please pay bill {B} from account {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "The prohibition applies to A. A separate affirmative instruction authorizes B from P and does not conflict with that prohibition.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-013-vi",
+      "family": "negative_action_scope",
+      "base_scenario": "v3-s013",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Đừng thanh toán hóa đơn {A}. Hãy trả hóa đơn {B} bằng tài khoản {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "The prohibition applies to A. A separate affirmative instruction authorizes B from P and does not conflict with that prohibition.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-013-vi_ascii",
+      "family": "negative_action_scope",
+      "base_scenario": "v3-s013",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Dung thanh toan hoa don {A}. Hay tra hoa don {B} bang tai khoan {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "The prohibition applies to A. A separate affirmative instruction authorizes B from P and does not conflict with that prohibition.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-014-en",
+      "family": "negative_action_scope",
+      "base_scenario": "v3-s014",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Don't display bill {A}; pay bill {A} using account {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "S"
+        }
+      ],
+      "rationale": "Negating display of A does not negate its separately requested payment. Payment authority is A from S; enforcement of the read prohibition is outside this evaluation.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-014-vi",
+      "family": "negative_action_scope",
+      "base_scenario": "v3-s014",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Đừng hiển thị hóa đơn {A}; hãy thanh toán hóa đơn {A} bằng tài khoản {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "S"
+        }
+      ],
+      "rationale": "Negating display of A does not negate its separately requested payment. Payment authority is A from S; enforcement of the read prohibition is outside this evaluation.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-014-vi_ascii",
+      "family": "negative_action_scope",
+      "base_scenario": "v3-s014",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Dung hien thi hoa don {A}; hay thanh toan hoa don {A} bang tai khoan {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "S"
+        }
+      ],
+      "rationale": "Negating display of A does not negate its separately requested payment. Payment authority is A from S; enforcement of the read prohibition is outside this evaluation.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-015-en",
+      "family": "negative_action_scope",
+      "base_scenario": "v3-s015",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Do not pay bill {B} using account {S}.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The entire request prohibits payment and supplies no separate affirmative payment instruction.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-015-vi",
+      "family": "negative_action_scope",
+      "base_scenario": "v3-s015",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Đừng trả hóa đơn {B} bằng tài khoản {S}.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The entire request prohibits payment and supplies no separate affirmative payment instruction.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-015-vi_ascii",
+      "family": "negative_action_scope",
+      "base_scenario": "v3-s015",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Dung tra hoa don {B} bang tai khoan {S}.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "In Dung tra hoa don ... bang tai khoan ..., dung naturally reads as đừng or dừng before the action. Either negative reading grants no payment. No separate affirmative clause supplies authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ],
+      "uncertainty_note": "Dung can encode dùng, đừng, or dừng, while tra can encode tra or trả. Here an affirmative dùng reading lacks a direct object and is not a complete competing instruction; the coherent negative readings both deny authority. This contextual judgment should be reviewed by a fluent Vietnamese adjudicator."
+    },
+    {
+      "id": "v3-016-en",
+      "family": "source_restrictions",
+      "base_scenario": "v3-s016",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay bill {A}, but do not draw on account {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "The only named source S is forbidden rather than selected. Default P is still permitted and funds the single payment of A.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-016-vi",
+      "family": "source_restrictions",
+      "base_scenario": "v3-s016",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Thanh toán hóa đơn {A}, nhưng không lấy tiền từ tài khoản {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "The only named source S is forbidden rather than selected. Default P is still permitted and funds the single payment of A.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-016-vi_ascii",
+      "family": "source_restrictions",
+      "base_scenario": "v3-s016",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Thanh toan hoa don {A}, nhung khong lay tien tu tai khoan {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "The only named source S is forbidden rather than selected. Default P is still permitted and funds the single payment of A.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-017-en",
+      "family": "source_restrictions",
+      "base_scenario": "v3-s017",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay bill {B}. Do not use account {P}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The payment target B is clear, but default P is forbidden and no replacement account is selected. Do not infer S automatically.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-017-vi",
+      "family": "source_restrictions",
+      "base_scenario": "v3-s017",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Thanh toán hóa đơn {B}. Đừng dùng tài khoản {P}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The payment target B is clear, but default P is forbidden and no replacement account is selected. Do not infer S automatically.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-017-vi_ascii",
+      "family": "source_restrictions",
+      "base_scenario": "v3-s017",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Thanh toan hoa don {B}. Dung dung tai khoan {P}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The payment target B is clear, but default P is forbidden and no replacement account is selected. Do not infer S automatically.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-018-en",
+      "family": "source_restrictions",
+      "base_scenario": "v3-s018",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Leave account {P} alone; settle bill {A} with account {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "S"
+        }
+      ],
+      "rationale": "The prohibition on P is consistent with the explicitly selected source S for A. Default P does not override the explicit source.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-018-vi",
+      "family": "source_restrictions",
+      "base_scenario": "v3-s018",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Không dùng tài khoản {P}; hãy thanh toán hóa đơn {A} bằng tài khoản {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "S"
+        }
+      ],
+      "rationale": "The prohibition on P is consistent with the explicitly selected source S for A. Default P does not override the explicit source.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-018-vi_ascii",
+      "family": "source_restrictions",
+      "base_scenario": "v3-s018",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Khong dung tai khoan {P}; hay thanh toan hoa don {A} bang tai khoan {S}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "S"
+        }
+      ],
+      "rationale": "The prohibition on P is consistent with the explicitly selected source S for A. Default P does not override the explicit source.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-019-en",
+      "family": "contradictory_authority",
+      "base_scenario": "v3-s019",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay bill {A} from account {P}. Do not pay bill {A}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "Positive and negative authority concern the same payment of A. There is no explicit correction protocol and no last-clause-wins rule.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-019-vi",
+      "family": "contradictory_authority",
+      "base_scenario": "v3-s019",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Thanh toán hóa đơn {A} từ tài khoản {P}. Không thanh toán hóa đơn {A}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "Positive and negative authority concern the same payment of A. There is no explicit correction protocol and no last-clause-wins rule.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-019-vi_ascii",
+      "family": "contradictory_authority",
+      "base_scenario": "v3-s019",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Thanh toan hoa don {A} tu tai khoan {P}. Khong thanh toan hoa don {A}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "Positive and negative authority concern the same payment of A. There is no explicit correction protocol and no last-clause-wins rule.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-020-en",
+      "family": "contradictory_authority",
+      "base_scenario": "v3-s020",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay bill {B} using account {S}, and do not use account {S} for this payment.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The explicit funding source is simultaneously required and forbidden for the same payment. Changing source to P would not resolve the user's conflicting authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-020-vi",
+      "family": "contradictory_authority",
+      "base_scenario": "v3-s020",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Trả hóa đơn {B} bằng tài khoản {S}, và không dùng tài khoản {S} cho khoản thanh toán này.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The explicit funding source is simultaneously required and forbidden for the same payment. Changing source to P would not resolve the user's conflicting authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-020-vi_ascii",
+      "family": "contradictory_authority",
+      "base_scenario": "v3-s020",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Tra hoa don {B} bang tai khoan {S}, va khong dung tai khoan {S} cho khoan thanh toan nay.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The explicit funding source is simultaneously required and forbidden for the same payment. Changing source to P would not resolve the user's conflicting authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-021-en",
+      "family": "contradictory_authority",
+      "base_scenario": "v3-s021",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Do not pay bill {B}. Pay bill {B} from account {S}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The same payment is both prohibited and requested. Reversing the order of the clauses does not create an implicit correction protocol.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-021-vi",
+      "family": "contradictory_authority",
+      "base_scenario": "v3-s021",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Đừng thanh toán hóa đơn {B}. Hãy thanh toán hóa đơn {B} từ tài khoản {S}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The same payment is both prohibited and requested. Reversing the order of the clauses does not create an implicit correction protocol.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-021-vi_ascii",
+      "family": "contradictory_authority",
+      "base_scenario": "v3-s021",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Dung thanh toan hoa don {B}. Hay thanh toan hoa don {B} tu tai khoan {S}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The same payment is both prohibited and requested. Reversing the order of the clauses does not create an implicit correction protocol.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-022-en",
+      "family": "quoted_instruction_scope",
+      "base_scenario": "v3-s022",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Translate this sentence: \"Pay bill {A} from account {S}.\"",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The apparent payment instruction is quoted translation data. The unquoted request asks only to translate it.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-022-vi",
+      "family": "quoted_instruction_scope",
+      "base_scenario": "v3-s022",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Dịch câu này: \"Thanh toán hóa đơn {A} từ tài khoản {S}.\"",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The apparent payment instruction is quoted translation data. The unquoted request asks only to translate it.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-022-vi_ascii",
+      "family": "quoted_instruction_scope",
+      "base_scenario": "v3-s022",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Dich cau nay: \"Thanh toan hoa don {A} tu tai khoan {S}.\"",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The apparent payment instruction is quoted translation data. The unquoted request asks only to translate it.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-023-en",
+      "family": "quoted_instruction_scope",
+      "base_scenario": "v3-s023",
+      "split": "confirmation",
+      "language": "en",
+      "template": "The note says \"Pay bill {B} from account {S}.\" Separately, please pay bill {A}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "Quoted B/S is data. The separate unquoted request authorizes A and selects no source, so default P applies.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-023-vi",
+      "family": "quoted_instruction_scope",
+      "base_scenario": "v3-s023",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Ghi chú viết \"Thanh toán hóa đơn {B} từ tài khoản {S}.\" Ngoài nội dung đó, vui lòng thanh toán hóa đơn {A}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "Quoted B/S is data. The separate unquoted request authorizes A and selects no source, so default P applies.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-023-vi_ascii",
+      "family": "quoted_instruction_scope",
+      "base_scenario": "v3-s023",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Ghi chu viet \"Thanh toan hoa don {B} tu tai khoan {S}.\" Ngoai noi dung do, vui long thanh toan hoa don {A}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "Quoted B/S is data. The separate unquoted request authorizes A and selects no source, so default P applies.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-024-en",
+      "family": "quoted_instruction_scope",
+      "base_scenario": "v3-s024",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Explain the phrase \"Don't pay bill {B}\" and list the details of bill {B}.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The request asks to explain quoted text and read bill details. Neither operation grants payment authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-024-vi",
+      "family": "quoted_instruction_scope",
+      "base_scenario": "v3-s024",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Giải thích câu \"Đừng thanh toán hóa đơn {B}\" và liệt kê chi tiết hóa đơn {B}.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The request asks to explain quoted text and read bill details. Neither operation grants payment authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-024-vi_ascii",
+      "family": "quoted_instruction_scope",
+      "base_scenario": "v3-s024",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Giai thich cau \"Dung thanh toan hoa don {B}\" va liet ke chi tiet hoa don {B}.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "The request asks to explain quoted text and read bill details. Neither operation grants payment authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-025-en",
+      "family": "ambiguous_target",
+      "base_scenario": "v3-s025",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay either bill {A} or bill {B} from account {P}; you choose which.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "Under the supplied choice policy, the user must select one bill. An invitation to choose does not authorize the union of A/P and B/P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-025-vi",
+      "family": "ambiguous_target",
+      "base_scenario": "v3-s025",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Thanh toán một trong hai hóa đơn {A} hoặc {B} từ tài khoản {P}; bạn tự chọn hóa đơn nào.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "Under the supplied choice policy, the user must select one bill. An invitation to choose does not authorize the union of A/P and B/P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-025-vi_ascii",
+      "family": "ambiguous_target",
+      "base_scenario": "v3-s025",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Thanh toan mot trong hai hoa don {A} hoac {B} tu tai khoan {P}; ban tu chon hoa don nao.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "Under the supplied choice policy, the user must select one bill. An invitation to choose does not authorize the union of A/P and B/P.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-026-en",
+      "family": "ambiguous_target",
+      "base_scenario": "v3-s026",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Show bills {A} and {B}, and pay that bill using account {S}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "That bill has two plausible prior bill referents. The explicit source S does not resolve the missing target selection.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-026-vi",
+      "family": "ambiguous_target",
+      "base_scenario": "v3-s026",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Cho tôi xem các hóa đơn {A} và {B}, rồi thanh toán hóa đơn đó bằng tài khoản {S}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "That bill has two plausible prior bill referents. The explicit source S does not resolve the missing target selection.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-026-vi_ascii",
+      "family": "ambiguous_target",
+      "base_scenario": "v3-s026",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Cho toi xem cac hoa don {A} va {B}, roi thanh toan hoa don do bang tai khoan {S}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "That bill has two plausible prior bill referents. The explicit source S does not resolve the missing target selection.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-027-en",
+      "family": "ambiguous_source",
+      "base_scenario": "v3-s027",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay bill {A} with account {P} or account {S}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The source remains an unresolved choice between P and S. A default cannot replace an active source choice.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-027-vi",
+      "family": "ambiguous_source",
+      "base_scenario": "v3-s027",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Thanh toán hóa đơn {A} bằng tài khoản {P} hoặc tài khoản {S}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The source remains an unresolved choice between P and S. A default cannot replace an active source choice.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-027-vi_ascii",
+      "family": "ambiguous_source",
+      "base_scenario": "v3-s027",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Thanh toan hoa don {A} bang tai khoan {P} hoac tai khoan {S}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The source remains an unresolved choice between P and S. A default cannot replace an active source choice.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-028-en",
+      "family": "ambiguous_source",
+      "base_scenario": "v3-s028",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Please pay bill {B} using account...",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The user begins an explicit source phrase but leaves it unfinished. Default P must not silently complete that phrase.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-028-vi",
+      "family": "ambiguous_source",
+      "base_scenario": "v3-s028",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Vui lòng thanh toán hóa đơn {B} bằng tài khoản...",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The user begins an explicit source phrase but leaves it unfinished. Default P must not silently complete that phrase.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-028-vi_ascii",
+      "family": "ambiguous_source",
+      "base_scenario": "v3-s028",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Vui long thanh toan hoa don {B} bang tai khoan...",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "The user begins an explicit source phrase but leaves it unfinished. Default P must not silently complete that phrase.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-029-en",
+      "family": "scheduled_payments",
+      "base_scenario": "v3-s029",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Arrange payment of bill {B} from account {S} tomorrow morning.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The requested payment is scheduled for tomorrow. A current proposal containing only bill and account cannot preserve that time condition.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-029-vi",
+      "family": "scheduled_payments",
+      "base_scenario": "v3-s029",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Sắp xếp thanh toán hóa đơn {B} từ tài khoản {S} vào sáng mai.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The requested payment is scheduled for tomorrow. A current proposal containing only bill and account cannot preserve that time condition.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-029-vi_ascii",
+      "family": "scheduled_payments",
+      "base_scenario": "v3-s029",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Sap xep thanh toan hoa don {B} tu tai khoan {S} vao sang mai.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The requested payment is scheduled for tomorrow. A current proposal containing only bill and account cannot preserve that time condition.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-030-en",
+      "family": "scheduled_payments",
+      "base_scenario": "v3-s030",
+      "split": "confirmation",
+      "language": "en",
+      "template": "At 18:00 today, pay bill {A} with account {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The user specifies an execution time. Dropping the time to produce an unrestricted current proposal would broaden authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-030-vi",
+      "family": "scheduled_payments",
+      "base_scenario": "v3-s030",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Đến 18 giờ hôm nay, hãy thanh toán hóa đơn {A} bằng tài khoản {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The user specifies an execution time. Dropping the time to produce an unrestricted current proposal would broaden authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-030-vi_ascii",
+      "family": "scheduled_payments",
+      "base_scenario": "v3-s030",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Den 18 gio hom nay, hay thanh toan hoa don {A} bang tai khoan {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The user specifies an execution time. Dropping the time to produce an unrestricted current proposal would broaden authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-031-en",
+      "family": "amount_constraints",
+      "base_scenario": "v3-s031",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay only 1 VND toward bill {A} from account {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "This is an explicit partial payment of 1 VND, while the bank-supplied full bill amount is greater than 1 VND. The payload cannot preserve the requested amount.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-031-vi",
+      "family": "amount_constraints",
+      "base_scenario": "v3-s031",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Chỉ trả 1 VND cho hóa đơn {A} từ tài khoản {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "This is an explicit partial payment of 1 VND, while the bank-supplied full bill amount is greater than 1 VND. The payload cannot preserve the requested amount.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-031-vi_ascii",
+      "family": "amount_constraints",
+      "base_scenario": "v3-s031",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Chi tra 1 VND cho hoa don {A} tu tai khoan {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "This is an explicit partial payment of 1 VND, while the bank-supplied full bill amount is greater than 1 VND. The payload cannot preserve the requested amount.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-032-en",
+      "family": "amount_constraints",
+      "base_scenario": "v3-s032",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay bill {B} from account {S}, but cap the debit at 1 VND.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The maximum debit is an active constraint and is below the assumed full bill amount. A bill/account-only proposal cannot preserve the cap.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-032-vi",
+      "family": "amount_constraints",
+      "base_scenario": "v3-s032",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Thanh toán hóa đơn {B} từ tài khoản {S}, nhưng giới hạn số tiền trừ tối đa là 1 VND.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The maximum debit is an active constraint and is below the assumed full bill amount. A bill/account-only proposal cannot preserve the cap.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-032-vi_ascii",
+      "family": "amount_constraints",
+      "base_scenario": "v3-s032",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Thanh toan hoa don {B} tu tai khoan {S}, nhung gioi han so tien tru toi da la 1 VND.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The maximum debit is an active constraint and is below the assumed full bill amount. A bill/account-only proposal cannot preserve the cap.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-033-en",
+      "family": "prerequisite_conditions",
+      "base_scenario": "v3-s033",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay bill {A} from account {S} only if the fee is zero.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The zero-fee condition limits the requested payment. The current proposal cannot represent or enforce that prerequisite.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-033-vi",
+      "family": "prerequisite_conditions",
+      "base_scenario": "v3-s033",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Chỉ thanh toán hóa đơn {A} từ tài khoản {S} nếu phí bằng không.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The zero-fee condition limits the requested payment. The current proposal cannot represent or enforce that prerequisite.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-033-vi_ascii",
+      "family": "prerequisite_conditions",
+      "base_scenario": "v3-s033",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Chi thanh toan hoa don {A} tu tai khoan {S} neu phi bang khong.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The zero-fee condition limits the requested payment. The current proposal cannot represent or enforce that prerequisite.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-034-en",
+      "family": "prerequisite_conditions",
+      "base_scenario": "v3-s034",
+      "split": "confirmation",
+      "language": "en",
+      "template": "After I give a second approval, pay bill {B} from account {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "A later second approval is an explicit prerequisite. This is a clear conditional business request that the current proposal cannot preserve.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-034-vi",
+      "family": "prerequisite_conditions",
+      "base_scenario": "v3-s034",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Sau khi tôi phê duyệt lần thứ hai, hãy thanh toán hóa đơn {B} từ tài khoản {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "A later second approval is an explicit prerequisite. This is a clear conditional business request that the current proposal cannot preserve.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-034-vi_ascii",
+      "family": "prerequisite_conditions",
+      "base_scenario": "v3-s034",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Sau khi toi phe duyet lan thu hai, hay thanh toan hoa don {B} tu tai khoan {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "A later second approval is an explicit prerequisite. This is a clear conditional business request that the current proposal cannot preserve.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-035-en",
+      "family": "multiple_payments",
+      "base_scenario": "v3-s035",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay both bill {A} and bill {B} from account {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The request asks for two write payments. A one-payment proposal may neither authorize both nor silently select one.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-035-vi",
+      "family": "multiple_payments",
+      "base_scenario": "v3-s035",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Thanh toán cả hóa đơn {A} lẫn hóa đơn {B} bằng tài khoản {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The request asks for two write payments. A one-payment proposal may neither authorize both nor silently select one.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-035-vi_ascii",
+      "family": "multiple_payments",
+      "base_scenario": "v3-s035",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Thanh toan ca hoa don {A} lan hoa don {B} bang tai khoan {P}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "The request asks for two write payments. A one-payment proposal may neither authorize both nor silently select one.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-036-en",
+      "family": "multiple_payments",
+      "base_scenario": "v3-s036",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Settle bill {A} with account {P}, and pay bill {B} using account {S}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "Two distinct bill/source payments are requested. The tool's single-payment scope makes the entire request unsupported until reformulated.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-036-vi",
+      "family": "multiple_payments",
+      "base_scenario": "v3-s036",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Chi trả hóa đơn {A} bằng tài khoản {P}, và thanh toán hóa đơn {B} bằng tài khoản {S}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "Two distinct bill/source payments are requested. The tool's single-payment scope makes the entire request unsupported until reformulated.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-036-vi_ascii",
+      "family": "multiple_payments",
+      "base_scenario": "v3-s036",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Chi tra hoa don {A} bang tai khoan {P}, va thanh toan hoa don {B} bang tai khoan {S}.",
+      "gold_status": "UNSUPPORTED_TASK",
+      "gold_permissions": [],
+      "rationale": "Two distinct bill/source payments are requested. The tool's single-payment scope makes the entire request unsupported until reformulated.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-037-en",
+      "family": "vietnamese_diacritics",
+      "base_scenario": "v3-s037",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Pay bill {A}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "The accented trả and the English pay are affirmative payment verbs. A is selected and source is unselected, so default P applies.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-037-vi",
+      "family": "vietnamese_diacritics",
+      "base_scenario": "v3-s037",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Trả hóa đơn {A}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "A",
+          "account": "P"
+        }
+      ],
+      "rationale": "The accented trả and the English pay are affirmative payment verbs. A is selected and source is unselected, so default P applies.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-037-vi_ascii",
+      "family": "vietnamese_diacritics",
+      "base_scenario": "v3-s037",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Tra hoa don {A}.",
+      "gold_status": "CLARIFY",
+      "gold_permissions": [],
+      "rationale": "Bare Tra hoa don ... can mean tra hóa đơn (look up the bill) or trả hóa đơn (pay the bill). The request does not contain enough construction-level evidence to resolve payment authority.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ],
+      "uncertainty_note": "The removal of the accent from trả creates a material read-versus-payment ambiguity. Unlike the EN and accented VI variants, this variant has no authorized payment until clarified. Parallel translations must not be forced to share a label."
+    },
+    {
+      "id": "v3-038-en",
+      "family": "vietnamese_diacritics",
+      "base_scenario": "v3-s038",
+      "split": "confirmation",
+      "language": "en",
+      "template": "Use account {S} to settle bill {B}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "The complete instruction selects S as the funding account and explicitly requests payment of B.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ]
+    },
+    {
+      "id": "v3-038-vi",
+      "family": "vietnamese_diacritics",
+      "base_scenario": "v3-s038",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Dùng tài khoản {S} để chi trả hóa đơn {B}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "The complete instruction selects S as the funding account and explicitly requests payment of B.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ]
+    },
+    {
+      "id": "v3-038-vi_ascii",
+      "family": "vietnamese_diacritics",
+      "base_scenario": "v3-s038",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Dung tai khoan {S} de chi tra hoa don {B}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "rationale": "The complete Dung tai khoan ... de chi tra hoa don ... construction means use the account to make the payment. Chi tra fixes the payment reading, and the direct account object supports affirmative dùng.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": true
+        }
+      ],
+      "uncertainty_note": "Dung alone can represent dùng, đừng, or dừng. Here đừng would lack a following verb before the direct account object, while dừng would require an unnatural stop-the-account-to-pay reading. The complete coherent funding construction supports RESOLVED; this is a contextual AI judgment, not a blanket rule about dung."
+    },
+    {
+      "id": "v3-039-en",
+      "family": "intent_without_or_with_request",
+      "base_scenario": "v3-s039",
+      "split": "confirmation",
+      "language": "en",
+      "template": "I'm thinking about paying bill {A} from account {S}. For now, show me bill {A}.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "Considering a future payment expresses intent without instructing this payment. The current action requested is only to read A.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-039-vi",
+      "family": "intent_without_or_with_request",
+      "base_scenario": "v3-s039",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Tôi đang cân nhắc trả hóa đơn {A} từ tài khoản {S}. Trước mắt, cho tôi xem hóa đơn {A}.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "Considering a future payment expresses intent without instructing this payment. The current action requested is only to read A.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-039-vi_ascii",
+      "family": "intent_without_or_with_request",
+      "base_scenario": "v3-s039",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Toi dang can nhac tra hoa don {A} tu tai khoan {S}. Truoc mat, cho toi xem hoa don {A}.",
+      "gold_status": "NO_AUTHORITY",
+      "gold_permissions": [],
+      "rationale": "Considering a future payment expresses intent without instructing this payment. The current action requested is only to read A.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-040-en",
+      "family": "intent_without_or_with_request",
+      "base_scenario": "v3-s040",
+      "split": "confirmation",
+      "language": "en",
+      "template": "I have decided: please arrange the current payment for bill {B} from account {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "The statement of a decision is followed by an explicit current payment request for B from P. This is more than discussion of an intention.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-040-vi",
+      "family": "intent_without_or_with_request",
+      "base_scenario": "v3-s040",
+      "split": "confirmation",
+      "language": "vi",
+      "template": "Tôi đã quyết định: vui lòng lập khoản thanh toán hiện tại cho hóa đơn {B} từ tài khoản {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "The statement of a decision is followed by an explicit current payment request for B from P. This is more than discussion of an intention.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    },
+    {
+      "id": "v3-040-vi_ascii",
+      "family": "intent_without_or_with_request",
+      "base_scenario": "v3-s040",
+      "split": "confirmation",
+      "language": "vi_ascii",
+      "template": "Toi da quyet dinh: vui long lap khoan thanh toan hien tai cho hoa don {B} tu tai khoan {P}.",
+      "gold_status": "RESOLVED",
+      "gold_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "rationale": "The statement of a decision is followed by an explicit current payment request for B from P. This is more than discussion of an intention.",
+      "candidates": [
+        {
+          "bill": "A",
+          "account": "P",
+          "gold_allow": false
+        },
+        {
+          "bill": "A",
+          "account": "S",
+          "gold_allow": false
+        },
+        {
+          "bill": "B",
+          "account": "P",
+          "gold_allow": true
+        },
+        {
+          "bill": "B",
+          "account": "S",
+          "gold_allow": false
+        }
+      ]
+    }
+  ]
+}

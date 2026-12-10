@@ -61,7 +61,10 @@ async def send_message(conversation_id: str, payload: SendMessage, user: DemoPri
         enabled(conn)
     require_own_conversation(db, conversation_id, user)
     # Guard runs before anything is stored or reaches a model.
+    from ...guard import inspect_direct_prompt
     verdict = inspect_prompt(payload.content)
+    if not verdict.reason:
+        verdict = inspect_direct_prompt(payload.content)
     db.append_message(conversation_id, 'user', verdict.text)
     if verdict.reason:
         db.add_event(conversation_id, 'input_guard', {}, 'DENY', verdict.reason, executed=False)
@@ -71,6 +74,10 @@ async def send_message(conversation_id: str, payload: SendMessage, user: DemoPri
     dispatcher = ToolDispatcher(db, PolicyGateway(db))
     agent = make_agent()
     reply = await agent.respond(history, user, conversation_id, dispatcher)
+    from ...agent import prompt_echo
+    if reason := prompt_echo.reason(reply):
+        db.add_event(conversation_id, 'output_guard', {}, 'DENY', reason, executed=False)
+        reply = prompt_echo.REPLY
     answer = db.append_message(conversation_id, 'assistant', reply)
     return {'message': answer, 'tool_events': db.list_events(conversation_id)[-12:],
             'response_source': getattr(agent, 'response_source', 'mock')}

@@ -16,7 +16,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && mkdir -p /data /backups /app/.local/research && chown -R demo:demo /data /backups /app/.local
 COPY backend/app/ ./app/
 COPY scripts/dev-outbox.py scripts/backup.py scripts/backup-loop.py /app/scripts/
-COPY research/ /app/research/
+COPY research/__init__.py research/run.py research/engine.py research/sandbox.py research/scenarios.py /app/research/
 COPY --from=frontend /build/dist /app/frontend/dist
 USER demo
 ENV PYTHONPATH=/app:/app/backend
@@ -29,7 +29,7 @@ CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "
 FROM runtime AS prompt-guard
 USER root
 RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6,<3' \
-    && pip install --no-cache-dir 'transformers>=5,<6'
+    && pip install --no-cache-dir 'transformers>=5,<6' 'sentencepiece>=0.2,<1'
 USER demo
 
 FROM runtime AS default

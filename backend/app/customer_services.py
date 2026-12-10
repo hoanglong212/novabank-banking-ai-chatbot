@@ -4,8 +4,9 @@ import re
 import uuid
 from fastapi import HTTPException
 from . import action_security, session_security as security
+from .auth import PasswordChangeRequired
 from .database import now
-from .identity import transaction, hash_password, audit
+from .identity import transaction, hash_password, audit, validate_new_password
 from .identity_schemas import EmailInput, RegisterInput
 from .mfa_settings import check_password
 
@@ -19,6 +20,8 @@ def profile(db, user):
 
 
 def change_profile(db, user, field, value, password):
+    if user.must_change_password and field != 'password':
+        raise PasswordChangeRequired()
     check_password(db, user, password)
     recipient = None
     if field == 'email':
@@ -32,8 +35,9 @@ def change_profile(db, user, field, value, password):
             raise HTTPException(422, 'Enter 9 to 15 digits, with an optional + prefix.')
         recipient = value  # Simulated SMS delivery uses the same local developer outbox.
     elif field == 'password':
-        if not 15 <= len(value) <= 128:
-            raise HTTPException(422, 'Use a password of 15 to 128 characters.')
+        validate_new_password(value, status_code=400 if user.role == 'admin' else 422)
+        if user.role == 'admin' and value == password:
+            raise HTTPException(400, 'Choose a different administrator password.')
     elif field == 'name':
         try:
             value = RegisterInput.validate_name(value)
@@ -55,6 +59,7 @@ def apply_profile_change(conn, user, kind, payload, stamp):
     iso = datetime.fromtimestamp(stamp, timezone.utc).isoformat(timespec='seconds')
     if kind == 'PROFILE_PASSWORD':
         conn.execute('UPDATE users SET password_hash=?,auth_version=auth_version+1 WHERE id=?', (payload['password_hash'], user.id))
+        conn.execute('DELETE FROM must_change_password WHERE user_id=?', (user.id,))
         security.revoke_user(conn, user.id, stamp, 'PASSWORD_CHANGED')
         conn.execute('UPDATE identity_tokens SET consumed_at=? WHERE user_id=? AND consumed_at IS NULL', (stamp, user.id))
     elif kind == 'PROFILE_EMAIL':
@@ -112,7 +117,7 @@ def edit_beneficiary(db, user, beneficiary_id, nickname):
         return dict(conn.execute('SELECT * FROM beneficiaries WHERE id=? AND owner_id=?', (beneficiary_id, user.id)).fetchone())
 
 
-async def lookup_recipient(db, user, account_id, bank):
+async def _resolve_recipient(db, user, account_id, bank):
     from .recipient_security import limit
     limit(db, user)
     bank = bank.strip()
@@ -130,10 +135,21 @@ async def lookup_recipient(db, user, account_id, bank):
         return {'account_id': account_id, 'bank': 'NovaBank', 'holder_name': row[0]}
 
 
+async def lookup_recipient(db, user, account_id, bank):
+    recipient = await _resolve_recipient(db, user, account_id, bank)
+    with closing(db.connect()) as conn:
+        confirmed = conn.execute('''SELECT 1 FROM beneficiaries
+            WHERE owner_id=? AND account_id=? AND bank=? AND holder_name=?''',
+            (user.id, recipient['account_id'], recipient['bank'], recipient['holder_name'])).fetchone()
+    if confirmed:
+        return recipient
+    return {**recipient, 'holder_name': ' '.join(word[0] + '*****' for word in recipient['holder_name'].split())}
+
+
 async def save_beneficiary(db, user, account_id, bank, nickname):
     if not nickname.strip():
         raise HTTPException(422, 'Enter a recipient nickname.')
-    recipient = await lookup_recipient(db, user, account_id, bank)
+    recipient = await _resolve_recipient(db, user, account_id, bank)
     account_id, bank, name = recipient['account_id'], recipient['bank'], recipient['holder_name']
     with transaction(db) as conn:
         if conn.execute('SELECT 1 FROM beneficiaries WHERE owner_id=? AND bank=? AND account_id=?', (user.id, bank, account_id)).fetchone():

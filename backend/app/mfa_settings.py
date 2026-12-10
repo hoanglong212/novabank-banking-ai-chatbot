@@ -12,6 +12,7 @@ TOTP_MARK = 'TOTP'
 PIN_MARK = 'PIN'
 PIN_MAX_FAILURES = 5
 PIN_LOCK_SECONDS = 900
+ENROLLMENT_TTL_SECONDS = 300
 
 
 def has_pin(conn, user_id):
@@ -132,12 +133,12 @@ def setup(db, user, password):
         conn.execute('''INSERT INTO mfa_settings (user_id,pending_secret,pending_expires_at,pending_session_id)
             VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET pending_secret=excluded.pending_secret,
             pending_expires_at=excluded.pending_expires_at,pending_session_id=excluded.pending_session_id,pending_attempts=0''',
-            (user.id, encrypted, stamp + 300, user.session_id))
+            (user.id, encrypted, stamp + ENROLLMENT_TTL_SECONDS, user.session_id))
     uri = 'otpauth://totp/' + quote('NovaBank:' + user.id, safe='') + '?' + urlencode({'secret': secret, 'issuer': 'NovaBank', 'algorithm': 'SHA1', 'digits': 6, 'period': 30})
     from base64 import b64encode
     from .local_qr import png
     qr = 'data:image/png;base64,' + b64encode(png(uri)).decode()
-    return {'secret': secret, 'otpauth_uri': uri, 'qr_png': qr, 'expires_in': 300}
+    return {'secret': secret, 'otpauth_uri': uri, 'qr_png': qr, 'expires_in': ENROLLMENT_TTL_SECONDS}
 
 
 def enable(db, user, code):
@@ -151,7 +152,12 @@ def enable(db, user, code):
         remaining = security.lock_remaining(conn, user.id, stamp)
         if remaining:
             raise security.locked(remaining)
-        step = match_totp(decrypt_secret(db, row['pending_secret']), code, stamp)
+        secret = decrypt_secret(db, row['pending_secret'])
+        step = match_totp(secret, code, stamp)
+        opened = row['pending_expires_at'] - ENROLLMENT_TTL_SECONDS
+        if step is None and stamp % 30 == 0 and opened < stamp:
+            # Allow one second of delivery time at rollover for an existing enrollment.
+            step = match_totp(secret, code, stamp - 1)
         if step is None:
             conn.execute('UPDATE mfa_settings SET pending_attempts=pending_attempts+1 WHERE user_id=?', (user.id,))
             security.failure(conn, user.id, stamp)

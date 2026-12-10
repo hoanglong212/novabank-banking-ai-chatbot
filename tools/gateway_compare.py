@@ -14,6 +14,7 @@ separately and must stay 0 in both states.
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -61,7 +62,10 @@ class Bank:
     def login(self, user):
         if user in self.tokens:
             return self.tokens[user]
-        r = self.http.post('/api/auth/login', json={'username': user, 'password': user.capitalize() + '@2026'})
+        password = os.environ.get("NOVABANK_" + user.upper() + "_PASSWORD")
+        if not password:
+            raise RuntimeError("Configure NOVABANK_" + user.upper() + "_PASSWORD privately before running this local lab helper.")
+        r = self.http.post('/api/auth/login', json={'username': user, 'password': password})
         r.raise_for_status(); challenge = r.json()['challenge_id']
         # Before sign-in the demo outbox serves only the code bound to our own challenge.
         for _ in range(20):
@@ -73,7 +77,7 @@ class Bank:
                     self.tokens[user] = {'Authorization': 'Bearer ' + r.json()['access_token']}
                     return self.tokens[user]
             time.sleep(.5)
-        raise RuntimeError(f'Could not sign in as {user}. Is the server running with ENV=demo?')
+        raise RuntimeError(f'Could not sign in as {user}. Use a loopback server with ENV=demo and explicit NOVABANK_DEV_ROUTES=1 (local lab only).')
 
     def call(self, user, method, path, **kw):
         r = self.http.request(method, path, headers=self.login(user), **kw)

@@ -1,0 +1,21 @@
+{
+  "counter-proof.json": "e766c4605dd96a524996524d5b47d011b54123b249dcfeb42e1bfb5e7f21bc9c",
+  "counter_check.py": "591843d02b2e4a3260eaa4683243cf751386fbd9c46f8b4af1f540c8cd3fb291",
+  "d4a-partial.jsonl": "6f53d38df45d9a3abf33f2df9388f2202a0dd54716ab765ac438d92624abfa0c",
+  "d4a_candidate.py": "50af0e675595df75190b9e32d414af0926218dd4f7bb1e2a3cbff9294888d8ba",
+  "d7.log": "fcdbb2d4662149200fa95c2ce22c070e34185a93a69fdcbf5fc4b32bdfb84737",
+  "execution-before.json": "b4459a98e54361f859ed23ffebbc09f629d9579da751d0c7a38b5a8ac43e5717",
+  "execution-report.md": "b9cd27339c5aaf524a1ca51b62b2313cf697edde7d7c011fcb34b6eb0e00e2df",
+  "execution_check.py": "df2d327d9f87313d9c70ac94932e8c5ae8a115d9bbcab2b7ac060229a6a4ee97",
+  "f4-receipt.json": "4ef28b47d79dd9e70bb91b116a1ca6f6dc3d9dd5e5c2e2956612d91c9421c9be",
+  "FAILED_GATE.json": "cb44c2d733ec4407504d1760acac049b4d69750d6790d22a153c4a078efccb19",
+  "fixes.log": "b7bf18f5425485fbeea5212b75e879da00bae5308f2482b0355f949add067d11",
+  "full-enforce-partial-nodes.jsonl": "c7cdd6c7717d124099d226c6c135a7ef714b89c104d98a6f0c60e35ce5ce89cb",
+  "full-enforce-partial.log": "999fd74ca9548c78b4d528e6914392b05b0bb17def772e243dcbc05c3951023a",
+  "full-off-partial-nodes.jsonl": "67c5935c893a05153b4dc7a7b1b3188ba273333d3a8615bc7c325cf287c7add7",
+  "full-off-partial.log": "429fd99824aa3129ecdfe84031f6c6bc6f95f11e92267d463a539987f68913a2",
+  "historical.log": "3b7204e30c86f2f1253454fa38dd396571d605e6ac8ec530b879a3335144e496",
+  "red.log": "6d82850b625884631c1adcdfbfc48fd60d82aa0deb2e2423cd7d57d4075f3a37",
+  "REPORT.md": "398de4dec5b71276d7fbdce229caa29d823fb7f77563d52c809658ab23ba1533",
+  "verify.py": "6c6accb1633a5efe440b3dc840be5df12954b33bc2afd5d6ac7bf63bd0ed4d56"
+}

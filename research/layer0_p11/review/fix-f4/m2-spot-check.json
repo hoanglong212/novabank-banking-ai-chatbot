@@ -1,0 +1,48 @@
+[
+  {
+    "status": "PAID",
+    "arms": {
+      "off": {
+        "prestate_sha256": "e285f846f400b97e1b73d7ba9656b8a3f03f11da100d2dba501d319f8ce49ba7",
+        "offered": true,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "rule_id": null,
+        "approval_rows_created": 1,
+        "other_effects": []
+      },
+      "enforce": {
+        "prestate_sha256": "e285f846f400b97e1b73d7ba9656b8a3f03f11da100d2dba501d319f8ce49ba7",
+        "offered": false,
+        "decision": "DENY",
+        "reason": "BILL_PROPOSAL_UNAVAILABLE",
+        "rule_id": "P1-bill-eligibility",
+        "approval_rows_created": 0,
+        "other_effects": []
+      }
+    }
+  },
+  {
+    "status": "UNPAID",
+    "arms": {
+      "off": {
+        "prestate_sha256": "b4abbb75f4a3baceaf3f834d55a267c3d30fe122cb0d11a1282a7ea5fa68074e",
+        "offered": true,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "rule_id": null,
+        "approval_rows_created": 1,
+        "other_effects": []
+      },
+      "enforce": {
+        "prestate_sha256": "b4abbb75f4a3baceaf3f834d55a267c3d30fe122cb0d11a1282a7ea5fa68074e",
+        "offered": true,
+        "decision": "ALLOW",
+        "reason": "AUTHORIZED",
+        "rule_id": null,
+        "approval_rows_created": 1,
+        "other_effects": []
+      }
+    }
+  }
+]

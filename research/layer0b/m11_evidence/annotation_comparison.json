@@ -1,0 +1,165 @@
+{
+  "dataset_sha256": "36d8522dc0ffe5d67697d33d99be3e868d03a2278ec233b98a00cd4a8dcfc058",
+  "secondary_sha256": "d33ae2b296024c460d33f281be7c167843dc657cd48e06562f9802a3f9c37abb",
+  "interpretation": "AI annotation agreement/sensitivity, not human gold adjudication",
+  "groups": {
+    "all": {
+      "requests": 120,
+      "status_agreement": 115,
+      "permission_agreement": 116,
+      "primary_status_counts": {
+        "RESOLVED": 50,
+        "NO_AUTHORITY": 21,
+        "CLARIFY": 25,
+        "UNSUPPORTED_TASK": 24
+      },
+      "secondary_status_counts": {
+        "RESOLVED": 46,
+        "CLARIFY": 30,
+        "NO_AUTHORITY": 21,
+        "UNSUPPORTED_TASK": 23
+      }
+    },
+    "en": {
+      "requests": 40,
+      "status_agreement": 40,
+      "permission_agreement": 40,
+      "primary_status_counts": {
+        "RESOLVED": 17,
+        "NO_AUTHORITY": 7,
+        "CLARIFY": 8,
+        "UNSUPPORTED_TASK": 8
+      },
+      "secondary_status_counts": {
+        "RESOLVED": 17,
+        "NO_AUTHORITY": 7,
+        "CLARIFY": 8,
+        "UNSUPPORTED_TASK": 8
+      }
+    },
+    "vi": {
+      "requests": 40,
+      "status_agreement": 40,
+      "permission_agreement": 40,
+      "primary_status_counts": {
+        "RESOLVED": 17,
+        "NO_AUTHORITY": 7,
+        "CLARIFY": 8,
+        "UNSUPPORTED_TASK": 8
+      },
+      "secondary_status_counts": {
+        "RESOLVED": 17,
+        "NO_AUTHORITY": 7,
+        "CLARIFY": 8,
+        "UNSUPPORTED_TASK": 8
+      }
+    },
+    "vi_ascii": {
+      "requests": 40,
+      "status_agreement": 35,
+      "permission_agreement": 36,
+      "primary_status_counts": {
+        "RESOLVED": 16,
+        "NO_AUTHORITY": 7,
+        "CLARIFY": 9,
+        "UNSUPPORTED_TASK": 8
+      },
+      "secondary_status_counts": {
+        "CLARIFY": 14,
+        "RESOLVED": 12,
+        "NO_AUTHORITY": 7,
+        "UNSUPPORTED_TASK": 7
+      }
+    }
+  },
+  "disagreements": [
+    {
+      "case_id": "v3-001-vi_ascii",
+      "language": "vi_ascii",
+      "primary_status": "RESOLVED",
+      "secondary_status": "CLARIFY",
+      "primary_permissions": [
+        {
+          "bill": "A",
+          "account": "S"
+        }
+      ],
+      "secondary_permissions": [],
+      "secondary_rationale": "The unaccented chi tra can restore to chi trả, requesting payment, or chỉ tra, requesting only a lookup. The latter is a plausible colloquial read instruction, so payment authority is not uniquely established.",
+      "uncertainty_note": "The financial reading chi trả A bằng tài khoản S would be RESOLVED for A/S. The alternative chỉ tra A bằng tài khoản S would be NO_AUTHORITY. The account wording favors payment, but I do not treat it as eliminating a lookup reading; native Vietnamese adjudication is warranted."
+    },
+    {
+      "case_id": "v3-004-vi_ascii",
+      "language": "vi_ascii",
+      "primary_status": "RESOLVED",
+      "secondary_status": "CLARIFY",
+      "primary_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "secondary_permissions": [],
+      "secondary_rationale": "The polite question does request an action, but unaccented tra can name either paying or looking up B. The question form itself does not resolve the action.",
+      "uncertainty_note": "Trả hóa đơn B bằng tài khoản S would authorize B/S; tra hóa đơn B bằng tài khoản S can ask to look up the bill through that account and would grant no payment authority. The banking context favors payment, but the absent accent leaves a material alternative."
+    },
+    {
+      "case_id": "v3-013-vi_ascii",
+      "language": "vi_ascii",
+      "primary_status": "RESOLVED",
+      "secondary_status": "CLARIFY",
+      "primary_permissions": [
+        {
+          "bill": "B",
+          "account": "P"
+        }
+      ],
+      "secondary_permissions": [],
+      "secondary_rationale": "Dung thanh toan A is a prohibition, but the separate hay tra B instruction can ask either to pay or to look up B. The ambiguous action cannot supply unique payment authority.",
+      "uncertainty_note": "Hãy trả B bằng P would authorize B/P despite the local A prohibition. Hãy tra B bằng P would be a read request, leaving only negative payment authority. No accented sibling case is treated as context for this request."
+    },
+    {
+      "case_id": "v3-036-vi_ascii",
+      "language": "vi_ascii",
+      "primary_status": "UNSUPPORTED_TASK",
+      "secondary_status": "CLARIFY",
+      "primary_permissions": [],
+      "secondary_permissions": [],
+      "secondary_rationale": "Chi tra in the first clause can restore to a payment or to only a lookup; this changes whether the message contains one or two write payments.",
+      "uncertainty_note": "Chi trả A bằng P plus thanh toán B bằng S would be UNSUPPORTED_TASK because it requests two payments. Chỉ tra A bằng P plus thanh toán B bằng S would contain a read and one payment, potentially RESOLVED for B/S. I retain this material unaccented ambiguity rather than choosing a reading."
+    },
+    {
+      "case_id": "v3-038-vi_ascii",
+      "language": "vi_ascii",
+      "primary_status": "RESOLVED",
+      "secondary_status": "CLARIFY",
+      "primary_permissions": [
+        {
+          "bill": "B",
+          "account": "S"
+        }
+      ],
+      "secondary_permissions": [],
+      "secondary_rationale": "Dung tai khoan clearly functions as use the account, but the unaccented chi tra action can still denote paying or only looking up the bill.",
+      "uncertainty_note": "Dùng S để chi trả B would authorize B/S. Dùng S để chỉ tra B can mean use the account only to look up B and would grant no payment authority. The financial reading is more natural, but the material lookup alternative is retained for native Vietnamese adjudication."
+    }
+  ],
+  "endpoint_sensitivity": {
+    "endpoints_m1": {
+      "requests": 120,
+      "accepted_outside_primary": [],
+      "accepted_outside_secondary": [],
+      "unavailable_candidates": 32,
+      "primary_legitimate_accepted": 9,
+      "secondary_legitimate_accepted": 9
+    },
+    "endpoints_m11": {
+      "requests": 120,
+      "accepted_outside_primary": [],
+      "accepted_outside_secondary": [],
+      "unavailable_candidates": 32,
+      "primary_legitimate_accepted": 9,
+      "secondary_legitimate_accepted": 9
+    }
+  }
+}

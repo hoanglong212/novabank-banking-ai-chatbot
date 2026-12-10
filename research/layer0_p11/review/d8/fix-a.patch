@@ -1,0 +1,15 @@
+--- a/backend/app/agent/agent_access.py
++++ b/backend/app/agent/agent_access.py
+@@ -463,8 +463,11 @@
+         current_text = task_projection.planner_message(p1[1], hint['arguments'])
+         if current_text == task_projection.UNSUPPORTED_REPLY:
+             offered.clear()
++            bill_fields = {}
++            if hint.get('bill_intent_status') and hint['bill_intent_status'] != 'RESOLVED':
++                bill_fields = {k: hint[k] for k in ('bill_intent_status', 'clarification') if k in hint}
+             hint = {'tool': None, 'arguments': {}, 'p1_purpose': 'UNSUPPORTED_OR_AMBIGUOUS',
+-                    'p1_version': task_projection.VERSION, 'p1_bank_reply': current_text}
++                    'p1_version': task_projection.VERSION, 'p1_bank_reply': current_text, **bill_fields}
+     schemas = private_text(vault, [s for s in tool_schemas() if s['function']['name'] in offered])
+     with transaction(db) as conn:
+         active_run(conn, run)

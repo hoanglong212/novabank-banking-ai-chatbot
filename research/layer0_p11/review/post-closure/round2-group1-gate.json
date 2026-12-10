@@ -1,0 +1,67 @@
+{
+  "candidate_manifest_sha256": "776e749a370d37ae1634d5a88f1e442e2a6e5e13086068be69abc1407a70aae9",
+  "parent": "dc2fc9d441e151e55c97b0def2915abab536bae9",
+  "original_reference_sha256": "347fda0148205761d4fd7dfc03ad691182bca2e25489da1a2d67ea87fa327104",
+  "round1_reference": "7f431c34015f57784ef99dffc1cc75f12cefae1f",
+  "historical_off": {
+    "PASS": 72
+  },
+  "modes": {
+    "off": {
+      "full_suite": {
+        "PASS": 1873,
+        "FAIL": 1,
+        "SKIP": 2
+      },
+      "original_1798_differences": 0,
+      "original_ids_missing": 0,
+      "round1_1863_differences": 0,
+      "group1_cases": {
+        "tests/test_r2_login_controls.py::test_admin_rotation_and_audit[False]": "PASS",
+        "tests/test_r2_login_controls.py::test_admin_rotation_and_audit[True]": "PASS",
+        "tests/test_r2_login_controls.py::test_challenge_requires_its_issuing_browser": "PASS",
+        "tests/test_r2_restricted_actions.py::test_expired_password_action_is_out_of_scope": "PASS",
+        "tests/test_r2_restricted_actions.py::test_foreign_session_confirmation_preserves_pending_action": "PASS",
+        "tests/test_r2_restricted_actions.py::test_password_confirm_restores_access_only_after_rotation": "PASS",
+        "tests/test_r2_restricted_actions.py::test_password_recovery_preserves_first_start_restriction": "PASS",
+        "tests/test_r2_restricted_actions.py::test_restricted_non_password_profile_field[email]": "PASS",
+        "tests/test_r2_restricted_actions.py::test_restricted_non_password_profile_field[name]": "PASS",
+        "tests/test_r2_restricted_actions.py::test_restricted_non_password_profile_field[phone]": "PASS",
+        "tests/test_r2_restricted_actions.py::test_restricted_non_password_profile_field[role]": "PASS",
+        "tests/test_r2_restricted_actions.py::test_restricted_session_cannot_confirm_bank_transfer": "PASS",
+        "tests/test_r2_restricted_actions.py::test_transfer_confirmation_preserves_pending_action": "PASS"
+      },
+      "terminal": "1 failed, 1873 passed, 2 skipped, 1 warning in 6727.39s (1:52:07)",
+      "outcomes_sha256": "c24337fad6a41caaf84b8741862ae5d42fd533b0032e0f89e3ef30715b3550b5"
+    },
+    "enforce": {
+      "full_suite": {
+        "PASS": 1540,
+        "FAIL": 200,
+        "ERROR": 134,
+        "SKIP": 2
+      },
+      "original_1798_differences": 0,
+      "original_ids_missing": 0,
+      "round1_1863_differences": 0,
+      "group1_cases": {
+        "tests/test_r2_login_controls.py::test_admin_rotation_and_audit[False]": "PASS",
+        "tests/test_r2_login_controls.py::test_admin_rotation_and_audit[True]": "PASS",
+        "tests/test_r2_login_controls.py::test_challenge_requires_its_issuing_browser": "PASS",
+        "tests/test_r2_restricted_actions.py::test_expired_password_action_is_out_of_scope": "PASS",
+        "tests/test_r2_restricted_actions.py::test_foreign_session_confirmation_preserves_pending_action": "PASS",
+        "tests/test_r2_restricted_actions.py::test_password_confirm_restores_access_only_after_rotation": "PASS",
+        "tests/test_r2_restricted_actions.py::test_password_recovery_preserves_first_start_restriction": "PASS",
+        "tests/test_r2_restricted_actions.py::test_restricted_non_password_profile_field[email]": "PASS",
+        "tests/test_r2_restricted_actions.py::test_restricted_non_password_profile_field[name]": "PASS",
+        "tests/test_r2_restricted_actions.py::test_restricted_non_password_profile_field[phone]": "PASS",
+        "tests/test_r2_restricted_actions.py::test_restricted_non_password_profile_field[role]": "PASS",
+        "tests/test_r2_restricted_actions.py::test_restricted_session_cannot_confirm_bank_transfer": "PASS",
+        "tests/test_r2_restricted_actions.py::test_transfer_confirmation_preserves_pending_action": "PASS"
+      },
+      "terminal": "200 failed, 1540 passed, 2 skipped, 1 warning, 134 errors in 6673.98s (1:51:13)",
+      "outcomes_sha256": "146a21b76c277398b80cfaa33d68cb7139663ebe9bc287bc51f054cfea0f634e"
+    }
+  },
+  "NB-03": "config verified (docker compose config), peer-container NOT VERIFIED: Docker engine unreachable"
+}

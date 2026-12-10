@@ -7,7 +7,8 @@ test('opens with the introduction, then loading, then the interactive login', as
   await expect(page.locator('.nova-intro-player svg')).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Opening NovaBank…');
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Alice', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Alice', exact: true })).toHaveCount(0);
+  await page.getByLabel('Username', { exact: true }).fill('alice');
   await expect(page.getByLabel('Username', { exact: true })).toHaveValue('alice');
 });
 

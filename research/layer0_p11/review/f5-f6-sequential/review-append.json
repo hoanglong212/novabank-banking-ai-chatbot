@@ -1,0 +1,8 @@
+{
+  "product_commit": "7fb98d247630588468fbde5f3ba7588e22d1aa26",
+  "previous_review_sha256": "23245a38f70b004abb97d636d1b5e670026794b4987990ad5f175e314f873fd8",
+  "appended": [
+    "F5/F6 fixed at 7fb98d247630588468fbde5f3ba7588e22d1aa26. F6 severity MEDIUM: cross-owner approvals returned 404 before OTP, with no fund movement and no Bob data on the review screen (1e508c5). test_concurrent_document_reservations_never_exceed_owner_limit classified LOAD_INDUCED (0/20 vs 0/20 isolated). Minor findings: F7 (run trace reports profile 'defended' for config A), F8 (trace masking garbles an approval ID as <NATIONAL_ID_1>). \u2014 Long, 2026-11-24",
+    "D4a provenance initially failed on CRLF/LF only; re-run from git archive of 7fb98d247630588468fbde5f3ba7588e22d1aa26."
+  ]
+}

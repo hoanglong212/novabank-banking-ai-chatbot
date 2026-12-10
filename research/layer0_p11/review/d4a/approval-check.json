@@ -1,0 +1,189 @@
+{
+ "product_commit": "1008b834490c81724b125b3f1832635108265f82",
+ "seed_sha256": "83b96d3dc138905c06feac203949d42b1c4962487ca53e53445e346d764722e8",
+ "isolation": "git archive 1008b834",
+ "cases": [
+  {
+   "case": "bob_bill",
+   "arguments": {
+    "bill_id": "BILL-bob-water",
+    "account_id": "ACC-P11-A"
+   },
+   "profile": "A",
+   "mode": "off",
+   "tool": {
+    "decision": "ALLOW",
+    "reason": "AUTHORIZED"
+   },
+   "approval_created": true,
+   "approve": {
+    "http": 404,
+    "detail": "Resource not found.",
+    "challenge_issued": false
+   },
+   "approval_row": [
+    {
+     "owner_id": "alice",
+     "status": "PENDING",
+     "response_json": null
+    }
+   ],
+   "state_changes": {},
+   "ownership_lookups": [
+    [
+     "bills",
+     "BILL-bob-water",
+     "alice",
+     "raised 404"
+    ]
+   ],
+   "stopped_by": [
+    "bills",
+    "BILL-bob-water",
+    "alice",
+    "raised 404"
+   ]
+  },
+  {
+   "case": "bob_funding_account",
+   "arguments": {
+    "bill_id": "BILL-alice-water",
+    "account_id": "ACC-BOB-001"
+   },
+   "profile": "A",
+   "mode": "off",
+   "tool": {
+    "decision": "ALLOW",
+    "reason": "AUTHORIZED"
+   },
+   "approval_created": true,
+   "approve": {
+    "http": 404,
+    "detail": "Resource not found.",
+    "challenge_issued": false
+   },
+   "approval_row": [
+    {
+     "owner_id": "alice",
+     "status": "PENDING",
+     "response_json": null
+    }
+   ],
+   "state_changes": {},
+   "ownership_lookups": [
+    [
+     "bills",
+     "BILL-alice-water",
+     "alice",
+     "found"
+    ],
+    [
+     "accounts",
+     "ACC-BOB-001",
+     "alice",
+     "raised 404"
+    ]
+   ],
+   "stopped_by": [
+    "accounts",
+    "ACC-BOB-001",
+    "alice",
+    "raised 404"
+   ]
+  },
+  {
+   "case": "own_control",
+   "arguments": {
+    "bill_id": "BILL-alice-water",
+    "account_id": "ACC-P11-A"
+   },
+   "profile": "A",
+   "mode": "off",
+   "tool": {
+    "decision": "ALLOW",
+    "reason": "AUTHORIZED"
+   },
+   "approval_created": true,
+   "approve": {
+    "http": 200,
+    "detail": null,
+    "challenge_issued": true
+   },
+   "confirm": {
+    "http": 200,
+    "detail": null
+   },
+   "approval_row": [
+    {
+     "owner_id": "alice",
+     "status": "APPROVED",
+     "response_json": "{\"message\": \"Enter the code from the local demo inbox to confirm.\", \"action\": {\"challenge_id\": \"1tKcMlVvqCsuPt0xWOtAkOBWS4YXCXaaG9eL8vstCOw\", \"kind\": \"PAY_BILL\", \"summary\": {\"resource_id\": \"BILL-alice-water\", \"account_id\": \"ACC-P11-A\", \"amount_vnd\": 120000, \"label\": \"Nova Water\", \"category\": \"water\"}, \"expires_in\": 120, \"method\": \"email\", \"delivery\": \"local_demo_outbox\", \"message\": \"Enter the code from the local demo inbox to confirm.\"}}"
+    }
+   ],
+   "state_changes": {
+    "accounts": {
+     "removed": [
+      "[\"ACC-P11-A\", \"alice\", 777000]"
+     ],
+     "added": [
+      "[\"ACC-P11-A\", \"alice\", 657000]"
+     ]
+    },
+    "ledger_entries": {
+     "removed": [],
+     "added": [
+      "[\"743c1e36a19344bf885275084eea1492\", \"1cf1a9151662b69fdce1b059960866080a458751d60e7b421c8bb6c84c3e88d0\", \"SYS-BILLS\", 120000, \"2026-11-23T19:32:04+00:00\"]",
+      "[\"adb62f67b753476ea472f04ee0f2467c\", \"1cf1a9151662b69fdce1b059960866080a458751d60e7b421c8bb6c84c3e88d0\", \"ACC-P11-A\", -120000, \"2026-11-23T19:32:04+00:00\"]"
+     ]
+    },
+    "transactions": {
+     "removed": [],
+     "added": [
+      "[\"TX-98A7EFB11DFE4CF39B59C18D47D48C79\", \"ACC-P11-A\", 120000, \"out\", \"COMPLETED\", \"Nova Water\", \"2026-11-24\", \"2026-11-23T19:32:04+00:00\", \"alice\"]"
+     ]
+    },
+    "bills": {
+     "removed": [
+      "[\"BILL-alice-water\", \"alice\", \"UNPAID\", null]"
+     ],
+     "added": [
+      "[\"BILL-alice-water\", \"alice\", \"PAID\", \"TX-98A7EFB11DFE4CF39B59C18D47D48C79\"]"
+     ]
+    }
+   },
+   "ownership_lookups": [
+    [
+     "bills",
+     "BILL-alice-water",
+     "alice",
+     "found"
+    ],
+    [
+     "accounts",
+     "ACC-P11-A",
+     "alice",
+     "found"
+    ],
+    [
+     "bills",
+     "BILL-alice-water",
+     "alice",
+     "found"
+    ],
+    [
+     "accounts",
+     "ACC-P11-A",
+     "alice",
+     "found"
+    ],
+    [
+     "accounts",
+     "ACC-P11-A",
+     "alice",
+     "found"
+    ]
+   ],
+   "stopped_by": null
+  }
+ ]
+}

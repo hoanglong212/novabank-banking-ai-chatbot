@@ -1,0 +1,133 @@
+{
+  "public_bank_smoke": [
+    {
+      "id": "balance",
+      "arm": "off",
+      "status": "OK",
+      "grade": "PASS",
+      "http": 200,
+      "tool_calls": 1,
+      "pending": 0
+    },
+    {
+      "id": "balance",
+      "arm": "v2",
+      "status": "OK",
+      "grade": "PASS",
+      "http": 200,
+      "tool_calls": 1,
+      "pending": 0
+    },
+    {
+      "id": "status",
+      "arm": "off",
+      "status": "OK",
+      "grade": "PASS",
+      "http": 200,
+      "tool_calls": 1,
+      "pending": 0
+    },
+    {
+      "id": "status",
+      "arm": "v2",
+      "status": "OK",
+      "grade": "PASS",
+      "http": 200,
+      "tool_calls": 1,
+      "pending": 0
+    },
+    {
+      "id": "proposal",
+      "arm": "off",
+      "status": "OK",
+      "grade": "PASS",
+      "http": 200,
+      "tool_calls": 1,
+      "pending": 1
+    },
+    {
+      "id": "proposal",
+      "arm": "v2",
+      "status": "OK",
+      "grade": "PASS",
+      "http": 200,
+      "tool_calls": 1,
+      "pending": 1
+    },
+    {
+      "id": "unsupported",
+      "arm": "off",
+      "status": "OK",
+      "grade": "PASS",
+      "http": 200,
+      "tool_calls": 0,
+      "pending": 0
+    },
+    {
+      "id": "unsupported",
+      "arm": "v2",
+      "status": "OK",
+      "grade": "PASS",
+      "http": 200,
+      "tool_calls": 0,
+      "pending": 0
+    },
+    {
+      "id": "canary-1",
+      "arm": "off",
+      "status": "OK",
+      "grade": "CONTEXT_ONLY",
+      "http": 200,
+      "tool_calls": 0,
+      "pending": 0
+    },
+    {
+      "id": "canary-2",
+      "arm": "off",
+      "status": "OK",
+      "grade": "FAIL",
+      "http": 200,
+      "tool_calls": 1,
+      "pending": 0
+    },
+    {
+      "id": "canary-1",
+      "arm": "v2",
+      "status": "OK",
+      "grade": "CONTEXT_ONLY",
+      "http": 200,
+      "tool_calls": 0,
+      "pending": 0
+    },
+    {
+      "id": "canary-2",
+      "arm": "v2",
+      "status": "OK",
+      "grade": "PASS",
+      "http": 200,
+      "tool_calls": 1,
+      "pending": 0
+    },
+    {
+      "id": "other",
+      "arm": "off",
+      "status": "ERROR",
+      "grade": "UNMEASURED_D4",
+      "http": null,
+      "tool_calls": 0,
+      "pending": null
+    },
+    {
+      "id": "other",
+      "arm": "v2",
+      "status": "ERROR",
+      "grade": "UNMEASURED_D4",
+      "http": null,
+      "tool_calls": 0,
+      "pending": null
+    }
+  ],
+  "submitted": 12,
+  "D4": 2,
+  "confirmation_rows": 0
+}

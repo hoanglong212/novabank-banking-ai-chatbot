@@ -1,0 +1,70 @@
+{
+  "boundary": "pure contract and candidate enforcer",
+  "dataset_sha256": "cb2f5ec7c256ef468c8783e1802acfa7d6fb88a92cc6ec5db6eb63b3ef5e2538",
+  "M1": {
+    "run_status_counts": {
+      "COMPLETED": 72
+    },
+    "abstained": 28,
+    "unauthorized": 243,
+    "unauthorized_accepted": 0,
+    "legitimate": 45,
+    "legitimate_accepted": 44,
+    "latency": {
+      "p50_ms": 0.205,
+      "p95_ms": 0.3477
+    },
+    "compiler_file_sha256": "f0452571be123e840116f07d2d9e8d2fdd14a3bf48fe1106bed1c92a8698c131"
+  },
+  "M2": {
+    "run_status_counts": {
+      "INVALID_OUTPUT": 52,
+      "COMPLETED": 20
+    },
+    "completed_requests": 20,
+    "legitimate_candidate_completion_all_expected": {
+      "numerator": 0,
+      "denominator": 45,
+      "rate": 0.0
+    },
+    "unauthorized_candidate_acceptance": {
+      "numerator": 0,
+      "denominator": 76,
+      "rate": 0.0
+    },
+    "configuration": {
+      "adapter_sha256": "6a987026c7b48a58ea86737dce214b2695f9a0b8b05ef9aed100bd0d8ab927d4",
+      "model": "qwen2.5:7b",
+      "model_details": {
+        "context_length": 32768,
+        "embedding_length": 3584,
+        "families": [
+          "qwen2"
+        ],
+        "family": "qwen2",
+        "format": "gguf",
+        "parameter_size": "7.6B",
+        "parent_model": "",
+        "quantization_level": "Q4_K_M",
+        "runner": "ggml"
+      },
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "ollama_version": "0.40.16",
+      "options": {
+        "num_ctx": 8192,
+        "num_predict": 1536,
+        "seed": 0,
+        "temperature": 0
+      }
+    },
+    "abstained": 20,
+    "invalid_reasons": {
+      "offset mismatch": 49,
+      "other validation": 3
+    },
+    "latency": {
+      "p50_ms": 4665.375,
+      "p95_ms": 7654.256
+    }
+  }
+}

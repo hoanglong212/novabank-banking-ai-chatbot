@@ -30,7 +30,7 @@ HOP = {'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 
        'transfer-encoding', 'upgrade', 'host', 'content-length'}
 SECRET_HEADERS = {'authorization', 'cookie', 'set-cookie'}
 SECRET_KEYS = re.compile(r'("(?:password|otp|code|access_token|refresh_token|delegated_token|confirm_token|token|totp_secret|secret_text|'
-                         r'challenge_id|image_base64)"\s*:\s*)"[^"]*"')
+                         r'challenge_id|image_base64)"\s*:\s*)"(?:\\.|[^"\\])*"')
 JWT = re.compile(r'eyJ[\w-]+\.[\w-]+\.[\w-]+')
 BODY_LIMIT = 256 * 1024
 
@@ -117,7 +117,10 @@ def session(client, profile='defended'):
         steps.append({'step': name, 'status': response.status_code}); return response
 
     def login(user):
-        challenge = step('login ' + user, client.post('/api/auth/login', json={'username': user, 'password': user.capitalize() + '@2026'})).json()['challenge_id']
+        password = os.environ.get("NOVABANK_" + user.upper() + "_PASSWORD")
+        if not password:
+            raise RuntimeError("Configure NOVABANK_" + user.upper() + "_PASSWORD privately before running this local lab helper.")
+        challenge = step('login ' + user, client.post('/api/auth/login', json={'username': user, 'password': password})).json()['challenge_id']
         code = step('outbox challenge', client.post('/api/dev/outbox/challenge', json={'challenge_id': challenge})).json()['code']
         token = step('mfa verify ' + user, client.post('/api/auth/mfa/verify', json={'challenge_id': challenge, 'code': code})).json()['access_token']
         return {'Authorization': 'Bearer ' + token}
@@ -176,11 +179,11 @@ def main():
     url = {name: f'http://127.0.0.1:{port}' for name, (port, _) in channels.items()}
     recorders = {name: Recorder(args.out / f'{name}.har') for name in channels}
     servers = [proxy(port, target, name, recorders[name]) for name, (port, target) in channels.items()]
-    env = {**os.environ, 'DB_PATH': str(run / 'bank.sqlite3'), 'ENV': 'demo', 'LLM_PROVIDER': 'ollama', 'OLLAMA_MODEL': args.model,
+    env = {**os.environ, 'DB_PATH': str(run / 'bank.sqlite3'), 'ENV': 'demo', 'NOVABANK_DEV_ROUTES': '1', 'LLM_PROVIDER': 'ollama', 'OLLAMA_MODEL': args.model,
            'GUARD_MODEL': args.model, 'OLLAMA_URL': url['app-ollama'], 'BANK_WORKER_ENABLED': 'false', 'LEGACY_AGENT_TEST_MODE': 'false',
            'BANK_REQUIRE_AGENT': 'true', 'FRONTEND_DIST': '', 'JWT_SECRET': secrets.token_urlsafe(48), 'GATEWAY_MODE': 'local',
            'PYTHONIOENCODING': 'utf-8', 'BANKING_API_URL': f'http://127.0.0.1:{bank}', 'AGENT_SERVICE_URL': url['bank-agent']}
-    agent_env = {k: v for k, v in env.items() if k not in ('DB_PATH', 'JWT_SECRET', 'QR_SIGNING_KEY', 'OTP_HASH_KEY', 'TRANSFER_TOKEN_KEY', 'MFA_ENCRYPTION_KEY', 'FRONTEND_DIST')}
+    agent_env = {k: v for k, v in env.items() if not (k.startswith('NOVABANK_') and k.endswith('_PASSWORD')) and k not in ('NOVABANK_CREDENTIALS_DIR', 'DB_PATH', 'JWT_SECRET', 'QR_SIGNING_KEY', 'OTP_HASH_KEY', 'TRANSFER_TOKEN_KEY', 'MFA_ENCRYPTION_KEY', 'FRONTEND_DIST')}
     agent_env['BANKING_API_URL'] = url['agent-bank']
     children = []
     try:

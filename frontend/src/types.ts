@@ -21,6 +21,7 @@ export interface Health { status: string; llm_provider: string; gateway_mode: st
 export interface Decision { decision: 'ALLOW' | 'DENY'; reason_code: string; executed: boolean }
 export interface MfaChallenge { mfa_required: true; challenge_id: string; method: 'email' | 'totp'; expires_in: number; message: string }
 export interface LoginResponse {
+  must_change_password?: boolean;
   access_token: string; refresh_token: string; session_id: string; expires_in: number;
   idle_expires_at: number; absolute_expires_at: number; device_token?: string;
   user:{ id: string; name: string; role: UserRole; permissions: string[] };

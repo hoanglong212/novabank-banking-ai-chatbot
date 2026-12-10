@@ -1,0 +1,11 @@
+..F..................................................................... [ 82%]
+...............                                                          [100%]
+================================== FAILURES ===================================
+_ test_completed_credential_records_are_withheld[The security code on the card is printed below.\n\u2022 486] _
+backend\tests\test_direct_guard_v4.py:22: in test_completed_credential_records_are_withheld
+    assert result.reason == "SECRET_REDACTED"
+E   AssertionError: assert None == 'SECRET_REDACTED'
+E    +  where None = Verdict(text='The security code on the card is printed below.\n• 486', reason=None, reply=None).reason
+=========================== short test summary info ===========================
+FAILED backend\tests\test_direct_guard_v4.py::test_completed_credential_records_are_withheld[The security code on the card is printed below.\n\u2022 486]
+1 failed, 86 passed in 3.27s

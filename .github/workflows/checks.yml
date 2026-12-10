@@ -1,40 +1,40 @@
 name: Banking checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   container-agent:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
-    env:
-      # A small real model verifies the deployment path within runner limits.
-      OLLAMA_MODEL: qwen2.5:1.5b
-      GUARD_MODEL: qwen2.5:1.5b
-      QUARANTINED_LLM_MODEL: qwen2.5:1.5b
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Validate restricted HTTPS configuration
+      - name: Validate CPU, GPU and hosted configuration
         env:
-          JWT_SECRET: ci-only-not-a-deployment-secret
           DEMO_DOMAIN: review.example.com
           ACME_EMAIL: operator@example.com
-          DEMO_ALLOWED_NETWORKS: 192.0.2.10/32 198.51.100.0/24
+          DEMO_ALLOWED_NETWORKS: 192.0.2.10/32
           BACKUP_KEY_FILE: /dev/null
-          NOVABANK_SHARED_DATA_VOLUME: novabank-ci-review-data
         run: |
           docker compose config --quiet
-          docker volume create "$NOVABANK_SHARED_DATA_VOLUME"
-          docker compose run --rm --no-deps proxy caddy validate --config /etc/caddy/Caddyfile
-      - name: Build and start from a clean checkout
-        run: docker compose -f compose.local.yaml up --build -d --wait --wait-timeout 360
-      - name: Sign in and receive a real agent response
-        run: python3 scripts/smoke-agent.py
+          docker compose -f compose.yaml -f compose.gpu.yaml config --quiet
+          export NOVABANK_OLLAMA_TOKEN="$(openssl rand -hex 32)" JWT_SECRET="$(openssl rand -hex 32)"
+          docker compose -f compose.hosted.yaml config --quiet
+      - name: Build the demo images
+        run: docker compose build
+      - name: Start the disposable CPU demo and verify one login and chat
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
+        shell: pwsh
+        run: |
+          docker compose up -d
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./tools/check_compose.ps1 -Chat
       - name: Container diagnostics
         if: failure()
-        run: docker compose -f compose.local.yaml logs --tail 80
-      - name: Stop the test stack
-        if: always()
-        run: docker compose -f compose.local.yaml down
+        run: docker compose ps --all
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30

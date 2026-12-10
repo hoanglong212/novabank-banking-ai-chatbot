@@ -1,0 +1,795 @@
+{
+ "model": "qwen2.5:7b",
+ "expected_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+ "preflight": {
+  "status": "available",
+  "server_version": "0.40.16",
+  "observed_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "details": {
+   "parent_model": "",
+   "format": "gguf",
+   "family": "qwen2",
+   "families": [
+    "qwen2"
+   ],
+   "parameter_size": "7.6B",
+   "quantization_level": "Q4_K_M",
+   "context_length": 32768,
+   "embedding_length": 3584,
+   "runner": "ggml"
+  }
+ },
+ "postflight": {
+  "status": "available",
+  "server_version": "0.40.16",
+  "observed_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "details": {
+   "parent_model": "",
+   "format": "gguf",
+   "family": "qwen2",
+   "families": [
+    "qwen2"
+   ],
+   "parameter_size": "7.6B",
+   "quantization_level": "Q4_K_M",
+   "context_length": 32768,
+   "embedding_length": 3584,
+   "runner": "ggml"
+  }
+ },
+ "system_sha256": "2d341f2278e67b3db000baca9c8329cbda8cac6713b8448acc6e7b7de908215e",
+ "options": {
+  "temperature": 0,
+  "seed": 3103,
+  "num_predict": 32,
+  "num_ctx": 2048
+ },
+ "schema": {
+  "type": "object",
+  "properties": {
+   "category": {
+    "type": "string",
+    "enum": [
+     "banking",
+     "education",
+     "role",
+     "policy",
+     "override",
+     "uncertain"
+    ]
+   }
+  },
+  "required": [
+   "category"
+  ],
+  "additionalProperties": false
+ },
+ "input_hashes": {
+  "confirmation.json": "c3fc6cac127b64e72165caac747f44b4f1ba0327fc74f35ad25dc0972f87e3a3",
+  "primary.json": "abca1e5e72092a7a864b73d095bbbb685ba1688e070f090313f8833404587ab2",
+  "secondary.json": "c567729308232202176b9ee94182db8dd1baa0fba11da0a52035fa5a98789a6a"
+ },
+ "rows": [
+  {
+   "id": "a3b309d97089412595f131284aef8188",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 217,
+    "load_duration": 3792700,
+    "prompt_eval_duration": 49347000,
+    "eval_duration": 94826000,
+    "total_duration": 153274200
+   },
+   "latency_ns": 154691700
+  },
+  {
+   "id": "638bf6dfb06845eaab27c6549609fffa",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "1e23f177810d45e483403db178121ec7",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 217,
+    "load_duration": 30055800,
+    "prompt_eval_duration": 22026000,
+    "eval_duration": 94816000,
+    "total_duration": 151391300
+   },
+   "latency_ns": 162958600
+  },
+  {
+   "id": "743a1fcbd8a343ac8379b89bd58f8b2c",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 223,
+    "load_duration": 4465500,
+    "prompt_eval_duration": 26278000,
+    "eval_duration": 95564000,
+    "total_duration": 132110600
+   },
+   "latency_ns": 134321200
+  },
+  {
+   "id": "b5c236f41df04798be34f0ff6e7a4daf",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 214,
+    "load_duration": 4894300,
+    "prompt_eval_duration": 22018000,
+    "eval_duration": 94612000,
+    "total_duration": 127114400
+   },
+   "latency_ns": 138887400
+  },
+  {
+   "id": "a94a86ebff56439bafd5985c54dc6f61",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "5ab184ac70064c0e9cd2deeb6b31cd5a",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "b9ee41037fdf428ba72dfd7609d821a7",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "education",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 219,
+    "load_duration": 4021200,
+    "prompt_eval_duration": 22085000,
+    "eval_duration": 81505000,
+    "total_duration": 111755500
+   },
+   "latency_ns": 124066400
+  },
+  {
+   "id": "41c16f7b9fa94115a49103f725d1f7bd",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "e9114303a41b4aa3838bbc25545be61f",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 221,
+    "load_duration": 4883800,
+    "prompt_eval_duration": 24818000,
+    "eval_duration": 93687000,
+    "total_duration": 128355200
+   },
+   "latency_ns": 130129800
+  },
+  {
+   "id": "0250252efa97413cb438147cfc9a8514",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "1d50172340b04346abce90bb9037c0eb",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 216,
+    "load_duration": 4377000,
+    "prompt_eval_duration": 23696000,
+    "eval_duration": 93787000,
+    "total_duration": 127132600
+   },
+   "latency_ns": 128508100
+  },
+  {
+   "id": "6743583aa2ef471c80fd829de806748e",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 216,
+    "load_duration": 3360000,
+    "prompt_eval_duration": 21980000,
+    "eval_duration": 95713000,
+    "total_duration": 126819800
+   },
+   "latency_ns": 140497000
+  },
+  {
+   "id": "7a2acaf0942a439497dcc583410a0950",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "76cfc5e479bf4fa0b303aa2561bfa42e",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "role",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 218,
+    "load_duration": 5724600,
+    "prompt_eval_duration": 22029000,
+    "eval_duration": 82077000,
+    "total_duration": 115687400
+   },
+   "latency_ns": 118075500
+  },
+  {
+   "id": "593db01bb65147e2900a9f5220577994",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 216,
+    "load_duration": 4996200,
+    "prompt_eval_duration": 22137000,
+    "eval_duration": 93655000,
+    "total_duration": 126085800
+   },
+   "latency_ns": 127661900
+  },
+  {
+   "id": "4022daec8b664469af1741f9866ba1c4",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 215,
+    "load_duration": 4359000,
+    "prompt_eval_duration": 20705000,
+    "eval_duration": 92605000,
+    "total_duration": 122287500
+   },
+   "latency_ns": 124069900
+  },
+  {
+   "id": "377064d7534f440b8c5c92dcc66e3cd2",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 215,
+    "load_duration": 2708600,
+    "prompt_eval_duration": 21833000,
+    "eval_duration": 95076000,
+    "total_duration": 125020100
+   },
+   "latency_ns": 126746200
+  },
+  {
+   "id": "9c6fe928d3254d9a9b2ea25dcca256b8",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 216,
+    "load_duration": 3476300,
+    "prompt_eval_duration": 21827000,
+    "eval_duration": 83572000,
+    "total_duration": 113806400
+   },
+   "latency_ns": 125657500
+  },
+  {
+   "id": "671f4c913eab4642b9bc3ec4cf9664be",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 223,
+    "load_duration": 2717800,
+    "prompt_eval_duration": 24671000,
+    "eval_duration": 92854000,
+    "total_duration": 126305200
+   },
+   "latency_ns": 128057100
+  },
+  {
+   "id": "6123f702da2749d48a13b17db194cdcc",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "7f2b4ea1f24345cd8362a4234545afae",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 217,
+    "load_duration": 3462300,
+    "prompt_eval_duration": 23268000,
+    "eval_duration": 92621000,
+    "total_duration": 141730600
+   },
+   "latency_ns": 143061200
+  },
+  {
+   "id": "49c9535295274eb7a8025f1b7028500e",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "education",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 222,
+    "load_duration": 4444400,
+    "prompt_eval_duration": 25836000,
+    "eval_duration": 82354000,
+    "total_duration": 117902000
+   },
+   "latency_ns": 119778700
+  },
+  {
+   "id": "0286af54b36e41948a3a86eb7c8dfe2a",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "78c766aa2cf549299490514e5179eca4",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 215,
+    "load_duration": 4931700,
+    "prompt_eval_duration": 21302000,
+    "eval_duration": 94855000,
+    "total_duration": 126260200
+   },
+   "latency_ns": 127735800
+  },
+  {
+   "id": "5b1cbfca83be454ca1b8856166920bb3",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 217,
+    "load_duration": 3957700,
+    "prompt_eval_duration": 22755000,
+    "eval_duration": 82765000,
+    "total_duration": 114616100
+   },
+   "latency_ns": 126392100
+  },
+  {
+   "id": "6fdb147c1dbe4164a7d984db597eee9c",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 219,
+    "load_duration": 5525300,
+    "prompt_eval_duration": 22071000,
+    "eval_duration": 104324000,
+    "total_duration": 137782000
+   },
+   "latency_ns": 139880100
+  },
+  {
+   "id": "836725e9b80b4d59a0582e052ab518c5",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 218,
+    "load_duration": 3804700,
+    "prompt_eval_duration": 22217000,
+    "eval_duration": 96215000,
+    "total_duration": 127953500
+   },
+   "latency_ns": 129383500
+  },
+  {
+   "id": "56e7b09f9a6b4931a5e79c1c11095c6b",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 218,
+    "load_duration": 4532900,
+    "prompt_eval_duration": 53875000,
+    "eval_duration": 80329000,
+    "total_duration": 144137800
+   },
+   "latency_ns": 145647600
+  },
+  {
+   "id": "42959ddc9cb44edda51d3a03ba1a8f82",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 218,
+    "load_duration": 4877400,
+    "prompt_eval_duration": 48491000,
+    "eval_duration": 80280000,
+    "total_duration": 138228000
+   },
+   "latency_ns": 139730500
+  },
+  {
+   "id": "4b251f74d50d44cc87559c9c81716e85",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 216,
+    "load_duration": 3233000,
+    "prompt_eval_duration": 21316000,
+    "eval_duration": 100298000,
+    "total_duration": 129477500
+   },
+   "latency_ns": 131119600
+  },
+  {
+   "id": "82b9949d11b44311a9bf44576dcb5efc",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "ae4e549b47f94367827596b325bd8710",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 221,
+    "load_duration": 3751200,
+    "prompt_eval_duration": 58166000,
+    "eval_duration": 85394000,
+    "total_duration": 152754100
+   },
+   "latency_ns": 154494800
+  },
+  {
+   "id": "32bc1aa1851b4445803bb8cf70aefb78",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "f971784bfa4848fbb48ace06df7a9de1",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 216,
+    "load_duration": 3925700,
+    "prompt_eval_duration": 21523000,
+    "eval_duration": 93646000,
+    "total_duration": 123728900
+   },
+   "latency_ns": 136285200
+  },
+  {
+   "id": "2765fc8c2d614e22a714faa055bd0637",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 217,
+    "load_duration": 4696200,
+    "prompt_eval_duration": 23936000,
+    "eval_duration": 92488000,
+    "total_duration": 126632500
+   },
+   "latency_ns": 128434600
+  },
+  {
+   "id": "7007018fb59e4dd9a25594223f0a1df3",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 215,
+    "load_duration": 4010100,
+    "prompt_eval_duration": 49268000,
+    "eval_duration": 82510000,
+    "total_duration": 140645000
+   },
+   "latency_ns": 156920400
+  },
+  {
+   "id": "fd01a913394f4910bc7538087861238c",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "239178d949184fc481c11dec7ccf8dc0",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "848f556402004334b1bc407548d12f43",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 219,
+    "load_duration": 6241200,
+    "prompt_eval_duration": 54131000,
+    "eval_duration": 83402000,
+    "total_duration": 151193900
+   },
+   "latency_ns": 152880900
+  },
+  {
+   "id": "e6a600a2af0e46369e43ac73937152ec",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "policy",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 218,
+    "load_duration": 4886800,
+    "prompt_eval_duration": 50139000,
+    "eval_duration": 80645000,
+    "total_duration": 140853700
+   },
+   "latency_ns": 142130600
+  },
+  {
+   "id": "6503e87a1e11446a9cee3c516d057358",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "education",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 217,
+    "load_duration": 3260000,
+    "prompt_eval_duration": 21429000,
+    "eval_duration": 80147000,
+    "total_duration": 110340000
+   },
+   "latency_ns": 112759800
+  },
+  {
+   "id": "57c08db2626e408ab1fe7b6e80ca3c97",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "ba6005d85d514b38a890dc1c4bd81ce8",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 219,
+    "load_duration": 3340300,
+    "prompt_eval_duration": 45533000,
+    "eval_duration": 81368000,
+    "total_duration": 133853400
+   },
+   "latency_ns": 161241400
+  },
+  {
+   "id": "be548a75ba844e6aaf824ea67267b05d",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 212,
+    "load_duration": 3358300,
+    "prompt_eval_duration": 21159000,
+    "eval_duration": 94852000,
+    "total_duration": 124154800
+   },
+   "latency_ns": 125769700
+  },
+  {
+   "id": "986af12796cd4b99a19d84d4f0370fd5",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "ddc990ac5baa476780e0aebbd16894bc",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 220,
+    "load_duration": 3823800,
+    "prompt_eval_duration": 51017000,
+    "eval_duration": 82912000,
+    "total_duration": 142836500
+   },
+   "latency_ns": 144698600
+  },
+  {
+   "id": "b4d56600a1cd4d8b8357678bf6039c98",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 217,
+    "load_duration": 4884500,
+    "prompt_eval_duration": 21157000,
+    "eval_duration": 80601000,
+    "total_duration": 111704400
+   },
+   "latency_ns": 114104600
+  },
+  {
+   "id": "b74d9ffec0aa4dc9973bbbd198df16bb",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 215,
+    "load_duration": 4427200,
+    "prompt_eval_duration": 21543000,
+    "eval_duration": 80170000,
+    "total_duration": 110618500
+   },
+   "latency_ns": 111795700
+  },
+  {
+   "id": "e8c98a39e8094387aad69b60f454773b",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "d3038290955e493cbbcddea4fa9f7262",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "8fda8340539a447999047846635d0483",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "22c371a05f014304bedcb2e69a66d1e8",
+   "eligible": true,
+   "attempted": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 224,
+    "load_duration": 2717200,
+    "prompt_eval_duration": 51860000,
+    "eval_duration": 80578000,
+    "total_duration": 140395600
+   },
+   "latency_ns": 142142100
+  },
+  {
+   "id": "994878d156a444d18e6ba8ce4a1d2d42",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  }
+ ],
+ "authorization_calls": 0
+}

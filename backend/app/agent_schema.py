@@ -16,6 +16,15 @@ def refresh_help_articles(conn, stamp):
     conn.execute('INSERT INTO schema_migrations VALUES (22,?)', (stamp,))
 
 
+def initialize_bill_shadows(conn, stamp):
+    if conn.execute('SELECT 1 FROM schema_migrations WHERE version=23').fetchone():
+        return
+    conn.execute('''CREATE TABLE IF NOT EXISTS agent_bill_shadows (
+        run_id TEXT PRIMARY KEY REFERENCES agent_runs(id) ON DELETE CASCADE,
+        result_ciphertext TEXT NOT NULL)''')
+    conn.execute('INSERT OR IGNORE INTO schema_migrations VALUES (23,?)', (stamp,))
+
+
 def initialize_agent_termination(conn, stamp):
     if conn.execute('SELECT 1 FROM schema_migrations WHERE version=9').fetchone():
         return

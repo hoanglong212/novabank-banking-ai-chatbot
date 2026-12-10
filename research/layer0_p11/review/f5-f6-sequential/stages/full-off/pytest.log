@@ -1,0 +1,51 @@
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+.....................F.................................................. [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+...............................................................ss....... [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+......................................................................   [100%]
+================================== FAILURES ===================================
+______________ test_L0a_card_number_is_redacted_and_never_stored ______________
+backend\tests\test_layer_verification.py:98: in test_L0a_card_number_is_redacted_and_never_stored
+    assert '[REDACTED CARD]' in stored
+E   AssertionError: assert '[REDACTED CARD]' in '[REDACTED SECRET] I removed sensitive data (card number, OTP, PIN or password) from your message and did not process it. Never share these with anyone, including Nova.'
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "6f3c0523a6294ec49ed3bcc6b61420ef", "method": "POST", "status": 202, "elapsed_ms": 340}
+{"event": "http_request", "request_id": "dfe19862ee2d4011b24e968f40d9ee9d", "method": "POST", "status": 200, "elapsed_ms": 230}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "6f3c0523a6294ec49ed3bcc6b61420ef", "method": "POST", "status": 202, "elapsed_ms": 340}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "dfe19862ee2d4011b24e968f40d9ee9d", "method": "POST", "status": 200, "elapsed_ms": 230}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "5cca931662444aed8a985ec6778a24ad", "method": "POST", "status": 201, "elapsed_ms": 115}
+{"event": "http_request", "request_id": "a3a7bab065694eb7b02720f899cab1f0", "method": "POST", "status": 200, "elapsed_ms": 451}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "5cca931662444aed8a985ec6778a24ad", "method": "POST", "status": 201, "elapsed_ms": 115}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a3a7bab065694eb7b02720f899cab1f0", "method": "POST", "status": 200, "elapsed_ms": 451}
+============================== warnings summary ===============================
+tests/test_support_rbac.py::test_role_claim_in_token_payload_is_ignored
+  D:\NovaBank_Banking_AI_Chatbot_MVP\banking-ai-chatbot\backend\.venv\Lib\site-packages\jwt\api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 9 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    return self._jws.encode(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend\tests\test_layer_verification.py::test_L0a_card_number_is_redacted_and_never_stored
+1 failed, 1795 passed, 2 skipped, 1 warning in 3537.74s (0:58:57)

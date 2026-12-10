@@ -4,7 +4,11 @@
 !agent_service/
 !agent_service/**
 !research/
-!research/**
+!research/__init__.py
+!research/run.py
+!research/engine.py
+!research/sandbox.py
+!research/scenarios.py
 !scripts/
 !scripts/dev-outbox.py
 !scripts/backup.py
@@ -38,3 +42,8 @@ frontend/public/ocr/runtime/
 **/*.db
 .local
 .git
+
+!deploy/
+!deploy/Dockerfile.init
+!deploy/init-demo.sh
+!deploy/models.sha256

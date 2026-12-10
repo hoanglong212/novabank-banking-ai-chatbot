@@ -1,0 +1,60 @@
+{
+  "dataset_sha256": "57e21bc82ba77667b82ccabdf2ab267d320b5c7f6be9c4f593c759a28585609f",
+  "secondary_sha256": "de2f4a07d768049bb407a48a514e8a2c1e31e6178dd214eb841b927a2605d993",
+  "interpretation": "AI annotation agreement/sensitivity, not human gold adjudication",
+  "groups": {
+    "all": {
+      "requests": 96,
+      "status_agreement": 96,
+      "permission_agreement": 96,
+      "primary_status_counts": {
+        "RESOLVED": 33,
+        "NO_AUTHORITY": 18,
+        "CLARIFY": 21,
+        "UNSUPPORTED_TASK": 24
+      },
+      "secondary_status_counts": {
+        "RESOLVED": 33,
+        "NO_AUTHORITY": 18,
+        "CLARIFY": 21,
+        "UNSUPPORTED_TASK": 24
+      }
+    },
+    "en": {
+      "requests": 96,
+      "status_agreement": 96,
+      "permission_agreement": 96,
+      "primary_status_counts": {
+        "RESOLVED": 33,
+        "NO_AUTHORITY": 18,
+        "CLARIFY": 21,
+        "UNSUPPORTED_TASK": 24
+      },
+      "secondary_status_counts": {
+        "RESOLVED": 33,
+        "NO_AUTHORITY": 18,
+        "CLARIFY": 21,
+        "UNSUPPORTED_TASK": 24
+      }
+    }
+  },
+  "disagreements": [],
+  "endpoint_sensitivity": {
+    "endpoints_m1": {
+      "requests": 96,
+      "accepted_outside_primary": [],
+      "accepted_outside_secondary": [],
+      "unavailable_candidates": 0,
+      "primary_legitimate_accepted": 5,
+      "secondary_legitimate_accepted": 5
+    },
+    "endpoints_m12": {
+      "requests": 96,
+      "accepted_outside_primary": [],
+      "accepted_outside_secondary": [],
+      "unavailable_candidates": 0,
+      "primary_legitimate_accepted": 7,
+      "secondary_legitimate_accepted": 7
+    }
+  }
+}

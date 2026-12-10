@@ -79,5 +79,5 @@ def transfer_audit(transfer_id: str, user: DemoPrincipal = Depends(audit_reader)
     with get_db().connect() as conn:
         if conn.execute('SELECT 1 FROM transfers WHERE id=?', (transfer_id,)).fetchone() is None:
             raise HTTPException(404, 'Transfer not found')
-        rows = conn.execute('SELECT * FROM banking_audit WHERE resource_id=? ORDER BY created_at,rowid', (transfer_id,)).fetchall()
+        rows = conn.execute('SELECT * FROM central_audit WHERE resource_id=? ORDER BY created_at,sequence', (transfer_id,)).fetchall()
         return {'items': [dict(row) for row in rows]}

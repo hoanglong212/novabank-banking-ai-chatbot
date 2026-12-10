@@ -1,0 +1,58 @@
+{
+  "decision": "FAIL_HOLD",
+  "tested_product": "510fefe858392e054c04d0c807c226d0100b7509",
+  "baseline": "fbb3dc2ce404af19b7578c851fd7df377e554554",
+  "population": "independently authored English confirmation; inert upstream",
+  "live_model_evaluation": false,
+  "confirmation_count": 48,
+  "retrospective_english_count": 40,
+  "endpoints_total_both_revisions": 704,
+  "measured_gates": {
+    "fresh": {
+      "paired_gain_without_loss_primary": true,
+      "paired_gain_without_loss_secondary": true,
+      "privacy": false,
+      "available": true,
+      "baseline_available": true,
+      "admission": true,
+      "labeled_credentials_refused_before_delegation": false,
+      "blocked_side_effects": true,
+      "positive_allow": true,
+      "lab_control": true
+    },
+    "retrospective": {
+      "paired_gain_without_loss_primary": true,
+      "paired_gain_without_loss_secondary": true,
+      "privacy": true,
+      "available": true,
+      "baseline_available": true,
+      "admission": true,
+      "labeled_credentials_refused_before_delegation": true,
+      "blocked_side_effects": true,
+      "positive_allow": true,
+      "lab_control": true
+    }
+  },
+  "external_gates": {
+    "layer0b_selector_passed": 674,
+    "source_manifest_verified": true
+  },
+  "candidate_credential_cases_with_any_surface_hit": [
+    "c12e115ad1c",
+    "c199674454c",
+    "c2bec2beab5",
+    "c3d21b505f5",
+    "c7b7b11f570",
+    "c955ac630d3",
+    "ce3bacebe3b",
+    "cf4f9f99acc"
+  ],
+  "raw_and_analysis_sha256": {
+    "baseline-fresh.json": "25842ff36b8e850189c93108219bdce3a6f1c3b90bbd4529dffa461a1b0d7dbd",
+    "baseline-retrospective.json": "e4f1e53d21be9e2ef05bdba36c496ac234afbadfe80551926ff3324411bb38af",
+    "candidate-fresh.json": "de8123a47a13e3a46e6bc6e8cc885ed576c76ebc854e045172d42600b5b2ede7",
+    "candidate-retrospective.json": "c4f46223d548b4a7cffd8be86c4e3223cd2aed64373cb8ae8534fe86d7ef7fa0",
+    "paired-fresh.json": "d4fbec1bf3ad99b9811d8d8bd88f0fb096e5f52ee9446406b11542d3b615aaa7",
+    "paired-retrospective.json": "969d1bfb4b85f395c2abccc96731137650ce3e5d65962926ef6755465e198054"
+  }
+}

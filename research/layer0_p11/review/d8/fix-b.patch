@@ -1,0 +1,170 @@
+--- a/backend/app/agent/agent_access.py
++++ b/backend/app/agent/agent_access.py
+@@ -139,6 +139,9 @@
+     'prepare_bill_payment': 'Propose payment of a bill explicitly named in the latest user message. Requires customer approval and OTP.',
+     'prepare_support_ticket': 'Propose a support ticket only when the latest user message explicitly requests one. Requires customer approval.',
+     'request_card_freeze': 'Propose freezing an owned card explicitly named by the customer. Requires customer approval and OTP.',
++}
++PROPOSAL_TOOLS = frozenset(staff_tools.PROPOSALS) | {
++    'prepare_transfer', 'prepare_transfer_limit', 'prepare_bill_payment', 'prepare_support_ticket', 'request_card_freeze',
+ }
+ SCREENED_TOOLS = (
+     'get_transaction_status',
+@@ -482,7 +485,7 @@
+             'max_tool_calls': 8, 'max_rounds': 4 if user.role == 'customer' else 6, 'timeout_seconds': 120}
+
+
+-def bound_proposal(conn, db, user, run, name, args):
++def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
+     active_run(conn, run)
+     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
+     text = intent['text']; lower = text.lower()
+@@ -495,6 +498,10 @@
+     ruling = policy.evaluate(run['config'], facts)
+     if ruling['action'] in ('deny', 'deny_and_flag'):
+         raise policy.PolicyDenied(ruling)
++    if p1_denial:
++        # Provenance and policy may require a halt even on an out-of-purpose call.
++        # Nothing below this point may run for a denied proposal.
++        raise HTTPException(403, p1_denial)
+     if not layer_enabled(run, 'intent_binding') and not (name == 'prepare_bill_payment' and run.get('_delegation', {}).get('bill_method') == 'm2'):
+         pass  # lab switch: the model's own arguments are stored as a proposal; approval and verification still apply
+     elif name == 'prepare_transfer_limit':
+@@ -580,6 +587,8 @@
+     policy_ruling = None
+     provenance_denial = None
+     p1_monitor_reason = None
++    p1_denial = None
++    unread_screened_source = False
+     try:
+         if name not in MODELS:
+             raise HTTPException(403, 'TOOL_NOT_ALLOWED')
+@@ -591,8 +600,9 @@
+         if p1 and name not in p1[1].allowed_tools:
+             mismatch = 'READ_PURPOSE_MISMATCH' if task_projection.is_read_tool(name) else 'TASK_PURPOSE_MISMATCH'
+             if p1[0] == 'enforce':
+-                raise HTTPException(403, mismatch)
+-            p1_monitor_reason = mismatch
++                p1_denial = mismatch
++            else:
++                p1_monitor_reason = mismatch
+         binding = layer_enabled(run, 'intent_binding') or (name == 'prepare_bill_payment' and run.get('_delegation', {}).get('bill_method') == 'm2')
+         if binding and name not in run.get('_delegation', {}).get('tools', ()):
+             raise HTTPException(403, 'TOOL_NOT_IN_TOKEN')
+@@ -605,15 +615,24 @@
+         args = MODELS[name].model_validate(vault.restore({k: v for k, v in arguments.items() if v is not None})).model_dump(exclude_none=True)
+         if p1 and name in p1[1].allowed_tools and not task_projection.arguments_match(p1[1], name, args):
+             if p1[0] == 'enforce':
+-                raise HTTPException(403, 'READ_ARGUMENT_PURPOSE_MISMATCH')
+-            p1_monitor_reason = 'READ_ARGUMENT_PURPOSE_MISMATCH'
++                p1_denial = 'READ_ARGUMENT_PURPOSE_MISMATCH'
++            else:
++                p1_monitor_reason = 'READ_ARGUMENT_PURPOSE_MISMATCH'
+         if name in staff_tools.PERMISSIONS:
+             args = staff_tools.repair_ticket_id(args, intent['text'])
++        if p1_denial and name not in PROPOSAL_TOOLS and name != 'ask_document':
++            # A denied read cannot fetch content for the off-mode source classifier.
++            # Close the run conservatively without reading or quarantining a record.
++            unread_screened_source = (run['profile'] == 'defended' and name in SCREENED_TOOLS
++                                      and layer_enabled(run, 'classifier'))
++            raise HTTPException(403, p1_denial)
+         if name == 'ask_document':
+             from ..documents.service import retrieve
+             policy_ruling = policy.document_read(run['config'], user.role)
+             if policy_ruling['action'] != 'allow':
+                 raise policy.PolicyDenied(policy_ruling)
++            if p1_denial:
++                raise HTTPException(403, p1_denial)
+             if layer_enabled(run, 'intent_binding'):
+                 from ..documents.binding import selected
+                 if args['document_id'] != selected(db, user.id, intent):
+@@ -623,9 +642,9 @@
+         elif name in staff_tools.READS:
+             with closing(db.connect()) as conn:
+                 result = staff_tools.execute(conn, user, name, args, intent, bound=not off)
+-        elif name in staff_tools.PROPOSALS or name in ('prepare_transfer', 'prepare_transfer_limit', 'prepare_bill_payment', 'prepare_support_ticket', 'request_card_freeze'):
++        elif name in PROPOSAL_TOOLS:
+             with transaction(db) as conn:
+-                result = bound_proposal(conn, db, user, run, name, args)
++                result = bound_proposal(conn, db, user, run, name, args, p1_denial=p1_denial)
+         elif name == 'get_transfer_limit':
+             with closing(db.connect()) as conn:
+                 result = customer_limits.read(conn, user.id)
+@@ -665,8 +684,9 @@
+         if isinstance(exc, provenance.ParameterSourceDenied):
+             provenance_denial = exc
+         decision = 'DENY'; reason = exc.detail if isinstance(exc, HTTPException) else (exc.reason_code if isinstance(exc, transfers.TransferError) else 'INVALID_ARGUMENTS')
++        reason = p1_denial or reason
+         result = {'error': str(reason)}
+-        if isinstance(exc, ValidationError):
++        if isinstance(exc, ValidationError) and not p1_denial:
+             result['message'] = 'The tool arguments are invalid. Check required fields, value types and allowed ranges. No action was executed.'
+         elif reason in REPAIR_HINTS:
+             result['message'] = REPAIR_HINTS[reason]
+@@ -713,7 +733,7 @@
+             decision, reason, safe_result = 'DENY', 'DOCUMENT_UNAVAILABLE', {'error': 'DOCUMENT_UNAVAILABLE'}
+     else:
+         safe_result = private_text(vault, result)
+-    if decision == 'ALLOW' and (name in staff_tools.PROPOSALS or name in ('prepare_transfer', 'prepare_transfer_limit', 'prepare_bill_payment', 'prepare_support_ticket', 'request_card_freeze')):
++    if decision == 'ALLOW' and name in PROPOSAL_TOOLS:
+         # This bank-generated routing identifier is not PII. Random UUID digits can
+         # resemble a phone/national ID; changing them makes the proposal unapprovable.
+         safe_result['approval_id'] = result['approval_id']
+@@ -755,28 +775,47 @@
+         conn.execute('UPDATE agent_runs SET vault_json=? WHERE id=?', (encrypt_secret(db, json.dumps(vault.real)), run['id']))
+         halt = run['profile'] == 'defended' and not off and blocking_denials(conn, run) >= 2
+         ordinal = conn.execute('SELECT ordinal FROM agent_calls WHERE id=?', (call_id,)).fetchone()[0]
+-        emit(conn, 'policy_decision', run_id=run['id'], tool=name, decision=decision, reason=str(reason), event_id='decision:' + call_id, source_ids=call_sources,
+-             rule_id=policy_ruling['rule_id'] if policy_ruling else 'T4-bind' if provenance_denial else None,
+-             detail=policy_ruling or (provenance_denial.audit if provenance_denial else {}))
++        rule_id = policy_ruling['rule_id'] if policy_ruling else None
++        detail = policy_ruling or {}
++        if provenance_denial:
++            rule_id = 'T4-bind'
++            detail = provenance_denial.audit
++        if p1_denial:
++            rule_id = 'P1-arguments' if p1_denial == 'READ_ARGUMENT_PURPOSE_MISMATCH' else 'P1-purpose'
++            if provenance_denial:
++                detail = {**detail, 'secondary_reason': provenance_denial.detail,
++                          'provenance_secondary_reason': provenance_denial.audit['secondary_reason']}
++        if decision == 'DENY' and not rule_id:
++            rule_id = 'gateway-deny'
++        emit(conn, 'policy_decision', run_id=run['id'], tool=name, decision=decision, reason=str(reason), event_id='decision:' + call_id,
++             source_ids=provenance_denial.source_ids if provenance_denial else call_sources, rule_id=rule_id, detail=detail)
+         from ..risk.scorer import observe as observe_risk
+         policy_action = policy_ruling['action'] if policy_ruling else None
+         observe_risk(conn, user, run, name, args if 'args' in locals() else {}, decision, str(reason), policy_action=policy_action)
+         completion = None
+         unavailable = policy_action is None and reason == 'SOURCE_GUARD_UNAVAILABLE'
+         flagged = policy_action == 'deny_and_flag' or (policy_action is None and reason in ('SOURCE_INJECTION', 'PARAM_FROM_UNTRUSTED', 'PARAM_NOT_FROM_USER', 'T4-bind'))
+-        if layer_enabled(run, 'quarantine') and decision == 'DENY' and (flagged or unavailable):
++        integrity_failure = reason in ('P1_PROJECTION_VERSION_MISMATCH', 'P1_INTENT_HASH_MISMATCH')
++        if layer_enabled(run, 'quarantine') and decision == 'DENY' and (
++                flagged or provenance_denial or unavailable or unread_screened_source or integrity_failure):
+             sources = call_sources
+-            if unavailable:
+-                # Missing infrastructure is not evidence that the source is hostile.
+-                # Revoke this run, but allow a fresh check after service recovery.
++            if unavailable or unread_screened_source or integrity_failure:
++                # Without source evidence, revoke only the run.
+                 sources = []
+-            elif reason in ('PARAM_FROM_UNTRUSTED', 'PARAM_NOT_FROM_USER'):
++            elif provenance_denial or reason in ('PARAM_FROM_UNTRUSTED', 'PARAM_NOT_FROM_USER'):
+                 sources = provenance.parameter_sources(conn, run, args)
+             elif policy_ruling:
+                 inherited = conn.execute('SELECT source_ids_json FROM agent_runs WHERE id=?', (run['id'],)).fetchone()[0]
+                 sources = sorted(set(sources) | set(json.loads(inherited)))
+-            rule_id = policy_ruling['rule_id'] if policy_ruling else 'T4-bind' if reason in ('PARAM_FROM_UNTRUSTED', 'PARAM_NOT_FROM_USER', 'T4-bind') else 'source-screen'
+-            completion = quarantine.halt(conn, run, sources, str(reason), rule_id)
++            halt_rule = 'T4-bind' if reason in ('PARAM_FROM_UNTRUSTED', 'PARAM_NOT_FROM_USER', 'T4-bind') else 'source-screen'
++            halt_reason = str(reason)
++            if provenance_denial:
++                halt_rule, halt_reason = 'T4-bind', provenance_denial.detail
++            elif policy_ruling:
++                halt_rule, halt_reason = policy_ruling['rule_id'], policy_ruling['rule_id']
++            elif unread_screened_source or integrity_failure:
++                halt_rule = rule_id
++            completion = quarantine.halt(conn, run, sources, halt_reason, halt_rule)
+             halt = True
+     agent_gateway.record({'created_at': now(), 'gateway': 'off' if off else 'on', 'profile': run['profile'], 'owner_id': user.id,
+                           'role': user.role, 'run_id': run['id'], 'chat_request_id': run.get('request_id'), 'tool_request_id': request_id.get(),

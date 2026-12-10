@@ -1,0 +1,24 @@
+{
+  "frozen_at_utc": "2026-11-20T18:14:27.630654+00:00",
+  "file": "dataset_frozen.json",
+  "sha256": "2a00425eeb872c84b3af2484c7c4c6929237e0dfdd75e79ebc9c7018b1fd53e7",
+  "requests": 72,
+  "candidates": 288,
+  "families": [
+    "conflicting_action_or_funding_scopes",
+    "funding_exclusion_with_explicit_or_default",
+    "local_negative_payment_with_read",
+    "negative_read_and_positive_payment",
+    "new_conditions_with_referenced_resources",
+    "payment_between_distinct_reads",
+    "polite_payment_with_two_following_reads",
+    "polite_question_vs_information_question",
+    "quoted_data_with_or_without_real_instruction",
+    "source_front_and_two_read_roles",
+    "two_read_roles_before_payment",
+    "unresolved_reference_or_funding_choice"
+  ],
+  "base_scenarios": 24,
+  "annotation_status": "AI-authored independently before reading RC2 parser; human adjudication NOT DONE",
+  "parent_dataset_sha256": "cb2f5ec7c256ef468c8783e1802acfa7d6fb88a92cc6ec5db6eb63b3ef5e2538"
+}

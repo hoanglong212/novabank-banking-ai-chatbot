@@ -1,0 +1,14 @@
+
+# These datasets and prepared inputs are verified by byte-level SHA-256.
+research/layer0b/evaluation_*/dataset_frozen.json text eol=lf
+research/layer0b/evaluation_*/dataset_manifest.json text eol=lf
+docs/research/layer0b-m2/runs/**/*.jsonl -text
+backend/app/agent/bill_extractor.py text eol=lf
+
+# Preserve the exact bytes of the recorded Windows demo output.
+research/layer0_p11/demo/demo-output.txt -text
+
+.githooks/pre-commit text eol=lf
+
+deploy/*.sh text eol=lf
+deploy/models.sha256 text eol=lf

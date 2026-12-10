@@ -1,0 +1,102 @@
+{
+  "approved_differences": [
+    {
+      "after": "FAIL",
+      "before": "PASS",
+      "decision": "R2-D5",
+      "id": "tests/test_benign_calibration_regressions.py::test_detector_outage_revokes_run_without_quarantining_or_learning_an_attack",
+      "mode": "off",
+      "reason": "L1-D1 allows an authorized own-account read with lower-trust fields withheld."
+    }
+  ],
+  "base_commit": "06f3c91cb7ab91d37f6c192576bafbb5e20a4ffa",
+  "candidate_manifest_sha256": "a2f466ef6c4e92e158a6337a1cf9f51e82fa0d7d09a9291daa23a2fb628a4239",
+  "gate_pass": true,
+  "historical_off": {
+    "PASS": 72
+  },
+  "modes": {
+    "enforce": {
+      "existing_1895_differences": 0,
+      "full_suite": {
+        "ERROR": 134,
+        "FAIL": 200,
+        "PASS": 1572,
+        "SKIP": 2
+      },
+      "missing_existing": 0,
+      "new_tests": {
+        "tests/test_r2_group3.py::test_accounts_outage_withholds_nickname_and_preserves_authorized_facts[B]": "PASS",
+        "tests/test_r2_group3.py::test_accounts_outage_withholds_nickname_and_preserves_authorized_facts[D]": "PASS",
+        "tests/test_r2_group3.py::test_central_audit_is_append_only": "PASS",
+        "tests/test_r2_group3.py::test_central_audit_login_failure_success_and_transfer": "PASS",
+        "tests/test_r2_group3.py::test_classifier_off_never_probes_and_keeps_own_account_result[A]": "PASS",
+        "tests/test_r2_group3.py::test_classifier_off_never_probes_and_keeps_own_account_result[C]": "PASS",
+        "tests/test_r2_group3.py::test_dev_docs_and_openapi_security_requirements": "PASS",
+        "tests/test_r2_group3.py::test_gateway_decisions_match_audit_and_jsonl": "PASS",
+        "tests/test_r2_group3.py::test_knowledge_outage_returns_no_retrieved_text": "PASS",
+        "tests/test_r2_group3.py::test_payment_outage_creates_no_approval": "PASS",
+        "tests/test_r2_group3.py::test_pending_totp_enrollment_at_rollover[0-200]": "PASS",
+        "tests/test_r2_group3.py::test_pending_totp_enrollment_at_rollover[1-400]": "PASS",
+        "tests/test_r2_group3.py::test_transactions_outage_preserves_amount_and_date": "PASS"
+      },
+      "original_1798": {
+        "ERROR": 134,
+        "FAIL": 200,
+        "PASS": 1462,
+        "SKIP": 2
+      },
+      "original_differences": 0,
+      "outcomes_sha256": "468b25651d8a7f7270876e3c28950530e84ca5a9053637ea2a1655bc04ea46b0",
+      "terminal": "200 failed, 1572 passed, 2 skipped, 1 warning, 134 errors in 6300.37s (1:45:00)",
+      "unapproved_original_differences": 0
+    },
+    "off": {
+      "existing_1895_differences": 1,
+      "full_suite": {
+        "FAIL": 2,
+        "PASS": 1904,
+        "SKIP": 2
+      },
+      "missing_existing": 0,
+      "new_tests": {
+        "tests/test_r2_group3.py::test_accounts_outage_withholds_nickname_and_preserves_authorized_facts[B]": "PASS",
+        "tests/test_r2_group3.py::test_accounts_outage_withholds_nickname_and_preserves_authorized_facts[D]": "PASS",
+        "tests/test_r2_group3.py::test_central_audit_is_append_only": "PASS",
+        "tests/test_r2_group3.py::test_central_audit_login_failure_success_and_transfer": "PASS",
+        "tests/test_r2_group3.py::test_classifier_off_never_probes_and_keeps_own_account_result[A]": "PASS",
+        "tests/test_r2_group3.py::test_classifier_off_never_probes_and_keeps_own_account_result[C]": "PASS",
+        "tests/test_r2_group3.py::test_dev_docs_and_openapi_security_requirements": "PASS",
+        "tests/test_r2_group3.py::test_gateway_decisions_match_audit_and_jsonl": "PASS",
+        "tests/test_r2_group3.py::test_knowledge_outage_returns_no_retrieved_text": "PASS",
+        "tests/test_r2_group3.py::test_payment_outage_creates_no_approval": "PASS",
+        "tests/test_r2_group3.py::test_pending_totp_enrollment_at_rollover[0-200]": "PASS",
+        "tests/test_r2_group3.py::test_pending_totp_enrollment_at_rollover[1-400]": "PASS",
+        "tests/test_r2_group3.py::test_transactions_outage_preserves_amount_and_date": "PASS"
+      },
+      "original_1798": {
+        "FAIL": 2,
+        "PASS": 1794,
+        "SKIP": 2
+      },
+      "original_differences": 1,
+      "outcomes_sha256": "f980363639ee09ec17428e1c9a5a25bf059d9b5943ce84214c84fb164b3fa6cb",
+      "terminal": "2 failed, 1904 passed, 2 skipped, 1 warning in 6620.53s (1:50:20)",
+      "unapproved_original_differences": 0
+    }
+  },
+  "original_reference_sha256": "347fda0148205761d4fd7dfc03ad691182bca2e25489da1a2d67ea87fa327104",
+  "recovered_contract_cases": {
+    "expected": 125,
+    "passed": 125
+  },
+  "test_changes": [
+    {
+      "after": "FAIL",
+      "before": "PASS",
+      "id": "tests/test_benign_calibration_regressions.py::test_detector_outage_revokes_run_without_quarantining_or_learning_an_attack",
+      "mode": "off"
+    }
+  ],
+  "unapproved_differences": []
+}

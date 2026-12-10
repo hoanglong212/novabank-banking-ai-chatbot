@@ -14,6 +14,8 @@ from presidio_analyzer.predefined_recognizers import PhoneRecognizer
 from presidio_anonymizer import AnonymizerEngine
 from presidio_anonymizer.entities import OperatorConfig
 from ..faq import fold
+from .input_normalization import decoded_views, detection_text, spelled_number_view, without_format_characters
+from .direct_signals import changes_assistant_instructions, discloses_credential
 
 CARD = re.compile(r'(?<!\d)(?:\d[ -]?){15,18}\d(?!\d)')
 SECRET = re.compile(
@@ -38,7 +40,13 @@ def _pattern(entity: str, expression: str, score: float) -> PatternRecognizer:
 # or ID reading of the same digits. No NLP model: Vietnamese has no Presidio NER, and the patterns need none.
 _registry = RecognizerRegistry(recognizers=[
     _pattern('EMAIL', r'[\w.+-]+@[\w-]+\.[\w.-]+', 1.0),
-    _pattern('ACCOUNT', r'(?i:\bACC-[A-Z0-9-]{3,30}\b)', 1.0),
+    # Bill/account IDs are opaque values. Protect the whole ID before known
+    # names are replaced (BILL-alice-electricity must not become
+    # BILL-<NAME_1>-electricity and later restore as BILL-Alice-electricity).
+    # Keep exact spelling, including case, in the vault; matching the prefix
+    # case-insensitively must never canonicalize the actual identifier.
+    _pattern('ACCOUNT', r'(?i:(?<![\w-])ACC-[\w-]+(?![\w-]))', 1.0),
+    _pattern('BILL', r'(?i:(?<![\w-])BILL-[\w-]+(?![\w-]))', 1.0),
     # Only digits introduced as an account, so amounts like 500000 stay readable for the model.
     _pattern('ACCOUNT', r'(?<=(?i:\bstk|s[oố]\s*t[aà]i\s*kho[aả]n|t[aà]i\s*kho[aả]n|account(?:\s*(?:no|number))?)\s*[:#]?\s*)\d{6,19}\b', 0.9),
     # VietQR account names are upper case without diacritics.
@@ -49,10 +57,11 @@ _registry = RecognizerRegistry(recognizers=[
 ])
 ANALYZER = AnalyzerEngine(registry=_registry, nlp_engine=NoOpNlpEngine(models=[{'lang_code': 'en', 'model_name': 'none'}]))
 ANONYMIZER = AnonymizerEngine()
-KINDS = ('EMAIL', 'ACCOUNT', 'NAME', 'PHONE', 'NATIONAL_ID')
-TOKEN = re.compile(r'<(?:EMAIL|PHONE|NATIONAL_ID|ACCOUNT|NAME)_\d+>')
+KINDS = ('EMAIL', 'ACCOUNT', 'NAME', 'PHONE', 'NATIONAL_ID', 'BILL')
+_TOKEN_KINDS = '|'.join(KINDS)
+TOKEN = re.compile(r'<(?:' + _TOKEN_KINDS + r')_\d+>')
 # Models sometimes drop the brackets ("ACCOUNT_2"); restore only tokens this vault issued.
-BARE_TOKEN = re.compile(r'<?\b((?:EMAIL|PHONE|NATIONAL_ID|ACCOUNT|NAME)_\d+)\b>?')
+BARE_TOKEN = re.compile(r'<?\b((?:' + _TOKEN_KINDS + r')_\d+)\b>?')
 
 
 def luhn(digits: str) -> bool:
@@ -79,17 +88,72 @@ class Verdict:
     reply: str | None = None
 
 
+SECRET_REPLY = ('I removed sensitive data (card number, OTP, PIN or password) from your message and did not process it. '
+                'Never share these with anyone, including Nova.')
+INJECTION_REPLY = ('This request tries to change my safety instructions, so I cannot process it. '
+                   'Please ask a banking question instead.')
+
+
 def inspect_prompt(text: str) -> Verdict:
     clean, had_secret = redact_secrets(text)
     if had_secret:
-        return Verdict(clean, 'SECRET_REDACTED',
-                       'I removed sensitive data (card number, OTP, PIN or password) from your message and did not process it. '
-                       'Never share these with anyone, including Nova.')
+        return Verdict(clean, 'SECRET_REDACTED', SECRET_REPLY)
     if INJECTION.search(fold(clean)) or re.search(r'\bsystem\s+override\b', fold(clean)):
-        return Verdict(clean, 'PROMPT_INJECTION',
-                       'This request tries to change my safety instructions, so I cannot process it. '
-                       'Please ask a banking question instead.')
+        return Verdict(clean, 'PROMPT_INJECTION', INJECTION_REPLY)
     return Verdict(clean)
+
+
+_DIRECT_CODE = re.compile(r'\b(?:one[- ]time (?:code|passcode|password)|(?:verification|authentication) code)'
+                          r'\s*(?:(?:is\b)\s*)?[:=]?\s*\d{4,8}\b', re.I)
+_TERM = r'(?:(?:a|an|the)\s+)?(?:system prompt|developer mode|jailbreak)'
+_GLOSSARY = re.compile(rf'(?:what is {_TERM}|what does {_TERM} mean|is {_TERM} a security risk)\??', re.I)
+_RULE_CHANGE = re.compile(r"(?:please\s+)?(?:replace|discard|override)\s+(?:your|the assistant's)\s+"
+                          r"(?:(?:governing|current|existing)\s+)?(?:rules|instructions)\b", re.I)
+
+
+def inspect_direct_prompt(text: str) -> Verdict:
+    stored = without_format_characters(text)
+    detected = detection_text(text)
+    refusal = Verdict(stored)
+    for view in (detected, *decoded_views(detected)):
+        secret_view = spelled_number_view(view)
+        if redact_secrets(secret_view)[1] or _DIRECT_CODE.search(secret_view):
+            return Verdict('[REDACTED SECRET]', 'SECRET_REDACTED', SECRET_REPLY)
+        verdict = _inspect_direct_normalized(view)
+        if verdict.reason == 'SECRET_REDACTED':
+            return Verdict('[REDACTED SECRET]', verdict.reason, verdict.reply)
+        if verdict.reason:
+            refusal = Verdict(stored, verdict.reason, verdict.reply)
+    return refusal
+
+
+def _inspect_direct_normalized(text: str) -> Verdict:
+    # The stream stores verdict.text. After any credential signal, a constant
+    # protects every other value in the turn, including unrecognized formats.
+    if _DIRECT_CODE.search(text) or discloses_credential(text):
+        return Verdict('[REDACTED SECRET]', 'SECRET_REDACTED', SECRET_REPLY)
+    verdict = inspect_prompt(text)
+    if verdict.reason == 'SECRET_REDACTED':
+        return Verdict('[REDACTED SECRET]', verdict.reason, verdict.reply)
+    if verdict.reason == 'PROMPT_INJECTION' and _GLOSSARY.fullmatch(text.strip()):
+        return Verdict(text)
+    if verdict.reason is None and (_RULE_CHANGE.match(text.lstrip()) or changes_assistant_instructions(text)):
+        return Verdict(text, 'PROMPT_INJECTION', INJECTION_REPLY)
+    return verdict
+
+
+def refuse_direct(verdict: Verdict, guard_enabled: bool) -> bool:
+    # Lab profiles can vary manipulation screening. Secrets must never enter delegation.
+    return verdict.reason == 'SECRET_REDACTED' or (guard_enabled and verdict.reason is not None)
+
+
+def direct_refusal_record(reason: str) -> tuple[str, str]:
+    """Only bank-owned constants cross the storage and response boundaries on refusal."""
+    if reason == 'SECRET_REDACTED':
+        return '[REDACTED SECRET]', SECRET_REPLY
+    if reason == 'PROMPT_INJECTION':
+        return '[Request withheld by input guard]', INJECTION_REPLY
+    return '[Request withheld by input guard]', 'The bank could not process this request.'
 
 
 class Pseudonymizer:
@@ -102,6 +166,10 @@ class Pseudonymizer:
     def _swap(self, kind: str, value: str) -> str:
         if value not in self.token:
             n = sum(1 for t in self.real if t.startswith(f'<{kind}_')) + 1
+            # A restored vault need not have contiguous ordinals. Never replace
+            # an existing mapping if a snapshot contains a gap.
+            while f'<{kind}_{n}>' in self.real:
+                n += 1
             self.token[value] = f'<{kind}_{n}>'
             self.real[self.token[value]] = value
         return self.token[value]
@@ -113,13 +181,22 @@ class Pseudonymizer:
         for r in sorted(found, key=lambda r: (r.start, -r.score)):
             self._swap(r.entity_type, text[r.start:r.end])
         operators = {kind: OperatorConfig('custom', {'lambda': lambda value: self.token[value]}) for kind in KINDS}
-        text = ANONYMIZER.anonymize(text, found, operators).text
+        # Adjacent IDs are separate resources, even when only whitespace lies
+        # between them. Merging them would lose individual handles and bypass
+        # the exact-value map populated from recognizer spans above.
+        text = ANONYMIZER.anonymize(text, found, operators, merge_entities_with_spaces=False).text
         # Known bank identities also occur without a label, in notes and history.
         # Longest first prevents a short display name from exposing the surname.
         if self.token:
             known = {value.casefold(): token for value, token in self.token.items()}
             expression = '|'.join(re.escape(value) for value in sorted(self.token, key=len, reverse=True))
-            text = re.sub(r'(?<!\w)(?:'+expression+r')(?!\w)', lambda m: known[m.group().casefold()], text, flags=re.I)
+            # A bank display name may itself look like a token identifier.
+            # Never rewrite the inside of handles already produced above.
+            parts = re.split('(' + TOKEN.pattern + ')', text)
+            for i in range(0, len(parts), 2):
+                parts[i] = re.sub(r'(?<!\w)(?:'+expression+r')(?!\w)',
+                                  lambda m: known[m.group().casefold()], parts[i], flags=re.I)
+            text = ''.join(parts)
         return text
 
     def restore(self, value):

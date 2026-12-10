@@ -1,0 +1,69 @@
+{
+  "previous_implementation": {
+    "requests": [
+      {
+        "route": "/api/agent/tools",
+        "http_status": 200,
+        "keys": [
+          "completion",
+          "decision",
+          "halt",
+          "reason",
+          "result"
+        ],
+        "decision": "DENY",
+        "reason": "READ_PURPOSE_MISMATCH",
+        "halt": true
+      },
+      {
+        "route": "/api/agent/finish",
+        "http_status": 401,
+        "keys": [
+          "detail"
+        ],
+        "decision": null,
+        "reason": null,
+        "halt": null
+      }
+    ],
+    "run_status": "CANCELLED",
+    "halt_events": [
+      {
+        "rule_id": "P1-purpose",
+        "reason": "READ_PURPOSE_MISMATCH"
+      }
+    ]
+  },
+  "candidate": {
+    "requests": [
+      {
+        "route": "/api/agent/tools",
+        "http_status": 200,
+        "keys": [
+          "decision",
+          "halt",
+          "reason",
+          "result"
+        ],
+        "decision": "DENY",
+        "reason": "READ_PURPOSE_MISMATCH",
+        "halt": false
+      },
+      {
+        "route": "/api/agent/finish",
+        "http_status": 200,
+        "keys": [
+          "message",
+          "response_source",
+          "run_id",
+          "tool_events"
+        ],
+        "decision": null,
+        "reason": null,
+        "halt": null
+      }
+    ],
+    "run_status": "COMPLETED",
+    "halt_events": []
+  }
+}

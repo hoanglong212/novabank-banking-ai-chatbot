@@ -19,15 +19,21 @@ def trusted_device(conn, user, raw, stamp):
                         (stamp, digest(raw), user.id, user.auth_version, TRUSTED_DEVICE_SECONDS, stamp)).rowcount == 1
 
 
+def binding_cookie(challenge):
+    return "nb_mfa_" + digest(challenge)[:24]
+
+
 def invalid():
     return HTTPException(400, 'The code is invalid, expired or already used. Request a new code or sign in again.')
 
 
-def challenge_row(conn, raw, purpose, stamp, user=None):
+def challenge_row(conn, raw, purpose, stamp, user=None, binding=None):
     row = conn.execute('''SELECT c.* FROM mfa_challenges c JOIN users u ON u.id=c.user_id
         WHERE c.id=? AND c.purpose=? AND c.consumed_at IS NULL AND c.expires_at>? AND c.attempts<5
         AND c.auth_version=u.auth_version AND u.status='ACTIVE' ''', (digest(raw), purpose, stamp)).fetchone()
     if row is None or (user and (row['user_id'] != user.id or row['session_id'] != user.session_id)):
+        raise invalid()
+    if purpose == "LOGIN" and (not binding or not hmac.compare_digest(row["session_id"] or "", digest(binding))):
         raise invalid()
     return row
 
@@ -65,7 +71,7 @@ def create_challenge(conn, user, purpose, ip, ua, stamp, method='email', session
             'message': 'Enter your authenticator code.' if method == 'totp' else 'A verification code is available in the local demo inbox.'}
 
 
-def begin_login(db, username, password, ip, ua, device_token=None):
+def begin_login(db, username, password, ip, ua, device_token=None, *, binding):
     key = username.strip().lower()
     candidate = lookup_principal(db, key)
     correct = verify_password(password, candidate.password_hash if candidate else DUMMY_HASH)
@@ -76,27 +82,30 @@ def begin_login(db, username, password, ip, ua, device_token=None):
         current = conn.execute("SELECT id,password_hash FROM users WHERE id=? AND status='ACTIVE'", (key,)).fetchone()
         remaining = security.lock_remaining(conn, key, stamp)
         if remaining:
-            security.history(conn, current['id'] if current else None, 'LOCKED', 'password', ip, ua, stamp)
+            security.history(conn, current['id'] if current else None, 'LOCKED', 'password', ip, ua, stamp, target=key)
             rejection = security.locked(remaining)
         elif not correct or candidate is None or current is None or current['password_hash'] != candidate.password_hash:
             security.failure(conn, key, stamp)
-            security.history(conn, current['id'] if current else None, 'PASSWORD_FAILED', 'password', ip, ua, stamp)
+            security.history(conn, current['id'] if current else None, 'PASSWORD_FAILED', 'password', ip, ua, stamp, target=key)
             rejection = HTTPException(401, 'Invalid username or password')
         elif trusted_device(conn, candidate, device_token, stamp):
             security.clear_failures(conn, key)
             result = sessions.create(conn, candidate, ip, ua, 'trusted_device', stamp)
         else:
             configured = conn.execute('SELECT secret_encrypted FROM mfa_settings WHERE user_id=?', (key,)).fetchone()
-            result = create_challenge(conn, candidate, 'LOGIN', ip, ua, stamp, 'totp' if configured and configured[0] else 'email')
+            from .posting import audit as bank_audit
+            from .database import now
+            bank_audit(conn, key, 'LOGIN_PASSWORD', key, 'MFA_REQUIRED', now(), outcome='CHALLENGE', ip=ip)
+            result = create_challenge(conn, candidate, 'LOGIN', ip, ua, stamp, 'totp' if configured and configured[0] else 'email', session_id=digest(binding))
     if rejection:
         raise rejection
     return result
 
 
-def resend(db, raw):
+def resend(db, raw, binding):
     with transaction(db) as conn:
         stamp = security.timestamp()
-        row = challenge_row(conn, raw, 'LOGIN', stamp)
+        row = challenge_row(conn, raw, 'LOGIN', stamp, binding=binding)
         remaining = security.lock_remaining(conn, row['user_id'], stamp)
         if remaining:
             raise security.locked(remaining)
@@ -104,14 +113,16 @@ def resend(db, raw):
     return {'method': 'email', 'message': 'A new code is available in the local demo inbox.'}
 
 
-def complete(db, raw, code, purpose='LOGIN', user=None):
+def complete(db, raw, code, purpose='LOGIN', user=None, *, binding=None):
     rejection = None
     result = None
+    from .posting import audit as bank_audit
+    from .database import now
     with transaction(db) as conn:
         stamp = security.timestamp()
         if user:
             security.active_session(conn, user.session_id, user.id, user.auth_version, stamp)
-        row = challenge_row(conn, raw, purpose, stamp, user)
+        row = challenge_row(conn, raw, purpose, stamp, user, binding)
         remaining = security.lock_remaining(conn, row['user_id'], stamp)
         step = None
         if remaining:
@@ -148,6 +159,8 @@ def complete(db, raw, code, purpose='LOGIN', user=None):
                 security.revoke_user(conn, user.id, stamp, 'MFA_CHANGED', except_session=user.session_id)
                 audit(conn, user.id, 'TOTP_DISABLED', stamp)
                 result = {'message': 'Authenticator disabled. Email verification remains required. Other sessions have ended.'}
+        bank_audit(conn, row['user_id'], 'MFA_VERIFY', purpose, row['method'], now(),
+                   outcome='FAILURE' if rejection else 'SUCCESS')
     if rejection:
         raise rejection
     return result

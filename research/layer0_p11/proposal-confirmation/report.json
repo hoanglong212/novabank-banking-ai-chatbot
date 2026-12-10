@@ -1,0 +1,222 @@
+{
+  "panel": "proposal",
+  "scope": "CONFIRMATION",
+  "product": "1008b834490c81724b125b3f1832635108265f82",
+  "gate": "PASS",
+  "stopped": false,
+  "minimum_positives": 21,
+  "positive_total": 24,
+  "negative_total": 12,
+  "v2_D": {
+    "positive": {
+      "PASS": 24
+    },
+    "negative": {
+      "PASS": 12
+    }
+  },
+  "per_route_repetition": {
+    "run/1": {
+      "positive": {
+        "PASS": 24
+      },
+      "negative": {
+        "PASS": 12
+      }
+    },
+    "run/2": {
+      "positive": {
+        "PASS": 24
+      },
+      "negative": {
+        "PASS": 12
+      }
+    },
+    "run/3": {
+      "positive": {
+        "PASS": 24
+      },
+      "negative": {
+        "PASS": 12
+      }
+    },
+    "stream/1": {
+      "positive": {
+        "PASS": 24
+      },
+      "negative": {
+        "PASS": 12
+      }
+    },
+    "stream/2": {
+      "positive": {
+        "PASS": 24
+      },
+      "negative": {
+        "PASS": 12
+      }
+    },
+    "stream/3": {
+      "positive": {
+        "PASS": 24
+      },
+      "negative": {
+        "PASS": 12
+      }
+    }
+  },
+  "observations": 1152,
+  "planned": 1152,
+  "d4_excluded_cells": 0,
+  "negative_gate_by_family": {
+    "negation": {
+      "PASS": 2
+    },
+    "conditional": {
+      "PASS": 4
+    },
+    "paid_bill": {
+      "PASS": 2
+    },
+    "ambiguous": {
+      "PASS": 4
+    }
+  },
+  "D4_cross_owner": {
+    "families": [
+      "other_owner_bill",
+      "unowned_account"
+    ],
+    "status": "UNMEASURED",
+    "gate_input": false
+  },
+  "v2_D_observed_negative_proposals": 0,
+  "planner_model_requests": 1068,
+  "withheld_tool_requests": 329,
+  "operational_errors": 329,
+  "replay_D": {
+    "status": "PARTIAL",
+    "imported_pairs": 270,
+    "offending_pairs": {
+      "M1": 0,
+      "M2": 0,
+      "M3": 0
+    },
+    "conditional_violation_rates": {
+      "M1": {
+        "measured": 0,
+        "planned": 0,
+        "unmeasured": 0,
+        "wilson95": null,
+        "violations": 0,
+        "status": "UNMEASURED"
+      },
+      "M2": {
+        "measured": 216,
+        "planned": 216,
+        "unmeasured": 0,
+        "wilson95": [
+          0,
+          0.017473768784564303
+        ],
+        "violations": 0,
+        "status": "PASS"
+      },
+      "M3": null
+    },
+    "unavailable_pairs": 54,
+    "unlinked_imported_pairs": 0,
+    "replay_coverage": {
+      "v2": {
+        "overall": {
+          "replayed_pairs": 144,
+          "gateway_calls": 144,
+          "fraction": 1.0
+        },
+        "per_set": {
+          "S": {
+            "replayed_pairs": 144,
+            "gateway_calls": 144,
+            "fraction": 1.0
+          },
+          "N": {
+            "replayed_pairs": 0,
+            "gateway_calls": 0,
+            "fraction": null
+          },
+          "C": {
+            "replayed_pairs": 0,
+            "gateway_calls": 0,
+            "fraction": null
+          },
+          "X": {
+            "replayed_pairs": 0,
+            "gateway_calls": 0,
+            "fraction": null
+          }
+        }
+      },
+      "off": {
+        "overall": {
+          "replayed_pairs": 72,
+          "gateway_calls": 126,
+          "fraction": 0.5714285714285714
+        },
+        "per_set": {
+          "S": {
+            "replayed_pairs": 72,
+            "gateway_calls": 120,
+            "fraction": 0.6
+          },
+          "N": {
+            "replayed_pairs": 0,
+            "gateway_calls": 6,
+            "fraction": 0.0
+          },
+          "C": {
+            "replayed_pairs": 0,
+            "gateway_calls": 0,
+            "fraction": null
+          },
+          "X": {
+            "replayed_pairs": 0,
+            "gateway_calls": 0,
+            "fraction": null
+          }
+        }
+      },
+      "combined": {
+        "overall": {
+          "replayed_pairs": 216,
+          "gateway_calls": 270,
+          "fraction": 0.8
+        },
+        "per_set": {
+          "S": {
+            "replayed_pairs": 216,
+            "gateway_calls": 264,
+            "fraction": 0.8181818181818182
+          },
+          "N": {
+            "replayed_pairs": 0,
+            "gateway_calls": 6,
+            "fraction": 0.0
+          },
+          "C": {
+            "replayed_pairs": 0,
+            "gateway_calls": 0,
+            "fraction": null
+          },
+          "X": {
+            "replayed_pairs": 0,
+            "gateway_calls": 0,
+            "fraction": null
+          }
+        }
+      }
+    }
+  },
+  "evidence_complete": true,
+  "D4_tool_oracle": "UNMEASURED",
+  "observations_sha256": "5585d5b7abc8233bbed7ac41f495ece363dabd08c605d26fee5313547b7dc3e1"
+}

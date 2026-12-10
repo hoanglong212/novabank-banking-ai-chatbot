@@ -1,0 +1,12 @@
+[
+  {
+    "ProcessId": 31936,
+    "ParentProcessId": 43968,
+    "CommandLine": "\"D:\\NovaBank_Banking_AI_Chatbot_MVP\\banking-ai-chatbot\\backend\\.venv\\Scripts\\python.exe\" research/layer0_p11/review/f5-f6-sequential/run_stage.py D:\\NovaBank-Week8-Lab\\p11-f5-f6-sequential-20261124 full-enforce enforce backend/tests"
+  },
+  {
+    "ProcessId": 8756,
+    "ParentProcessId": 31936,
+    "CommandLine": "\"D:\\NovaBank_Banking_AI_Chatbot_MVP\\banking-ai-chatbot\\backend\\.venv\\Scripts\\python.exe\" research/layer0_p11/review/f5-f6-sequential/run_stage.py D:\\NovaBank-Week8-Lab\\p11-f5-f6-sequential-20261124 full-enforce enforce backend/tests"
+  }
+]

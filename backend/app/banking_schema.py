@@ -7,6 +7,9 @@ import uuid
 
 
 def initialize_banking(conn, stamp):
+    conn.execute('''CREATE TABLE IF NOT EXISTS recipient_backoff (
+        scope TEXT NOT NULL, subject_hash TEXT NOT NULL, strikes INTEGER NOT NULL, blocked_until INTEGER NOT NULL,
+        PRIMARY KEY(scope,subject_hash))''')
     if conn.execute('SELECT 1 FROM schema_migrations WHERE version=5').fetchone():
         return
     statements = [

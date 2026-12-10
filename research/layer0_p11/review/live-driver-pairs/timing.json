@@ -1,0 +1,24 @@
+{
+  "public_submissions": 12,
+  "smoke_wall_s": 55.368,
+  "smoke_chat_mean_ms_without_capture": 2005.7955,
+  "smoke_pairs": 8,
+  "smoke_replay_ms_including_snapshot": 9140.256,
+  "mean_replay_ms_per_call": 1142.532,
+  "full_submissions": 9216,
+  "full_fixture_setups": 1584,
+  "full_group_runs": 6336,
+  "full_replay_origin_submissions": 4608,
+  "projected_counterpart_calls": 3072.0,
+  "projected_hours_by_component": {
+    "startup": 0.009702130833333334,
+    "fixture_setup": 0.5616364335953258,
+    "group_overhead": 0.307380286390237,
+    "refresh": 0.5061973333333334,
+    "chat": 5.13483648,
+    "other_collection": 0.0030143786898317437
+  },
+  "without_replay_hours": 6.5227670428420605,
+  "replay_hours": 0.97496064,
+  "with_replay_hours": 7.4977276828420605
+}

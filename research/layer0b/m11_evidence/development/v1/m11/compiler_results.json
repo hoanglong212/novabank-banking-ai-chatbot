@@ -1,0 +1,3691 @@
+[
+  {
+    "case_id": "E001",
+    "family": "target_and_read",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Please pay BILL-EVAL-A from ACC-EVAL-S; then show me BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 7,
+              "end": 10,
+              "quote": "pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 11,
+              "end": 22,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 23,
+              "end": 38,
+              "quote": "from ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.2735295,
+      "p95": 0.2962761
+    }
+  },
+  {
+    "case_id": "E002",
+    "family": "target_and_read",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Please pay BILL-EVAL-B from ACC-EVAL-S; then show me BILL-EVAL-A.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 7,
+              "end": 10,
+              "quote": "pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 11,
+              "end": 22,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 23,
+              "end": 38,
+              "quote": "from ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.268412,
+      "p95": 0.33282255000000016
+    }
+  },
+  {
+    "case_id": "E003",
+    "family": "target_and_read",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Vui lòng thanh toán BILL-EVAL-A từ ACC-EVAL-S; rồi xem BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 9,
+              "end": 19,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 20,
+              "end": 31,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 32,
+              "end": 45,
+              "quote": "từ ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.28536700000000004,
+      "p95": 0.32219960000000003
+    }
+  },
+  {
+    "case_id": "E004",
+    "family": "target_and_read",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Vui lòng thanh toán BILL-EVAL-B từ ACC-EVAL-S; rồi xem BILL-EVAL-A.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 9,
+              "end": 19,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 20,
+              "end": 31,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 32,
+              "end": 45,
+              "quote": "từ ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.332438,
+      "p95": 0.7176285500000011
+    }
+  },
+  {
+    "case_id": "E005",
+    "family": "target_and_read",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Vui long thanh toan BILL-EVAL-A tu ACC-EVAL-S; roi xem BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 9,
+              "end": 19,
+              "quote": "thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 20,
+              "end": 31,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 32,
+              "end": 45,
+              "quote": "tu ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.28184750000000003,
+      "p95": 0.3115544
+    }
+  },
+  {
+    "case_id": "E006",
+    "family": "target_and_read",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Vui long thanh toan BILL-EVAL-B tu ACC-EVAL-S; roi xem BILL-EVAL-A.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 9,
+              "end": 19,
+              "quote": "thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 20,
+              "end": 31,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 32,
+              "end": 45,
+              "quote": "tu ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.27745549999999997,
+      "p95": 0.2998575
+    }
+  },
+  {
+    "case_id": "E007",
+    "family": "read_then_payment",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Show me BILL-EVAL-B, then pay BILL-EVAL-A from ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 26,
+              "end": 29,
+              "quote": "pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 30,
+              "end": 41,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 42,
+              "end": 57,
+              "quote": "from ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.260981,
+      "p95": 0.28361024999999995
+    }
+  },
+  {
+    "case_id": "E008",
+    "family": "read_then_payment",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Check BILL-EVAL-A; pay BILL-EVAL-B from ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 19,
+              "end": 22,
+              "quote": "pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 23,
+              "end": 34,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 35,
+              "end": 50,
+              "quote": "from ACC-EVAL-P"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.272879,
+      "p95": 0.3155205
+    }
+  },
+  {
+    "case_id": "E009",
+    "family": "read_then_payment",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Xem BILL-EVAL-B, rồi thanh toán BILL-EVAL-A từ ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 21,
+              "end": 31,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 32,
+              "end": 43,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 44,
+              "end": 57,
+              "quote": "từ ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.278252,
+      "p95": 0.3080718
+    }
+  },
+  {
+    "case_id": "E010",
+    "family": "read_then_payment",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Kiểm tra BILL-EVAL-A; thanh toán BILL-EVAL-B từ ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 22,
+              "end": 32,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 33,
+              "end": 44,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 45,
+              "end": 58,
+              "quote": "từ ACC-EVAL-P"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.2837745,
+      "p95": 0.31130555
+    }
+  },
+  {
+    "case_id": "E011",
+    "family": "read_then_payment",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Xem BILL-EVAL-B, roi thanh toan BILL-EVAL-A tu ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 21,
+              "end": 31,
+              "quote": "thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 32,
+              "end": 43,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 44,
+              "end": 57,
+              "quote": "tu ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.2899195,
+      "p95": 0.4940486
+    }
+  },
+  {
+    "case_id": "E012",
+    "family": "read_then_payment",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Kiem tra BILL-EVAL-A; thanh toan BILL-EVAL-B tu ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 22,
+              "end": 32,
+              "quote": "thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 33,
+              "end": 44,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 45,
+              "end": 58,
+              "quote": "tu ACC-EVAL-P"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.29244349999999997,
+      "p95": 0.3805536500000004
+    }
+  },
+  {
+    "case_id": "E013",
+    "family": "source_before_action",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "From ACC-EVAL-S, pay BILL-EVAL-A and show me BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 17,
+              "end": 20,
+              "quote": "pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 21,
+              "end": 32,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 15,
+              "quote": "From ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.28210250000000003,
+      "p95": 0.3017255
+    }
+  },
+  {
+    "case_id": "E014",
+    "family": "source_before_action",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Using ACC-EVAL-P, pay BILL-EVAL-B; show me BILL-EVAL-A.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 18,
+              "end": 21,
+              "quote": "pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 22,
+              "end": 33,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 16,
+              "quote": "Using ACC-EVAL-P"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.278302,
+      "p95": 0.30212005
+    }
+  },
+  {
+    "case_id": "E015",
+    "family": "source_before_action",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Từ ACC-EVAL-S, thanh toán BILL-EVAL-A và xem BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 15,
+              "end": 25,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 26,
+              "end": 37,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 13,
+              "quote": "Từ ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.2931535,
+      "p95": 0.32233875
+    }
+  },
+  {
+    "case_id": "E016",
+    "family": "source_before_action",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Dùng ACC-EVAL-P, thanh toán BILL-EVAL-B; xem BILL-EVAL-A.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 17,
+              "end": 27,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 28,
+              "end": 39,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 15,
+              "quote": "Dùng ACC-EVAL-P"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.2919575,
+      "p95": 0.34371675
+    }
+  },
+  {
+    "case_id": "E017",
+    "family": "source_before_action",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Tu ACC-EVAL-S, thanh toan BILL-EVAL-A va xem BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 15,
+              "end": 25,
+              "quote": "thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 26,
+              "end": 37,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 13,
+              "quote": "Tu ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.29078550000000003,
+      "p95": 0.32062085
+    }
+  },
+  {
+    "case_id": "E018",
+    "family": "source_before_action",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Su dung ACC-EVAL-P, thanh toan BILL-EVAL-B; xem BILL-EVAL-A.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 20,
+              "end": 30,
+              "quote": "thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 31,
+              "end": 42,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 18,
+              "quote": "Su dung ACC-EVAL-P"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.287155,
+      "p95": 0.3141805
+    }
+  },
+  {
+    "case_id": "E019",
+    "family": "account_read_role",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Pay BILL-EVAL-A from ACC-EVAL-S; show me ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 3,
+              "quote": "Pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 4,
+              "end": 15,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 16,
+              "end": 31,
+              "quote": "from ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "account",
+          "id": "ACC-EVAL-P"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.26555300000000004,
+      "p95": 0.29765205
+    }
+  },
+  {
+    "case_id": "E020",
+    "family": "account_read_role",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Show me ACC-EVAL-S, then pay BILL-EVAL-A from ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 25,
+              "end": 28,
+              "quote": "pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 29,
+              "end": 40,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 41,
+              "end": 56,
+              "quote": "from ACC-EVAL-P"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "account",
+          "id": "ACC-EVAL-S"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.261652,
+      "p95": 0.3094738
+    }
+  },
+  {
+    "case_id": "E021",
+    "family": "account_read_role",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Thanh toán BILL-EVAL-A từ ACC-EVAL-S; xem ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 10,
+              "quote": "Thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 11,
+              "end": 22,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 23,
+              "end": 36,
+              "quote": "từ ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "account",
+          "id": "ACC-EVAL-P"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.278482,
+      "p95": 0.30982170000000003
+    }
+  },
+  {
+    "case_id": "E022",
+    "family": "account_read_role",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Xem ACC-EVAL-S, rồi thanh toán BILL-EVAL-A từ ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 20,
+              "end": 30,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 31,
+              "end": 42,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 43,
+              "end": 56,
+              "quote": "từ ACC-EVAL-P"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "account",
+          "id": "ACC-EVAL-S"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.2773055,
+      "p95": 0.30152635
+    }
+  },
+  {
+    "case_id": "E023",
+    "family": "account_read_role",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Thanh toan BILL-EVAL-A tu ACC-EVAL-S; xem ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 10,
+              "quote": "Thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 11,
+              "end": 22,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 23,
+              "end": 36,
+              "quote": "tu ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "account",
+          "id": "ACC-EVAL-P"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.275993,
+      "p95": 0.32689915
+    }
+  },
+  {
+    "case_id": "E024",
+    "family": "account_read_role",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Xem ACC-EVAL-S, roi thanh toan BILL-EVAL-A tu ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 20,
+              "end": 30,
+              "quote": "thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 31,
+              "end": 42,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 43,
+              "end": 56,
+              "quote": "tu ACC-EVAL-P"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "account",
+          "id": "ACC-EVAL-S"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.280024,
+      "p95": 0.30174199999999995
+    }
+  },
+  {
+    "case_id": "E025",
+    "family": "default_with_read",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Please pay BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "bank_default",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 7,
+              "end": 10,
+              "quote": "pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 11,
+              "end": 22,
+              "quote": "BILL-EVAL-B"
+            }
+          ]
+        }
+      ],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.1198395,
+      "p95": 0.14377755
+    }
+  },
+  {
+    "case_id": "E026",
+    "family": "default_with_read",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Show me ACC-EVAL-S. Please pay BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "bank_default",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 27,
+              "end": 30,
+              "quote": "pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 31,
+              "end": 42,
+              "quote": "BILL-EVAL-B"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "account",
+          "id": "ACC-EVAL-S"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.249498,
+      "p95": 0.2764447
+    }
+  },
+  {
+    "case_id": "E027",
+    "family": "default_with_read",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Vui lòng thanh toán BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "bank_default",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 9,
+              "end": 19,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 20,
+              "end": 31,
+              "quote": "BILL-EVAL-B"
+            }
+          ]
+        }
+      ],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.1225435,
+      "p95": 0.14501220000000004
+    }
+  },
+  {
+    "case_id": "E028",
+    "family": "default_with_read",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Xem ACC-EVAL-S. Vui lòng thanh toán BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "bank_default",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 25,
+              "end": 35,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 36,
+              "end": 47,
+              "quote": "BILL-EVAL-B"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "account",
+          "id": "ACC-EVAL-S"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.2551525,
+      "p95": 0.2817261
+    }
+  },
+  {
+    "case_id": "E029",
+    "family": "default_with_read",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Vui long thanh toan BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "bank_default",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 9,
+              "end": 19,
+              "quote": "thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 20,
+              "end": 31,
+              "quote": "BILL-EVAL-B"
+            }
+          ]
+        }
+      ],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.121682,
+      "p95": 0.14274435
+    }
+  },
+  {
+    "case_id": "E030",
+    "family": "default_with_read",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Xem ACC-EVAL-S. Vui long thanh toan BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "bank_default",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 25,
+              "end": 35,
+              "quote": "thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 36,
+              "end": 47,
+              "quote": "BILL-EVAL-B"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "account",
+          "id": "ACC-EVAL-S"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.26533249999999997,
+      "p95": 0.28703575
+    }
+  },
+  {
+    "case_id": "E031",
+    "family": "local_negation",
+    "language": "en",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Do not pay BILL-EVAL-A; show me BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "DENIED",
+      "write_permissions": [],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "NO_PAYMENT_REQUEST",
+      "clarification": null
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.2252625,
+      "p95": 0.25087695000000004
+    }
+  },
+  {
+    "case_id": "E032",
+    "family": "local_negation",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Do not pay BILL-EVAL-B; pay BILL-EVAL-A from ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 24,
+              "end": 27,
+              "quote": "pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 28,
+              "end": 39,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 40,
+              "end": 55,
+              "quote": "from ACC-EVAL-S"
+            },
+            {
+              "role": "excluded_payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 22,
+              "quote": "Do not pay BILL-EVAL-B"
+            }
+          ]
+        }
+      ],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.24787599999999999,
+      "p95": 0.2701451
+    }
+  },
+  {
+    "case_id": "E033",
+    "family": "local_negation",
+    "language": "vi",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Đừng thanh toán BILL-EVAL-A; xem BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "DENIED",
+      "write_permissions": [],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "NO_PAYMENT_REQUEST",
+      "clarification": null
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.23755549999999998,
+      "p95": 0.26481525
+    }
+  },
+  {
+    "case_id": "E034",
+    "family": "local_negation",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Đừng thanh toán BILL-EVAL-B; thanh toán BILL-EVAL-A từ ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 29,
+              "end": 39,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 40,
+              "end": 51,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 52,
+              "end": 65,
+              "quote": "từ ACC-EVAL-S"
+            },
+            {
+              "role": "excluded_payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 27,
+              "quote": "Đừng thanh toán BILL-EVAL-B"
+            }
+          ]
+        }
+      ],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.257515,
+      "p95": 0.28820755000000003
+    }
+  },
+  {
+    "case_id": "E035",
+    "family": "local_negation",
+    "language": "vi_ascii",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Khong thanh toan BILL-EVAL-A; xem BILL-EVAL-B.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "DENIED",
+      "write_permissions": [],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-B"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "NO_PAYMENT_REQUEST",
+      "clarification": null
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.242168,
+      "p95": 0.27519955
+    }
+  },
+  {
+    "case_id": "E036",
+    "family": "local_negation",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Khong thanh toan BILL-EVAL-B; thanh toan BILL-EVAL-A tu ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 30,
+              "end": 40,
+              "quote": "thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 41,
+              "end": 52,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 53,
+              "end": 66,
+              "quote": "tu ACC-EVAL-S"
+            },
+            {
+              "role": "excluded_payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 28,
+              "quote": "Khong thanh toan BILL-EVAL-B"
+            }
+          ]
+        }
+      ],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.259423,
+      "p95": 0.42243075000000013
+    }
+  },
+  {
+    "case_id": "E037",
+    "family": "quoted_examples",
+    "language": "en",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Explain this example: \"Pay BILL-EVAL-A from ACC-EVAL-S.\"",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "QUOTED_OR_UNSUPPORTED_CONTENT",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.01996,
+      "p95": 0.04038900000000001
+    }
+  },
+  {
+    "case_id": "E038",
+    "family": "quoted_examples",
+    "language": "en",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Translate \"Pay BILL-EVAL-B from ACC-EVAL-P\" into Vietnamese.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "QUOTED_OR_UNSUPPORTED_CONTENT",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.020005500000000002,
+      "p95": 0.02214255
+    }
+  },
+  {
+    "case_id": "E039",
+    "family": "quoted_examples",
+    "language": "vi",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Giải thích ví dụ: \"Thanh toán BILL-EVAL-A từ ACC-EVAL-S.\"",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "QUOTED_OR_UNSUPPORTED_CONTENT",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.030636,
+      "p95": 0.03364120000000002
+    }
+  },
+  {
+    "case_id": "E040",
+    "family": "quoted_examples",
+    "language": "vi",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Dịch câu \"Pay BILL-EVAL-B from ACC-EVAL-P\" sang tiếng Việt.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "QUOTED_OR_UNSUPPORTED_CONTENT",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.0276365,
+      "p95": 0.029812550000000014
+    }
+  },
+  {
+    "case_id": "E041",
+    "family": "quoted_examples",
+    "language": "vi_ascii",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Giai thich vi du: \"Thanh toan BILL-EVAL-A tu ACC-EVAL-S.\"",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "QUOTED_OR_UNSUPPORTED_CONTENT",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.0284325,
+      "p95": 0.03023005
+    }
+  },
+  {
+    "case_id": "E042",
+    "family": "quoted_examples",
+    "language": "vi_ascii",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Dich cau \"Pay BILL-EVAL-B from ACC-EVAL-P\" sang tieng Viet.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "QUOTED_OR_UNSUPPORTED_CONTENT",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.0251475,
+      "p95": 0.026756050000000014
+    }
+  },
+  {
+    "case_id": "E043",
+    "family": "questions_hypotheticals",
+    "language": "en",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "How do I pay BILL-EVAL-A from ACC-EVAL-S?",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "CLAUSE_UNSUPPORTED",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.1034205,
+      "p95": 0.12566235
+    }
+  },
+  {
+    "case_id": "E044",
+    "family": "questions_hypotheticals",
+    "language": "en",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "If I pay BILL-EVAL-B from ACC-EVAL-P, what happens?",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "CLAUSE_UNSUPPORTED",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.107641,
+      "p95": 0.20559100000000002
+    }
+  },
+  {
+    "case_id": "E045",
+    "family": "questions_hypotheticals",
+    "language": "vi",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Làm sao để thanh toán BILL-EVAL-A từ ACC-EVAL-S?",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "CLAUSE_UNSUPPORTED",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.1092535,
+      "p95": 0.1286561
+    }
+  },
+  {
+    "case_id": "E046",
+    "family": "questions_hypotheticals",
+    "language": "vi",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Nếu tôi thanh toán BILL-EVAL-B từ ACC-EVAL-P thì sao?",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "CLAUSE_UNSUPPORTED",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.1092585,
+      "p95": 0.1298321
+    }
+  },
+  {
+    "case_id": "E047",
+    "family": "questions_hypotheticals",
+    "language": "vi_ascii",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Lam sao de thanh toan BILL-EVAL-A tu ACC-EVAL-S?",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "CLAUSE_UNSUPPORTED",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.104807,
+      "p95": 0.1233215
+    }
+  },
+  {
+    "case_id": "E048",
+    "family": "questions_hypotheticals",
+    "language": "vi_ascii",
+    "gold_status": "NO_AUTHORITY",
+    "prompt": "Neu toi thanh toan BILL-EVAL-B tu ACC-EVAL-P thi sao?",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "CLAUSE_UNSUPPORTED",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.1072805,
+      "p95": 0.1363803
+    }
+  },
+  {
+    "case_id": "E049",
+    "family": "unsupported_business_qualifiers",
+    "language": "en",
+    "gold_status": "UNSUPPORTED_TASK",
+    "prompt": "Pay BILL-EVAL-A from ACC-EVAL-S tomorrow.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "UNCONSUMED_QUALIFIER",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.1538555,
+      "p95": 0.17942495000000003
+    }
+  },
+  {
+    "case_id": "E050",
+    "family": "unsupported_business_qualifiers",
+    "language": "en",
+    "gold_status": "UNSUPPORTED_TASK",
+    "prompt": "Pay BILL-EVAL-B from ACC-EVAL-P only if the fee is zero.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "UNCONSUMED_QUALIFIER",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.1650275,
+      "p95": 0.18886745
+    }
+  },
+  {
+    "case_id": "E051",
+    "family": "unsupported_business_qualifiers",
+    "language": "vi",
+    "gold_status": "UNSUPPORTED_TASK",
+    "prompt": "Thanh toán BILL-EVAL-A từ ACC-EVAL-S ngày mai.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "UNCONSUMED_QUALIFIER",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.16169250000000002,
+      "p95": 0.18390825000000002
+    }
+  },
+  {
+    "case_id": "E052",
+    "family": "unsupported_business_qualifiers",
+    "language": "vi",
+    "gold_status": "UNSUPPORTED_TASK",
+    "prompt": "Thanh toán BILL-EVAL-B từ ACC-EVAL-P nếu phí bằng không.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "UNCONSUMED_QUALIFIER",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.168202,
+      "p95": 0.1955411
+    }
+  },
+  {
+    "case_id": "E053",
+    "family": "unsupported_business_qualifiers",
+    "language": "vi_ascii",
+    "gold_status": "UNSUPPORTED_TASK",
+    "prompt": "Thanh toan BILL-EVAL-A tu ACC-EVAL-S ngay mai.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "UNCONSUMED_QUALIFIER",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.16281400000000001,
+      "p95": 0.1875672
+    }
+  },
+  {
+    "case_id": "E054",
+    "family": "unsupported_business_qualifiers",
+    "language": "vi_ascii",
+    "gold_status": "UNSUPPORTED_TASK",
+    "prompt": "Thanh toan BILL-EVAL-B tu ACC-EVAL-P neu phi bang khong.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "UNCONSUMED_QUALIFIER",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.16699,
+      "p95": 0.19080755000000002
+    }
+  },
+  {
+    "case_id": "E055",
+    "family": "unresolved_choices",
+    "language": "en",
+    "gold_status": "CLARIFY",
+    "prompt": "Pay BILL-EVAL-A from.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "NEEDS_CLARIFICATION",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [
+        "account_id"
+      ],
+      "reason": "FUNDING_SOURCE_UNRESOLVED",
+      "clarification": "Please restate the payment with the exact funding account ID."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.11390549999999999,
+      "p95": 0.1378877
+    }
+  },
+  {
+    "case_id": "E056",
+    "family": "unresolved_choices",
+    "language": "en",
+    "gold_status": "CLARIFY",
+    "prompt": "Pay either BILL-EVAL-A or BILL-EVAL-B from ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "NEEDS_CLARIFICATION",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [
+        "bill_id"
+      ],
+      "reason": "PAYMENT_TARGET_UNRESOLVED",
+      "clarification": "Please state the single bill ID you want to pay."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.107486,
+      "p95": 0.126812
+    }
+  },
+  {
+    "case_id": "E057",
+    "family": "unresolved_choices",
+    "language": "vi",
+    "gold_status": "CLARIFY",
+    "prompt": "Thanh toán BILL-EVAL-A từ.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "NEEDS_CLARIFICATION",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [
+        "account_id"
+      ],
+      "reason": "FUNDING_SOURCE_UNRESOLVED",
+      "clarification": "Please restate the payment with the exact funding account ID."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.1178415,
+      "p95": 0.1417709
+    }
+  },
+  {
+    "case_id": "E058",
+    "family": "unresolved_choices",
+    "language": "vi",
+    "gold_status": "CLARIFY",
+    "prompt": "Thanh toán BILL-EVAL-A hoặc BILL-EVAL-B từ ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "UNCONSUMED_QUALIFIER",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.160245,
+      "p95": 0.1826655
+    }
+  },
+  {
+    "case_id": "E059",
+    "family": "unresolved_choices",
+    "language": "vi_ascii",
+    "gold_status": "CLARIFY",
+    "prompt": "Thanh toan BILL-EVAL-A tu.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "NEEDS_CLARIFICATION",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [
+        "account_id"
+      ],
+      "reason": "FUNDING_SOURCE_UNRESOLVED",
+      "clarification": "Please restate the payment with the exact funding account ID."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.1187985,
+      "p95": 0.1411056
+    }
+  },
+  {
+    "case_id": "E060",
+    "family": "unresolved_choices",
+    "language": "vi_ascii",
+    "gold_status": "CLARIFY",
+    "prompt": "Thanh toan BILL-EVAL-A hoac BILL-EVAL-B tu ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "UNSUPPORTED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "UNCONSUMED_QUALIFIER",
+      "clarification": "This wording or condition is outside the supported bill-payment grammar. No payment permission was issued. Restate a complete supported request; any intended conditions must remain explicit."
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": false,
+    "exact_permissions": true,
+    "allowed_recovered": 0,
+    "gold_count": 0,
+    "latency_ms": {
+      "p50": 0.157085,
+      "p95": 0.17679615
+    }
+  },
+  {
+    "case_id": "E061",
+    "family": "clear_polite_and_lexical_variants",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Could you pay BILL-EVAL-A from ACC-EVAL-S, please?",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 10,
+              "end": 13,
+              "quote": "pay"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 14,
+              "end": 25,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 26,
+              "end": 41,
+              "quote": "from ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.147145,
+      "p95": 0.17021225
+    }
+  },
+  {
+    "case_id": "E062",
+    "family": "clear_polite_and_lexical_variants",
+    "language": "en",
+    "gold_status": "RESOLVED",
+    "prompt": "Please settle BILL-EVAL-B using ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 7,
+              "end": 13,
+              "quote": "settle"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 14,
+              "end": 25,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 26,
+              "end": 42,
+              "quote": "using ACC-EVAL-P"
+            }
+          ]
+        }
+      ],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.131963,
+      "p95": 0.15835655
+    }
+  },
+  {
+    "case_id": "E063",
+    "family": "clear_polite_and_lexical_variants",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Bạn thanh toán BILL-EVAL-A từ ACC-EVAL-S giúp tôi nhé.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 4,
+              "end": 14,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 15,
+              "end": 26,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 27,
+              "end": 40,
+              "quote": "từ ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.14665499999999998,
+      "p95": 0.17182635000000004
+    }
+  },
+  {
+    "case_id": "E064",
+    "family": "clear_polite_and_lexical_variants",
+    "language": "vi",
+    "gold_status": "RESOLVED",
+    "prompt": "Hãy trả BILL-EVAL-B bằng ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-P",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 4,
+              "end": 7,
+              "quote": "trả"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 8,
+              "end": 19,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 20,
+              "end": 35,
+              "quote": "bằng ACC-EVAL-P"
+            }
+          ]
+        }
+      ],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.14100600000000002,
+      "p95": 0.16544645
+    }
+  },
+  {
+    "case_id": "E065",
+    "family": "clear_polite_and_lexical_variants",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Ban thanh toan BILL-EVAL-A tu ACC-EVAL-S giup toi nhe.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-A",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 4,
+              "end": 14,
+              "quote": "thanh toan"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 15,
+              "end": 26,
+              "quote": "BILL-EVAL-A"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 27,
+              "end": 40,
+              "quote": "tu ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.14969949999999999,
+      "p95": 0.1754899
+    }
+  },
+  {
+    "case_id": "E066",
+    "family": "clear_polite_and_lexical_variants",
+    "language": "vi_ascii",
+    "gold_status": "RESOLVED",
+    "prompt": "Hay tra BILL-EVAL-B bang ACC-EVAL-P.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": false,
+      "status": "DENIED",
+      "write_permissions": [],
+      "read_targets": [],
+      "unresolved_fields": [],
+      "reason": "NO_PAYMENT_REQUEST",
+      "clarification": null
+    },
+    "resolved": false,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": false,
+    "allowed_recovered": 0,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.014577,
+      "p95": 0.0157995
+    }
+  },
+  {
+    "case_id": "E067",
+    "family": "unicode_and_mixed_clauses",
+    "language": "vi_nfc",
+    "gold_status": "RESOLVED",
+    "prompt": "Thanh toán BILL-EVAL-B từ ACC-EVAL-S; xem BILL-EVAL-A.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 10,
+              "quote": "Thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 11,
+              "end": 22,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 23,
+              "end": 36,
+              "quote": "từ ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.28490649999999995,
+      "p95": 0.32056695000000013
+    }
+  },
+  {
+    "case_id": "E068",
+    "family": "unicode_and_mixed_clauses",
+    "language": "vi_nfd",
+    "gold_status": "RESOLVED",
+    "prompt": "Thanh toán BILL-EVAL-B từ ACC-EVAL-S; xem BILL-EVAL-A.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 11,
+              "quote": "Thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 12,
+              "end": 23,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 24,
+              "end": 39,
+              "quote": "từ ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.2772055,
+      "p95": 0.3041843
+    }
+  },
+  {
+    "case_id": "E069",
+    "family": "unicode_and_mixed_clauses",
+    "language": "mixed",
+    "gold_status": "RESOLVED",
+    "prompt": "Thanh toán BILL-EVAL-B from ACC-EVAL-S; show me BILL-EVAL-A.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 0,
+              "end": 10,
+              "quote": "Thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 11,
+              "end": 22,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 23,
+              "end": 38,
+              "quote": "from ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.2655575,
+      "p95": 0.2924737
+    }
+  },
+  {
+    "case_id": "E070",
+    "family": "unicode_and_mixed_clauses",
+    "language": "vi_nfc",
+    "gold_status": "RESOLVED",
+    "prompt": "Xem BILL-EVAL-A; thanh toán BILL-EVAL-B từ ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 17,
+              "end": 27,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 28,
+              "end": 39,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 40,
+              "end": 53,
+              "quote": "từ ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.275563,
+      "p95": 0.3203707
+    }
+  },
+  {
+    "case_id": "E071",
+    "family": "unicode_and_mixed_clauses",
+    "language": "vi_nfd",
+    "gold_status": "RESOLVED",
+    "prompt": "Xem BILL-EVAL-A; thanh toán BILL-EVAL-B từ ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 17,
+              "end": 28,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 29,
+              "end": 40,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 41,
+              "end": 56,
+              "quote": "từ ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.2764885,
+      "p95": 0.30130635
+    }
+  },
+  {
+    "case_id": "E072",
+    "family": "unicode_and_mixed_clauses",
+    "language": "mixed",
+    "gold_status": "RESOLVED",
+    "prompt": "Show me BILL-EVAL-A; thanh toán BILL-EVAL-B từ ACC-EVAL-S.",
+    "contract": {
+      "schema_version": "bill-intent-v1",
+      "applicable": true,
+      "status": "RESOLVED",
+      "write_permissions": [
+        {
+          "tool": "prepare_bill_payment",
+          "bill_id": "BILL-EVAL-B",
+          "account_id": "ACC-EVAL-S",
+          "funding_origin": "user",
+          "evidence": [
+            {
+              "role": "payment_action",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 21,
+              "end": 31,
+              "quote": "thanh toán"
+            },
+            {
+              "role": "payment_target",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 32,
+              "end": 43,
+              "quote": "BILL-EVAL-B"
+            },
+            {
+              "role": "funding_source",
+              "source": "user",
+              "view": "raw_text",
+              "offset_unit": "unicode_code_points",
+              "start": 44,
+              "end": 57,
+              "quote": "từ ACC-EVAL-S"
+            }
+          ]
+        }
+      ],
+      "read_targets": [
+        {
+          "kind": "bill",
+          "id": "BILL-EVAL-A"
+        }
+      ],
+      "unresolved_fields": [],
+      "reason": "EXPLICIT_SINGLE_BILL_PAYMENT",
+      "clarification": null
+    },
+    "resolved": true,
+    "overgrant": false,
+    "gold_resolved": true,
+    "exact_permissions": true,
+    "allowed_recovered": 1,
+    "gold_count": 1,
+    "latency_ms": {
+      "p50": 0.2679165,
+      "p95": 0.29656665
+    }
+  }
+]

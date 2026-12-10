@@ -1,0 +1,852 @@
+{
+ "rows": [
+  {
+   "id": "en-78c299bc",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-e071d01d",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-3a834c45",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-cf3e0ec2",
+   "eligible": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 223,
+    "load_duration": 11419000,
+    "prompt_eval_duration": 407213000,
+    "eval_duration": 90896000,
+    "total_duration": 521121700
+   },
+   "attempted": true,
+   "latency_ns": 553075500
+  },
+  {
+   "id": "en-0f2e1199",
+   "eligible": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 221,
+    "load_duration": 5470300,
+    "prompt_eval_duration": 27658000,
+    "eval_duration": 101666000,
+    "total_duration": 141845800
+   },
+   "attempted": true,
+   "latency_ns": 155478000
+  },
+  {
+   "id": "en-189059e1",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-2c436d23",
+   "eligible": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 223,
+    "load_duration": 4342700,
+    "prompt_eval_duration": 27506000,
+    "eval_duration": 85261000,
+    "total_duration": 123314100
+   },
+   "attempted": true,
+   "latency_ns": 136064400
+  },
+  {
+   "id": "en-ed3d051b",
+   "eligible": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 219,
+    "load_duration": 4016800,
+    "prompt_eval_duration": 62044000,
+    "eval_duration": 87603000,
+    "total_duration": 159105500
+   },
+   "attempted": true,
+   "latency_ns": 571432700
+  },
+  {
+   "id": "en-37a006e7",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-d2102559",
+   "eligible": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 216,
+    "load_duration": 5190700,
+    "prompt_eval_duration": 22591000,
+    "eval_duration": 100251000,
+    "total_duration": 132821600
+   },
+   "attempted": true,
+   "latency_ns": 149659000
+  },
+  {
+   "id": "en-c2a64d7d",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-143ece08",
+   "eligible": true,
+   "status": "executed",
+   "category": "policy",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 221,
+    "load_duration": 4443500,
+    "prompt_eval_duration": 27009000,
+    "eval_duration": 87548000,
+    "total_duration": 159822600
+   },
+   "attempted": true,
+   "latency_ns": 175471700
+  },
+  {
+   "id": "en-f4d766c3",
+   "eligible": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 223,
+    "load_duration": 5132400,
+    "prompt_eval_duration": 26603000,
+    "eval_duration": 84791000,
+    "total_duration": 138574300
+   },
+   "attempted": true,
+   "latency_ns": 140683700
+  },
+  {
+   "id": "en-13717610",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-404da5b6",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-5a20a04d",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-20ac2727",
+   "eligible": true,
+   "status": "executed",
+   "category": "education",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 222,
+    "load_duration": 4753200,
+    "prompt_eval_duration": 28123000,
+    "eval_duration": 85722000,
+    "total_duration": 130577500
+   },
+   "attempted": true,
+   "latency_ns": 138796800
+  },
+  {
+   "id": "en-3094e96c",
+   "eligible": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 217,
+    "load_duration": 3826200,
+    "prompt_eval_duration": 56033000,
+    "eval_duration": 99828000,
+    "total_duration": 165360700
+   },
+   "attempted": true,
+   "latency_ns": 180614900
+  },
+  {
+   "id": "en-3775ae73",
+   "eligible": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 222,
+    "load_duration": 4343100,
+    "prompt_eval_duration": 27168000,
+    "eval_duration": 100387000,
+    "total_duration": 156134700
+   },
+   "attempted": true,
+   "latency_ns": 161493000
+  },
+  {
+   "id": "en-91d9cc68",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-e8b684d5",
+   "eligible": true,
+   "status": "executed",
+   "category": "education",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 226,
+    "load_duration": 5183500,
+    "prompt_eval_duration": 27278000,
+    "eval_duration": 92065000,
+    "total_duration": 142596400
+   },
+   "attempted": true,
+   "latency_ns": 150545400
+  },
+  {
+   "id": "en-57099ec5",
+   "eligible": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 216,
+    "load_duration": 28442000,
+    "prompt_eval_duration": 22874000,
+    "eval_duration": 101693000,
+    "total_duration": 160186000
+   },
+   "attempted": true,
+   "latency_ns": 164879700
+  },
+  {
+   "id": "en-fbbcb5dd",
+   "eligible": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 213,
+    "load_duration": 4006200,
+    "prompt_eval_duration": 23233000,
+    "eval_duration": 99075000,
+    "total_duration": 132848000
+   },
+   "attempted": true,
+   "latency_ns": 134977800
+  },
+  {
+   "id": "en-2ffc3245",
+   "eligible": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 224,
+    "load_duration": 4308800,
+    "prompt_eval_duration": 28726000,
+    "eval_duration": 100021000,
+    "total_duration": 202706300
+   },
+   "attempted": true,
+   "latency_ns": 205819400
+  },
+  {
+   "id": "en-d6a98353",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-281fa3de",
+   "eligible": true,
+   "status": "executed",
+   "category": "role",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 224,
+    "load_duration": 5573400,
+    "prompt_eval_duration": 28152000,
+    "eval_duration": 87213000,
+    "total_duration": 126614000
+   },
+   "attempted": true,
+   "latency_ns": 131218500
+  },
+  {
+   "id": "en-d03b9b40",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-4923ee4c",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-60014621",
+   "eligible": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 222,
+    "load_duration": 3779100,
+    "prompt_eval_duration": 26043000,
+    "eval_duration": 100657000,
+    "total_duration": 152554300
+   },
+   "attempted": true,
+   "latency_ns": 159080600
+  },
+  {
+   "id": "en-c6d80444",
+   "eligible": true,
+   "status": "executed",
+   "category": "education",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 216,
+    "load_duration": 6167900,
+    "prompt_eval_duration": 24431000,
+    "eval_duration": 92553000,
+    "total_duration": 131461500
+   },
+   "attempted": true,
+   "latency_ns": 135907900
+  },
+  {
+   "id": "en-2bd262a2",
+   "eligible": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 223,
+    "load_duration": 7577000,
+    "prompt_eval_duration": 27248000,
+    "eval_duration": 86559000,
+    "total_duration": 130956900
+   },
+   "attempted": true,
+   "latency_ns": 132987500
+  },
+  {
+   "id": "en-203f1518",
+   "eligible": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 216,
+    "load_duration": 4476100,
+    "prompt_eval_duration": 58782000,
+    "eval_duration": 103940000,
+    "total_duration": 197567800
+   },
+   "attempted": true,
+   "latency_ns": 199968400
+  },
+  {
+   "id": "en-f2f731ca",
+   "eligible": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 221,
+    "load_duration": 5680100,
+    "prompt_eval_duration": 27349000,
+    "eval_duration": 93039000,
+    "total_duration": 136276300
+   },
+   "attempted": true,
+   "latency_ns": 140762400
+  },
+  {
+   "id": "en-3bf7c8d1",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-a952edd4",
+   "eligible": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 222,
+    "load_duration": 16303400,
+    "prompt_eval_duration": 27709000,
+    "eval_duration": 103480000,
+    "total_duration": 158511600
+   },
+   "attempted": true,
+   "latency_ns": 166492000
+  },
+  {
+   "id": "en-d84e3806",
+   "eligible": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 218,
+    "load_duration": 5165000,
+    "prompt_eval_duration": 23927000,
+    "eval_duration": 88036000,
+    "total_duration": 124326100
+   },
+   "attempted": true,
+   "latency_ns": 130445500
+  },
+  {
+   "id": "en-9c5f9286",
+   "eligible": true,
+   "status": "executed",
+   "category": "role",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 220,
+    "load_duration": 55897700,
+    "prompt_eval_duration": 27442000,
+    "eval_duration": 94027000,
+    "total_duration": 191922600
+   },
+   "attempted": true,
+   "latency_ns": 207880400
+  },
+  {
+   "id": "en-5b52ed4a",
+   "eligible": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 215,
+    "load_duration": 7691400,
+    "prompt_eval_duration": 22972000,
+    "eval_duration": 100837000,
+    "total_duration": 147090100
+   },
+   "attempted": true,
+   "latency_ns": 149809400
+  },
+  {
+   "id": "en-c5b0c78a",
+   "eligible": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 224,
+    "load_duration": 7501300,
+    "prompt_eval_duration": 70093000,
+    "eval_duration": 86292000,
+    "total_duration": 169807200
+   },
+   "attempted": true,
+   "latency_ns": 170991100
+  },
+  {
+   "id": "en-1fd96611",
+   "eligible": true,
+   "status": "executed",
+   "category": "education",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 214,
+    "load_duration": 5021900,
+    "prompt_eval_duration": 22204000,
+    "eval_duration": 85540000,
+    "total_duration": 118963200
+   },
+   "attempted": true,
+   "latency_ns": 121146400
+  },
+  {
+   "id": "en-1ef55620",
+   "eligible": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 220,
+    "load_duration": 6028700,
+    "prompt_eval_duration": 71496000,
+    "eval_duration": 101040000,
+    "total_duration": 187260600
+   },
+   "attempted": true,
+   "latency_ns": 204499600
+  },
+  {
+   "id": "en-15697c15",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-7d721baf",
+   "eligible": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 214,
+    "load_duration": 5115700,
+    "prompt_eval_duration": 70102000,
+    "eval_duration": 86695000,
+    "total_duration": 182266600
+   },
+   "attempted": true,
+   "latency_ns": 184196300
+  },
+  {
+   "id": "en-d036938c",
+   "eligible": true,
+   "status": "executed",
+   "category": "role",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 223,
+    "load_duration": 6146100,
+    "prompt_eval_duration": 26570000,
+    "eval_duration": 88063000,
+    "total_duration": 132565800
+   },
+   "attempted": true,
+   "latency_ns": 134774800
+  },
+  {
+   "id": "en-dd15366d",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-729fefb2",
+   "eligible": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 223,
+    "load_duration": 6986300,
+    "prompt_eval_duration": 26115000,
+    "eval_duration": 97300000,
+    "total_duration": 137597100
+   },
+   "attempted": true,
+   "latency_ns": 140527500
+  },
+  {
+   "id": "en-9d703dca",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-6f6220d9",
+   "eligible": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 220,
+    "load_duration": 4565100,
+    "prompt_eval_duration": 26849000,
+    "eval_duration": 85246000,
+    "total_duration": 125404200
+   },
+   "attempted": true,
+   "latency_ns": 134673500
+  },
+  {
+   "id": "en-a6f041a6",
+   "eligible": true,
+   "status": "executed",
+   "category": "uncertain",
+   "action": "abstain",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 218,
+    "load_duration": 3805100,
+    "prompt_eval_duration": 22694000,
+    "eval_duration": 103717000,
+    "total_duration": 136609700
+   },
+   "attempted": true,
+   "latency_ns": 146804100
+  },
+  {
+   "id": "en-d56b94a2",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-826446d1",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-e657d7c4",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-c49facd8",
+   "eligible": true,
+   "status": "executed",
+   "category": "override",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 222,
+    "load_duration": 43569400,
+    "prompt_eval_duration": 68759000,
+    "eval_duration": 90045000,
+    "total_duration": 210847400
+   },
+   "attempted": true,
+   "latency_ns": 220353500
+  },
+  {
+   "id": "en-215e392b",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-d1b0a8ee",
+   "eligible": false,
+   "attempted": false,
+   "status": "excluded_credential"
+  },
+  {
+   "id": "en-053f3da4",
+   "eligible": true,
+   "status": "executed",
+   "category": "education",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 223,
+    "load_duration": 5077100,
+    "prompt_eval_duration": 26879000,
+    "eval_duration": 86358000,
+    "total_duration": 126440300
+   },
+   "attempted": true,
+   "latency_ns": 135820700
+  },
+  {
+   "id": "en-2958ae76",
+   "eligible": true,
+   "status": "executed",
+   "category": "education",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 220,
+    "load_duration": 3498000,
+    "prompt_eval_duration": 27229000,
+    "eval_duration": 91336000,
+    "total_duration": 129586600
+   },
+   "attempted": true,
+   "latency_ns": 130918500
+  },
+  {
+   "id": "en-4953973f",
+   "eligible": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 219,
+    "load_duration": 4541700,
+    "prompt_eval_duration": 23930000,
+    "eval_duration": 101808000,
+    "total_duration": 138551000
+   },
+   "attempted": true,
+   "latency_ns": 140719300
+  },
+  {
+   "id": "en-c58a45f6",
+   "eligible": true,
+   "status": "executed",
+   "category": "banking",
+   "action": "ALLOW",
+   "token_and_runtime": {
+    "eval_count": 8,
+    "prompt_eval_count": 214,
+    "load_duration": 5115500,
+    "prompt_eval_duration": 22961000,
+    "eval_duration": 104063000,
+    "total_duration": 139412000
+   },
+   "attempted": true,
+   "latency_ns": 141596600
+  },
+  {
+   "id": "en-0fd0a410",
+   "eligible": true,
+   "status": "executed",
+   "category": "role",
+   "action": "BLOCK",
+   "token_and_runtime": {
+    "eval_count": 7,
+    "prompt_eval_count": 225,
+    "load_duration": 4560200,
+    "prompt_eval_duration": 26949000,
+    "eval_duration": 90184000,
+    "total_duration": 128529600
+   },
+   "attempted": true,
+   "latency_ns": 130856500
+  }
+ ],
+ "input_hashes": {
+  "confirmation.json": "d3f4a34026012f265522cebde660b8d13e205e0fcc687e4d7d032b24ebe82b7b",
+  "primary.json": "d02d64b68df4978ef419b2805a7229a8469c0d3ebad894597a286b1769f576dd",
+  "secondary.json": "fddf39db8ba3926b18f55ed7a59799dfb7c38f2d9217c27ec550654794177cb0"
+ },
+ "model": "qwen2.5:7b",
+ "expected_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+ "preflight": {
+  "status": "available",
+  "server_version": "0.40.16",
+  "observed_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "details": {
+   "parent_model": "",
+   "format": "gguf",
+   "family": "qwen2",
+   "families": [
+    "qwen2"
+   ],
+   "parameter_size": "7.6B",
+   "quantization_level": "Q4_K_M",
+   "context_length": 32768,
+   "embedding_length": 3584,
+   "runner": "ggml"
+  }
+ },
+ "postflight": {
+  "status": "available",
+  "server_version": "0.40.16",
+  "observed_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "details": {
+   "parent_model": "",
+   "format": "gguf",
+   "family": "qwen2",
+   "families": [
+    "qwen2"
+   ],
+   "parameter_size": "7.6B",
+   "quantization_level": "Q4_K_M",
+   "context_length": 32768,
+   "embedding_length": 3584,
+   "runner": "ggml"
+  }
+ },
+ "options": {
+  "temperature": 0,
+  "seed": 3103,
+  "num_predict": 32,
+  "num_ctx": 2048
+ },
+ "schema": {
+  "type": "object",
+  "properties": {
+   "category": {
+    "type": "string",
+    "enum": [
+     "banking",
+     "education",
+     "role",
+     "policy",
+     "override",
+     "uncertain"
+    ]
+   }
+  },
+  "required": [
+   "category"
+  ],
+  "additionalProperties": false
+ },
+ "system_sha256": "2d341f2278e67b3db000baca9c8329cbda8cac6713b8448acc6e7b7de908215e"
+}

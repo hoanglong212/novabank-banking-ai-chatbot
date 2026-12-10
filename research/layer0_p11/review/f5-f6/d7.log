@@ -1,0 +1,14 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________ test_projection_fingerprint_changes_with_key_and_version ___________
+research\layer0_p1\test_p1_projection.py:216: in test_projection_fingerprint_changes_with_key_and_version
+    assert p1.VERSION == 'bank-task-p1-v1'
+E   AssertionError: assert 'bank-task-p1-v2' == 'bank-task-p1-v1'
+E     
+E     - bank-task-p1-v1
+E     ?               ^
+E     + bank-task-p1-v2
+E     ?               ^
+=========================== short test summary info ===========================
+FAILED backend::test_projection_fingerprint_changes_with_key_and_version - As...
+1 failed in 1.13s

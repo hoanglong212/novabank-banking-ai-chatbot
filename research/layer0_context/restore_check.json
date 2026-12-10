@@ -1,0 +1,26 @@
+{
+  "archives": [
+    {
+      "file": "NovaBank_Layer0b_M12_Handoff.zip",
+      "sha256": "47184eebf3d14fb8d19dc4c41b8b7157e825052059a3f6775aad3002a902c311",
+      "manifest_payloads_verified": 130,
+      "delivery": "be38eec1a7e87ef6e511c8c6ba672b8764e96951",
+      "verified_tree": "8bbb7440d343ea7474d5310dcf73367ca86f9767"
+    },
+    {
+      "file": "NovaBank-Layer0a-v4-ccc9c4c91.zip",
+      "sha256": "b2eb709cd25185c54101dfb029f8f8a604a2ef5d95248789e743b8992912eb94",
+      "manifest_payloads_verified": 47,
+      "delivery": "ccc9c4c9194a541531b6265454a30435c098f326",
+      "verified_tree": "60cb48c6af5e3b8458755d34b4df1147824ce490"
+    }
+  ],
+  "checks": [
+    "ZIP CRC and exact member inventory",
+    "All manifest payload sizes and SHA-256 values",
+    "git bundle verify and fetch by canonical bundled ref into existing repository",
+    "Each source overlay byte-for-byte against Git blobs",
+    "V4 source manifest recomputed and compared as JSON",
+    "M1.2 product is ancestor of M1.2 delivery, which is ancestor of v4"
+  ]
+}

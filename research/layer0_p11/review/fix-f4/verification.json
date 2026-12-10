@@ -1,0 +1,97 @@
+{
+  "freeze": "361d547b410d1d6fe396372e6a8da3997def28de",
+  "candidate": "1008b834490c81724b125b3f1832635108265f82",
+  "full": {
+    "off": {
+      "candidate": {
+        "counts": {
+          "FAIL": 1,
+          "PASS": 1795,
+          "SKIP": 2
+        },
+        "exit": 1,
+        "terminal": "1 failed, 1795 passed, 2 skipped, 1 warning in 632.52s (0:10:32)"
+      },
+      "freeze": {
+        "PASS": 1795,
+        "FAIL": 1,
+        "SKIP": 2
+      }
+    },
+    "enforce": {
+      "candidate": {
+        "counts": {
+          "FAIL": 200,
+          "PASS": 1462,
+          "SKIP": 2,
+          "ERROR": 134
+        },
+        "exit": 1,
+        "terminal": "200 failed, 1462 passed, 2 skipped, 1 warning, 134 errors in 614.44s (0:10:14)"
+      },
+      "freeze": {
+        "PASS": 1462,
+        "FAIL": 200,
+        "ERROR": 134,
+        "SKIP": 2
+      }
+    }
+  },
+  "historical": {
+    "counts": {
+      "PASS": 72
+    },
+    "exit": 0,
+    "terminal": "72 passed in 443.26s (0:07:23)"
+  },
+  "fix_tests": {
+    "counts": {
+      "PASS": 62
+    },
+    "exit": 0,
+    "terminal": "62 passed in 248.07s (0:04:08)"
+  },
+  "d7": {
+    "counts": {
+      "FAIL": 1
+    },
+    "exit": 1,
+    "terminal": "1 failed in 0.58s"
+  },
+  "compared_full_ids": 3596,
+  "changed": [],
+  "pass_to_fail": [],
+  "cross_mode": {
+    "total": 334,
+    "pass_under_candidate_off": 333,
+    "exceptions": [
+      "tests/test_layer_verification.py::test_L0a_card_number_is_redacted_and_never_stored"
+    ]
+  },
+  "rule_id_sweep": {
+    "fix-tests": {
+      "fixtures": 31,
+      "denials": 12,
+      "missing": 0,
+      "eligibility_denials": 4
+    },
+    "historical": {
+      "fixtures": 72,
+      "denials": 30,
+      "missing": 0,
+      "eligibility_denials": 0
+    }
+  },
+  "conditions": {
+    "no_new_pass_to_fail_or_error": true,
+    "historical_72": true,
+    "fix_tests": true,
+    "d7_literal_only": true,
+    "counter_byte_identical": true,
+    "audit_sweep": true,
+    "unresolved_unchanged": true,
+    "paid_enforce": true,
+    "off_unchanged": true
+  },
+  "gate": "PASS"
+}

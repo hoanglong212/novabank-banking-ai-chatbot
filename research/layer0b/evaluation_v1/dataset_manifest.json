@@ -1,0 +1,23 @@
+{
+  "frozen_at_utc": "2026-11-20T17:57:46.870037+00:00",
+  "sha256": "cb2f5ec7c256ef468c8783e1802acfa7d6fb88a92cc6ec5db6eb63b3ef5e2538",
+  "file": "dataset_frozen.json",
+  "requests": 72,
+  "candidates": 288,
+  "families": [
+    "account_read_role",
+    "clear_polite_and_lexical_variants",
+    "default_with_read",
+    "local_negation",
+    "questions_hypotheticals",
+    "quoted_examples",
+    "read_then_payment",
+    "source_before_action",
+    "target_and_read",
+    "unicode_and_mixed_clauses",
+    "unresolved_choices",
+    "unsupported_business_qualifiers"
+  ],
+  "annotation_status": "AI-authored from written policy before M1 results; independent human adjudication NOT DONE",
+  "baseline_commit": "2e62e29bdac5a5988fef661c5769b1c899bf061e"
+}

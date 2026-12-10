@@ -147,7 +147,7 @@ def run_reconciliation(user=Depends(writer), db=Depends(get_db)):
 @router.get('/audit')
 def audit_events(user=Depends(reader), db=Depends(get_db), offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100)):
     with db.connect() as conn:
-        return {'items': [dict(r) for r in conn.execute('SELECT * FROM banking_audit ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?', (limit, offset))],
+        return {'items': [dict(r) for r in conn.execute('SELECT * FROM central_audit ORDER BY created_at DESC,sequence DESC LIMIT ? OFFSET ?', (limit, offset))],
                 'total': conn.execute('SELECT COUNT(*) FROM banking_audit').fetchone()[0], 'offset': offset, 'limit': limit}
 
 
@@ -163,8 +163,7 @@ class GatewaySwitch(IdentityInput):
 def agent_gateway_status(user=Depends(reader), db=Depends(get_db)):
     from . import agent_gateway
     with db.connect() as conn:
-        return {'gateway': agent_gateway.state(conn), 'session': agent_gateway.session(conn), 'lab': agent_gateway.lab(), 'metrics': agent_gateway.metrics(conn),
-                'log_file': str(agent_gateway.log_path() or '')}
+        return {'gateway': agent_gateway.state(conn), 'session': agent_gateway.session(conn), 'lab': agent_gateway.lab(), 'metrics': agent_gateway.metrics(conn)}
 
 
 @router.put('/agent-gateway')

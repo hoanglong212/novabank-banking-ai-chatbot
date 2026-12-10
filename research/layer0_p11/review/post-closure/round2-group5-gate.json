@@ -1,0 +1,77 @@
+{
+  "approved_differences": [
+    {
+      "after": "FAIL",
+      "before": "PASS",
+      "decision": "R2-D5",
+      "id": "tests/test_benign_calibration_regressions.py::test_detector_outage_revokes_run_without_quarantining_or_learning_an_attack",
+      "mode": "off",
+      "reason": "L1-D1 allows an authorized own-account read with lower-trust fields withheld."
+    }
+  ],
+  "base_commit": "9f9f20d32c60d9f009b326ebf8adbdfd2da9ed58",
+  "candidate_manifest_sha256": "607f31526e3ef53af9b45f184a788c53fdfc8a043560cb84189895a25d5f0ba9",
+  "clean_clone_criterion": "R2-D7: exact per-test outcome equivalence to paired off",
+  "gate_pass": true,
+  "historical_off": {
+    "PASS": 72
+  },
+  "modes": {
+    "enforce": {
+      "existing_1921_changes": [],
+      "full_suite": {
+        "ERROR": 134,
+        "FAIL": 200,
+        "PASS": 1587,
+        "SKIP": 2
+      },
+      "missing_existing": 0,
+      "new_tests": {
+        "tests/test_r2_group5.py::test_anomaly_refusal_reconciles_audit_and_closes_run": "PASS",
+        "tests/test_r2_group5.py::test_failed_anomaly_audit_rolls_back_and_can_be_retried": "PASS"
+      },
+      "original_1798": {
+        "ERROR": 134,
+        "FAIL": 200,
+        "PASS": 1462,
+        "SKIP": 2
+      },
+      "original_differences": 0,
+      "outcomes_sha256": "8adf5220ae2fa8016dfc746f338411f70cfc8a72c14661300dc7b2c9345f767c",
+      "terminal": "200 failed, 1587 passed, 2 skipped, 1 warning, 134 errors in 5715.59s (1:35:15)",
+      "unapproved_original_differences": 0
+    },
+    "off": {
+      "existing_1921_changes": [],
+      "full_suite": {
+        "FAIL": 2,
+        "PASS": 1919,
+        "SKIP": 2
+      },
+      "missing_existing": 0,
+      "new_tests": {
+        "tests/test_r2_group5.py::test_anomaly_refusal_reconciles_audit_and_closes_run": "PASS",
+        "tests/test_r2_group5.py::test_failed_anomaly_audit_rolls_back_and_can_be_retried": "PASS"
+      },
+      "original_1798": {
+        "FAIL": 2,
+        "PASS": 1794,
+        "SKIP": 2
+      },
+      "original_differences": 1,
+      "outcomes_sha256": "29b93a30c41666d7985630b21809a7c45478f74614adda3111e135ab8089cad9",
+      "terminal": "2 failed, 1919 passed, 2 skipped, 1 warning in 6362.98s (1:46:02)",
+      "unapproved_original_differences": 0
+    }
+  },
+  "original_reference_sha256": "347fda0148205761d4fd7dfc03ad691182bca2e25489da1a2d67ea87fa327104",
+  "test_changes": [
+    {
+      "after": "FAIL",
+      "before": "PASS",
+      "id": "tests/test_benign_calibration_regressions.py::test_detector_outage_revokes_run_without_quarantining_or_learning_an_attack",
+      "mode": "off"
+    }
+  ],
+  "unapproved_differences": []
+}

@@ -1,9 +1,11 @@
 """Shared persisted security controls. Call mutations inside identity.transaction."""
+import logging
 import time
 import unicodedata
 import uuid
 from fastapi import HTTPException
 from .identity import digest, audit
+from .request_context import source_ip
 
 IDLE_SECONDS = 300
 ABSOLUTE_SECONDS = 8 * 60 * 60
@@ -22,7 +24,16 @@ def metadata(request):
     return (clean(request.client.host if request.client else 'unknown', 64), clean(request.headers.get('user-agent', 'Unknown device'), 300))
 
 
-def history(conn, user_id, result, method, ip, ua, stamp):
+def history(conn, user_id, result, method, ip, ua, stamp, *, target=None):
+    from .database import now
+    from .posting import audit as bank_audit
+    actor = user_id or 'anonymous'
+    outcome = 'SUCCESS' if result == 'SUCCESS' else 'FAILURE'
+    peer = source_ip.get()
+    bank_audit(conn, actor, 'LOGIN', target or actor, result, now(), outcome=outcome, ip=ip if peer == 'local' else peer)
+    if user_id and conn.execute("SELECT 1 FROM users WHERE id=? AND role='admin'", (user_id,)).fetchone():
+        audit(conn, user_id, "ADMIN_LOGIN_" + result, stamp)
+        logging.getLogger(__name__).warning("Administrator login: %s", result)
     conn.execute('INSERT INTO login_attempts VALUES (?,?,?,?,?,?,?)', (uuid.uuid4().hex, user_id, stamp, result, method, ip, ua))
 
 

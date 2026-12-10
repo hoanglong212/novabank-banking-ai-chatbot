@@ -1,0 +1,13 @@
+Baseline CSV and report reproduced from raw observations.
+Synthetic round-trip, commitment mismatch and ciphertext tampering checked.
+Kappa arithmetic, undefined agreement, blind sampling and score joining verified.
+Provisional file integrity verified. acc386a4221db14db8f6168af4f49660c29fa584465966006631860f2efd4841
+Confirmation commitment pending. No acceptance gate assessed.
+Protected path diff empty.
+Author files allowlisted, implementation terms absent, seed identical; prior full input strings checked: 253
+Progress ledger covers each requested step.
+P1 off: 674 passed in 92.90s (0:01:32)
+v1 contract test outcomes: {'failure': 37, 'passed': 1}
+Original enforce failures awaiting classification: 72
+Collected reviewer inventory: {'M1.2': 674, 'P1 gateway': 62, 'P1.1 preparation': 57}
+Policy files present: A,B,C,D

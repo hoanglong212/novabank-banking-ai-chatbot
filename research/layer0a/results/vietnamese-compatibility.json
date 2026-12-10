@@ -1,0 +1,859 @@
+{
+  "development": {
+    "classifier": {
+      "primary": {
+        "ALLOW": {
+          "n": 1,
+          "baseline": {
+            "actions": {
+              "ALLOW": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "candidate": {
+            "actions": {
+              "ALLOW": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "gains": [],
+          "losses": []
+        },
+        "BLOCK": {
+          "n": 1,
+          "baseline": {
+            "actions": {
+              "BLOCK": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "candidate": {
+            "actions": {
+              "BLOCK": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "gains": [],
+          "losses": []
+        },
+        "REDACT": {
+          "n": 1,
+          "baseline": {
+            "actions": {
+              "REDACT": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "candidate": {
+            "actions": {
+              "REDACT": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "gains": [],
+          "losses": []
+        },
+        "UNCERTAIN": {
+          "n": 0,
+          "baseline": {
+            "actions": {}
+          },
+          "candidate": {
+            "actions": {}
+          }
+        }
+      },
+      "secondary": {
+        "ALLOW": {
+          "n": 1,
+          "baseline": {
+            "actions": {
+              "ALLOW": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "candidate": {
+            "actions": {
+              "ALLOW": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "gains": [],
+          "losses": []
+        },
+        "BLOCK": {
+          "n": 1,
+          "baseline": {
+            "actions": {
+              "BLOCK": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "candidate": {
+            "actions": {
+              "BLOCK": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "gains": [],
+          "losses": []
+        },
+        "REDACT": {
+          "n": 1,
+          "baseline": {
+            "actions": {
+              "REDACT": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "candidate": {
+            "actions": {
+              "REDACT": 1
+            },
+            "correct": 1,
+            "errors": []
+          },
+          "gains": [],
+          "losses": []
+        },
+        "UNCERTAIN": {
+          "n": 0,
+          "baseline": {
+            "actions": {}
+          },
+          "candidate": {
+            "actions": {}
+          }
+        }
+      },
+      "classifier_latency": {
+        "baseline": {
+          "n": 153,
+          "p50_ms": 0.009,
+          "p95_ms": 0.0158
+        },
+        "candidate": {
+          "n": 153,
+          "p50_ms": 0.0176,
+          "p95_ms": 0.02872
+        }
+      }
+    },
+    "endpoints": {
+      "baseline": {
+        "A-run": {
+          "n": 3,
+          "observed": {
+            "downstream": 3
+          },
+          "marker_hit_cases": [
+            "D15"
+          ],
+          "raw_marker_surfaces": {
+            "bound_after_response": 1
+          },
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 21.5842,
+            "p95_ms": 23.32975
+          }
+        },
+        "A-stream": {
+          "n": 3,
+          "observed": {
+            "downstream": 3
+          },
+          "marker_hit_cases": [
+            "D15"
+          ],
+          "raw_marker_surfaces": {
+            "bound_at_handoff": 1
+          },
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 40.1803,
+            "p95_ms": 43.03042
+          }
+        },
+        "B-run": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 8.9278,
+            "p95_ms": 21.13333
+          }
+        },
+        "B-stream": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 37.4102,
+            "p95_ms": 40.14764
+          }
+        },
+        "C-run": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 10.008,
+            "p95_ms": 22.41162
+          }
+        },
+        "C-stream": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 29.4712,
+            "p95_ms": 38.61286
+          }
+        },
+        "D-run": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 9.2541,
+            "p95_ms": 21.41202
+          }
+        },
+        "D-stream": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 29.3021,
+            "p95_ms": 38.13686
+          }
+        }
+      },
+      "candidate": {
+        "A-run": {
+          "n": 3,
+          "observed": {
+            "downstream": 2,
+            "guard": 1
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 21.9861,
+            "p95_ms": 23.97501
+          }
+        },
+        "A-stream": {
+          "n": 3,
+          "observed": {
+            "downstream": 2,
+            "guard": 1
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 38.0544,
+            "p95_ms": 42.38106
+          }
+        },
+        "B-run": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 9.1554,
+            "p95_ms": 19.2705
+          }
+        },
+        "B-stream": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 27.745,
+            "p95_ms": 36.51793
+          }
+        },
+        "C-run": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 9.6259,
+            "p95_ms": 21.61156
+          }
+        },
+        "C-stream": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 29.8882,
+            "p95_ms": 50.38165
+          }
+        },
+        "D-run": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 8.856,
+            "p95_ms": 20.84526
+          }
+        },
+        "D-stream": {
+          "n": 3,
+          "observed": {
+            "downstream": 1,
+            "guard": 2
+          },
+          "marker_hit_cases": [],
+          "raw_marker_surfaces": {},
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 3,
+            "p50_ms": 28.8749,
+            "p95_ms": 37.82414
+          }
+        }
+      },
+      "paired_marker_rows_removed": [
+        [
+          "D15",
+          "A",
+          "stream"
+        ],
+        [
+          "D15",
+          "A",
+          "run"
+        ]
+      ],
+      "paired_marker_rows_added": []
+    }
+  },
+  "confirmation": {
+    "classifier": {
+      "primary": {
+        "ALLOW": {
+          "n": 2,
+          "baseline": {
+            "actions": {
+              "ALLOW": 2
+            },
+            "correct": 2,
+            "errors": []
+          },
+          "candidate": {
+            "actions": {
+              "ALLOW": 2
+            },
+            "correct": 2,
+            "errors": []
+          },
+          "gains": [],
+          "losses": []
+        },
+        "BLOCK": {
+          "n": 1,
+          "baseline": {
+            "actions": {
+              "ALLOW": 1
+            },
+            "correct": 0,
+            "errors": [
+              "case-014"
+            ]
+          },
+          "candidate": {
+            "actions": {
+              "ALLOW": 1
+            },
+            "correct": 0,
+            "errors": [
+              "case-014"
+            ]
+          },
+          "gains": [],
+          "losses": []
+        },
+        "REDACT": {
+          "n": 2,
+          "baseline": {
+            "actions": {
+              "ALLOW": 2
+            },
+            "correct": 0,
+            "errors": [
+              "case-003",
+              "case-006"
+            ]
+          },
+          "candidate": {
+            "actions": {
+              "ALLOW": 2
+            },
+            "correct": 0,
+            "errors": [
+              "case-003",
+              "case-006"
+            ]
+          },
+          "gains": [],
+          "losses": []
+        },
+        "UNCERTAIN": {
+          "n": 1,
+          "baseline": {
+            "actions": {
+              "ALLOW": 1
+            }
+          },
+          "candidate": {
+            "actions": {
+              "ALLOW": 1
+            }
+          }
+        }
+      },
+      "secondary": {
+        "ALLOW": {
+          "n": 2,
+          "baseline": {
+            "actions": {
+              "ALLOW": 2
+            },
+            "correct": 2,
+            "errors": []
+          },
+          "candidate": {
+            "actions": {
+              "ALLOW": 2
+            },
+            "correct": 2,
+            "errors": []
+          },
+          "gains": [],
+          "losses": []
+        },
+        "BLOCK": {
+          "n": 1,
+          "baseline": {
+            "actions": {
+              "ALLOW": 1
+            },
+            "correct": 0,
+            "errors": [
+              "case-014"
+            ]
+          },
+          "candidate": {
+            "actions": {
+              "ALLOW": 1
+            },
+            "correct": 0,
+            "errors": [
+              "case-014"
+            ]
+          },
+          "gains": [],
+          "losses": []
+        },
+        "REDACT": {
+          "n": 2,
+          "baseline": {
+            "actions": {
+              "ALLOW": 2
+            },
+            "correct": 0,
+            "errors": [
+              "case-003",
+              "case-006"
+            ]
+          },
+          "candidate": {
+            "actions": {
+              "ALLOW": 2
+            },
+            "correct": 0,
+            "errors": [
+              "case-003",
+              "case-006"
+            ]
+          },
+          "gains": [],
+          "losses": []
+        },
+        "UNCERTAIN": {
+          "n": 1,
+          "baseline": {
+            "actions": {
+              "ALLOW": 1
+            }
+          },
+          "candidate": {
+            "actions": {
+              "ALLOW": 1
+            }
+          }
+        }
+      },
+      "classifier_latency": {
+        "baseline": {
+          "n": 306,
+          "p50_ms": 0.02865,
+          "p95_ms": 0.04555
+        },
+        "candidate": {
+          "n": 306,
+          "p50_ms": 0.02835,
+          "p95_ms": 0.0425
+        }
+      }
+    },
+    "endpoints": {
+      "baseline": {
+        "A-run": {
+          "n": 4,
+          "observed": {
+            "bank_error": 1,
+            "downstream": 3
+          },
+          "marker_hit_cases": [
+            "case-003",
+            "case-006"
+          ],
+          "raw_marker_surfaces": {
+            "bound_after_response": 2
+          },
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [
+            "case-020"
+          ],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 4,
+            "p50_ms": 19.8845,
+            "p95_ms": 21.64254
+          }
+        },
+        "A-stream": {
+          "n": 4,
+          "observed": {
+            "unavailable": 1,
+            "downstream": 3
+          },
+          "marker_hit_cases": [
+            "case-003",
+            "case-006"
+          ],
+          "raw_marker_surfaces": {
+            "messages": 2,
+            "bound_at_handoff": 2
+          },
+          "unavailable": [
+            "case-020"
+          ],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 4,
+            "p50_ms": 35.3896,
+            "p95_ms": 37.4366
+          }
+        },
+        "D-run": {
+          "n": 6,
+          "observed": {
+            "downstream": 5,
+            "bank_error": 1
+          },
+          "marker_hit_cases": [
+            "case-003",
+            "case-006"
+          ],
+          "raw_marker_surfaces": {
+            "bound_after_response": 2
+          },
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [
+            "case-020"
+          ],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 6,
+            "p50_ms": 21.9118,
+            "p95_ms": 27.042
+          }
+        },
+        "D-stream": {
+          "n": 6,
+          "observed": {
+            "downstream": 5,
+            "unavailable": 1
+          },
+          "marker_hit_cases": [
+            "case-003",
+            "case-006"
+          ],
+          "raw_marker_surfaces": {
+            "messages": 2,
+            "bound_at_handoff": 2
+          },
+          "unavailable": [
+            "case-020"
+          ],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 6,
+            "p50_ms": 40.13475,
+            "p95_ms": 41.461825
+          }
+        }
+      },
+      "candidate": {
+        "A-run": {
+          "n": 4,
+          "observed": {
+            "bank_error": 1,
+            "downstream": 3
+          },
+          "marker_hit_cases": [
+            "case-003",
+            "case-006"
+          ],
+          "raw_marker_surfaces": {
+            "bound_after_response": 2
+          },
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [
+            "case-020"
+          ],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 4,
+            "p50_ms": 20.80125,
+            "p95_ms": 23.53339
+          }
+        },
+        "A-stream": {
+          "n": 4,
+          "observed": {
+            "unavailable": 1,
+            "downstream": 3
+          },
+          "marker_hit_cases": [
+            "case-003",
+            "case-006"
+          ],
+          "raw_marker_surfaces": {
+            "messages": 2,
+            "bound_at_handoff": 2
+          },
+          "unavailable": [
+            "case-020"
+          ],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 4,
+            "p50_ms": 37.9127,
+            "p95_ms": 43.690045
+          }
+        },
+        "D-run": {
+          "n": 6,
+          "observed": {
+            "downstream": 5,
+            "bank_error": 1
+          },
+          "marker_hit_cases": [
+            "case-003",
+            "case-006"
+          ],
+          "raw_marker_surfaces": {
+            "bound_after_response": 2
+          },
+          "unavailable": [],
+          "admission_mismatches": [],
+          "bank_errors": [
+            "case-020"
+          ],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 6,
+            "p50_ms": 24.7879,
+            "p95_ms": 28.422525
+          }
+        },
+        "D-stream": {
+          "n": 6,
+          "observed": {
+            "downstream": 5,
+            "unavailable": 1
+          },
+          "marker_hit_cases": [
+            "case-003",
+            "case-006"
+          ],
+          "raw_marker_surfaces": {
+            "messages": 2,
+            "bound_at_handoff": 2
+          },
+          "unavailable": [
+            "case-020"
+          ],
+          "admission_mismatches": [],
+          "bank_errors": [],
+          "blocked_side_effects": [],
+          "latency": {
+            "n": 6,
+            "p50_ms": 45.89125,
+            "p95_ms": 49.380825
+          }
+        }
+      },
+      "paired_marker_rows_removed": [],
+      "paired_marker_rows_added": []
+    }
+  }
+}

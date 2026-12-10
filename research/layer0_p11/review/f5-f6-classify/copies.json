@@ -1,0 +1,242 @@
+{
+ "work_root": "D:\\NovaBank-Week8-Lab\\p11-classify-20261124",
+ "checkout_head": "3c19b932f3441fa6753c2b82e6d24002c9e6f852",
+ "base": "361d547b410d1d6fe396372e6a8da3997def28de",
+ "source_head": "c97ea838f9d2bf678a824d95313b27dbb065326d",
+ "candidate_files": 2061,
+ "candidate_manifest_sha256": "9bd8b3c30afc83dde243eb3b7b6956e18c25588f4679eed0542ee870f5069c0b",
+ "changed_during_copy": [],
+ "candidate_agent_access_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e",
+ "matches_codex_tested_sha": true,
+ "differs_from_c97ea838": [
+  {
+   "path": "backend/app/agent/agent_access.py",
+   "change": "modified",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/REVIEW.md",
+   "change": "modified",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/d4a/REPORT.md",
+   "change": "modified",
+   "owner": "harness author, committed after c97ea838",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/d4a/approval-check.json",
+   "change": "added",
+   "owner": "harness author, committed after c97ea838",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/d4a/approval_check.py",
+   "change": "added",
+   "owner": "harness author, committed after c97ea838",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/d4a/sweep-results.json",
+   "change": "modified",
+   "owner": "harness author, committed after c97ea838",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/d4a/sweep.py",
+   "change": "modified",
+   "owner": "harness author, committed after c97ea838",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/d4a/test_d4a.py",
+   "change": "modified",
+   "owner": "harness author, committed after c97ea838",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/FAILED_GATE.json",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/REPORT.md",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/SHA256SUMS.json",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/counter-proof.json",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/counter_check.py",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/d4a-partial.jsonl",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/d4a_candidate.py",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/execution-before.json",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/execution-report.md",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/execution_check.py",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/f4-receipt.json",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/full-enforce-partial-nodes.jsonl",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/full-off-partial-nodes.jsonl",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/review/f5-f6/verify.py",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/tests_p11_fixes/test_f4_bill_eligibility.py",
+   "change": "modified",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  },
+  {
+   "path": "research/layer0_p11/tests_p11_fixes/test_f5_f6_bill_eligibility.py",
+   "change": "added",
+   "owner": "Codex, uncommitted",
+   "touches_document_or_reservation_code": false
+  }
+ ],
+ "git_name_status_vs_c97ea838": [
+  "M\tbackend/app/agent/agent_access.py",
+  "M\tresearch/layer0_p11/REVIEW.md",
+  "M\tresearch/layer0_p11/review/d4a/REPORT.md",
+  "A\tresearch/layer0_p11/review/d4a/approval-check.json",
+  "A\tresearch/layer0_p11/review/d4a/approval_check.py",
+  "M\tresearch/layer0_p11/review/d4a/sweep-results.json",
+  "M\tresearch/layer0_p11/review/d4a/sweep.py",
+  "M\tresearch/layer0_p11/review/d4a/test_d4a.py",
+  "M\tresearch/layer0_p11/tests_p11_fixes/test_f4_bill_eligibility.py"
+ ],
+ "backend_files_differing": [
+  "backend/app/agent/agent_access.py"
+ ],
+ "any_touches_document_or_reservation_code": false,
+ "reservation_path_imports": {
+  "backend/app/documents/repository.py": [
+   "..database:now",
+   "..identity:quota",
+   "..identity:transaction",
+   "..session_security:timestamp",
+   "contextlib:closing",
+   "fastapi:HTTPException",
+   "json",
+   "uuid"
+  ],
+  "backend/app/identity.py": [
+   ".auth:DemoPrincipal",
+   ".session_security:clear_failures",
+   ".session_security:revoke_user",
+   "contextlib:closing",
+   "contextlib:contextmanager",
+   "datetime:datetime",
+   "datetime:timezone",
+   "fastapi:HTTPException",
+   "hashlib",
+   "secrets",
+   "sqlite3",
+   "time",
+   "uuid"
+  ],
+  "backend/app/database.py": [
+   ".agent.policy:initialize",
+   ".agent.provenance:initialize",
+   ".agent.quarantine:initialize",
+   ".agent.task_projection:initialize",
+   ".agent.ticket_isolation:initialize",
+   ".agent_gateway:initialize",
+   ".agent_schema:initialize_agent",
+   ".agent_schema:initialize_agent_termination",
+   ".agent_schema:initialize_bill_shadows",
+   ".agent_schema:refresh_help_articles",
+   ".banking_queries:initialize_announcements",
+   ".banking_schema:initialize_banking",
+   ".customer_limits:initialize",
+   ".documents.repository:initialize",
+   ".experience_schema:initialize_experience",
+   ".guard:mask",
+   ".identity_schema:initialize_identity",
+   ".ledger:initialize_ledger",
+   ".notification_preferences:initialize",
+   ".request_context:initialize",
+   ".request_context:request_id",
+   ".risk.cases:initialize",
+   ".security_events:initialize",
+   ".session_schema:initialize_sessions",
+   ".settlement:initialize_settlement",
+   ".transfer_source:initialize",
+   ".transfer_stepup:initialize",
+   ".transfer_token:initialize",
+   "datetime:datetime",
+   "datetime:timezone",
+   "json",
+   "pathlib:Path",
+   "sqlite3",
+   "uuid"
+  ]
+ },
+ "reservation_path_imports_agent_access": false,
+ "reservation_path_identical_base_vs_candidate_lf": {
+  "backend/app/documents/repository.py": true,
+  "backend/app/identity.py": true,
+  "backend/app/database.py": true,
+  "backend/tests/test_document_review.py": true
+ }
+}

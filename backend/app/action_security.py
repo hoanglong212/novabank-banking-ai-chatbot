@@ -64,8 +64,6 @@ def limit(db, user):
 def confirm(db, user, raw, code, key):
     from .customer_services import apply_profile_change
     from .products import execute
-    if not key:
-        raise HTTPException(400, 'An Idempotency-Key is required.')
     challenge = digest(raw)
     rejection = None
     result = None
@@ -74,6 +72,14 @@ def confirm(db, user, raw, code, key):
         security.active_session(conn, user.session_id, user.id, user.auth_version, stamp)
         row = conn.execute('SELECT * FROM action_challenges WHERE id=? AND owner_id=? AND session_id=?',
                            (challenge, user.id, user.session_id)).fetchone()
+        # Check scope inside the write transaction, before replay or attempt handling.
+        if user.must_change_password and (
+            row is None or row['kind'] != 'PROFILE_PASSWORD' or row['consumed_at'] is not None
+            or row['expires_at'] <= stamp or row['attempts'] >= 5 or row['auth_version'] != user.auth_version
+        ):
+            raise auth.PasswordChangeRequired()
+        if not key:
+            raise HTTPException(400, 'An Idempotency-Key is required.')
         if not row:
             raise HTTPException(404, 'Confirmation not found.')
         if row['consumed_at'] is not None:

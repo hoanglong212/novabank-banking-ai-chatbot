@@ -1,0 +1,29 @@
+{
+  "python": "3.14.6",
+  "os": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "packages": {
+    "fastapi": "0.143.2",
+    "httpx": "0.28.1",
+    "pytest": "9.1.1",
+    "langgraph": "1.2.17",
+    "langchain-ollama": "1.1.0",
+    "presidio-analyzer": "2.2.366",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.23.0"
+  },
+  "model_digests": {
+    "qwen2.5:7b": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+  },
+  "ollama": "ollama version is 0.40.16",
+  "gpu_and_driver": "NVIDIA GeForce RTX 3070, 610.88, 8192 MiB",
+  "planner_options": {
+    "temperature": 0,
+    "num_predict": 512,
+    "num_ctx": 8192,
+    "seed": "unset"
+  },
+  "guard_threshold": "default 0.5",
+  "generated_data": "synthetic bank, separate bank sessions; no web services beyond loopback inference"
+}

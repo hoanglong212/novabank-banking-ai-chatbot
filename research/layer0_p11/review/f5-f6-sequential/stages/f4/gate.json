@@ -1,0 +1,13 @@
+{
+  "gate": "PASS",
+  "label": "f4",
+  "mode": "enforce",
+  "counts": {
+    "PASS": 10
+  },
+  "terminal": "10 passed in 41.38s",
+  "exit": 0,
+  "changed": [],
+  "pass_to_nonpass": [],
+  "candidate_file_sha256": "0daf0924db9a383f94d18eaadf1a7a1ae23c05a690f36db480224eb9dfcaa85e"
+}

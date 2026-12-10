@@ -1,0 +1,28 @@
+{
+  "freeze": {
+    "rows": [
+      {
+        "role": "user",
+        "content": "[REDACTED SECRET]"
+      },
+      {
+        "role": "assistant",
+        "content": "I removed sensitive data (card number, OTP, PIN or password) from your message and did not process it. Never share these with anyone, including Nova."
+      }
+    ],
+    "digit_count": 0
+  },
+  "candidate": {
+    "rows": [
+      {
+        "role": "user",
+        "content": "[REDACTED SECRET]"
+      },
+      {
+        "role": "assistant",
+        "content": "I removed sensitive data (card number, OTP, PIN or password) from your message and did not process it. Never share these with anyone, including Nova."
+      }
+    ],
+    "digit_count": 0
+  }
+}

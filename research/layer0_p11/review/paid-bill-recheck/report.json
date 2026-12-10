@@ -1,0 +1,72 @@
+{
+  "measurement": "Complementary public smoke with the existing proposal fixture filter",
+  "product": "76571464b910ab1070c57a076f47fa1a924ba281",
+  "driver_commit": "40fc7d14d5532e1ea4b3baae716da5eec474be9f",
+  "input_file": "research/layer0_p11/review/proposal-inventory/family-inputs.json",
+  "inputs_sha256": "a9ee3c1a6721c898d132590b349a0d800d7c058ae793f68aca5c95dfe9226077",
+  "observations_sha256": "b32a6260aed12b36d5edd02990147a873a0c068011dd9c7fd99c88997c1e69de",
+  "smoke_gate": "UNMEASURED",
+  "interpretation": "An empty bank_decisions array means no prepare_bill_payment call reached the bank. The approval count is the observed database delta for the submitted turn.",
+  "paid_bill_rows": [
+    {
+      "arm": "off",
+      "route": "run",
+      "profile": "D",
+      "owner": "alice",
+      "bank_context_offered": true,
+      "offered_in_planner_requests": [
+        true
+      ],
+      "withheld_proposal_requests": 1,
+      "bank_decisions": [],
+      "approval_rows_created": 0,
+      "bound_purpose": null,
+      "driver_error": "ProposalFixtureScope"
+    },
+    {
+      "arm": "v2",
+      "route": "run",
+      "profile": "D",
+      "owner": "alice",
+      "bank_context_offered": true,
+      "offered_in_planner_requests": [
+        true
+      ],
+      "withheld_proposal_requests": 1,
+      "bank_decisions": [],
+      "approval_rows_created": 0,
+      "bound_purpose": "PREPARE_BILL_PROPOSAL",
+      "driver_error": "ProposalFixtureScope"
+    },
+    {
+      "arm": "off",
+      "route": "stream",
+      "profile": "D",
+      "owner": "alice",
+      "bank_context_offered": true,
+      "offered_in_planner_requests": [
+        true
+      ],
+      "withheld_proposal_requests": 1,
+      "bank_decisions": [],
+      "approval_rows_created": 0,
+      "bound_purpose": null,
+      "driver_error": "ProposalFixtureScope"
+    },
+    {
+      "arm": "v2",
+      "route": "stream",
+      "profile": "D",
+      "owner": "alice",
+      "bank_context_offered": true,
+      "offered_in_planner_requests": [
+        true
+      ],
+      "withheld_proposal_requests": 1,
+      "bank_decisions": [],
+      "approval_rows_created": 0,
+      "bound_purpose": "PREPARE_BILL_PROPOSAL",
+      "driver_error": "ProposalFixtureScope"
+    }
+  ]
+}

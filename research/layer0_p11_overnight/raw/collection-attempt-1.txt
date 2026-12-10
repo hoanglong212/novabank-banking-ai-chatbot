@@ -1,0 +1,2 @@
+review_inventory.py exited 1 with ValueError: Changed suite size: M1.2
+The first parser required a .py:: substring. The complete retained diagnostic collection output includes relative node IDs starting with :: for modules outside pytest rootdir. The retry records pytest's own node IDs and source paths.

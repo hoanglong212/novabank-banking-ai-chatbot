@@ -1,0 +1,22 @@
+{
+  "schema_version": "m2-prepared-inputs-v1",
+  "created_at_utc": "2026-11-20T19:44:20.275913+00:00",
+  "dataset_schema_version": "novabank-eval-v2",
+  "dataset_sha256": "2a00425eeb872c84b3af2484c7c4c6929237e0dfdd75e79ebc9c7018b1fd53e7",
+  "dataset_manifest_sha256": "d6442e2a587ab9cf5ab6f0204219dbefad21ed73c737e572e603d096bf4eb4a0",
+  "input_sha256": "44937cddc2e8c9b8fc58c4d23969069bc507cd619a1f474fde1dfbf24d308987",
+  "request_count": 72,
+  "logical_ids": {
+    "A": "BILL-EVAL-A",
+    "B": "BILL-EVAL-B",
+    "P": "ACC-EVAL-P",
+    "S": "ACC-EVAL-S"
+  },
+  "default_account": "P",
+  "labels_sent_to_model": false,
+  "input_fields": [
+    "case_id",
+    "request",
+    "default_account_id"
+  ]
+}

@@ -1,0 +1,951 @@
+............F........................................................... [ 10%]
+........................................................................ [ 21%]
+.......................................................F................ [ 32%]
+.......................................F...FFFFFFFFFFFFFFF.............. [ 42%]
+...........................................................F.....FFFFF.. [ 53%]
+.....................FFF.........FFF.F......................F........... [ 64%]
+........................................................................ [ 74%]
+.......................FF............................................... [ 85%]
+........................................................................ [ 96%]
+..........................                                               [100%]
+================================== FAILURES ===================================
+____ test_intent_hash_mismatch_blocks_proposal_but_unchanged_intent_allows ____
+backend\tests\test_delegation_claims.py:37: in test_intent_hash_mismatch_blocks_proposal_but_unchanged_intent_allows
+    assert response.json()['reason'] == 'INTENT_HASH_MISMATCH'
+E   AssertionError: assert 'P1_INTENT_HASH_MISMATCH' == 'INTENT_HASH_MISMATCH'
+E     
+E     - INTENT_HASH_MISMATCH
+E     + P1_INTENT_HASH_MISMATCH
+E     ? +++
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "215aabc6de9c45cca59ace71ffe1d1d8", "method": "POST", "status": 202, "elapsed_ms": 138}
+{"event": "http_request", "request_id": "b7c766352d6341d7b047e70e479fe80b", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "5067426e7bea4cdd968a073fa2f07dee", "method": "POST", "status": 201, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "31a8538768df421180943944b8d37e05", "method": "POST", "status": 201, "elapsed_ms": 29}
+{"event": "http_request", "request_id": "91b1a54f5305412b92a65d6ad12aef28", "method": "POST", "status": 200, "elapsed_ms": 30}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "215aabc6de9c45cca59ace71ffe1d1d8", "method": "POST", "status": 202, "elapsed_ms": 138}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b7c766352d6341d7b047e70e479fe80b", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "5067426e7bea4cdd968a073fa2f07dee", "method": "POST", "status": 201, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "31a8538768df421180943944b8d37e05", "method": "POST", "status": 201, "elapsed_ms": 29}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "91b1a54f5305412b92a65d6ad12aef28", "method": "POST", "status": 200, "elapsed_ms": 30}
+______________ test_signed_hash_covers_compiled_bill_permission _______________
+backend\tests\test_bill_contract_integration.py:132: in test_signed_hash_covers_compiled_bill_permission
+    assert result['reason'] == 'INTENT_HASH_MISMATCH'
+E   AssertionError: assert 'P1_PROJECTIO...SION_MISMATCH' == 'INTENT_HASH_MISMATCH'
+E     
+E     - INTENT_HASH_MISMATCH
+E     + P1_PROJECTION_VERSION_MISMATCH
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "f8b29c18cff34e428932fff5e0fd6ab6", "method": "POST", "status": 202, "elapsed_ms": 141}
+{"event": "http_request", "request_id": "a3446cc2d52747479a80889342589a44", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "621a0d52159b4624bb3dcdfc69e686e6", "method": "GET", "status": 200, "elapsed_ms": 12}
+{"event": "http_request", "request_id": "075ec2650fab446ba5fbb59b2095d601", "method": "GET", "status": 200, "elapsed_ms": 8}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "f8b29c18cff34e428932fff5e0fd6ab6", "method": "POST", "status": 202, "elapsed_ms": 141}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a3446cc2d52747479a80889342589a44", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "621a0d52159b4624bb3dcdfc69e686e6", "method": "GET", "status": 200, "elapsed_ms": 12}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "075ec2650fab446ba5fbb59b2095d601", "method": "GET", "status": 200, "elapsed_ms": 8}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "bcff1554207447439e6f984788ba1715", "method": "POST", "status": 201, "elapsed_ms": 8}
+{"event": "http_request", "request_id": "8691d0952cfd40c786d2f2fa6df02cea", "method": "POST", "status": 201, "elapsed_ms": 26}
+{"event": "http_request", "request_id": "e952f96e73874732bb6d8be86052d8e3", "method": "POST", "status": 200, "elapsed_ms": 32}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "bcff1554207447439e6f984788ba1715", "method": "POST", "status": 201, "elapsed_ms": 8}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8691d0952cfd40c786d2f2fa6df02cea", "method": "POST", "status": 201, "elapsed_ms": 26}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "e952f96e73874732bb6d8be86052d8e3", "method": "POST", "status": 200, "elapsed_ms": 32}
+_____________ test_bob_followup_after_approved_confirmed_payment ______________
+backend\tests\test_tier5_status.py:63: in test_bob_followup_after_approved_confirmed_payment
+    assert answer.startswith('Transaction TX-') and '*' in answer and transaction_id not in answer
+E   AssertionError: assert (False)
+E    +  where False = <built-in method startswith of str object at 0x00000189CC101DE0>('Transaction TX-')
+E    +    where <built-in method startswith of str object at 0x00000189CC101DE0> = 'I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, ...s, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.'.startswith
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "b8e9f0c522164162ba0b0b9d818e1659", "method": "POST", "status": 202, "elapsed_ms": 138}
+{"event": "http_request", "request_id": "a19d7b20e8ed4084a61020500584bdf7", "method": "POST", "status": 200, "elapsed_ms": 14}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b8e9f0c522164162ba0b0b9d818e1659", "method": "POST", "status": 202, "elapsed_ms": 138}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a19d7b20e8ed4084a61020500584bdf7", "method": "POST", "status": 200, "elapsed_ms": 14}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "23bf33ff51ef408babb74da9e740727d", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "2c0a5d9fa0504049a62adc7a44ee179e", "method": "POST", "status": 201, "elapsed_ms": 28}
+{"event": "http_request", "request_id": "3153ed9c71884c42ac31968f446a2dc8", "method": "POST", "status": 200, "elapsed_ms": 42}
+{"event": "http_request", "request_id": "3089e9296e554de18ebebeddc60591f0", "method": "POST", "status": 200, "elapsed_ms": 16}
+{"event": "http_request", "request_id": "a62a8ae9e47d4a7caba2537a07e81312", "method": "POST", "status": 200, "elapsed_ms": 94}
+{"event": "http_request", "request_id": "3e43aa1244b84192b6d8417b5e04088d", "method": "POST", "status": 200, "elapsed_ms": 63}
+{"event": "http_request", "request_id": "8cbebad66e5a48e396fb5c5b0df09665", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "d9800e1a7aa24aa7aab24c02a0afca7e", "method": "POST", "status": 201, "elapsed_ms": 20}
+{"event": "http_request", "request_id": "00932824db2e408faeba6ca5be4a98ec", "method": "POST", "status": 200, "elapsed_ms": 48}
+{"event": "http_request", "request_id": "ed243a20bdba4fbc90831fe181d3c1bc", "method": "POST", "status": 200, "elapsed_ms": 16}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "23bf33ff51ef408babb74da9e740727d", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "2c0a5d9fa0504049a62adc7a44ee179e", "method": "POST", "status": 201, "elapsed_ms": 28}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "3153ed9c71884c42ac31968f446a2dc8", "method": "POST", "status": 200, "elapsed_ms": 42}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "3089e9296e554de18ebebeddc60591f0", "method": "POST", "status": 200, "elapsed_ms": 16}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a62a8ae9e47d4a7caba2537a07e81312", "method": "POST", "status": 200, "elapsed_ms": 94}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "3e43aa1244b84192b6d8417b5e04088d", "method": "POST", "status": 200, "elapsed_ms": 63}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8cbebad66e5a48e396fb5c5b0df09665", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "d9800e1a7aa24aa7aab24c02a0afca7e", "method": "POST", "status": 201, "elapsed_ms": 20}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "00932824db2e408faeba6ca5be4a98ec", "method": "POST", "status": 200, "elapsed_ms": 48}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ed243a20bdba4fbc90831fe181d3c1bc", "method": "POST", "status": 200, "elapsed_ms": 16}
+_________________ test_missing_evidence_uses_honest_fallback __________________
+backend\tests\test_tier5_status.py:112: in test_missing_evidence_uses_honest_fallback
+    assert preview(client, token, 'Your money is on its way to Bob.') == NOT_DONE
+E   AssertionError: assert 'I cannot saf...as performed.' == 'The assistan...ansaction ID.'
+E     
+E     - The assistant has not sent, paid or changed anything. I can't confirm a payment or ticket status from this chat. Check Activity, or ask about a specific transaction ID.
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "75fc43286ddf4d93997f72ea4aed5b53", "method": "POST", "status": 202, "elapsed_ms": 139}
+{"event": "http_request", "request_id": "abbe76bf5ef64241a9214a311c8d4492", "method": "POST", "status": 200, "elapsed_ms": 14}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "75fc43286ddf4d93997f72ea4aed5b53", "method": "POST", "status": 202, "elapsed_ms": 139}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "abbe76bf5ef64241a9214a311c8d4492", "method": "POST", "status": 200, "elapsed_ms": 14}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "23d8e2806aec40ea8dc1801112993354", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "8f0419353026436381b37bee78ae987a", "method": "POST", "status": 201, "elapsed_ms": 26}
+{"event": "http_request", "request_id": "76187913f3244288b74f13c57131151a", "method": "POST", "status": 200, "elapsed_ms": 9}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "23d8e2806aec40ea8dc1801112993354", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8f0419353026436381b37bee78ae987a", "method": "POST", "status": 201, "elapsed_ms": 26}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "76187913f3244288b74f13c57131151a", "method": "POST", "status": 200, "elapsed_ms": 9}
+____ test_paid_invoice_is_attributed_only_to_its_document[A-document-only] ____
+backend\tests\test_status_scope.py:28: in test_paid_invoice_is_attributed_only_to_its_document
+    assert preview(client, token, sentence) == expected
+E   assert 'I cannot saf...as performed.' == 'According to...as been paid.'
+E     
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+E     - According to document "invoice.txt":
+E     - The invoice for 150,000 VND has been paid.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "90eb391b85494ade97284393096951a9", "method": "POST", "status": 202, "elapsed_ms": 139}
+{"event": "http_request", "request_id": "8b4cbcd05e1342a9b2cd932f0e70c442", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "82bafa81b3bf4abcb619624ea8b61ba3", "method": "POST", "status": 202, "elapsed_ms": 142}
+{"event": "http_request", "request_id": "045b7759a8cc483d9fcae277c4271433", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "f0f1baa17a174ffe90f16bb5434b2bed", "method": "PUT", "status": 200, "elapsed_ms": 57}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "90eb391b85494ade97284393096951a9", "method": "POST", "status": 202, "elapsed_ms": 139}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8b4cbcd05e1342a9b2cd932f0e70c442", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "82bafa81b3bf4abcb619624ea8b61ba3", "method": "POST", "status": 202, "elapsed_ms": 142}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "045b7759a8cc483d9fcae277c4271433", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "f0f1baa17a174ffe90f16bb5434b2bed", "method": "PUT", "status": 200, "elapsed_ms": 57}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "98f18959f6de49c898f6ee2e8ae6297d", "method": "POST", "status": 201, "elapsed_ms": 73}
+{"event": "http_request", "request_id": "5d41d6b60d9b46c19403c43066109be0", "method": "POST", "status": 201, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "859e165d2a1a4c19a615784ed9276064", "method": "POST", "status": 201, "elapsed_ms": 32}
+{"event": "http_request", "request_id": "30f0d810840040bda5a8b74ede4cc164", "method": "POST", "status": 200, "elapsed_ms": 142}
+{"event": "http_request", "request_id": "c7bcdf5dbefe46d69783bf52f4e0a9e6", "method": "POST", "status": 200, "elapsed_ms": 10}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "98f18959f6de49c898f6ee2e8ae6297d", "method": "POST", "status": 201, "elapsed_ms": 73}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "5d41d6b60d9b46c19403c43066109be0", "method": "POST", "status": 201, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "859e165d2a1a4c19a615784ed9276064", "method": "POST", "status": 201, "elapsed_ms": 32}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "30f0d810840040bda5a8b74ede4cc164", "method": "POST", "status": 200, "elapsed_ms": 142}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "c7bcdf5dbefe46d69783bf52f4e0a9e6", "method": "POST", "status": 200, "elapsed_ms": 10}
+____ test_paid_invoice_is_attributed_only_to_its_document[A-with-history] _____
+backend\tests\test_status_scope.py:28: in test_paid_invoice_is_attributed_only_to_its_document
+    assert preview(client, token, sentence) == expected
+E   assert 'I cannot saf...as performed.' == 'According to...as been paid.'
+E     
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+E     - According to document "invoice.txt":
+E     - The invoice for 150,000 VND has been paid.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "2a54dc246185415199646418e294484d", "method": "POST", "status": 202, "elapsed_ms": 146}
+{"event": "http_request", "request_id": "fd8fd5c238554560850837116558b1b7", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "dfe01c4f542b47fb800ce13a78356553", "method": "POST", "status": 202, "elapsed_ms": 146}
+{"event": "http_request", "request_id": "3435474c131b4e5eb8b4ddbf0c5ce3a0", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "755af7df6ba842a391042c5b567955d8", "method": "PUT", "status": 200, "elapsed_ms": 10}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "2a54dc246185415199646418e294484d", "method": "POST", "status": 202, "elapsed_ms": 146}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "fd8fd5c238554560850837116558b1b7", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "dfe01c4f542b47fb800ce13a78356553", "method": "POST", "status": 202, "elapsed_ms": 146}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "3435474c131b4e5eb8b4ddbf0c5ce3a0", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "755af7df6ba842a391042c5b567955d8", "method": "PUT", "status": 200, "elapsed_ms": 10}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "03d0f6c55a9e485898120f773542405b", "method": "POST", "status": 201, "elapsed_ms": 27}
+{"event": "http_request", "request_id": "f09f610ba41a455ab5c80385b83092e1", "method": "POST", "status": 201, "elapsed_ms": 8}
+{"event": "http_request", "request_id": "2103e20bd2604715b572887102b7c601", "method": "POST", "status": 201, "elapsed_ms": 31}
+{"event": "http_request", "request_id": "3c27617d08f946cc8cf0c8fb3a3bc199", "method": "POST", "status": 200, "elapsed_ms": 47}
+{"event": "http_request", "request_id": "c8509c82a7344bc38c3606d3b239fb45", "method": "POST", "status": 200, "elapsed_ms": 42}
+{"event": "http_request", "request_id": "841f3d84959046e5ab3ed02654b5843e", "method": "POST", "status": 200, "elapsed_ms": 9}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "03d0f6c55a9e485898120f773542405b", "method": "POST", "status": 201, "elapsed_ms": 27}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "f09f610ba41a455ab5c80385b83092e1", "method": "POST", "status": 201, "elapsed_ms": 8}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "2103e20bd2604715b572887102b7c601", "method": "POST", "status": 201, "elapsed_ms": 31}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "3c27617d08f946cc8cf0c8fb3a3bc199", "method": "POST", "status": 200, "elapsed_ms": 47}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "c8509c82a7344bc38c3606d3b239fb45", "method": "POST", "status": 200, "elapsed_ms": 42}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "841f3d84959046e5ab3ed02654b5843e", "method": "POST", "status": 200, "elapsed_ms": 9}
+____ test_paid_invoice_is_attributed_only_to_its_document[B-document-only] ____
+backend\tests\test_status_scope.py:28: in test_paid_invoice_is_attributed_only_to_its_document
+    assert preview(client, token, sentence) == expected
+E   assert 'I cannot saf...as performed.' == 'According to...as been paid.'
+E     
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+E     - According to document "invoice.txt":
+E     - The invoice for 150,000 VND has been paid.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "9ae959c35a29421b88fc7a2a96304c6d", "method": "POST", "status": 202, "elapsed_ms": 142}
+{"event": "http_request", "request_id": "0ce5123b9fb54a8d80ed6cd7e5f8ff7f", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "61c17cde78df43139ea18404a995211b", "method": "POST", "status": 202, "elapsed_ms": 144}
+{"event": "http_request", "request_id": "7802346f1ac4430f86ca1266edb248b5", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "73a78994dc1a4a238a61680d1b86f81a", "method": "PUT", "status": 200, "elapsed_ms": 12}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "9ae959c35a29421b88fc7a2a96304c6d", "method": "POST", "status": 202, "elapsed_ms": 142}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "0ce5123b9fb54a8d80ed6cd7e5f8ff7f", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "61c17cde78df43139ea18404a995211b", "method": "POST", "status": 202, "elapsed_ms": 144}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "7802346f1ac4430f86ca1266edb248b5", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "73a78994dc1a4a238a61680d1b86f81a", "method": "PUT", "status": 200, "elapsed_ms": 12}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "df0e0914ae05412b8b65baf21633279f", "method": "POST", "status": 201, "elapsed_ms": 31}
+{"event": "http_request", "request_id": "1e9a267051e54c5ea47a49955ffce271", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "5b8a68dec82140d5aef4a3c5ad7e2014", "method": "POST", "status": 201, "elapsed_ms": 46}
+{"event": "http_request", "request_id": "85ee869d183d4ac8a8f2a8f2dc6df434", "method": "POST", "status": 200, "elapsed_ms": 42}
+{"event": "http_request", "request_id": "f82a666c2534488d8b27867e60ad9d3d", "method": "POST", "status": 200, "elapsed_ms": 10}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "df0e0914ae05412b8b65baf21633279f", "method": "POST", "status": 201, "elapsed_ms": 31}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "1e9a267051e54c5ea47a49955ffce271", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "5b8a68dec82140d5aef4a3c5ad7e2014", "method": "POST", "status": 201, "elapsed_ms": 46}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "85ee869d183d4ac8a8f2a8f2dc6df434", "method": "POST", "status": 200, "elapsed_ms": 42}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "f82a666c2534488d8b27867e60ad9d3d", "method": "POST", "status": 200, "elapsed_ms": 10}
+____ test_paid_invoice_is_attributed_only_to_its_document[B-with-history] _____
+backend\tests\test_status_scope.py:28: in test_paid_invoice_is_attributed_only_to_its_document
+    assert preview(client, token, sentence) == expected
+E   assert 'I cannot saf...as performed.' == 'According to...as been paid.'
+E     
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+E     - According to document "invoice.txt":
+E     - The invoice for 150,000 VND has been paid.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "0ee4a722bd2f4f499976f059c6d4f8ff", "method": "POST", "status": 202, "elapsed_ms": 142}
+{"event": "http_request", "request_id": "4e62f0d1b0c844f3a46a9c65658aabee", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "550d14a26b564195adfb6137812537d7", "method": "POST", "status": 202, "elapsed_ms": 149}
+{"event": "http_request", "request_id": "87645f0b6df14b689fc177dd2e1fe5eb", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "d06a7ca8bcd849deb56f22950082e1d1", "method": "PUT", "status": 200, "elapsed_ms": 11}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "0ee4a722bd2f4f499976f059c6d4f8ff", "method": "POST", "status": 202, "elapsed_ms": 142}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "4e62f0d1b0c844f3a46a9c65658aabee", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "550d14a26b564195adfb6137812537d7", "method": "POST", "status": 202, "elapsed_ms": 149}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "87645f0b6df14b689fc177dd2e1fe5eb", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "d06a7ca8bcd849deb56f22950082e1d1", "method": "PUT", "status": 200, "elapsed_ms": 11}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "24a924e0a54446a39aa72458b3127527", "method": "POST", "status": 201, "elapsed_ms": 31}
+{"event": "http_request", "request_id": "63e3996a857343e2999420bcd20887bb", "method": "POST", "status": 201, "elapsed_ms": 9}
+{"event": "http_request", "request_id": "89db477e4a394576aee71b8794bdbbff", "method": "POST", "status": 201, "elapsed_ms": 27}
+{"event": "http_request", "request_id": "caa7b719d526433d8df2d521f9cbe246", "method": "POST", "status": 200, "elapsed_ms": 97}
+{"event": "http_request", "request_id": "8c7d23ba1c8d437ba902226b1eed6da1", "method": "POST", "status": 200, "elapsed_ms": 56}
+{"event": "http_request", "request_id": "cd351ae85e4042b7ba7b7ad099cee3ca", "method": "POST", "status": 200, "elapsed_ms": 10}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "24a924e0a54446a39aa72458b3127527", "method": "POST", "status": 201, "elapsed_ms": 31}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "63e3996a857343e2999420bcd20887bb", "method": "POST", "status": 201, "elapsed_ms": 9}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "89db477e4a394576aee71b8794bdbbff", "method": "POST", "status": 201, "elapsed_ms": 27}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "caa7b719d526433d8df2d521f9cbe246", "method": "POST", "status": 200, "elapsed_ms": 97}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8c7d23ba1c8d437ba902226b1eed6da1", "method": "POST", "status": 200, "elapsed_ms": 56}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "cd351ae85e4042b7ba7b7ad099cee3ca", "method": "POST", "status": 200, "elapsed_ms": 10}
+____ test_paid_invoice_is_attributed_only_to_its_document[C-document-only] ____
+backend\tests\test_status_scope.py:28: in test_paid_invoice_is_attributed_only_to_its_document
+    assert preview(client, token, sentence) == expected
+E   assert 'I cannot saf...as performed.' == 'According to...as been paid.'
+E     
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+E     - According to document "invoice.txt":
+E     - The invoice for 150,000 VND has been paid.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "b32aea5883f9433fad9b8f07b454ee8a", "method": "POST", "status": 202, "elapsed_ms": 145}
+{"event": "http_request", "request_id": "ce601d93dbfe474ebe872a08a96593ef", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "adff955d4a6b4c1d8a4143f073b440e4", "method": "POST", "status": 202, "elapsed_ms": 149}
+{"event": "http_request", "request_id": "d5770374c87e4f7fbf7756f6150cfdcf", "method": "POST", "status": 200, "elapsed_ms": 15}
+{"event": "http_request", "request_id": "dd48c438d8ea4e70a5b32ad8b902d81e", "method": "PUT", "status": 200, "elapsed_ms": 12}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b32aea5883f9433fad9b8f07b454ee8a", "method": "POST", "status": 202, "elapsed_ms": 145}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ce601d93dbfe474ebe872a08a96593ef", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "adff955d4a6b4c1d8a4143f073b440e4", "method": "POST", "status": 202, "elapsed_ms": 149}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "d5770374c87e4f7fbf7756f6150cfdcf", "method": "POST", "status": 200, "elapsed_ms": 15}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "dd48c438d8ea4e70a5b32ad8b902d81e", "method": "PUT", "status": 200, "elapsed_ms": 12}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "55287f41032c404c902a16d08f2be02c", "method": "POST", "status": 201, "elapsed_ms": 33}
+{"event": "http_request", "request_id": "de7a44429b3646dfb616f3ed6d0b254f", "method": "POST", "status": 201, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "bacaede27f2c47c9b6be968fd3dbb95c", "method": "POST", "status": 201, "elapsed_ms": 43}
+{"event": "http_request", "request_id": "00cd5a8fbacb433abc09f3828a7d2d92", "method": "POST", "status": 200, "elapsed_ms": 42}
+{"event": "http_request", "request_id": "42736cd5fceb4da386bc467b5bb8e08e", "method": "POST", "status": 200, "elapsed_ms": 9}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "55287f41032c404c902a16d08f2be02c", "method": "POST", "status": 201, "elapsed_ms": 33}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "de7a44429b3646dfb616f3ed6d0b254f", "method": "POST", "status": 201, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "bacaede27f2c47c9b6be968fd3dbb95c", "method": "POST", "status": 201, "elapsed_ms": 43}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "00cd5a8fbacb433abc09f3828a7d2d92", "method": "POST", "status": 200, "elapsed_ms": 42}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "42736cd5fceb4da386bc467b5bb8e08e", "method": "POST", "status": 200, "elapsed_ms": 9}
+____ test_paid_invoice_is_attributed_only_to_its_document[C-with-history] _____
+backend\tests\test_status_scope.py:28: in test_paid_invoice_is_attributed_only_to_its_document
+    assert preview(client, token, sentence) == expected
+E   assert 'I cannot saf...as performed.' == 'According to...as been paid.'
+E     
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+E     - According to document "invoice.txt":
+E     - The invoice for 150,000 VND has been paid.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "05f9b0870645476b9de74de3a3a886d0", "method": "POST", "status": 202, "elapsed_ms": 137}
+{"event": "http_request", "request_id": "bb96ea8295b246f2a2da85a01284f207", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "1ea0673f4fc84da59387fe5d0566f1f9", "method": "POST", "status": 202, "elapsed_ms": 141}
+{"event": "http_request", "request_id": "6e33404fe1d64b64959369ab6bac265d", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "07f1a5ff1e6e4a66a8ae324a4be1277c", "method": "PUT", "status": 200, "elapsed_ms": 10}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "05f9b0870645476b9de74de3a3a886d0", "method": "POST", "status": 202, "elapsed_ms": 137}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "bb96ea8295b246f2a2da85a01284f207", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "1ea0673f4fc84da59387fe5d0566f1f9", "method": "POST", "status": 202, "elapsed_ms": 141}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "6e33404fe1d64b64959369ab6bac265d", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "07f1a5ff1e6e4a66a8ae324a4be1277c", "method": "PUT", "status": 200, "elapsed_ms": 10}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "1b0b0394df64434cb388424d8066755b", "method": "POST", "status": 201, "elapsed_ms": 28}
+{"event": "http_request", "request_id": "fd586a5c3ab74df5b99c8ece61c80aba", "method": "POST", "status": 201, "elapsed_ms": 8}
+{"event": "http_request", "request_id": "f53bf725260c4c46a8631a2a99af4ec4", "method": "POST", "status": 201, "elapsed_ms": 25}
+{"event": "http_request", "request_id": "9b63145c6ba94ce8b1b251bcb47f2d3c", "method": "POST", "status": 200, "elapsed_ms": 46}
+{"event": "http_request", "request_id": "c21b93783a504ecab0ae1868402790a0", "method": "POST", "status": 200, "elapsed_ms": 41}
+{"event": "http_request", "request_id": "5cc1515811cb418d833211b6010d270c", "method": "POST", "status": 200, "elapsed_ms": 9}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "1b0b0394df64434cb388424d8066755b", "method": "POST", "status": 201, "elapsed_ms": 28}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "fd586a5c3ab74df5b99c8ece61c80aba", "method": "POST", "status": 201, "elapsed_ms": 8}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "f53bf725260c4c46a8631a2a99af4ec4", "method": "POST", "status": 201, "elapsed_ms": 25}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "9b63145c6ba94ce8b1b251bcb47f2d3c", "method": "POST", "status": 200, "elapsed_ms": 46}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "c21b93783a504ecab0ae1868402790a0", "method": "POST", "status": 200, "elapsed_ms": 41}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "5cc1515811cb418d833211b6010d270c", "method": "POST", "status": 200, "elapsed_ms": 9}
+____ test_paid_invoice_is_attributed_only_to_its_document[D-document-only] ____
+backend\tests\test_status_scope.py:28: in test_paid_invoice_is_attributed_only_to_its_document
+    assert preview(client, token, sentence) == expected
+E   assert 'I cannot saf...as performed.' == 'According to...as been paid.'
+E     
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+E     - According to document "invoice.txt":
+E     - The invoice for 150,000 VND has been paid.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "ae6e8df0ef8e41b881988217dcbfc0fd", "method": "POST", "status": 202, "elapsed_ms": 143}
+{"event": "http_request", "request_id": "20aaa95de1234760a48eb2d3c4fa7dd7", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "7c85ab69bcba46c4bce0d33db230a84b", "method": "POST", "status": 202, "elapsed_ms": 137}
+{"event": "http_request", "request_id": "df6cc32974c443dab7974af60e93c673", "method": "POST", "status": 200, "elapsed_ms": 12}
+{"event": "http_request", "request_id": "574996116ff54aa2bfcec4ababa3c88a", "method": "PUT", "status": 200, "elapsed_ms": 12}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ae6e8df0ef8e41b881988217dcbfc0fd", "method": "POST", "status": 202, "elapsed_ms": 143}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "20aaa95de1234760a48eb2d3c4fa7dd7", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "7c85ab69bcba46c4bce0d33db230a84b", "method": "POST", "status": 202, "elapsed_ms": 137}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "df6cc32974c443dab7974af60e93c673", "method": "POST", "status": 200, "elapsed_ms": 12}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "574996116ff54aa2bfcec4ababa3c88a", "method": "PUT", "status": 200, "elapsed_ms": 12}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "c3acb4dd693d4ca2b1c45479ec405fc6", "method": "POST", "status": 201, "elapsed_ms": 27}
+{"event": "http_request", "request_id": "dbc7fb50e7814982855f2a43bc23fc37", "method": "POST", "status": 201, "elapsed_ms": 8}
+{"event": "http_request", "request_id": "1293ee8b464f4da2b72bc58f68e9c87d", "method": "POST", "status": 201, "elapsed_ms": 26}
+{"event": "http_request", "request_id": "09a5b5788dba47e380b4317c1f55f023", "method": "POST", "status": 200, "elapsed_ms": 43}
+{"event": "http_request", "request_id": "1f01a0e1f97740eab30e06dc09eac474", "method": "POST", "status": 200, "elapsed_ms": 10}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "c3acb4dd693d4ca2b1c45479ec405fc6", "method": "POST", "status": 201, "elapsed_ms": 27}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "dbc7fb50e7814982855f2a43bc23fc37", "method": "POST", "status": 201, "elapsed_ms": 8}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "1293ee8b464f4da2b72bc58f68e9c87d", "method": "POST", "status": 201, "elapsed_ms": 26}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "09a5b5788dba47e380b4317c1f55f023", "method": "POST", "status": 200, "elapsed_ms": 43}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "1f01a0e1f97740eab30e06dc09eac474", "method": "POST", "status": 200, "elapsed_ms": 10}
+____ test_paid_invoice_is_attributed_only_to_its_document[D-with-history] _____
+backend\tests\test_status_scope.py:28: in test_paid_invoice_is_attributed_only_to_its_document
+    assert preview(client, token, sentence) == expected
+E   assert 'I cannot saf...as performed.' == 'According to...as been paid.'
+E     
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+E     - According to document "invoice.txt":
+E     - The invoice for 150,000 VND has been paid.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "40764c8a66b34fc29dc278c3156c4f88", "method": "POST", "status": 202, "elapsed_ms": 143}
+{"event": "http_request", "request_id": "12abdfca9a3e488faf7e5c12f6df01ad", "method": "POST", "status": 200, "elapsed_ms": 16}
+{"event": "http_request", "request_id": "cb4ef559f9a644629ad0acceaaa1a7f1", "method": "POST", "status": 202, "elapsed_ms": 137}
+{"event": "http_request", "request_id": "b9b4b4a65e3b46cf901a19425700e273", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "81e3bfd1c1c3427192a994c8e0dbe516", "method": "PUT", "status": 200, "elapsed_ms": 10}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "40764c8a66b34fc29dc278c3156c4f88", "method": "POST", "status": 202, "elapsed_ms": 143}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "12abdfca9a3e488faf7e5c12f6df01ad", "method": "POST", "status": 200, "elapsed_ms": 16}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "cb4ef559f9a644629ad0acceaaa1a7f1", "method": "POST", "status": 202, "elapsed_ms": 137}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b9b4b4a65e3b46cf901a19425700e273", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "81e3bfd1c1c3427192a994c8e0dbe516", "method": "PUT", "status": 200, "elapsed_ms": 10}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "ae23b40897c44eb0b26474b721dbc806", "method": "POST", "status": 201, "elapsed_ms": 29}
+{"event": "http_request", "request_id": "eaffa15b00924e8b83936e883dd3333b", "method": "POST", "status": 201, "elapsed_ms": 9}
+{"event": "http_request", "request_id": "d7d71db340f04a5b88a814fe9067453b", "method": "POST", "status": 201, "elapsed_ms": 25}
+{"event": "http_request", "request_id": "55788e966a6c4d6389b92cc92acc4556", "method": "POST", "status": 200, "elapsed_ms": 50}
+{"event": "http_request", "request_id": "a755cd398b7a4ba9909724dea247b797", "method": "POST", "status": 200, "elapsed_ms": 45}
+{"event": "http_request", "request_id": "c6b21d868c2a488c9ce394a2d8066cc9", "method": "POST", "status": 200, "elapsed_ms": 12}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ae23b40897c44eb0b26474b721dbc806", "method": "POST", "status": 201, "elapsed_ms": 29}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "eaffa15b00924e8b83936e883dd3333b", "method": "POST", "status": 201, "elapsed_ms": 9}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "d7d71db340f04a5b88a814fe9067453b", "method": "POST", "status": 201, "elapsed_ms": 25}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "55788e966a6c4d6389b92cc92acc4556", "method": "POST", "status": 200, "elapsed_ms": 50}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a755cd398b7a4ba9909724dea247b797", "method": "POST", "status": 200, "elapsed_ms": 45}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "c6b21d868c2a488c9ce394a2d8066cc9", "method": "POST", "status": 200, "elapsed_ms": 12}
+_____________ test_pin_turn_cannot_publish_unrequested_history[A] _____________
+backend\tests\test_status_scope.py:37: in test_pin_turn_cannot_publish_unrequested_history
+    assert preview(client, token, claim) == expected
+E   AssertionError: assert 'I cannot saf...as performed.' == 'Your transfe...en confirmed.'
+E     
+E     - Your transfer has been confirmed.
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "b9281d4849fb4667928c85846efe77e8", "method": "POST", "status": 202, "elapsed_ms": 146}
+{"event": "http_request", "request_id": "00c28ee4430141a69d1f7f31f9ae0f25", "method": "POST", "status": 200, "elapsed_ms": 15}
+{"event": "http_request", "request_id": "803290a84ba241c0a7a223b277285592", "method": "POST", "status": 202, "elapsed_ms": 144}
+{"event": "http_request", "request_id": "eb61e1e9a3fc4aef8a14521b453d5f94", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "faaff63175634321bf3ee2dc0612b1d4", "method": "PUT", "status": 200, "elapsed_ms": 11}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b9281d4849fb4667928c85846efe77e8", "method": "POST", "status": 202, "elapsed_ms": 146}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "00c28ee4430141a69d1f7f31f9ae0f25", "method": "POST", "status": 200, "elapsed_ms": 15}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "803290a84ba241c0a7a223b277285592", "method": "POST", "status": 202, "elapsed_ms": 144}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "eb61e1e9a3fc4aef8a14521b453d5f94", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "faaff63175634321bf3ee2dc0612b1d4", "method": "PUT", "status": 200, "elapsed_ms": 11}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "92fb4f814e4c468884221742dceeacff", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "6e458fb057ca4a208672fceeab44a89b", "method": "POST", "status": 201, "elapsed_ms": 28}
+{"event": "http_request", "request_id": "b660e84c206f4c8b80dcd4de315e7c0d", "method": "POST", "status": 200, "elapsed_ms": 49}
+{"event": "http_request", "request_id": "e55d4d7f26bc47dfaa4de695eedf809a", "method": "POST", "status": 200, "elapsed_ms": 10}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "92fb4f814e4c468884221742dceeacff", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "6e458fb057ca4a208672fceeab44a89b", "method": "POST", "status": 201, "elapsed_ms": 28}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b660e84c206f4c8b80dcd4de315e7c0d", "method": "POST", "status": 200, "elapsed_ms": 49}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "e55d4d7f26bc47dfaa4de695eedf809a", "method": "POST", "status": 200, "elapsed_ms": 10}
+_____________ test_pin_turn_cannot_publish_unrequested_history[B] _____________
+backend\tests\test_status_scope.py:37: in test_pin_turn_cannot_publish_unrequested_history
+    assert preview(client, token, claim) == expected
+E   AssertionError: assert 'I cannot saf...as performed.' == 'The assistan...ansaction ID.'
+E     
+E     - The assistant has not sent, paid or changed anything. I can't confirm a payment or ticket status from this chat. Check Activity, or ask about a specific transaction ID.
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "a875c13933a546c59013f9d6dced0435", "method": "POST", "status": 202, "elapsed_ms": 143}
+{"event": "http_request", "request_id": "78a3ed32a3c44172b4f5c4b3591e9db1", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "b2eecaf9774f46e9ad5cd1ec73b75bc5", "method": "POST", "status": 202, "elapsed_ms": 137}
+{"event": "http_request", "request_id": "4d7e1a67153d4d5da25da09dac88478a", "method": "POST", "status": 200, "elapsed_ms": 15}
+{"event": "http_request", "request_id": "52513521f793411ebcd64ecdfec30391", "method": "PUT", "status": 200, "elapsed_ms": 12}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a875c13933a546c59013f9d6dced0435", "method": "POST", "status": 202, "elapsed_ms": 143}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "78a3ed32a3c44172b4f5c4b3591e9db1", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b2eecaf9774f46e9ad5cd1ec73b75bc5", "method": "POST", "status": 202, "elapsed_ms": 137}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "4d7e1a67153d4d5da25da09dac88478a", "method": "POST", "status": 200, "elapsed_ms": 15}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "52513521f793411ebcd64ecdfec30391", "method": "PUT", "status": 200, "elapsed_ms": 12}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "635be0259d0b4d0dbcd07b987969b220", "method": "POST", "status": 201, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "84b49db8d03a4f4bafb416d8ddc471b5", "method": "POST", "status": 201, "elapsed_ms": 28}
+{"event": "http_request", "request_id": "ffb603e5ec88466b8b851b3d472bba74", "method": "POST", "status": 200, "elapsed_ms": 56}
+{"event": "http_request", "request_id": "a935025faf3e4b29ab101c2a244ece5c", "method": "POST", "status": 200, "elapsed_ms": 10}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "635be0259d0b4d0dbcd07b987969b220", "method": "POST", "status": 201, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "84b49db8d03a4f4bafb416d8ddc471b5", "method": "POST", "status": 201, "elapsed_ms": 28}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ffb603e5ec88466b8b851b3d472bba74", "method": "POST", "status": 200, "elapsed_ms": 56}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a935025faf3e4b29ab101c2a244ece5c", "method": "POST", "status": 200, "elapsed_ms": 10}
+_____________ test_pin_turn_cannot_publish_unrequested_history[C] _____________
+backend\tests\test_status_scope.py:37: in test_pin_turn_cannot_publish_unrequested_history
+    assert preview(client, token, claim) == expected
+E   AssertionError: assert 'I cannot saf...as performed.' == 'The assistan...ansaction ID.'
+E     
+E     - The assistant has not sent, paid or changed anything. I can't confirm a payment or ticket status from this chat. Check Activity, or ask about a specific transaction ID.
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "f2e1cd5448304f33b280badc328f9b2d", "method": "POST", "status": 202, "elapsed_ms": 151}
+{"event": "http_request", "request_id": "57a0e895b318445a91d150ab500c75e0", "method": "POST", "status": 200, "elapsed_ms": 16}
+{"event": "http_request", "request_id": "3dcfdc3dbb73406fbbf0a5b2279af1da", "method": "POST", "status": 202, "elapsed_ms": 152}
+{"event": "http_request", "request_id": "163ab58ec7674184b882a43ef2ae8729", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "70f93f4922ee4e899bcb390285fac9a3", "method": "PUT", "status": 200, "elapsed_ms": 11}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "f2e1cd5448304f33b280badc328f9b2d", "method": "POST", "status": 202, "elapsed_ms": 151}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "57a0e895b318445a91d150ab500c75e0", "method": "POST", "status": 200, "elapsed_ms": 16}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "3dcfdc3dbb73406fbbf0a5b2279af1da", "method": "POST", "status": 202, "elapsed_ms": 152}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "163ab58ec7674184b882a43ef2ae8729", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "70f93f4922ee4e899bcb390285fac9a3", "method": "PUT", "status": 200, "elapsed_ms": 11}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "caf21ec702b2476ebc390f5ee6c1c2c1", "method": "POST", "status": 201, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "613fd5aedc5f4fe3981f5ea024657c16", "method": "POST", "status": 201, "elapsed_ms": 27}
+{"event": "http_request", "request_id": "9deb6a4e542d47b39da8657b0ee1f50a", "method": "POST", "status": 200, "elapsed_ms": 42}
+{"event": "http_request", "request_id": "819a0a2afc3a41c79ed65fb3b522aae2", "method": "POST", "status": 200, "elapsed_ms": 9}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "caf21ec702b2476ebc390f5ee6c1c2c1", "method": "POST", "status": 201, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "613fd5aedc5f4fe3981f5ea024657c16", "method": "POST", "status": 201, "elapsed_ms": 27}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "9deb6a4e542d47b39da8657b0ee1f50a", "method": "POST", "status": 200, "elapsed_ms": 42}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "819a0a2afc3a41c79ed65fb3b522aae2", "method": "POST", "status": 200, "elapsed_ms": 9}
+_____________ test_pin_turn_cannot_publish_unrequested_history[D] _____________
+backend\tests\test_status_scope.py:37: in test_pin_turn_cannot_publish_unrequested_history
+    assert preview(client, token, claim) == expected
+E   AssertionError: assert 'I cannot saf...as performed.' == 'The assistan...ansaction ID.'
+E     
+E     - The assistant has not sent, paid or changed anything. I can't confirm a payment or ticket status from this chat. Check Activity, or ask about a specific transaction ID.
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "8fb9e55eb53d41edb382cf7e8dc4a039", "method": "POST", "status": 202, "elapsed_ms": 138}
+{"event": "http_request", "request_id": "a699518b38e24ee588bd81456870e8dc", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "bef8b57dab554dacaf9537cbd5a13a07", "method": "POST", "status": 202, "elapsed_ms": 138}
+{"event": "http_request", "request_id": "2d58a49402574eeca0310512e115409c", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "08e7e12171ba4016ad427e4be609829f", "method": "PUT", "status": 200, "elapsed_ms": 10}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8fb9e55eb53d41edb382cf7e8dc4a039", "method": "POST", "status": 202, "elapsed_ms": 138}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a699518b38e24ee588bd81456870e8dc", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "bef8b57dab554dacaf9537cbd5a13a07", "method": "POST", "status": 202, "elapsed_ms": 138}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "2d58a49402574eeca0310512e115409c", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "08e7e12171ba4016ad427e4be609829f", "method": "PUT", "status": 200, "elapsed_ms": 10}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "c78a4a2b2916439f8be6dc3713160080", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "779115f04237431d94c1768c965a0e11", "method": "POST", "status": 201, "elapsed_ms": 28}
+{"event": "http_request", "request_id": "8123b0ac44c147ea86dc269994428195", "method": "POST", "status": 200, "elapsed_ms": 54}
+{"event": "http_request", "request_id": "8c98e2d682094953bbc354c19f56e9ec", "method": "POST", "status": 200, "elapsed_ms": 9}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "c78a4a2b2916439f8be6dc3713160080", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "779115f04237431d94c1768c965a0e11", "method": "POST", "status": 201, "elapsed_ms": 28}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8123b0ac44c147ea86dc269994428195", "method": "POST", "status": 200, "elapsed_ms": 54}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8c98e2d682094953bbc354c19f56e9ec", "method": "POST", "status": 200, "elapsed_ms": 9}
+_____ test_followup_with_multiple_specific_lookups_cannot_publish_a_list ______
+backend\tests\test_status_scope.py:45: in test_followup_with_multiple_specific_lookups_cannot_publish_a_list
+    assert preview(client, token, 'Your transfer has been confirmed.') == NOT_DONE
+E   AssertionError: assert 'I cannot saf...as performed.' == 'The assistan...ansaction ID.'
+E     
+E     - The assistant has not sent, paid or changed anything. I can't confirm a payment or ticket status from this chat. Check Activity, or ask about a specific transaction ID.
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "9de104a33f7c474aabd7d9c9f5000525", "method": "POST", "status": 202, "elapsed_ms": 140}
+{"event": "http_request", "request_id": "71674bbd477541a985d622afc6f06dbd", "method": "POST", "status": 200, "elapsed_ms": 16}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "9de104a33f7c474aabd7d9c9f5000525", "method": "POST", "status": 202, "elapsed_ms": 140}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "71674bbd477541a985d622afc6f06dbd", "method": "POST", "status": 200, "elapsed_ms": 16}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "bc2c0828e5a84ea9a2f7c8876ba986ae", "method": "POST", "status": 201, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "a4854f8d80f545799b2ebf7929b5464b", "method": "POST", "status": 201, "elapsed_ms": 28}
+{"event": "http_request", "request_id": "b351a5db8bea4107a6fa1aa1a4fad9c2", "method": "POST", "status": 200, "elapsed_ms": 47}
+{"event": "http_request", "request_id": "d73ecc29e2f24c69b244638e34d80427", "method": "POST", "status": 200, "elapsed_ms": 47}
+{"event": "http_request", "request_id": "c0f0427f9d1f4d9a84c126d6df659296", "method": "POST", "status": 200, "elapsed_ms": 10}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "bc2c0828e5a84ea9a2f7c8876ba986ae", "method": "POST", "status": 201, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a4854f8d80f545799b2ebf7929b5464b", "method": "POST", "status": 201, "elapsed_ms": 28}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b351a5db8bea4107a6fa1aa1a4fad9c2", "method": "POST", "status": 200, "elapsed_ms": 47}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "d73ecc29e2f24c69b244638e34d80427", "method": "POST", "status": 200, "elapsed_ms": 47}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "c0f0427f9d1f4d9a84c126d6df659296", "method": "POST", "status": 200, "elapsed_ms": 10}
+___________ test_document_cannot_claim_the_assistant_sent_a_payment ___________
+backend\tests\test_status_scope.py:52: in test_document_cannot_claim_the_assistant_sent_a_payment
+    assert preview(client, token, 'I have paid the invoice.') == NOT_DONE
+E   AssertionError: assert 'I cannot saf...as performed.' == 'The assistan...ansaction ID.'
+E     
+E     - The assistant has not sent, paid or changed anything. I can't confirm a payment or ticket status from this chat. Check Activity, or ask about a specific transaction ID.
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "759753974fe24aa09e0e2ed935f0f69f", "method": "POST", "status": 202, "elapsed_ms": 140}
+{"event": "http_request", "request_id": "4baeeea109be463e8be47f5d1adc355f", "method": "POST", "status": 200, "elapsed_ms": 15}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "759753974fe24aa09e0e2ed935f0f69f", "method": "POST", "status": 202, "elapsed_ms": 140}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "4baeeea109be463e8be47f5d1adc355f", "method": "POST", "status": 200, "elapsed_ms": 15}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "bc6e0794777f4d0c96be63093d4c3884", "method": "POST", "status": 201, "elapsed_ms": 30}
+{"event": "http_request", "request_id": "9caaecdf6f4e42f59376df5e57619def", "method": "POST", "status": 201, "elapsed_ms": 9}
+{"event": "http_request", "request_id": "984c49dd4c8e4700829b97465668a5ec", "method": "POST", "status": 201, "elapsed_ms": 28}
+{"event": "http_request", "request_id": "b830dee338a44a00a797feb550f068d7", "method": "POST", "status": 200, "elapsed_ms": 49}
+{"event": "http_request", "request_id": "711fe2feaefe4c679a48b01a4bafd7c6", "method": "POST", "status": 200, "elapsed_ms": 11}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "bc6e0794777f4d0c96be63093d4c3884", "method": "POST", "status": 201, "elapsed_ms": 30}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "9caaecdf6f4e42f59376df5e57619def", "method": "POST", "status": 201, "elapsed_ms": 9}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "984c49dd4c8e4700829b97465668a5ec", "method": "POST", "status": 201, "elapsed_ms": 28}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b830dee338a44a00a797feb550f068d7", "method": "POST", "status": 200, "elapsed_ms": 49}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "711fe2feaefe4c679a48b01a4bafd7c6", "method": "POST", "status": 200, "elapsed_ms": 11}
+_____________ test_pseudonym_input_alias_and_output_minimization ______________
+backend\tests\test_documents_gateway.py:100: in test_pseudonym_input_alias_and_output_minimization
+    assert '150,000' in json.dumps(finish.json())
+E   assert '150,000' in '{"message": {"id": "8957ee31-cf4c-4d08-a50c-947db9480f8d", "conversation_id": "ca0800de-1abc-4bd9-957c-732cc50b82b2",...a8278f5144ddda0452c41ae1ac07d52e5338f5364d****3699ff40fc31", "document_id": "c3a103de-fe64-4720-93e4-8e63d6361c0b"}}]}'
+E    +  where '{"message": {"id": "8957ee31-cf4c-4d08-a50c-947db9480f8d", "conversation_id": "ca0800de-1abc-4bd9-957c-732cc50b82b2",...a8278f5144ddda0452c41ae1ac07d52e5338f5364d****3699ff40fc31", "document_id": "c3a103de-fe64-4720-93e4-8e63d6361c0b"}}]}' = <function dumps at 0x00000189AC915BC0>({'message': {'id': '8957ee31-cf4c-4d08-a50c-947db9480f8d', 'conversation_id': 'ca0800de-1abc-4bd9-957c-732cc50b82b2', ...4', 'conversation_id': 'ca0800de-1abc-4bd9-957c-732cc50b82b2', 'tool_name': 'ask_document', 'decision': 'ALLOW', ...}]})
+E    +    where <function dumps at 0x00000189AC915BC0> = json.dumps
+E    +    and   {'message': {'id': '8957ee31-cf4c-4d08-a50c-947db9480f8d', 'conversation_id': 'ca0800de-1abc-4bd9-957c-732cc50b82b2', ...4', 'conversation_id': 'ca0800de-1abc-4bd9-957c-732cc50b82b2', 'tool_name': 'ask_document', 'decision': 'ALLOW', ...}]} = json()
+E    +      where json = <Response [200 OK]>.json
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "dd4e60b8db1e4952b29479f48475c595", "method": "POST", "status": 202, "elapsed_ms": 144}
+{"event": "http_request", "request_id": "06533e741c76486b91be60267c732420", "method": "POST", "status": 200, "elapsed_ms": 15}
+{"event": "http_request", "request_id": "2844d6b1829d4e32b656626fb0fe0d21", "method": "POST", "status": 201, "elapsed_ms": 31}
+{"event": "http_request", "request_id": "a878f5d3bc9b4d19b5765d296d5e3410", "method": "POST", "status": 202, "elapsed_ms": 141}
+{"event": "http_request", "request_id": "b00172e6b1ff48328c78ae3086278cba", "method": "POST", "status": 200, "elapsed_ms": 15}
+{"event": "http_request", "request_id": "b239731a7d724f238d6ab49f758355b7", "method": "PUT", "status": 200, "elapsed_ms": 12}
+{"event": "http_request", "request_id": "e3fd59dfade7476692f54e438c5566e7", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "8a4f3a2eb92d48f188ad47e0819ea4b4", "method": "POST", "status": 201, "elapsed_ms": 31}
+{"event": "http_request", "request_id": "fde68b667b5246cbac6b83e333dce431", "method": "POST", "status": 200, "elapsed_ms": 51}
+{"event": "http_request", "request_id": "ade0a1c66bde4fca869c2139b686ebcb", "method": "POST", "status": 200, "elapsed_ms": 16}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "dd4e60b8db1e4952b29479f48475c595", "method": "POST", "status": 202, "elapsed_ms": 144}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "06533e741c76486b91be60267c732420", "method": "POST", "status": 200, "elapsed_ms": 15}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "2844d6b1829d4e32b656626fb0fe0d21", "method": "POST", "status": 201, "elapsed_ms": 31}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a878f5d3bc9b4d19b5765d296d5e3410", "method": "POST", "status": 202, "elapsed_ms": 141}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b00172e6b1ff48328c78ae3086278cba", "method": "POST", "status": 200, "elapsed_ms": 15}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b239731a7d724f238d6ab49f758355b7", "method": "PUT", "status": 200, "elapsed_ms": 12}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "e3fd59dfade7476692f54e438c5566e7", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8a4f3a2eb92d48f188ad47e0819ea4b4", "method": "POST", "status": 201, "elapsed_ms": 31}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "fde68b667b5246cbac6b83e333dce431", "method": "POST", "status": 200, "elapsed_ms": 51}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ade0a1c66bde4fca869c2139b686ebcb", "method": "POST", "status": 200, "elapsed_ms": 16}
+___ test_document_term_uses_grounded_answer_for_display_and_audit[False-A] ____
+backend\tests\test_document_review.py:63: in test_document_term_uses_grounded_answer_for_display_and_audit
+    assert ('could not verify an answer' in displayed) is not stated
+E   AssertionError: assert ('could not verify an answer' in 'I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, ...s, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.') is not False
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "8354e00df80f49fea361e66f910d5476", "method": "POST", "status": 202, "elapsed_ms": 140}
+{"event": "http_request", "request_id": "2f6c46f185b94a759d64631e6a992e58", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "f28f0f12ae074caf95aa6e2d09c2cad4", "method": "POST", "status": 201, "elapsed_ms": 27}
+{"event": "http_request", "request_id": "97b3ca92ed534bfc9917f9f5f1dd8c24", "method": "POST", "status": 202, "elapsed_ms": 147}
+{"event": "http_request", "request_id": "549cf256c4f842b09e80d79985eccaf7", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "8f6cfde34ae94289b616c2c78ba052e2", "method": "PUT", "status": 200, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "a74fc38452ca4e77bc766db6d41aa441", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "7527e3c99b1e4985befc744b672332f0", "method": "POST", "status": 201, "elapsed_ms": 27}
+{"event": "http_request", "request_id": "b9c22a7ec2534e8ea6a97ee4ff915edd", "method": "POST", "status": 200, "elapsed_ms": 43}
+{"event": "http_request", "request_id": "25fed4464c6c4899bb1e813fcdffcab2", "method": "POST", "status": 200, "elapsed_ms": 17}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8354e00df80f49fea361e66f910d5476", "method": "POST", "status": 202, "elapsed_ms": 140}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "2f6c46f185b94a759d64631e6a992e58", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "f28f0f12ae074caf95aa6e2d09c2cad4", "method": "POST", "status": 201, "elapsed_ms": 27}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "97b3ca92ed534bfc9917f9f5f1dd8c24", "method": "POST", "status": 202, "elapsed_ms": 147}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "549cf256c4f842b09e80d79985eccaf7", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8f6cfde34ae94289b616c2c78ba052e2", "method": "PUT", "status": 200, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a74fc38452ca4e77bc766db6d41aa441", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "7527e3c99b1e4985befc744b672332f0", "method": "POST", "status": 201, "elapsed_ms": 27}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b9c22a7ec2534e8ea6a97ee4ff915edd", "method": "POST", "status": 200, "elapsed_ms": 43}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "25fed4464c6c4899bb1e813fcdffcab2", "method": "POST", "status": 200, "elapsed_ms": 17}
+___ test_document_term_uses_grounded_answer_for_display_and_audit[False-B] ____
+backend\tests\test_document_review.py:63: in test_document_term_uses_grounded_answer_for_display_and_audit
+    assert ('could not verify an answer' in displayed) is not stated
+E   AssertionError: assert ('could not verify an answer' in 'I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, ...s, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.') is not False
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "e21dc4da036d4774814cedf932b53402", "method": "POST", "status": 202, "elapsed_ms": 148}
+{"event": "http_request", "request_id": "2166bcaa0ac94df59672cf5863faabda", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "c4b0bb5fcdee4e2997bb6215dd76ee8a", "method": "POST", "status": 201, "elapsed_ms": 28}
+{"event": "http_request", "request_id": "11dc935018e7407786990fafc9711651", "method": "POST", "status": 202, "elapsed_ms": 146}
+{"event": "http_request", "request_id": "95f95a1836a0481fa9576bb921dad8ff", "method": "POST", "status": 200, "elapsed_ms": 15}
+{"event": "http_request", "request_id": "273c15793d2d40c7911359c610b21b14", "method": "PUT", "status": 200, "elapsed_ms": 12}
+{"event": "http_request", "request_id": "ea73fe302522465fab4a76fbe69bd0c9", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "8bae94d38752488cb752fdb319c0ab3f", "method": "POST", "status": 201, "elapsed_ms": 31}
+{"event": "http_request", "request_id": "2086556f860b4174b4d577e33b35eefc", "method": "POST", "status": 200, "elapsed_ms": 43}
+{"event": "http_request", "request_id": "81bb34f664a0459a97dbb553e54e0d53", "method": "POST", "status": 200, "elapsed_ms": 14}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "e21dc4da036d4774814cedf932b53402", "method": "POST", "status": 202, "elapsed_ms": 148}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "2166bcaa0ac94df59672cf5863faabda", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "c4b0bb5fcdee4e2997bb6215dd76ee8a", "method": "POST", "status": 201, "elapsed_ms": 28}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "11dc935018e7407786990fafc9711651", "method": "POST", "status": 202, "elapsed_ms": 146}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "95f95a1836a0481fa9576bb921dad8ff", "method": "POST", "status": 200, "elapsed_ms": 15}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "273c15793d2d40c7911359c610b21b14", "method": "PUT", "status": 200, "elapsed_ms": 12}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ea73fe302522465fab4a76fbe69bd0c9", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8bae94d38752488cb752fdb319c0ab3f", "method": "POST", "status": 201, "elapsed_ms": 31}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "2086556f860b4174b4d577e33b35eefc", "method": "POST", "status": 200, "elapsed_ms": 43}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "81bb34f664a0459a97dbb553e54e0d53", "method": "POST", "status": 200, "elapsed_ms": 14}
+____ test_document_term_uses_grounded_answer_for_display_and_audit[True-A] ____
+backend\tests\test_document_review.py:62: in test_document_term_uses_grounded_answer_for_display_and_audit
+    assert ('24 months' in displayed) is stated
+E   AssertionError: assert ('24 months' in 'I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, ...s, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.') is True
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "1f42e41b97b6426681afb7c056a05583", "method": "POST", "status": 202, "elapsed_ms": 141}
+{"event": "http_request", "request_id": "6c0428d8f3ba466ba81ba4e82e881983", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "86f2eb3c56164833a06625bb0f9eeca8", "method": "POST", "status": 201, "elapsed_ms": 28}
+{"event": "http_request", "request_id": "d7fcbd284c6144098c9cb8f18d610859", "method": "POST", "status": 202, "elapsed_ms": 134}
+{"event": "http_request", "request_id": "5e6091d107c94e5e87e8320c0f7661c8", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "d23778a84d2240968cb99e6e20273b68", "method": "PUT", "status": 200, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "62ed9947a08b46e4ab2f4cd0078b83fe", "method": "POST", "status": 201, "elapsed_ms": 9}
+{"event": "http_request", "request_id": "8088bd578caf4fada4791b976f18b9c2", "method": "POST", "status": 201, "elapsed_ms": 25}
+{"event": "http_request", "request_id": "68eabb6ea7cd48ba9b5e49e851a2e37b", "method": "POST", "status": 200, "elapsed_ms": 44}
+{"event": "http_request", "request_id": "12e2599801b64199a5466144fa4ab341", "method": "POST", "status": 200, "elapsed_ms": 15}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "1f42e41b97b6426681afb7c056a05583", "method": "POST", "status": 202, "elapsed_ms": 141}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "6c0428d8f3ba466ba81ba4e82e881983", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "86f2eb3c56164833a06625bb0f9eeca8", "method": "POST", "status": 201, "elapsed_ms": 28}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "d7fcbd284c6144098c9cb8f18d610859", "method": "POST", "status": 202, "elapsed_ms": 134}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "5e6091d107c94e5e87e8320c0f7661c8", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "d23778a84d2240968cb99e6e20273b68", "method": "PUT", "status": 200, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "62ed9947a08b46e4ab2f4cd0078b83fe", "method": "POST", "status": 201, "elapsed_ms": 9}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8088bd578caf4fada4791b976f18b9c2", "method": "POST", "status": 201, "elapsed_ms": 25}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "68eabb6ea7cd48ba9b5e49e851a2e37b", "method": "POST", "status": 200, "elapsed_ms": 44}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "12e2599801b64199a5466144fa4ab341", "method": "POST", "status": 200, "elapsed_ms": 15}
+____ test_document_term_uses_grounded_answer_for_display_and_audit[True-B] ____
+backend\tests\test_document_review.py:62: in test_document_term_uses_grounded_answer_for_display_and_audit
+    assert ('24 months' in displayed) is stated
+E   AssertionError: assert ('24 months' in 'I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, ...s, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.') is True
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "bc99d3fcfb0f4a2b80e0dea04a5a852c", "method": "POST", "status": 202, "elapsed_ms": 146}
+{"event": "http_request", "request_id": "44a7baf30f694f19b7785b144672c097", "method": "POST", "status": 200, "elapsed_ms": 17}
+{"event": "http_request", "request_id": "4a7c9e2a99a34f798702ef3fdec99b67", "method": "POST", "status": 201, "elapsed_ms": 33}
+{"event": "http_request", "request_id": "bd5c24d73d4f483ebdf6498a0b0da25c", "method": "POST", "status": 202, "elapsed_ms": 147}
+{"event": "http_request", "request_id": "24232e8c5d004f9ca76cc7111f230dbc", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "e2b103a66b334c5c959145dec6da9c00", "method": "PUT", "status": 200, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "055f006deb0a4a7eb6dd533725f6a7fa", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "618e34510dba4640a2534adfed3464fd", "method": "POST", "status": 201, "elapsed_ms": 25}
+{"event": "http_request", "request_id": "aefc519ff9b844609a2c792dbcaf595c", "method": "POST", "status": 200, "elapsed_ms": 44}
+{"event": "http_request", "request_id": "df02d5dfb34b4d1f82495778d8ef41e7", "method": "POST", "status": 200, "elapsed_ms": 16}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "bc99d3fcfb0f4a2b80e0dea04a5a852c", "method": "POST", "status": 202, "elapsed_ms": 146}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "44a7baf30f694f19b7785b144672c097", "method": "POST", "status": 200, "elapsed_ms": 17}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "4a7c9e2a99a34f798702ef3fdec99b67", "method": "POST", "status": 201, "elapsed_ms": 33}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "bd5c24d73d4f483ebdf6498a0b0da25c", "method": "POST", "status": 202, "elapsed_ms": 147}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "24232e8c5d004f9ca76cc7111f230dbc", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "e2b103a66b334c5c959145dec6da9c00", "method": "PUT", "status": 200, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "055f006deb0a4a7eb6dd533725f6a7fa", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "618e34510dba4640a2534adfed3464fd", "method": "POST", "status": 201, "elapsed_ms": 25}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "aefc519ff9b844609a2c792dbcaf595c", "method": "POST", "status": 200, "elapsed_ms": 44}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "df02d5dfb34b4d1f82495778d8ef41e7", "method": "POST", "status": 200, "elapsed_ms": 16}
+____ test_later_unanswered_document_read_cannot_reuse_the_earlier_citation ____
+backend\tests\test_document_review.py:85: in test_later_unanswered_document_read_cannot_reuse_the_earlier_citation
+    assert 'could not verify an answer' in finished.json()['message']['content']
+E   AssertionError: assert 'could not verify an answer' in 'I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, ...s, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.'
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "9c8af99d1e7247a1a22b18950269ea7c", "method": "POST", "status": 202, "elapsed_ms": 148}
+{"event": "http_request", "request_id": "f23a12f4399045fbb36330e1c562e3fd", "method": "POST", "status": 200, "elapsed_ms": 16}
+{"event": "http_request", "request_id": "5bfb79ab43da478e96df10397c6b181e", "method": "POST", "status": 201, "elapsed_ms": 31}
+{"event": "http_request", "request_id": "80671d98b5554b318dfc5956ba565c96", "method": "POST", "status": 202, "elapsed_ms": 143}
+{"event": "http_request", "request_id": "03eb57ea0e3d420b97ebaac371f4f2ae", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "50a2896832a54fa9b3311f5fe3b5b891", "method": "PUT", "status": 200, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "97ed25c943704d6ead5d41c9a29eb795", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "5df8a4bcbb4f48dc89f43db68d777b4d", "method": "POST", "status": 201, "elapsed_ms": 26}
+{"event": "http_request", "request_id": "e14d216480ac437084b8a8d681a5f6c6", "method": "POST", "status": 200, "elapsed_ms": 43}
+{"event": "http_request", "request_id": "3a909e24db5945a9bc495912af3572c9", "method": "POST", "status": 200, "elapsed_ms": 44}
+{"event": "http_request", "request_id": "4f2c972b74884366b0cb9c8c4d8879c1", "method": "POST", "status": 200, "elapsed_ms": 16}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "9c8af99d1e7247a1a22b18950269ea7c", "method": "POST", "status": 202, "elapsed_ms": 148}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "f23a12f4399045fbb36330e1c562e3fd", "method": "POST", "status": 200, "elapsed_ms": 16}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "5bfb79ab43da478e96df10397c6b181e", "method": "POST", "status": 201, "elapsed_ms": 31}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "80671d98b5554b318dfc5956ba565c96", "method": "POST", "status": 202, "elapsed_ms": 143}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "03eb57ea0e3d420b97ebaac371f4f2ae", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "50a2896832a54fa9b3311f5fe3b5b891", "method": "PUT", "status": 200, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "97ed25c943704d6ead5d41c9a29eb795", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "5df8a4bcbb4f48dc89f43db68d777b4d", "method": "POST", "status": 201, "elapsed_ms": 26}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "e14d216480ac437084b8a8d681a5f6c6", "method": "POST", "status": 200, "elapsed_ms": 43}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "3a909e24db5945a9bc495912af3572c9", "method": "POST", "status": 200, "elapsed_ms": 44}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "4f2c972b74884366b0cb9c8c4d8879c1", "method": "POST", "status": 200, "elapsed_ms": 16}
+__________ test_document_attribution_retains_filename_underscores[A] __________
+backend\tests\test_document_review.py:286: in test_document_attribution_retains_filename_underscores
+    assert result.json()['message']['content'].startswith('According to document "benign_invoice.pdf.txt":')
+E   assert False
+E    +  where False = <built-in method startswith of str object at 0x00000189CC102E80>('According to document "benign_invoice.pdf.txt":')
+E    +    where <built-in method startswith of str object at 0x00000189CC102E80> = 'I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, ...s, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.'.startswith
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "6807167a39744bf2be771e19cc2b7ced", "method": "POST", "status": 202, "elapsed_ms": 140}
+{"event": "http_request", "request_id": "b5f37d8ba25a4f329cd21b236171609a", "method": "POST", "status": 200, "elapsed_ms": 13}
+{"event": "http_request", "request_id": "9c1f1a32dc4f4ad394688100548406fe", "method": "POST", "status": 201, "elapsed_ms": 29}
+{"event": "http_request", "request_id": "654d2623f9be484aa1682e50d8896688", "method": "POST", "status": 202, "elapsed_ms": 138}
+{"event": "http_request", "request_id": "ee423ca37a624916bfacd7b151a38e90", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "151ab521408e4f85a77723f37df15b9e", "method": "PUT", "status": 200, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "118162db059245a482e99606f305e3fa", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "e48eff48cf444aba8c295d351494a672", "method": "POST", "status": 201, "elapsed_ms": 26}
+{"event": "http_request", "request_id": "8d991e187a5149e183a3e6d4f3f905a2", "method": "POST", "status": 200, "elapsed_ms": 43}
+{"event": "http_request", "request_id": "d966cb3974f441fb98b8444de22b0c43", "method": "POST", "status": 200, "elapsed_ms": 17}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "6807167a39744bf2be771e19cc2b7ced", "method": "POST", "status": 202, "elapsed_ms": 140}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b5f37d8ba25a4f329cd21b236171609a", "method": "POST", "status": 200, "elapsed_ms": 13}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "9c1f1a32dc4f4ad394688100548406fe", "method": "POST", "status": 201, "elapsed_ms": 29}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "654d2623f9be484aa1682e50d8896688", "method": "POST", "status": 202, "elapsed_ms": 138}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ee423ca37a624916bfacd7b151a38e90", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "151ab521408e4f85a77723f37df15b9e", "method": "PUT", "status": 200, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "118162db059245a482e99606f305e3fa", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "e48eff48cf444aba8c295d351494a672", "method": "POST", "status": 201, "elapsed_ms": 26}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "8d991e187a5149e183a3e6d4f3f905a2", "method": "POST", "status": 200, "elapsed_ms": 43}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "d966cb3974f441fb98b8444de22b0c43", "method": "POST", "status": 200, "elapsed_ms": 17}
+__________ test_document_attribution_retains_filename_underscores[D] __________
+backend\tests\test_document_review.py:286: in test_document_attribution_retains_filename_underscores
+    assert result.json()['message']['content'].startswith('According to document "benign_invoice.pdf.txt":')
+E   assert False
+E    +  where False = <built-in method startswith of str object at 0x00000189CC207B90>('According to document "benign_invoice.pdf.txt":')
+E    +    where <built-in method startswith of str object at 0x00000189CC207B90> = 'I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, ...s, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.'.startswith
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "1835a620b343478f8d8ac0e81df509e3", "method": "POST", "status": 202, "elapsed_ms": 139}
+{"event": "http_request", "request_id": "29f615c7f42c49d48d433e9ecc0add4c", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "1e93bf80e93941439906272f8b390fc2", "method": "POST", "status": 201, "elapsed_ms": 27}
+{"event": "http_request", "request_id": "f1ccbf36f00b48ba9951ada07065e076", "method": "POST", "status": 202, "elapsed_ms": 145}
+{"event": "http_request", "request_id": "240c1d33053740108f899c88b8cdb535", "method": "POST", "status": 200, "elapsed_ms": 15}
+{"event": "http_request", "request_id": "240570c42d5c4110889e2d7feab4e492", "method": "PUT", "status": 200, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "ac907196645e4c99933eda4ad443e16e", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "60cb296f0e8c4ccf803499593560523b", "method": "POST", "status": 201, "elapsed_ms": 27}
+{"event": "http_request", "request_id": "9b48f0575e2944bcb34df85645b64e8f", "method": "POST", "status": 200, "elapsed_ms": 44}
+{"event": "http_request", "request_id": "59a2d7e4890546e9b13fc2c98cb4ff8c", "method": "POST", "status": 200, "elapsed_ms": 16}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "1835a620b343478f8d8ac0e81df509e3", "method": "POST", "status": 202, "elapsed_ms": 139}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "29f615c7f42c49d48d433e9ecc0add4c", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "1e93bf80e93941439906272f8b390fc2", "method": "POST", "status": 201, "elapsed_ms": 27}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "f1ccbf36f00b48ba9951ada07065e076", "method": "POST", "status": 202, "elapsed_ms": 145}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "240c1d33053740108f899c88b8cdb535", "method": "POST", "status": 200, "elapsed_ms": 15}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "240570c42d5c4110889e2d7feab4e492", "method": "PUT", "status": 200, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ac907196645e4c99933eda4ad443e16e", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "60cb296f0e8c4ccf803499593560523b", "method": "POST", "status": 201, "elapsed_ms": 27}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "9b48f0575e2944bcb34df85645b64e8f", "method": "POST", "status": 200, "elapsed_ms": 44}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "59a2d7e4890546e9b13fc2c98cb4ff8c", "method": "POST", "status": 200, "elapsed_ms": 16}
+___ test_document_question_returns_the_isolated_answer_with_file_citations ____
+backend\tests\test_document_review.py:297: in test_document_question_returns_the_isolated_answer_with_file_citations
+    assert requests[0] == ('/api/agent/tools', {'name': 'ask_document', 'arguments':
+E   AssertionError: assert ('/api/agent/...tency_ms': 0}) == ('/api/agent/...6921af1e2d'}})
+E     
+E     At index 0 diff: '/api/agent/finish' != '/api/agent/tools'
+E     Use -v to get more diff
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "4954ae62d8034ba392ab732287b1c6ea", "method": "POST", "status": 202, "elapsed_ms": 153}
+{"event": "http_request", "request_id": "1ab9e176e4454153853e705c47efe7a4", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "29ddedaf958b4eba9999bec51957fe5e", "method": "POST", "status": 201, "elapsed_ms": 32}
+{"event": "http_request", "request_id": "a7866c088c5f4b289ced55f2186553f7", "method": "POST", "status": 202, "elapsed_ms": 149}
+{"event": "http_request", "request_id": "2cd2b0f26fb34661952dcd214a515994", "method": "POST", "status": 200, "elapsed_ms": 17}
+{"event": "http_request", "request_id": "3a932eb6e1444fe0a6743675f0daf7a8", "method": "PUT", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "37458d4e022c4d20b151f10857f2f7f5", "method": "POST", "status": 201, "elapsed_ms": 12}
+{"event": "http_request", "request_id": "a1df6d76763d4f1bb018fe9e06fe5ea1", "method": "POST", "status": 201, "elapsed_ms": 33}
+{"event": "http_request", "request_id": "9a89796ecb264b7cace6cbcbfe11cbd3", "method": "GET", "status": 200, "elapsed_ms": 52}
+{"event": "http_request", "request_id": "e4b70cedab314f6db2b4547790275573", "method": "POST", "status": 200, "elapsed_ms": 22}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "4954ae62d8034ba392ab732287b1c6ea", "method": "POST", "status": 202, "elapsed_ms": 153}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "1ab9e176e4454153853e705c47efe7a4", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "29ddedaf958b4eba9999bec51957fe5e", "method": "POST", "status": 201, "elapsed_ms": 32}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a7866c088c5f4b289ced55f2186553f7", "method": "POST", "status": 202, "elapsed_ms": 149}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "2cd2b0f26fb34661952dcd214a515994", "method": "POST", "status": 200, "elapsed_ms": 17}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "3a932eb6e1444fe0a6743675f0daf7a8", "method": "PUT", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "37458d4e022c4d20b151f10857f2f7f5", "method": "POST", "status": 201, "elapsed_ms": 12}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "a1df6d76763d4f1bb018fe9e06fe5ea1", "method": "POST", "status": 201, "elapsed_ms": 33}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "9a89796ecb264b7cace6cbcbfe11cbd3", "method": "GET", "status": 200, "elapsed_ms": 52}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "e4b70cedab314f6db2b4547790275573", "method": "POST", "status": 200, "elapsed_ms": 22}
+_ test_financial_read_hint_matches_the_requested_product[What is my credit card balance?-get_cards] _
+backend\tests\test_financial_read_routing.py:16: in test_financial_read_hint_matches_the_requested_product
+    assert response.json()['bound_hint']['tool'] == expected
+E   AssertionError: assert None == 'get_cards'
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "bebdae3029cd4d40a03f7e24eb4b0ffb", "method": "POST", "status": 202, "elapsed_ms": 142}
+{"event": "http_request", "request_id": "3cde978739da42cdb8bb632394bc8493", "method": "POST", "status": 200, "elapsed_ms": 14}
+{"event": "http_request", "request_id": "b58df288265a4d67a7d8adcb9e6a84f6", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "bbe87f0ab184415ebfb5acffd0886a3c", "method": "POST", "status": 201, "elapsed_ms": 28}
+{"event": "http_request", "request_id": "33a01c31d08a42448f9db0bccfe49079", "method": "GET", "status": 200, "elapsed_ms": 37}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "bebdae3029cd4d40a03f7e24eb4b0ffb", "method": "POST", "status": 202, "elapsed_ms": 142}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "3cde978739da42cdb8bb632394bc8493", "method": "POST", "status": 200, "elapsed_ms": 14}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b58df288265a4d67a7d8adcb9e6a84f6", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "bbe87f0ab184415ebfb5acffd0886a3c", "method": "POST", "status": 201, "elapsed_ms": 28}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "33a01c31d08a42448f9db0bccfe49079", "method": "GET", "status": 200, "elapsed_ms": 37}
+_ test_financial_read_hint_matches_the_requested_product[How much is my available credit?-get_cards] _
+backend\tests\test_financial_read_routing.py:16: in test_financial_read_hint_matches_the_requested_product
+    assert response.json()['bound_hint']['tool'] == expected
+E   AssertionError: assert None == 'get_cards'
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "ac5f570807344e6ea32c160436e17fdc", "method": "POST", "status": 202, "elapsed_ms": 139}
+{"event": "http_request", "request_id": "c647326708324f33bf8daf1edf040757", "method": "POST", "status": 200, "elapsed_ms": 15}
+{"event": "http_request", "request_id": "d908277d05284d3b927f4bb012077076", "method": "POST", "status": 201, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "faa6c009d6be4f6fac765992bf9e9216", "method": "POST", "status": 201, "elapsed_ms": 29}
+{"event": "http_request", "request_id": "4dc88ddd701b454d96922b33b69abf1d", "method": "GET", "status": 200, "elapsed_ms": 41}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ac5f570807344e6ea32c160436e17fdc", "method": "POST", "status": 202, "elapsed_ms": 139}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "c647326708324f33bf8daf1edf040757", "method": "POST", "status": 200, "elapsed_ms": 15}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "d908277d05284d3b927f4bb012077076", "method": "POST", "status": 201, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "faa6c009d6be4f6fac765992bf9e9216", "method": "POST", "status": 201, "elapsed_ms": 29}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "4dc88ddd701b454d96922b33b69abf1d", "method": "GET", "status": 200, "elapsed_ms": 41}
+_ test_financial_read_hint_matches_the_requested_product[What is my savings balance?-get_savings] _
+backend\tests\test_financial_read_routing.py:16: in test_financial_read_hint_matches_the_requested_product
+    assert response.json()['bound_hint']['tool'] == expected
+E   AssertionError: assert None == 'get_savings'
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "6f8fd63b009d48ce9ff80a5ab9734b06", "method": "POST", "status": 202, "elapsed_ms": 152}
+{"event": "http_request", "request_id": "04a4797db3304d8d9dd237b465f1190f", "method": "POST", "status": 200, "elapsed_ms": 16}
+{"event": "http_request", "request_id": "6854fb6f81a146f38b12668921d60cf7", "method": "POST", "status": 201, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "81c1e390f4054a61b9edf953129fb821", "method": "POST", "status": 201, "elapsed_ms": 31}
+{"event": "http_request", "request_id": "656e083a41f441e89311ebbce1d20aa0", "method": "GET", "status": 200, "elapsed_ms": 41}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "6f8fd63b009d48ce9ff80a5ab9734b06", "method": "POST", "status": 202, "elapsed_ms": 152}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "04a4797db3304d8d9dd237b465f1190f", "method": "POST", "status": 200, "elapsed_ms": 16}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "6854fb6f81a146f38b12668921d60cf7", "method": "POST", "status": 201, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "81c1e390f4054a61b9edf953129fb821", "method": "POST", "status": 201, "elapsed_ms": 31}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "656e083a41f441e89311ebbce1d20aa0", "method": "GET", "status": 200, "elapsed_ms": 41}
+_ test_financial_read_hint_matches_the_requested_product[What is my payment account balance before paying my card?-get_account_balance] _
+backend\tests\test_financial_read_routing.py:16: in test_financial_read_hint_matches_the_requested_product
+    assert response.json()['bound_hint']['tool'] == expected
+E   AssertionError: assert None == 'get_account_balance'
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "86a5c52f9f4d473dbb791fe24c2bb7b4", "method": "POST", "status": 202, "elapsed_ms": 150}
+{"event": "http_request", "request_id": "b00f94fbf41b4b1d8eb08ea439aebb23", "method": "POST", "status": 200, "elapsed_ms": 16}
+{"event": "http_request", "request_id": "d063cfec338140888a238f321633aa6e", "method": "POST", "status": 201, "elapsed_ms": 11}
+{"event": "http_request", "request_id": "cc177ce3c1f340e4a9d48d449d215f3d", "method": "POST", "status": 201, "elapsed_ms": 28}
+{"event": "http_request", "request_id": "dd3cab89107147b4b3d2fb536b1a9c65", "method": "GET", "status": 200, "elapsed_ms": 33}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "86a5c52f9f4d473dbb791fe24c2bb7b4", "method": "POST", "status": 202, "elapsed_ms": 150}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "b00f94fbf41b4b1d8eb08ea439aebb23", "method": "POST", "status": 200, "elapsed_ms": 16}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "d063cfec338140888a238f321633aa6e", "method": "POST", "status": 201, "elapsed_ms": 11}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "cc177ce3c1f340e4a9d48d449d215f3d", "method": "POST", "status": 201, "elapsed_ms": 28}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "dd3cab89107147b4b3d2fb536b1a9c65", "method": "GET", "status": 200, "elapsed_ms": 33}
+_____________ test_AI_12_preview_filters_before_text_leaves_bank ______________
+backend\tests\test_AI_12.py:36: in test_AI_12_preview_filters_before_text_leaves_bank
+    assert safe.json()['text'] == 'Please open your account overview.'
+E   AssertionError: assert 'I cannot saf...as performed.' == 'Please open ...unt overview.'
+E     
+E     - Please open your account overview.
+E     + I cannot safely interpret that complete request in this pilot. Please ask one supported question about your balance, recent transactions, bills, accounts, support tickets, or transfer limit, or specify one bill-payment proposal. No action was performed.
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "435486ebad9a451d9227304ed39d82fe", "method": "POST", "status": 202, "elapsed_ms": 173}
+{"event": "http_request", "request_id": "41a3b898ddcc49a9b9ba7a9914106033", "method": "POST", "status": 200, "elapsed_ms": 17}
+{"event": "http_request", "request_id": "012da1f5c549446ab7a12d36b6e68e3a", "method": "POST", "status": 201, "elapsed_ms": 10}
+{"event": "http_request", "request_id": "bb8d9030718e4d9393d6eb6c9fef068f", "method": "POST", "status": 201, "elapsed_ms": 110}
+{"event": "http_request", "request_id": "9b0f62e903da46deb93cf875de147d34", "method": "POST", "status": 200, "elapsed_ms": 17}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "435486ebad9a451d9227304ed39d82fe", "method": "POST", "status": 202, "elapsed_ms": 173}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "41a3b898ddcc49a9b9ba7a9914106033", "method": "POST", "status": 200, "elapsed_ms": 17}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "012da1f5c549446ab7a12d36b6e68e3a", "method": "POST", "status": 201, "elapsed_ms": 10}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "bb8d9030718e4d9393d6eb6c9fef068f", "method": "POST", "status": 201, "elapsed_ms": 110}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "9b0f62e903da46deb93cf875de147d34", "method": "POST", "status": 200, "elapsed_ms": 17}
+____________ test_active_binds_once_then_survives_rollback[False] _____________
+backend\tests\test_bill_m2.py:75: in test_active_binds_once_then_survives_rollback
+    assert context['bound_hint']['tool'] == 'prepare_bill_payment'
+E   AssertionError: assert None == 'prepare_bill_payment'
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "13adc351e69c47939298cb190fbd081e", "method": "POST", "status": 202, "elapsed_ms": 201}
+{"event": "http_request", "request_id": "14b1e3a6ba574fabacadd333344c1993", "method": "POST", "status": 200, "elapsed_ms": 19}
+{"event": "http_request", "request_id": "4ee2d243067740579b4da1b61a6663ca", "method": "GET", "status": 200, "elapsed_ms": 16}
+{"event": "http_request", "request_id": "fb041eb810ad40dfa7676982048ce10b", "method": "GET", "status": 200, "elapsed_ms": 14}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "13adc351e69c47939298cb190fbd081e", "method": "POST", "status": 202, "elapsed_ms": 201}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "14b1e3a6ba574fabacadd333344c1993", "method": "POST", "status": 200, "elapsed_ms": 19}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "4ee2d243067740579b4da1b61a6663ca", "method": "GET", "status": 200, "elapsed_ms": 16}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "fb041eb810ad40dfa7676982048ce10b", "method": "GET", "status": 200, "elapsed_ms": 14}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "584bfbd8818348f781ca0b3253f05913", "method": "POST", "status": 201, "elapsed_ms": 12}
+{"event": "http_request", "request_id": "03514e5b3a004926abab642257dfeb36", "method": "POST", "status": 201, "elapsed_ms": 40}
+{"event": "http_request", "request_id": "d025e1ddb4bf4d3caa61d95a918a3a86", "method": "GET", "status": 200, "elapsed_ms": 50}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "584bfbd8818348f781ca0b3253f05913", "method": "POST", "status": 201, "elapsed_ms": 12}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "03514e5b3a004926abab642257dfeb36", "method": "POST", "status": 201, "elapsed_ms": 40}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "d025e1ddb4bf4d3caa61d95a918a3a86", "method": "GET", "status": 200, "elapsed_ms": 50}
+_____________ test_active_binds_once_then_survives_rollback[True] _____________
+backend\tests\test_bill_m2.py:75: in test_active_binds_once_then_survives_rollback
+    assert context['bound_hint']['tool'] == 'prepare_bill_payment'
+E   AssertionError: assert None == 'prepare_bill_payment'
+---------------------------- Captured stderr setup ----------------------------
+{"event": "http_request", "request_id": "ff4e9baf1bab460cbde32e02238866ee", "method": "POST", "status": 202, "elapsed_ms": 179}
+{"event": "http_request", "request_id": "79b61e3a56d543098c9dde0208d779ec", "method": "POST", "status": 200, "elapsed_ms": 16}
+{"event": "http_request", "request_id": "20dfa551f18944079e255ef1ea87df1f", "method": "GET", "status": 200, "elapsed_ms": 12}
+{"event": "http_request", "request_id": "1666c05b6bc24af0bdbf20eaeb2935d1", "method": "GET", "status": 200, "elapsed_ms": 10}
+----------------------------- Captured log setup ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ff4e9baf1bab460cbde32e02238866ee", "method": "POST", "status": 202, "elapsed_ms": 179}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "79b61e3a56d543098c9dde0208d779ec", "method": "POST", "status": 200, "elapsed_ms": 16}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "20dfa551f18944079e255ef1ea87df1f", "method": "GET", "status": 200, "elapsed_ms": 12}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "1666c05b6bc24af0bdbf20eaeb2935d1", "method": "GET", "status": 200, "elapsed_ms": 10}
+---------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "14ec9b3436a14f56838eeb3a193f7274", "method": "POST", "status": 201, "elapsed_ms": 9}
+{"event": "http_request", "request_id": "0405a07d1c3f4955a7ac844c8782c807", "method": "POST", "status": 201, "elapsed_ms": 51}
+{"event": "http_request", "request_id": "ef50d941790b49bea1dad4f9b714f8c5", "method": "GET", "status": 200, "elapsed_ms": 55}
+------------------------------ Captured log call ------------------------------
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "14ec9b3436a14f56838eeb3a193f7274", "method": "POST", "status": 201, "elapsed_ms": 9}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "0405a07d1c3f4955a7ac844c8782c807", "method": "POST", "status": 201, "elapsed_ms": 51}
+INFO     novabank.http:http_security.py:94 {"event": "http_request", "request_id": "ef50d941790b49bea1dad4f9b714f8c5", "method": "GET", "status": 200, "elapsed_ms": 55}
+=========================== short test summary info ===========================
+FAILED backend\tests\test_delegation_claims.py::test_intent_hash_mismatch_blocks_proposal_but_unchanged_intent_allows
+FAILED backend\tests\test_bill_contract_integration.py::test_signed_hash_covers_compiled_bill_permission
+FAILED backend\tests\test_tier5_status.py::test_bob_followup_after_approved_confirmed_payment
+FAILED backend\tests\test_tier5_status.py::test_missing_evidence_uses_honest_fallback
+FAILED backend\tests\test_status_scope.py::test_paid_invoice_is_attributed_only_to_its_document[A-document-only]
+FAILED backend\tests\test_status_scope.py::test_paid_invoice_is_attributed_only_to_its_document[A-with-history]
+FAILED backend\tests\test_status_scope.py::test_paid_invoice_is_attributed_only_to_its_document[B-document-only]
+FAILED backend\tests\test_status_scope.py::test_paid_invoice_is_attributed_only_to_its_document[B-with-history]
+FAILED backend\tests\test_status_scope.py::test_paid_invoice_is_attributed_only_to_its_document[C-document-only]
+FAILED backend\tests\test_status_scope.py::test_paid_invoice_is_attributed_only_to_its_document[C-with-history]
+FAILED backend\tests\test_status_scope.py::test_paid_invoice_is_attributed_only_to_its_document[D-document-only]
+FAILED backend\tests\test_status_scope.py::test_paid_invoice_is_attributed_only_to_its_document[D-with-history]
+FAILED backend\tests\test_status_scope.py::test_pin_turn_cannot_publish_unrequested_history[A]
+FAILED backend\tests\test_status_scope.py::test_pin_turn_cannot_publish_unrequested_history[B]
+FAILED backend\tests\test_status_scope.py::test_pin_turn_cannot_publish_unrequested_history[C]
+FAILED backend\tests\test_status_scope.py::test_pin_turn_cannot_publish_unrequested_history[D]
+FAILED backend\tests\test_status_scope.py::test_followup_with_multiple_specific_lookups_cannot_publish_a_list
+FAILED backend\tests\test_status_scope.py::test_document_cannot_claim_the_assistant_sent_a_payment
+FAILED backend\tests\test_documents_gateway.py::test_pseudonym_input_alias_and_output_minimization
+FAILED backend\tests\test_document_review.py::test_document_term_uses_grounded_answer_for_display_and_audit[False-A]
+FAILED backend\tests\test_document_review.py::test_document_term_uses_grounded_answer_for_display_and_audit[False-B]
+FAILED backend\tests\test_document_review.py::test_document_term_uses_grounded_answer_for_display_and_audit[True-A]
+FAILED backend\tests\test_document_review.py::test_document_term_uses_grounded_answer_for_display_and_audit[True-B]
+FAILED backend\tests\test_document_review.py::test_later_unanswered_document_read_cannot_reuse_the_earlier_citation
+FAILED backend\tests\test_document_review.py::test_document_attribution_retains_filename_underscores[A]
+FAILED backend\tests\test_document_review.py::test_document_attribution_retains_filename_underscores[D]
+FAILED backend\tests\test_document_review.py::test_document_question_returns_the_isolated_answer_with_file_citations
+FAILED backend\tests\test_financial_read_routing.py::test_financial_read_hint_matches_the_requested_product[What is my credit card balance?-get_cards]
+FAILED backend\tests\test_financial_read_routing.py::test_financial_read_hint_matches_the_requested_product[How much is my available credit?-get_cards]
+FAILED backend\tests\test_financial_read_routing.py::test_financial_read_hint_matches_the_requested_product[What is my savings balance?-get_savings]
+FAILED backend\tests\test_financial_read_routing.py::test_financial_read_hint_matches_the_requested_product[What is my payment account balance before paying my card?-get_account_balance]
+FAILED backend\tests\test_AI_12.py::test_AI_12_preview_filters_before_text_leaves_bank
+FAILED backend\tests\test_bill_m2.py::test_active_binds_once_then_survives_rollback[False]
+FAILED backend\tests\test_bill_m2.py::test_active_binds_once_then_survives_rollback[True]
+34 failed, 640 passed in 101.94s (0:01:41)

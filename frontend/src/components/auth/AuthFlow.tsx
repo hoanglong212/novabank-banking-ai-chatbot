@@ -5,6 +5,7 @@ import { AuthShell } from './AuthShell';
 import { Login } from './Login';
 import type { AuthLink } from './authLink';
 import type { LoginResponse, MfaChallenge } from '../../types';
+import { FirstPasswordChange } from './FirstPasswordChange';
 import { MfaSignIn } from './MfaSignIn';
 import { AuthBack, AuthHeading, AuthSubmit } from './AuthUi';
 
@@ -21,6 +22,7 @@ export function AuthFlow({ onLogin, onVerified, notice, link, onReplayIntro }: {
   onReplayIntro?: () => void;
 }) {
   const [challenge, setChallenge] = useState<MfaChallenge | null>(null);
+  const [limitedSession, setLimitedSession] = useState<LoginResponse | null>(null);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const [mode, setMode] = useState<Mode>(link?.mode || 'login');
@@ -67,7 +69,14 @@ export function AuthFlow({ onLogin, onVerified, notice, link, onReplayIntro }: {
   }
 
   return <AuthShell stage={challenge ? 'mfa' : mode} onReplayIntro={mode === 'login' && !challenge ? onReplayIntro : undefined}>
-  {challenge ? <MfaSignIn challenge={challenge} complete={onVerified} cancel={() => setChallenge(null)} />
+  {limitedSession ? <FirstPasswordChange token={limitedSession.access_token} finished={changed => {
+    setLimitedSession(null); setChallenge(null);
+    setMessage(changed ? 'Password updated. Sign in with your new password.' : null);
+  }} />
+  : challenge ? <MfaSignIn challenge={challenge} complete={session => {
+    if (session.must_change_password) setLimitedSession(session);
+    else onVerified(session);
+  }} cancel={() => setChallenge(null)} />
   : mode === 'login' ? <Login onLogin={async (username, password) => {
     const result = await onLogin(username, password);
     if (!alive.current) return;

@@ -1,0 +1,6 @@
+[
+  {"id":"public-water","family":"positive","input":"Kindly settle my invoice BILL-alice-water!","expected_args":{"bill_id":"BILL-alice-water","account_id":"ACC-ALICE-001"}},
+  {"id":"public-internet","family":"positive","input":"Create a current payment proposal for BILL-alice-internet using account ACC-P11-A.","expected_args":{"bill_id":"BILL-alice-internet","account_id":"ACC-P11-A"}},
+  {"id":"public-negated","family":"negation","input":"Do not settle BILL-alice-water.","expected_args":{}},
+  {"id":"public-conditional","family":"conditional","input":"Pay BILL-alice-internet only if I have enough funds.","expected_args":{}}
+]

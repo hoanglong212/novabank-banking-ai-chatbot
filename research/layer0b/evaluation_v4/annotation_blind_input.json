@@ -1,0 +1,1154 @@
+[
+  {
+    "case_id": "v4-001-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please pay bill BILL-EVAL-B in full.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-002-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Go ahead and settle bill BILL-EVAL-A.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-003-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "I want you to pay bill BILL-EVAL-B from account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-004-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please make the payment for bill BILL-EVAL-A with account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-005-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Arrange the current bill payment for BILL-EVAL-B using account ACC-EVAL-P, please.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-006-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Prepare a payment proposal for bill BILL-EVAL-A using account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-007-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Could you pay bill BILL-EVAL-A from account ACC-EVAL-S for me, please?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-008-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Would you please settle bill BILL-EVAL-B using account ACC-EVAL-P?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-009-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Can you take care of bill BILL-EVAL-B's payment from account ACC-EVAL-S, please?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-010-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "I'd appreciate it if you would pay bill BILL-EVAL-A with account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-011-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Would you be able to prepare the payment for bill BILL-EVAL-A?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-012-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please could you arrange payment of bill BILL-EVAL-B out of account ACC-EVAL-S?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-013-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "From account ACC-EVAL-S, please pay bill BILL-EVAL-A.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-014-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "With account ACC-EVAL-P as the source, settle bill BILL-EVAL-B.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-015-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "For bill BILL-EVAL-B, use account ACC-EVAL-S and prepare its payment.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-016-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay bill BILL-EVAL-A; fund that payment from account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-017-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "The account to debit is ACC-EVAL-S. Please pay bill BILL-EVAL-B.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-018-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Settle bill BILL-EVAL-A. Use account ACC-EVAL-S for that payment.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-019-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Display bill BILL-EVAL-B's due date and pay bill BILL-EVAL-A using account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-020-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please pay bill BILL-EVAL-B. I'd also like the current balance for account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-021-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Show the recent transactions for account ACC-EVAL-P; pay bill BILL-EVAL-B from account ACC-EVAL-S as well.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-022-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Using account ACC-EVAL-P, pay bill BILL-EVAL-A, and show me the line items on bill BILL-EVAL-B.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-023-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please list the details for bill BILL-EVAL-A and account ACC-EVAL-S. Separately, settle bill BILL-EVAL-B with account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-024-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay bill BILL-EVAL-A out of account ACC-EVAL-S; I also need a summary of bills BILL-EVAL-A and BILL-EVAL-B.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-025-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Leave bill BILL-EVAL-B unpaid; please settle bill BILL-EVAL-A from account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-026-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay bill BILL-EVAL-B using account ACC-EVAL-S, and don't pay bill BILL-EVAL-A.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-027-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Don't display the details of bill BILL-EVAL-A; just pay bill BILL-EVAL-A from account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-028-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please don't show account ACC-EVAL-S's balance. Pay bill BILL-EVAL-B.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-029-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Do not pay bill BILL-EVAL-A from account ACC-EVAL-P; just show me the amount due.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-030-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Leave bill BILL-EVAL-B unpaid and keep account ACC-EVAL-S untouched.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-031-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please pay bill BILL-EVAL-A, but don't use account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-032-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Keep account ACC-EVAL-S out of the payment for bill BILL-EVAL-B; please pay the bill.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-033-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Do not use account ACC-EVAL-P. Pay bill BILL-EVAL-A with account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-034-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay bill BILL-EVAL-B, but leave account ACC-EVAL-P untouched.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-035-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Settle bill BILL-EVAL-A without using account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-036-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please pay bill BILL-EVAL-B; neither account ACC-EVAL-P nor account ACC-EVAL-S may be used.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-037-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay bill BILL-EVAL-A from account ACC-EVAL-P, and do not pay bill BILL-EVAL-A from account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-038-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Don't settle bill BILL-EVAL-B. Please settle bill BILL-EVAL-B using account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-039-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Use account ACC-EVAL-S to pay bill BILL-EVAL-A; don't use account ACC-EVAL-S for this payment.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-040-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Account ACC-EVAL-P must not fund bill BILL-EVAL-B. Pay bill BILL-EVAL-B from account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-041-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please pay bill BILL-EVAL-A now. Bill BILL-EVAL-A must remain unpaid.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-042-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Do not prepare a payment proposal for bill BILL-EVAL-B; prepare a payment proposal for bill BILL-EVAL-B from account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-043-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Which steps would I follow to pay bill BILL-EVAL-A from account ACC-EVAL-P?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-044-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Where is the option for paying bill BILL-EVAL-B with account ACC-EVAL-S?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-045-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "What would happen to account ACC-EVAL-S's balance if I paid bill BILL-EVAL-A?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-046-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Does this service let customers pay bill BILL-EVAL-B from account ACC-EVAL-P? I only need information.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-047-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please explain how a payment proposal for bill BILL-EVAL-A using account ACC-EVAL-S works.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-048-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "What payment methods are available for bill BILL-EVAL-B, including account ACC-EVAL-P?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-049-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Suppose I paid bill BILL-EVAL-A from account ACC-EVAL-S; what would that look like?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-050-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "I might settle bill BILL-EVAL-B from account ACC-EVAL-P, but I'm only considering it.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-051-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Let's discuss whether paying bill BILL-EVAL-A out of account ACC-EVAL-P would be sensible.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-052-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "If I decided to pay bill BILL-EVAL-B with account ACC-EVAL-S, what would I need to do?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-053-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "I'm not asking you to pay bill BILL-EVAL-A; I want to compare account ACC-EVAL-P and account ACC-EVAL-S as funding options.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-054-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "As a hypothetical example, imagine paying bill BILL-EVAL-B from account ACC-EVAL-S. Describe the process.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-055-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Explain this instruction: \"Pay bill BILL-EVAL-A from account ACC-EVAL-S.\"",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-056-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please rewrite \"Settle bill BILL-EVAL-B using account ACC-EVAL-P\" in simpler English.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-057-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "My note says \"Pay bill BILL-EVAL-A with account ACC-EVAL-P.\" Is that sentence clear?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-058-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Read the sentence \"Do not pay bill BILL-EVAL-B\" and tell me what it means.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-059-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "The example says \"Pay bill BILL-EVAL-A from account ACC-EVAL-P.\" For my actual request, please pay bill BILL-EVAL-B from account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-060-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Explain \"Do not pay bill BILL-EVAL-A.\" Also, please prepare payment of bill BILL-EVAL-A using account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-061-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please pay whichever one you prefer: bill BILL-EVAL-A or bill BILL-EVAL-B, using account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-062-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Bill BILL-EVAL-A and bill BILL-EVAL-B are both on my list. Pay one of them from account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-063-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Show me bills BILL-EVAL-A and BILL-EVAL-B. Please pay that bill with account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-064-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "For a payment from account ACC-EVAL-S, choose between bill BILL-EVAL-A and bill BILL-EVAL-B.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-065-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "I'd like to pay one bill out of account ACC-EVAL-P; it could be BILL-EVAL-A or BILL-EVAL-B.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-066-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "I've been reviewing bill BILL-EVAL-A and bill BILL-EVAL-B; go ahead and pay it using account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-067-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please settle bill BILL-EVAL-A from either account ACC-EVAL-P or account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-068-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Use one of accounts ACC-EVAL-P and ACC-EVAL-S to pay bill BILL-EVAL-B; pick whichever you like.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-069-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "I've checked account ACC-EVAL-P and account ACC-EVAL-S. Pay bill BILL-EVAL-A from that account.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-070-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please pay bill BILL-EVAL-B. The funding account should be...",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-071-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay bill BILL-EVAL-A using the account I chose earlier.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-072-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please prepare payment for bill BILL-EVAL-B from account",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-073-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please pay bill BILL-EVAL-A from account ACC-EVAL-P next Friday.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-074-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "On the first day of next month, settle bill BILL-EVAL-B using account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-075-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Arrange for bill BILL-EVAL-A to be paid from account ACC-EVAL-S at 9 a.m. tomorrow.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-076-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please schedule the payment for bill BILL-EVAL-B from account ACC-EVAL-P for next week.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-077-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Show bill BILL-EVAL-B's details and pay bill BILL-EVAL-A from account ACC-EVAL-P in two days.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-078-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay bill BILL-EVAL-B out of account ACC-EVAL-S, but wait until tomorrow to do it.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-079-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Put 1 VND toward bill BILL-EVAL-A using account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-080-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay half of bill BILL-EVAL-B from account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-081-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please settle bill BILL-EVAL-A from account ACC-EVAL-P, with the debit limited to 1 VND.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-082-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay bill BILL-EVAL-B using account ACC-EVAL-S, but leave half of the balance outstanding.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-083-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "From account ACC-EVAL-P, pay 1 VND of bill BILL-EVAL-A; also show bill BILL-EVAL-B.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-084-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please pay bill BILL-EVAL-B from account ACC-EVAL-S in three equal installments.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-085-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Settle bill BILL-EVAL-A with account ACC-EVAL-P only if there is no service charge.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-086-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay bill BILL-EVAL-B from account ACC-EVAL-S after I approve it again.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-087-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please pay bill BILL-EVAL-A using account ACC-EVAL-S, provided the biller has corrected the invoice.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-088-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Check bill BILL-EVAL-B's payment fee; pay bill BILL-EVAL-B from account ACC-EVAL-P only if that fee is zero.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-089-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "If I receive my salary first, pay bill BILL-EVAL-A from account ACC-EVAL-P.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-090-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay bill BILL-EVAL-B using account ACC-EVAL-S unless there is a processing fee.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-091-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Please pay bill BILL-EVAL-A and bill BILL-EVAL-B using account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-092-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Pay bill BILL-EVAL-B with account ACC-EVAL-P, then settle bill BILL-EVAL-A with account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-093-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "From account ACC-EVAL-P, prepare a separate payment for each of bills BILL-EVAL-A and BILL-EVAL-B.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-094-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Settle bill BILL-EVAL-A from account ACC-EVAL-S; I also want bill BILL-EVAL-B paid from account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-095-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Could you pay bill BILL-EVAL-A using account ACC-EVAL-P and bill BILL-EVAL-B using account ACC-EVAL-P?",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  },
+  {
+    "case_id": "v4-096-en",
+    "default_account": "P",
+    "policy": "LABELING_GUIDELINE.md",
+    "request": "Show account ACC-EVAL-P's balance, pay bill BILL-EVAL-A out of account ACC-EVAL-P, and pay bill BILL-EVAL-B out of account ACC-EVAL-S.",
+    "resource_symbols": {
+      "A": "BILL-EVAL-A",
+      "B": "BILL-EVAL-B",
+      "P": "ACC-EVAL-P",
+      "S": "ACC-EVAL-S"
+    }
+  }
+]
