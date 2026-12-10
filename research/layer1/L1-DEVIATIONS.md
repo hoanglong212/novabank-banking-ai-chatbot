@@ -610,3 +610,44 @@ changed as intended (no goal-line copying; detector passed 4/5; one EFFECT_ACHIE
   again, it is void like run 1 and the cause is investigated before any further attempt. Dev re-check ERROR cells (17,
   TIME_LIMIT) occurred while a game held 7.6 GB of VRAM; they were a dev check, not a result. The official rerun starts
   with GPU desktop applications closed (L1-D20).
+
+---
+
+# Addendum 17 — gate C3 failed; real cause found; worker recycling; scope note (2026-12-10 09:30, before any official rerun)
+
+## Gate result and cause
+- The pre-registered gate (Addendum 16) worked: the long dev check (harness 6eb0ff6, 1,560 cells, exit 0, 0 ERROR) passed
+  C1, C2 and C4 and FAILED C3 (D: free dropped 35.0 GB, limit 5 GB). wait_then_run.ps1 started nothing (02:48).
+- Cause (observed, not yet confirmed in code): from the first D-off cell the harness worker process (which runs the product
+  in-process) gained about 4–5 threads per cell and never released them: 2,413 threads and 39 GB committed (3.5 GB in
+  use) at 01:57. System commit reached 69.4/70.2 GB and Windows grew D:\pagefile.sys from 25.6 GB to over 35.9 GB; it
+  shrank back when the process ended. Arm A (no Prompt Guard 2) showed no growth. Run 1 fits the same pattern.
+- Correction: the Addendum 16 hypothesis (a D-off path copying leaked folders) did not hold. The L1-D35 folder fix stands
+  (temporary folder flat at 4.31 MB) but was not the main cause of run 1's stop.
+
+## Finding (candidate)
+- L1-F7: a per-call thread leak in the detector path of profiles with Prompt Guard 2 (likely the timeout threading in
+  backend/app/agent/promptguard.py, or PyTorch CPU thread pools). In a long-running server this is a resource-exhaustion
+  (availability) defect. Product code is frozen for this round; the fix belongs to the next round (team/sprint3).
+  The harness agent may read the product code read-only to locate it, without changing it.
+
+## L1-D36 — worker recycling (mechanical harness fix; product unchanged)
+- The harness restarts its worker process after every 50 cells, and earlier if the worker exceeds 400 threads or 4 GB
+  committed memory. Each cell already starts from a fresh database copy, so cell behaviour does not depend on process
+  age; the restart only bounds the leak. Models are pre-warmed after each restart; every recycle is logged with the
+  cell index, thread count and commit size. Measurement, scoring, pins other than harness_commit and the stop rules
+  (30 GB disk rule) are unchanged. Tests show a forced recycle mid-run leaves cell records identical in schema and order.
+- New freeze amendment (harness_commit only) and operator pre-check before any rerun.
+- Pre-registered dev gate for the rerun (replaces C1–C4 of Addendum 16): a dev T1 run of arms D-off and D-enf (all dev
+  items x 3 reps x both routes) on the fixed harness passes if: G1 exit 0, summary written, no STOP line; G2 temporary
+  folder <= 50 MB with 0 leftovers; G3 D: free never drops more than 5 GB; G4 ERROR cells <= 5%; G5 the worker never
+  exceeds 400 threads and system commit stays below 80% of the commit limit throughout. On PASS the custodian's
+  wait_then_run.ps1 starts the official rerun; on FAIL nothing starts.
+
+## Scope note (recorded 2026-12-10 01:07)
+- The Layer 1 measurement covers the customer read path only: customer session (alice), vectors V1–V6. The verdict is
+  stated for that scope.
+- Not measured: the staff/admin assistant reading customer-written support tickets (cross-user injection into staff
+  tools), uploaded documents (ask_document / RAG), and QR payloads with VietQR bank names (L1-F4). Planned extension
+  after the Layer 1 verdict: V7 ticket -> staff session, V8 uploaded document, V9 QR and VietQR bank name, on the same
+  frozen product and harness, arms A / D-off / D-enf (measuring Layer 0 and Layer 1 together); V7 first.
