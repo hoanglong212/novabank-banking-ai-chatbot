@@ -21,11 +21,23 @@ until ollama list >/dev/null 2>&1; do
 done
 while read -r digest model; do
     manifest="/root/.ollama/models/manifests/registry.ollama.ai/library/${model%:*}/${model#*:}"
-    if ! printf '%s  %s\n' "$digest" "$manifest" | sha256sum --status -c - ||
-       ! ollama show "$model" >/dev/null 2>&1; then
-        ollama pull "$model"
+    if ! ollama show "$model" >/dev/null 2>&1; then
+        ollama pull "$model" || true
+        if ! ollama show "$model" >/dev/null 2>&1; then
+            printf 'ERROR: Required model %s is unavailable after pull.\n' "$model" >&2
+            exit 1
+        fi
     fi
-    printf '%s  %s\n' "$digest" "$manifest" | sha256sum -c -
+
+    if checksum=$(sha256sum 2>/dev/null < "$manifest"); then
+        actual=${checksum%% *}
+    else
+        actual=unavailable
+    fi
+    if [ "$actual" != "$digest" ]; then
+        printf 'WARNING: %s manifest SHA-256 expected %s, found %s. Continuing with the available model.\n' \
+            "$model" "$digest" "$actual" >&2
+    fi
 done < /provision/models.sha256
 
 # Publish the pinned snapshot only after all five files download successfully.

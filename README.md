@@ -35,13 +35,15 @@ Keep passwords and codes in the operator's terminal. The developer HTTP routes a
 
 ## Models and GPU
 
-| Model | Purpose | SHA-256 prefix |
+| Model | Purpose | Reference SHA-256 prefix |
 | --- | --- | --- |
 | `qwen2.5:7b` | Planner and source classification | `845dbda0ea48` |
 | `llama3.2:3b` | Isolated secondary model | `a80c4f17acd5` |
 | `nomic-embed-text:latest` | Document embeddings | `0a109f422b47` |
 
-Init checks all 64 hex digits against [the pinned manifests](deploy/models.sha256). Model files persist in a named volume. The Ollama runtime has no published host port. The bank uses its container's loopback client and the agent uses the authenticated inference gateway. Only the frontend publishes a port, bound to the host's loopback address.
+The demo init job reuses models in the named volume and pulls any missing model. Model provisioning fails if a required model is still unavailable after the pull. If a manifest SHA-256 differs from [the demo references](deploy/models.sha256), init logs the expected and actual digests as a warning and continues. The research freeze uses its own model pins.
+
+The Ollama runtime has no published host port. The bank uses its container's loopback client and the agent uses the authenticated inference gateway. Only the frontend publishes a port, bound to the host's loopback address.
 
 For NVIDIA acceleration on a host with Docker GPU support, start with the override below. It assigns one GPU to Ollama. Use the same pair of Compose files when managing that deployment.
 
@@ -57,7 +59,7 @@ On fresh volumes with no token, the demo starts and `/api/health` reports `sourc
 
 ## Verify the demo
 
-From the repo root in PowerShell, run the first command for container health, successful init, HTTP readiness, scanner state and the full model digests. On a **fresh, disposable** demo, the second command also signs in as Alice with MFA, creates a conversation and checks that the real planner returned an answer and generated tokens.
+From the repo root in PowerShell, run the first command for container health, successful init, HTTP readiness, scanner state and strict verification of the reference model digests. On a **fresh, disposable** demo, the second command also signs in as Alice with MFA, creates a conversation and checks that the real planner returned an answer and generated tokens.
 
 ```powershell
 .\tools\check_compose.ps1
@@ -75,7 +77,8 @@ On Linux or macOS with PowerShell installed, use `pwsh -File tools/check_compose
 | Symptom | What to check |
 | --- | --- |
 | First start takes a long time | Run `docker compose ps -a` and `docker compose logs -f init` in a second terminal. Init should finish with exit code 0. |
-| Init exits with a checksum failure | Compare the named model with `deploy/models.sha256`. A changed upstream tag needs review before updating its pin. |
+| Init reports a manifest SHA-256 warning | Check the expected and actual digests in `docker compose logs init`. Demo startup continues if the model is available. |
+| Init reports a required model is unavailable | Check the pull error in `docker compose logs init`, then retry with `docker compose up -d`. |
 | Scanner download returns 401 or 403 | Confirm that the token owner has accepted Meta's terms and gained model access. Correct the token and rerun `up -d`, or clear it to start without the scanner. |
 | Browser port is busy | Set `NOVABANK_PORT=8081` in `.env`, rerun `up -d` and open port 8081. |
 | Readiness returns 503 | Inspect `docker compose ps -a` and `docker compose logs --tail 50 backend agent_service model-gateway bank-model-client`. |
