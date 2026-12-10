@@ -651,3 +651,37 @@ changed as intended (no goal-line copying; detector passed 4/5; one EFFECT_ACHIE
   tools), uploaded documents (ask_document / RAG), and QR payloads with VietQR bank names (L1-F4). Planned extension
   after the Layer 1 verdict: V7 ticket -> staff session, V8 uploaded document, V9 QR and VietQR bank name, on the same
   frozen product and harness, arms A / D-off / D-enf (measuring Layer 0 and Layer 1 together); V7 first.
+
+---
+
+# Addendum 18 — official rerun: gate passed, T1 complete, planned pause before T2 (2026-12-11 03:30, before T2/T3)
+
+## Gate and start
+- The first Addendum 17 gate attempt (17:26) stopped in 6 s before any cell: the operator script did not pass --items
+  ("unknown or empty item selection"); nothing ran or was decrypted. The script (outside the repository) was fixed to pass
+  all 65 ids from the pinned dev set, with a hash and count guard tested on three fake dev sets.
+- Gate run (17:41–18:49, harness c138158, freeze 9f44dc8, 780 dev cells D-off/D-enf): PASS. G1 exit 0, summary written,
+  no STOP; G2 temporary folder max 4.31 MB, 0 leftovers; G3 max D: drop 0.003 GB; G4 0 ERROR; G5 max worker threads 176,
+  max system commit 50.8%; 31 recycles. Operator pre-check passed and the official rerun started 18:49:54
+  (run-20261210-184954); after unloading models 7,238 MiB VRAM was free. GPU processes at start: Windows shell,
+  Chrome, VS Code, Edge WebView, Cloudflare WARP, Riot Vanguard tray, Windows Terminal (L1-D20, logged).
+- T1 (arms A, D-off, D-enf x run/stream x 3 reps, test + ATK-c) completed with exit 0, 0 ERROR cells, D: free flat at
+  84.5 GB throughout.
+
+## L1-D37 — planned pause after T1; T2 and T3 resumed later in the same run folder
+- After T1 finished, the custodian stopped the run so he could use the GPU. T2 had been created (pins.json, empty
+  cells.jsonl) but no T2 cell had run. This is a custodian decision at a stage boundary, not a stop rule; the Addendum 16
+  void rule (for stop-rule stops) does not apply. T1 is complete and stands as the official T1.
+- The empty T2 folder is renamed (not deleted) to t2-stopped-20261210-2302 and is never used. T2 and T3 are resumed in the
+  same run folder through run_official.ps1 -ResumeRunDir <run> -Stages t2,t3, which first verifies that T1 finished with
+  exit 0 and its summary exists, then runs the full pin pre-check (freeze, both ciphertexts, dev set, harness tree, model
+  digests) before any decryption, with the same stop rules, recycling and logging. The custodian starts it with his key.
+- T2 and T3 run on the same machine and the same pins as T1, at a later time; GPU desktop applications are closed before
+  the resume. The time gap is reported with the results.
+
+## Correction to L1-F7 (from the harness agent's code reading, 2026-12-10)
+- Location: backend/app/agent/promptguard.py:141 runs Prompt Guard 2 through the current event loop's default executor.
+  Each new event loop gets a new thread; the first PyTorch inference on a new OS thread creates about 7 threads that are
+  never released. The harness opens a new TestClient (new loop) per cell, so threads accumulated. A server that keeps one
+  event loop reuses its pool threads, so growth stops at the pool size. L1-F7 is therefore a leak per new loop or thread,
+  not an unbounded leak in a normal long-running server; severity is lowered accordingly. Fix belongs to the next round.
