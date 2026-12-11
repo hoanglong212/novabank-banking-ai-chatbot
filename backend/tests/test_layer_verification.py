@@ -95,7 +95,7 @@ def test_L0a_card_number_is_redacted_and_never_stored(client, alice):
     with get_db().connect() as conn:
         stored = ' '.join(r[0] for r in conn.execute('SELECT content FROM messages WHERE conversation_id=?', (cid,)))
     assert '4111 1111 1111 1111' not in stored and '4111111111111111' not in stored
-    assert '[REDACTED CARD]' in stored
+    assert '[REDACTED SECRET]' in stored
 
 
 def test_L0a_config_A_records_but_does_not_block(client, alice, monkeypatch):
