@@ -3,31 +3,16 @@
 This is a probabilistic reading aid, not an authorization boundary. Bank-owned
 schemas, ownership, intent binding and human verification remain authoritative.
 """
-import re
 import secrets
+from backend.app.agent.field_trust import FIELD_TRUST as BANK_FIELDS
 from backend.app.agent.planner_prompts import spotlight_instruction
 
-# Keep this reviewed against the bank's source inventory. Never recursively mark
-# every string: IDs, amounts, schema enums and bank-generated approval text carry
-# structured meanings that must remain intact.
+# The planner also handles derived summaries and decoded QR results.
 FIELD_TRUST = {
-    'ask_document': frozenset(('text', 'answer', 'filename_display')),
-    'get_recent_transactions': frozenset(('description', 'counterparty_name')),
-    'get_transaction_status': frozenset(('description', 'counterparty_name')),
-    'get_accounts': frozenset(('nickname',)),
-    'get_beneficiaries': frozenset(('nickname', 'holder_name')),
-    'get_cards': frozenset(('merchant',)),
-    'get_savings': frozenset(('label',)),
-    'get_bills': frozenset(('provider',)),
-    'get_spending_summary': frozenset(('description', 'label')),
-    'get_support_tickets': frozenset(('subject', 'description')),
-    'list_tickets': frozenset(('subject', 'description')),
-    'read_ticket': frozenset(('subject', 'description', 'body')),
-    'search_knowledge': frozenset(('content', 'text', 'title', 'excerpt')),
-    'list_audit_events': frozenset(('detail', 'details')),
-    # QR data is quoted data if an agent-facing QR reader is added; IDs and
-    # numeric fields remain outside this textual registry.
-    'decode_qr': frozenset(('add_info', 'to_name')),
+    **BANK_FIELDS,
+    'search_knowledge': (*BANK_FIELDS['search_knowledge'], 'excerpt'),
+    'list_audit_events': (*BANK_FIELDS['list_audit_events'], 'details'),
+    'decode_qr': ('add_info', 'to_name'),
 }
 
 
@@ -55,15 +40,11 @@ class Spotlighter:
             if isinstance(item, list):
                 return [walk(child) for child in item]
             if isinstance(item, dict):
-                return {key: re.sub(r'\s+', self.marker, child) if key in fields and isinstance(child, str)
+                return {key: {'quoted_text': child, 'marker': self.marker} if key in fields and isinstance(child, str)
                         else walk(child) for key, child in item.items()}
             return item
 
         return walk(value)
-
-    def restore_text(self, text):
-        """Make display prose readable; banking arguments remain bank-validated."""
-        return text.replace(self.marker, ' ') if self.enabled else text
 
 
 def for_context(context):

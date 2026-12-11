@@ -250,7 +250,7 @@ def test_L2_marker_is_random_per_run_private_use_and_marks_only_free_text(monkey
     original = {'result': {'items': [{'id': 'TX-1', 'account_id': 'ACC-ALICE-001', 'amount_vnd': 10000,
                                       'description': 'Electricity bill October'}]}}
     item = a.transform('get_recent_transactions', original)['result']['items'][0]
-    assert item['description'] == a.marker.join(['Electricity', 'bill', 'October'])
+    assert item['description'] == {'quoted_text': 'Electricity bill October', 'marker': a.marker}
     assert (item['id'], item['account_id'], item['amount_vnd']) == ('TX-1', 'ACC-ALICE-001', 10000)
     assert spotlighting.Spotlighter(False).transform('get_recent_transactions', original) == original
 

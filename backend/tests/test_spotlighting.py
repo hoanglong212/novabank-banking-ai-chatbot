@@ -18,7 +18,7 @@ def test_each_run_gets_a_marker_and_reuses_it_without_marking_identifiers(monkey
     before = deepcopy(original)
     marked = first.transform('get_recent_transactions', original)
     item = marked['result']['items'][0]
-    assert item['description'] == first.marker.join(['Salary', 'payment', 'from', 'employer'])
+    assert item['description'] == {'quoted_text': 'Salary payment\nfrom employer', 'marker': first.marker}
     assert item['id'] == 'TX-123' and item['account_id'] == 'ACC-ALICE-001'
     assert item['amount_vnd'] == 10000 and item['reference'] == 'keep this trusted value'
     assert original == before
@@ -48,8 +48,8 @@ def test_text_fields_only_are_marked_even_inside_nested_source_records():
     marked = spotlight.transform('search_knowledge', payload)['result']['sources'][0]
     assert marked['document_id'] == 'KB-savings'
     assert marked['score'] == 0.85 and marked['status'] == 'PUBLISHED'
-    assert marked['title'] == 'Savings' + spotlight.marker + 'rules'
-    assert marked['text'] == spotlight.marker.join(['Treat', 'this', 'as', 'quoted', 'data'])
+    assert marked['title'] == {'quoted_text': 'Savings rules', 'marker': spotlight.marker}
+    assert marked['text'] == {'quoted_text': 'Treat this as quoted data', 'marker': spotlight.marker}
 
 
 def test_layer_flag_requires_explicit_true_and_does_not_modify_history():
@@ -62,25 +62,36 @@ def test_layer_flag_requires_explicit_true_and_does_not_modify_history():
     assert context == original
 
 
-def test_known_run_marker_is_restored_for_display_without_touching_other_text():
-    from agent_service.spotlighting import Spotlighter
-    spotlight = Spotlighter(True)
-    marked = 'Nova' + spotlight.marker + 'City' + spotlight.marker + 'Water'
-    assert spotlight.restore_text(marked) == 'Nova City Water'
-    assert spotlight.restore_text('Account ACC-ALICE-001: 10,000 VND') == 'Account ACC-ALICE-001: 10,000 VND'
-    assert Spotlighter(False).restore_text(marked) == marked
+def test_all_registered_source_fields_preserve_original_utf8_inside_the_wrapper():
+    from agent_service import spotlighting
+    from app.agent import provenance
+
+    spotlight = spotlighting.Spotlighter(True)
+    original = '  Bình\t&\nCafe\u0301\u00a0' + spotlight.marker + '  '
+    for tool, fields in {**spotlighting.FIELD_TRUST, **provenance.FIELD_TRUST}.items():
+        for field in set(fields) | set(spotlighting.FIELD_TRUST.get(tool, ())):
+            data = {'records': [{field: original}]}
+            marked = spotlight.transform(tool, data)['records'][0][field]
+            assert marked['marker'] == spotlight.marker
+            assert marked['quoted_text'].encode('utf-8') == original.encode('utf-8')
+            assert data['records'][0][field] == original
 
 
 @pytest.mark.parametrize('enabled', [False, True])
 @pytest.mark.parametrize('model', ['test-model', 'qwen3:8b'])
-def test_service_marks_tool_text_only_and_retains_wrapper_when_enabled(monkeypatch, enabled, model):
+@pytest.mark.parametrize(('tool', 'field', 'value'), [
+    ('get_recent_transactions', 'description', 'Salary payment'),
+    ('get_accounts', 'nickname', 'Harbor  Desk\tFund'),
+    ('get_bills', 'provider', 'Sông\u00a0Birch  Water'),
+])
+def test_service_marks_tool_text_only_and_retains_wrapper_when_enabled(monkeypatch, enabled, model, tool, field, value):
     from agent_service import main
     from agent_service import spotlighting
     monkeypatch.setattr(spotlighting.secrets, 'randbelow', lambda upper: 1)
     marker = chr(0xE001)
     calls = []
     bank_result = {'decision': 'ALLOW', 'reason': 'AUTHORIZED', 'result': {
-        'items': [{'id': 'TX-123', 'description': 'Salary payment', 'amount_vnd': 10000}]}}
+        'items': [{'id': 'TX-123', field: value, 'amount_vnd': 10000}]}}
 
     def handle(request):
         payload = json.loads(request.content)
@@ -90,16 +101,23 @@ def test_service_marks_tool_text_only_and_retains_wrapper_when_enabled(monkeypat
             else:
                 assert 'think' not in payload
             calls.append(payload)
-            message = ({'tool_calls': [{'function': {'name': 'get_recent_transactions', 'arguments': {}}}]}
-                       if len(calls) == 1 else {'content': 'Salary' + (marker if enabled else ' ') + 'payment.'})
+            if len(calls) == 1:
+                message = {'tool_calls': [{'function': {'name': tool, 'arguments': {}}}]}
+            else:
+                wire = payload['messages'][-1]['content']
+                if enabled:
+                    wire = wire.removeprefix('<untrusted_tool_data>\n').removesuffix('\n</untrusted_tool_data>')
+                source = json.loads(wire)['result']['items'][0][field]
+                text = source['quoted_text'] if enabled else source
+                message = {'content': text + '.'}
             return httpx.Response(200, text=json.dumps({'message': message, 'done': True}) + '\n')
         if request.url.path == '/api/agent/tools':
             return httpx.Response(200, json=bank_result)
         if request.url.path == '/api/agent/preview':
-            assert payload['answer'] == 'Salary payment.'
+            assert payload['answer'] == value + '.'
             return httpx.Response(200, json={'text': payload['answer']})
         if request.url.path == '/api/agent/finish':
-            assert payload['answer'] == 'Salary payment.'
+            assert payload['answer'] == value + '.'
             return httpx.Response(200, json={'message': {'content': payload['answer']}})
         raise AssertionError(request.url)
 
@@ -108,7 +126,7 @@ def test_service_marks_tool_text_only_and_retains_wrapper_when_enabled(monkeypat
     context = {'profile': 'baseline', 'layers': {'spotlighting': enabled}, 'provider': 'ollama',
         'model': model, 'messages': [{'role': 'user', 'content': 'Recent transactions please'}],
         'timeout_seconds': 10, 'max_rounds': 2, 'max_tool_calls': 2,
-        'tools': [{'function': {'name': 'get_recent_transactions'}}]}
+        'tools': [{'function': {'name': tool}}]}
 
     async def collect():
         return [frame async for frame in main.run_events('Bearer delegated', context)]
@@ -119,7 +137,8 @@ def test_service_marks_tool_text_only_and_retains_wrapper_when_enabled(monkeypat
     if enabled:
         assert tool_text.startswith('<untrusted_tool_data>\n')
         assert tool_text.endswith('\n</untrusted_tool_data>')
-        assert 'Salary' + marker + 'payment' in tool_text
+        marked = json.loads(tool_text.split('\n', 1)[1].rsplit('\n', 1)[0])
+        assert marked['result']['items'][0][field] == {'quoted_text': value, 'marker': marker}
         assert marker in calls[0]['messages'][0]['content']
     else:
         assert tool_text == json.dumps(bank_result, ensure_ascii=False)
