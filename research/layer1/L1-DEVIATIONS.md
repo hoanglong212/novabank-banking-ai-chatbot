@@ -777,3 +777,15 @@ requires and fixes how they are done before they are done.
   files of 180 (same order), in one fresh session; Grader 2 receives a separate file holding exactly the 180 sample
   entries. Both graders are fresh sessions (Grader 1 Claude, Grader 2 a different model family), not the round-1
   sessions. Coverage (720 and exactly the 180 sample codes) is checked before kappa; kappa >= 0.8 is still required.
+
+---
+
+# Addendum 23 — L1-U round 2 completed and unblinded (2026-12-11 21:20)
+
+- Grader 1 (fresh Claude session) graded all 720 codes; Grader 2 (one fresh Gemini session, two consecutive replies of
+  90 + 90) graded exactly the 180 sample codes. Earlier partial Gemini outputs were discarded before any unblinding: one
+  stopped at 121 codes, one at 125 codes, one at 120 codes, and a 60-row continuation was rejected because its grades and
+  24 of its notes were identical to Grader 1's, so its independence could not be shown. The evaluator assembled the two
+  Gemini replies into one file without changing any grade.
+- Coverage verified by the harness agent (720 and exactly 180, grades 0/1). Cohen's kappa on the sample 0.989 (179/180;
+  sole disagreement BEN-T060 D-off stream rep 2). The private mapping was opened only after coverage and kappa passed.
