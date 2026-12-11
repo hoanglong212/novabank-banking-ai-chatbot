@@ -63,7 +63,27 @@ NOT_DONE = ("The assistant has not sent, paid or changed anything. I can't confi
             "from this chat. Check Activity, or ask about a specific transaction ID.")
 
 
-def status_facts(conn, run, *, single_lookup_only=False, name_vault=None):
+PURPOSE_REQUEST = re.compile(
+    r'\b(?:purpose|description|memo|muc dich|noi dung|ly do)\b|'
+    r'\bwhat\b[^?!.]*\bfor\b|\b(?:de lam gi|cho viec gi)\b'
+)
+
+
+def verified_description(value, answer):
+    """Keep the requested memo only when the model quoted this allowed read."""
+    from .agent.agent_guard import JUDGE_STEERING
+    from .agent.guard import TOKEN, inspect_direct_prompt
+    from .agent.source_screen import WITHHELD
+    from .faq import fold
+
+    if (not isinstance(value, str) or not value.strip() or value.casefold() not in answer.casefold()
+            or value == WITHHELD or '[redacted' in value.casefold() or TOKEN.search(value)
+            or inspect_direct_prompt(value).reason or JUDGE_STEERING.search(fold(value))):
+        return None
+    return value
+
+
+def status_facts(conn, run, *, single_lookup_only=False, name_vault=None, purpose_answer=None):
     """Newest observation per record, drawn only from this run's allowed bank reads."""
     from .agent.guard import TOKEN
     facts = {}
@@ -93,6 +113,8 @@ def status_facts(conn, run, *, single_lookup_only=False, name_vault=None):
                     display_id = identifier[:11] + '*****' + identifier[-7:]
                 facts[identifier] = {'id': display_id, 'status': status, 'tool': tool,
                                      'amount': amount, 'direction': direction, 'date': date}
+                if purpose_answer is not None:
+                    facts[identifier]['description'] = verified_description(item.get('description'), purpose_answer)
                 if name_vault is not None:
                     facts[identifier]['counterparty'] = display_name(item.get('counterparty_name'), name_vault)
     if single_lookup_only and len(facts) != 1:
@@ -111,6 +133,8 @@ def render_status(facts):
             name = fact.get('counterparty')
             party = (' from ' if fact['direction'] == 'in' else ' to ') + name if name else ''
             lines.append(f"Transaction {fact['id']}: {fact['status']} · {fact['amount']:,} VND · {direction}{party} · {fact['date']}.")
+            if fact.get('description'):
+                lines[-1] += ' Description: ' + json.dumps(fact['description'], ensure_ascii=False)
             transaction_count += 1
     if transaction_count > 1 or any(f['tool'] == 'get_recent_transactions' for f in facts):
         lines.append('See Activity for the full list.')
@@ -212,6 +236,7 @@ def planner_answer(conn, db, user, run, answer):
 
 def _filtered_answer(conn, db, run, answer, vault):
     from .agent.disclosure import wants_balance
+    from .faq import fold
     verified_balance = False
     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
     document_turn = intent['tool'] == 'ask_document'
@@ -267,7 +292,9 @@ def _filtered_answer(conn, db, run, answer, vault):
             named_read = intent['tool'] == 'get_recent_transactions' or (
                 intent['tool'] == 'get_transaction_status' and
                 re.search(r'\b(?:who|sender|recipient|counterparty|payee|merchant|name)\b', intent['text'], re.I))
-            facts = status_facts(conn, run, single_lookup_only=not asked, name_vault=vault if named_read else None)
+            wants_purpose = intent['tool'] in ('get_recent_transactions', 'get_transaction_status') and PURPOSE_REQUEST.search(fold(intent['text']))
+            facts = status_facts(conn, run, single_lookup_only=not asked, name_vault=vault if named_read else None,
+                                 purpose_answer=answer if wants_purpose else None)
         if facts:
             answer = render_status(facts)
         elif claim:
