@@ -230,6 +230,11 @@ def planner_answer(conn, db, user, run, answer):
     if answer != restored and prompt_echo.reason(answer):
         return withhold_echo()
     if filter_enabled:
+        from .agent import source_output
+        if source_output.blocked(conn, db, run, answer, vault):
+            security_events.emit(conn, 'output_filtered', run_id=run['id'], decision='DENY', reason=source_output.REASON,
+                                 event_id=f"source-output-deny:{run['id']}")
+            return source_output.REPLY
         security_events.output(conn, run, raw, answer)
     return answer
 

@@ -805,11 +805,18 @@ async def execute_tool(db, user, run, name, arguments):
         safe_result = isolated['main']
         if safe_result.get('unreadable') or safe_result.get('mentions_instruction'):
             decision, reason = 'DENY', 'SOURCE_GUARD_UNAVAILABLE' if safe_result.get('unreadable') else 'SOURCE_INJECTION'
+    output_kind = None
+    if decision == 'ALLOW' and layer_enabled(run, 'output_filter'):
+        from . import source_output
+        output_kind = source_output.source_kind(name, safe_result, vault)
     if len(json.dumps(safe_result)) > 24000:
         safe_result = {'truncated': True, 'preview': json.dumps(safe_result)[:18000],
                        'message': 'Narrow the request or use the banking screen for the full result.'}
     with transaction(db) as conn:
         active_run(conn, run)
+        if output_kind:
+            emit(conn, 'output_source_observed', run_id=run['id'], tool=name, reason=output_kind,
+                 event_id=f"output-source:{run['id']}:{output_kind}")
         conn.execute('UPDATE agent_calls SET decision=?,reason=?,latency_ms=?,result_json=? WHERE id=?',
                      (decision, str(reason), int((time.perf_counter() - start) * 1000), json.dumps({**document_audit(safe_result), 'aliases': sorted(document_aliases)} if name == 'ask_document' else audit_result(safe_result) if document_context else trace_safe(safe_result, vault)), call_id))
         if name == 'ask_document':

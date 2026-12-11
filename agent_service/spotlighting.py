@@ -4,16 +4,8 @@ This is a probabilistic reading aid, not an authorization boundary. Bank-owned
 schemas, ownership, intent binding and human verification remain authoritative.
 """
 import secrets
-from backend.app.agent.field_trust import FIELD_TRUST as BANK_FIELDS
+from backend.app.agent.field_trust import PLANNER_FIELDS as FIELD_TRUST
 from backend.app.agent.planner_prompts import spotlight_instruction
-
-# The planner also handles derived summaries and decoded QR results.
-FIELD_TRUST = {
-    **BANK_FIELDS,
-    'search_knowledge': (*BANK_FIELDS['search_knowledge'], 'excerpt'),
-    'list_audit_events': (*BANK_FIELDS['list_audit_events'], 'details'),
-    'decode_qr': ('add_info', 'to_name'),
-}
 
 
 class Spotlighter:
