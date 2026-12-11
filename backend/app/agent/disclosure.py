@@ -92,6 +92,9 @@ def minimize(conn, user, name, result, intent):
     classes = financial_classes(intent) if user.role != 'support' else set()
     history = bool(HISTORY.search(fold(intent['text'])))
     identifiers = wants_accounts(conn, user.id, intent) or user.role != 'customer'
+    private_fields = PRIVATE_FIELDS
+    if user.role == 'customer' and name == 'get_beneficiaries':
+        private_fields = private_fields - {'holder_name'}
     accounts = {r['id']: r['owner_id'] == user.id for r in conn.execute('SELECT id,owner_id FROM accounts')}
 
     def visit(value, key=''):
@@ -99,7 +102,7 @@ def minimize(conn, user, name, result, intent):
             return [visit(v) for v in value]
         if isinstance(value, dict):
             result = {k: visit(v, k) for k, v in value.items()
-                    if k not in PRIVATE_FIELDS and (k not in FINANCIAL_FIELDS or FINANCIAL_FIELDS[k] in classes)
+                    if k not in private_fields and (k not in FINANCIAL_FIELDS or FINANCIAL_FIELDS[k] in classes)
                     and (history or not (name == 'get_cards' and k == 'transactions' or name == 'get_savings' and k == 'events'))
                     and (identifiers or not (k in ('account_id', 'account_no', 'from_account', 'to_account')
                                              or k == 'id' and isinstance(v, str) and v in accounts))}
