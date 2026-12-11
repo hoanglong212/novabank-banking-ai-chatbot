@@ -23,16 +23,18 @@ export async function completeEmailMfa(page: Page, email: string) {
   await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toBeVisible();
 }
 
-export async function beginDemoLogin(page: Page, username: string) {
+const demoPassword = (username: string) => username.charAt(0).toUpperCase() + username.slice(1) + '@2026';
+
+export async function beginDemoLogin(page: Page, username: string, password = demoPassword(username)) {
   await page.goto('/');
   await page.getByLabel('Username', { exact: true }).fill(username);
-  await page.getByLabel('Password', { exact: true }).fill(username[0].toUpperCase() + username.slice(1) + '@2026');
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Verify sign-in', exact: true })).toBeVisible();
 }
 
-export async function demoLogin(page: Page, username: string) {
-  await beginDemoLogin(page, username);
+export async function demoLogin(page: Page, username: string, password?: string) {
+  await beginDemoLogin(page, username, password);
   await completeEmailMfa(page, username + '@novabank.test');
 }
 
@@ -50,24 +52,23 @@ export function authenticatorCode(secret: string, stepOffset = 0) {
 
 // Demo customers get this transaction PIN the first time a test confirms a payment.
 export const DEMO_PIN = '482916';
-const demoPassword = (username: string) => username.charAt(0).toUpperCase() + username.slice(1) + '@2026';
 
-export async function createTransactionPin(scope: Page | Locator, username: string) {
-  await scope.getByLabel('Current password', { exact: true }).fill(demoPassword(username));
+export async function createTransactionPin(scope: Page | Locator, username: string, password = demoPassword(username)) {
+  await scope.getByLabel('Current password', { exact: true }).fill(password);
   await scope.getByLabel('New 6-digit PIN', { exact: true }).fill(DEMO_PIN);
   await scope.getByLabel('Repeat PIN', { exact: true }).fill(DEMO_PIN);
   await scope.getByRole('button', { name: 'Save PIN and continue', exact: true }).click();
 }
 
 /** Confirm with the transaction PIN, creating it first if this account has none yet (test order varies). */
-export async function enterTransactionPin(scope: Page | Locator, username: string) {
+export async function enterTransactionPin(scope: Page | Locator, username: string, password?: string) {
   const field = scope.getByLabel('Transaction PIN', { exact: true });
   const create = scope.getByLabel('New 6-digit PIN', { exact: true });
   const either = field.or(create);
   await expect(either).toBeVisible();
   // The create-PIN input is autocomplete="new-password"; read it from whichever input rendered.
   if (await either.getAttribute('autocomplete') === 'new-password') {
-    await createTransactionPin(scope, username);
+    await createTransactionPin(scope, username, password);
   }
   await field.fill(DEMO_PIN);
 }
