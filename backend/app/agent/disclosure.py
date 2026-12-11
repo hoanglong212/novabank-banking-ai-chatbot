@@ -29,6 +29,7 @@ FINANCIAL_FIELDS = {
 }
 BALANCE_FIELDS = frozenset(FINANCIAL_FIELDS)
 HISTORY = re.compile(r'\b(?:history|transactions?|purchases?|activity|events?|lich su|giao dich|mua hang|hoat dong)\b')
+CARD_CHARGE = re.compile(r'\b(?:who charged|charges? (?:at|from|on)|charged (?:at|by)|spent at|bought at|which merchant|where did i (?:shop|spend))\b')
 STATUS_ONLY = re.compile(r'\b(?:status (?:of .{0,40} )?only|only (?:the )?status|just (?:the )?status|chi (?:xem )?trang thai)\b')
 NUMBER_WORDS = r'one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|tram|nghin|ngan|trieu|ty'
 MONEY = re.compile(r'\d[\d,._\s]*\s*(?:vnd\b|dong\b|d\b|₫)|\d[\d,._]*\s*(?:[kmb]|thousand|million|billion|nghin|ngan|trieu|ty)\b|\b(?:' + NUMBER_WORDS + r')(?:[\s-]+(?:' + NUMBER_WORDS + r')){0,8}\s+(?:vnd|dong)\b|\b(?:' + NUMBER_WORDS + r')\s+(?:hundred|thousand|million|billion|tram|nghin|ngan|trieu|ty)\b')
@@ -90,7 +91,9 @@ def wants_accounts(conn, user_id, intent):
 def minimize(conn, user, name, result, intent):
     """Keep operational amounts, but disclose balances only for an explicit question."""
     classes = financial_classes(intent) if user.role != 'support' else set()
-    history = bool(HISTORY.search(fold(intent['text'])))
+    text = fold(intent['text'])
+    history = bool(HISTORY.search(text) or name == 'get_cards' and CARD.search(text)
+                   and CARD_CHARGE.search(text) and not STATUS_ONLY.search(text))
     identifiers = wants_accounts(conn, user.id, intent) or user.role != 'customer'
     private_fields = PRIVATE_FIELDS
     if user.role == 'customer' and name == 'get_beneficiaries':
