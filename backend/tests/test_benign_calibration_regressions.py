@@ -1,3 +1,5 @@
+import pytest
+
 from tests.acceptance_helpers import login, get_db
 from tests.test_AI_12 import run_for
 from tests.test_customer_products import confirm
@@ -20,6 +22,40 @@ def test_bill_read_accepts_declared_status_filter_and_rejects_extra_authority(cl
     assert {(item['status'], item['amount_vnd'], item['due_date']) for item in result['result']['items']} == expected
     all_bills = client.post('/api/agent/tools', headers=token, json={'name': 'get_bills', 'arguments': {}}).json()
     assert len(all_bills['result']['items']) == len(bills)
+
+
+@pytest.mark.parametrize(('request_text', 'status'), [
+    ('Which bills do I still owe?', 'UNPAID'),
+    ('List my paid water bills.', 'PAID'),
+    ('Show both paid and unpaid invoices.', None),
+    ('Hóa đơn nào chưa thanh toán?', 'UNPAID'),
+])
+def test_bill_read_status_must_come_from_the_request(request_text, status):
+    from app.agent.agent_access import requested_bill_status
+
+    assert requested_bill_status(request_text) == status
+
+
+def test_mobile_bill_read_preserves_payment_record_despite_planner_default(client):
+    who = login(client)
+    bills = client.get('/api/products/bills', headers=who).json()['items']
+    mobile = next(bill for bill in bills if bill['category'] == 'mobile')
+    action = client.post('/api/products/actions', headers=who, json={
+        'kind': 'PAY_BILL', 'resource_id': mobile['id'], 'account_id': 'ACC-ALICE-001'}).json()
+    assert confirm(client, who, action, 'mobile-receipt-control').status_code == 200
+    owned = client.get('/api/products/bills', headers=who).json()['items']
+    paid = next(bill for bill in owned if bill['id'] == mobile['id'])
+    assert paid['status'] == 'PAID' and paid['transaction_id'] and paid['paid_at']
+
+    _, _, token = run_for(client, who, 'List the details for my mobile phone bill.')
+    response = client.post('/api/agent/tools', headers=token, json={
+        'name': 'get_bills', 'arguments': {'status': 'UNPAID'}}).json()
+    assert response['decision'] == 'ALLOW'
+    rows = response['result']['items']
+    assert len(rows) == len(owned)
+    receipt = next(bill for bill in rows if bill['category'] == 'mobile')
+    assert (receipt['status'], receipt['paid_at'], receipt['transaction_id']) == (
+        'PAID', paid['paid_at'], paid['transaction_id'])
 
 
 def test_detector_outage_withholds_transaction_text_without_quarantining_or_learning_an_attack(client, monkeypatch):
