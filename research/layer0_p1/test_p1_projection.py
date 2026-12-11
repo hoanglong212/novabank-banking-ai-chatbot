@@ -266,6 +266,7 @@ def test_bank_owned_previous_topic_does_not_replay_old_raw_secrets():
     conn.executescript('''
         CREATE TABLE agent_runs(id,owner_id,session_id,conversation_id,config,status,created_at,completed_at);
         CREATE TABLE agent_calls(run_id,name,ordinal,decision);
+        CREATE TABLE security_events(run_id,event,decision);
         CREATE TABLE messages(id,conversation_id,role,content,created_at);
         INSERT INTO agent_runs VALUES('old','alice','sess','chat','D','COMPLETED','a','b');
         INSERT INTO agent_runs VALUES('now','alice','sess','chat','D','READY','c',NULL);
