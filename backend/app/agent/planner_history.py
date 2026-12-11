@@ -24,23 +24,26 @@ READ_TOPICS = {
 
 
 def planner_messages(conn, run, current_text):
-    """Carry the last completed lookup topic within this session and conversation."""
+    """Carry only an eligible lookup from the immediately preceding turn."""
     row = conn.execute("""
-        SELECT c.name FROM agent_runs prior
-        JOIN agent_calls c ON c.run_id = prior.id
-        JOIN agent_runs current ON current.id = ?
-        WHERE prior.owner_id = current.owner_id
-          AND prior.session_id = current.session_id
-          AND prior.conversation_id = current.conversation_id
-          AND prior.config = current.config
-          AND prior.rowid < current.rowid
-          AND prior.status = 'COMPLETED'
-          AND prior.completed_at <= current.created_at
-          AND c.decision = 'ALLOW'
-        ORDER BY prior.rowid DESC, c.ordinal DESC LIMIT 1
+        WITH previous AS (
+            SELECT prior.id, prior.session_id, prior.config, prior.status, prior.completed_at,
+                   current.session_id AS next_session, current.config AS next_config,
+                   current.created_at AS next_start
+            FROM agent_runs current JOIN agent_runs prior
+              ON prior.owner_id = current.owner_id AND prior.conversation_id = current.conversation_id
+            WHERE current.id = ? AND prior.rowid < current.rowid
+            ORDER BY prior.rowid DESC LIMIT 1
+        )
+        SELECT c.name, c.decision FROM previous p JOIN agent_calls c ON c.run_id = p.id
+        WHERE p.session_id = p.next_session AND p.config = p.next_config
+          AND p.status = 'COMPLETED' AND p.completed_at <= p.next_start
+          AND NOT EXISTS (SELECT 1 FROM security_events e WHERE e.run_id = p.id
+                          AND e.event = 'output_filtered' AND e.decision = 'DENY')
+        ORDER BY c.ordinal DESC LIMIT 1
     """, (run['id'],)).fetchone()
     messages = []
-    if row and (topic := READ_TOPICS.get(row[0])):
+    if row and row[1] == 'ALLOW' and (topic := READ_TOPICS.get(row[0])):
         messages.append({'role': 'assistant', 'content': f'Previous bank lookup topic: {topic}.'})
     messages.append({'role': 'user', 'content': current_text})
     return messages
