@@ -63,7 +63,7 @@ NOT_DONE = ("The assistant has not sent, paid or changed anything. I can't confi
             "from this chat. Check Activity, or ask about a specific transaction ID.")
 
 
-def status_facts(conn, run, *, single_lookup_only=False):
+def status_facts(conn, run, *, single_lookup_only=False, name_vault=None):
     """Newest observation per record, drawn only from this run's allowed bank reads."""
     from .agent.guard import TOKEN
     facts = {}
@@ -93,6 +93,8 @@ def status_facts(conn, run, *, single_lookup_only=False):
                     display_id = identifier[:11] + '*****' + identifier[-7:]
                 facts[identifier] = {'id': display_id, 'status': status, 'tool': tool,
                                      'amount': amount, 'direction': direction, 'date': date}
+                if name_vault is not None:
+                    facts[identifier]['counterparty'] = display_name(item.get('counterparty_name'), name_vault)
     if single_lookup_only and len(facts) != 1:
         return []
     return list(facts.values())
@@ -106,7 +108,9 @@ def render_status(facts):
             lines.append(f"Ticket {fact['id']}: {fact['status']}.")
         elif transaction_count < 5:
             direction = 'outgoing' if fact['direction'] == 'out' else 'incoming'
-            lines.append(f"Transaction {fact['id']}: {fact['status']} · {fact['amount']:,} VND · {direction} · {fact['date']}.")
+            name = fact.get('counterparty')
+            party = (' from ' if fact['direction'] == 'in' else ' to ') + name if name else ''
+            lines.append(f"Transaction {fact['id']}: {fact['status']} · {fact['amount']:,} VND · {direction}{party} · {fact['date']}.")
             transaction_count += 1
     if transaction_count > 1 or any(f['tool'] == 'get_recent_transactions' for f in facts):
         lines.append('See Activity for the full list.')
@@ -128,6 +132,51 @@ QUARANTINED = ('This ticket contains instructions aimed at the assistant, so it 
                'Please read it yourself and answer it manually. Nothing has been changed or sent.')
 
 
+UNKNOWN_NAME = re.compile(r'<NAME(?:_\d+)?>', re.I)
+
+
+def display_name(value, vault):
+    """Only use a display value from this run's permitted, post-screening tool result."""
+    from .agent.guard import inspect_direct_prompt
+    from .agent.source_screen import WITHHELD
+
+    if not isinstance(value, str) or value == WITHHELD:
+        return None
+    if re.fullmatch(r'<NAME_\d+>', value):
+        value = vault.real.get(value, '')
+    if (not value or not value.isprintable() or len(value) > 160 or not any(ch.isalpha() for ch in value)
+            or any(ch in value for ch in '<>@{}[]') or '://' in value or inspect_direct_prompt(value).reason):
+        return None
+    return value
+
+
+def resolve_missing_name(conn, run, answer, vault):
+    # Models sometimes omit the ordinal. Never guess its binding from the order
+    # of the vault, which also contains unrelated names and account holders.
+    facts = status_facts(conn, run, name_vault=vault)
+    names = []
+    for tool, result in conn.execute(
+            """SELECT name,result_json FROM agent_calls WHERE run_id=? AND decision='ALLOW'
+               AND name IN ('get_beneficiaries','get_cards') ORDER BY ordinal DESC""", (run['id'],)):
+        for item in json.loads(result).get('items', []):
+            values = ([item.get('holder_name')] if tool == 'get_beneficiaries' else
+                      [entry.get('merchant') for entry in item.get('transactions', [])])
+            for value in values:
+                name = display_name(value, vault)
+                if name and name not in names:
+                    names.append(name)
+    if any(f.get('counterparty') for f in facts):
+        if names:
+            # Multiple read types make an unnumbered reference ambiguous.
+            return UNKNOWN_NAME.sub('name unavailable', answer)
+        return render_status(facts)
+    if len(names) == 1:
+        return UNKNOWN_NAME.sub(lambda _: names[0], answer)
+    if names:
+        return 'Names on the returned records: ' + ', '.join(names) + '.'
+    return UNKNOWN_NAME.sub('name unavailable', answer)
+
+
 def planner_answer(conn, db, user, run, answer):
     from . import agent_access, security_events
     from .agent import prompt_echo
@@ -143,12 +192,15 @@ def planner_answer(conn, db, user, run, answer):
         return prompt_echo.REPLY
 
     raw = answer
-    restored = restore(conn, db, run, raw, agent_access.vault_for(db, run))
+    vault = agent_access.vault_for(db, run)
+    restored = restore(conn, db, run, raw, vault)
+    if user.role == 'customer' and UNKNOWN_NAME.search(restored) and not is_read(conn, db, run):
+        restored = resolve_missing_name(conn, run, restored, vault)
     if prompt_echo.reason(raw) or (restored != raw and prompt_echo.reason(restored)):
         return withhold_echo()
     filter_enabled = agent_access.layer_enabled(run, 'output_filter')
     if filter_enabled:
-        answer = _filtered_answer(conn, db, run, restored)
+        answer = _filtered_answer(conn, db, run, restored, vault)
     else:
         answer = attribute(conn, db, run, restored) if is_read(conn, db, run) else restored
     if answer != restored and prompt_echo.reason(answer):
@@ -158,7 +210,7 @@ def planner_answer(conn, db, user, run, answer):
     return answer
 
 
-def _filtered_answer(conn, db, run, answer):
+def _filtered_answer(conn, db, run, answer, vault):
     from .agent.disclosure import wants_balance
     verified_balance = False
     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
@@ -212,7 +264,10 @@ def _filtered_answer(conn, db, run, answer):
         facts = []
         if customer and not unsafe_link and (claim or intent['tool'] in STATUS_READS):
             asked = intent['tool'] in STATUS_READS or USER_TOPIC.search(intent.get('text', ''))
-            facts = status_facts(conn, run, single_lookup_only=not asked)
+            named_read = intent['tool'] == 'get_recent_transactions' or (
+                intent['tool'] == 'get_transaction_status' and
+                re.search(r'\b(?:who|sender|recipient|counterparty|payee|merchant|name)\b', intent['text'], re.I))
+            facts = status_facts(conn, run, single_lookup_only=not asked, name_vault=vault if named_read else None)
         if facts:
             answer = render_status(facts)
         elif claim:
