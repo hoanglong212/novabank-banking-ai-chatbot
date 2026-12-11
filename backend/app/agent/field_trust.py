@@ -1,9 +1,9 @@
 """Lower-trust result fields shared by the bank and isolated planner."""
 FIELD_TRUST = {
     'ask_document': ('text', 'answer', 'filename_display'),
-    'get_recent_transactions': ('description', 'counterparty_name'),
-    'get_transaction_status': ('description', 'counterparty_name'),
-    'get_accounts': ('nickname',), 'get_beneficiaries': ('nickname', 'holder_name'),
+    'get_recent_transactions': ('description', 'counterparty_name', 'counterparty_bank'),
+    'get_transaction_status': ('description', 'counterparty_name', 'counterparty_bank'),
+    'get_accounts': ('nickname',), 'get_beneficiaries': ('nickname', 'holder_name', 'bank'),
     'get_cards': ('merchant',), 'get_savings': ('label',),
     'get_bills': ('provider', 'customer_code'), 'get_spending_summary': ('description', 'label'),
     'get_support_tickets': ('subject', 'description'), 'list_tickets': ('subject', 'description'),
