@@ -4,7 +4,7 @@ WORKDIR /app
 COPY agent_service/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt && useradd --uid 10002 --create-home agent
 COPY agent_service/ /app/agent_service/
-COPY backend/app/agent/planner_prompts.py /app/backend/app/agent/planner_prompts.py
+COPY backend/app/agent/planner_prompts.py backend/app/agent/field_trust.py /app/backend/app/agent/
 USER agent
 EXPOSE 8093
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8093/health', timeout=3)"
