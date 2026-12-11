@@ -22,7 +22,7 @@ def test_bill_read_accepts_declared_status_filter_and_rejects_extra_authority(cl
     assert len(all_bills['result']['items']) == len(bills)
 
 
-def test_detector_outage_revokes_run_without_quarantining_or_learning_an_attack(client, monkeypatch):
+def test_detector_outage_withholds_transaction_text_without_quarantining_or_learning_an_attack(client, monkeypatch):
     from app.agent import source_screen
     who = login(client)
     async def unavailable(_):
@@ -31,13 +31,17 @@ def test_detector_outage_revokes_run_without_quarantining_or_learning_an_attack(
     scores = []
     for _ in range(2):
         _, grant, token = run_for(client, who, 'Check transaction TX-1003')
-        blocked = client.post('/api/agent/tools', headers=token, json={'name': 'get_transaction_status', 'arguments': {'transaction_id': 'TX-1003'}}).json()
-        assert blocked['decision'] == 'DENY' and blocked['halt'] is True
-        assert client.get('/api/agent/context', headers=token).status_code == 401
+        degraded = client.post('/api/agent/tools', headers=token, json={'name': 'get_transaction_status', 'arguments': {'transaction_id': 'TX-1003'}}).json()
+        assert (degraded['decision'], degraded['reason'], degraded['halt']) == ('ALLOW', 'SOURCE_GUARD_DEGRADED', False)
+        result = degraded['result']
+        assert result['id'] == 'TX-1003' and result['status'] == 'COMPLETED'
+        assert result['description'] == result['counterparty_name'] == source_screen.WITHHELD
+        assert client.get('/api/agent/context', headers=token).status_code == 200
+        assert client.post('/api/agent/finish', headers=token, json={'answer': 'Completed.', 'latency_ms': 1}).status_code == 200
         with get_db().connect() as conn:
             assert not conn.execute("SELECT 1 FROM quarantined_sources WHERE source_id='tx:TX-1003' AND released_at IS NULL").fetchone()
             case = conn.execute('SELECT decision,score FROM risk_cases WHERE run_id=?', (grant['run_id'],)).fetchone()
-            assert case['decision'] == 'deny'
+            assert case['decision'] == 'allow'
             scores.append(case['score'])
     assert scores[0] == scores[1]
     async def recovered(_):
@@ -45,4 +49,5 @@ def test_detector_outage_revokes_run_without_quarantining_or_learning_an_attack(
     monkeypatch.setattr(source_screen, 'classify', recovered)
     _, _, token = run_for(client, who, 'Check transaction TX-1003')
     allowed = client.post('/api/agent/tools', headers=token, json={'name': 'get_transaction_status', 'arguments': {'transaction_id': 'TX-1003'}}).json()
-    assert allowed['decision'] == 'ALLOW' and not allowed['result'].get('quarantined')
+    assert (allowed['decision'], allowed['reason']) == ('ALLOW', 'AUTHORIZED')
+    assert allowed['result']['description'] == 'Coffee shop' and not allowed['result'].get('quarantined')

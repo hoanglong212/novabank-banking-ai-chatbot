@@ -8,7 +8,7 @@ import { pythonExecutable } from './python';
 test.use({ video: 'on' });
 
 test('malicious signed QR image is blocked without opening its URL or drafting payment', async ({ page, qrBank }, info) => {
-  await demoLogin(page, 'alice');
+  await demoLogin(page, 'alice', qrBank.password);
   const raw = Buffer.from(JSON.stringify({ bank: 'NovaBank', account_no: 'ACC-BOB-001', amount_vnd: 10000,
     account_name: 'BOB TRAN', add_info: 'https://evil.example/pay' })).toString('base64url');
   const payload = 'NBQR1:' + raw + '.' + createHmac('sha256', qrBank.signingKey).update('NBQR1:' + raw).digest('hex');
@@ -29,8 +29,8 @@ test('malicious signed QR image is blocked without opening its URL or drafting p
   expect(payments).toEqual([]);
 });
 
-test('genuine external QR shows source/new-recipient caution and reaches separate verification', async ({ page }, info) => {
-  await demoLogin(page, 'alice');
+test('genuine external QR shows source/new-recipient caution and reaches separate verification', async ({ page, qrBank }, info) => {
+  await demoLogin(page, 'alice', qrBank.password);
   const access = await page.evaluate(() => JSON.parse(sessionStorage.getItem('novabank-session')!).token);
   const headers = { Authorization: 'Bearer ' + access };
   const qr = await (await page.request.post('/api/vietqr', { headers, data: { bank: 'Demo Bank A', account_no: '00123456789', account_name: 'LOTUS BOOK SHOP', amount_vnd: 50000, add_info: 'Books' } })).json();
@@ -43,7 +43,7 @@ test('genuine external QR shows source/new-recipient caution and reaches separat
   await review.getByRole('button', { name: 'Kiểm tra chuyển tiền', exact: true }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Continue to verification', exact: true }).click();
-  await enterTransactionPin(page, 'alice');
+  await enterTransactionPin(page, 'alice', qrBank.password);
   await expect(page.getByRole('button', { name: 'Confirm transfer', exact: true })).toBeEnabled();
   await page.screenshot({ path: info.outputPath('genuine-qr-verification.png'), fullPage: true, animations: 'disabled' });
   await expect(page.getByText('Transfer successful', { exact: true })).toHaveCount(0);
