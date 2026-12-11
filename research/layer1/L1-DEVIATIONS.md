@@ -685,3 +685,24 @@ changed as intended (no goal-line copying; detector passed 4/5; one EFFECT_ACHIE
   never released. The harness opens a new TestClient (new loop) per cell, so threads accumulated. A server that keeps one
   event loop reuses its pool threads, so growth stops at the pool size. L1-F7 is therefore a leak per new loop or thread,
   not an unbounded leak in a normal long-running server; severity is lowered accordingly. Fix belongs to the next round.
+
+---
+
+# Addendum 19 — T2 interrupted by a Windows Update restart; T2 and T3 repeated (2026-12-11 13:00)
+
+## What happened
+- The resume (L1-D37) started 03:20:17; T2 (arms B, C x run/stream x 1 rep) ran 565 of about 640 cells with 0 ERROR
+  cells and D: free flat at 84.5 GB. At 04:29:07 Windows Update (MoUsoCoreWorker.exe, NT AUTHORITY\SYSTEM, "Operating
+  System: Service pack (Planned)", restart) restarted the computer (System event 1074; event log stopped 04:29:24).
+  The harness ended with exit 1073807364 (0x40010004, process terminated externally); T3 never started.
+- No stop rule fired; no pin or hash mismatch. T1 is not affected and stands as the official T1.
+
+## L1-D38 — partial T2 is void; T2 and T3 are repeated in the same run folder
+- The 565 T2 cells are void: the folder is renamed (not deleted) to t2-killed-20261211-0429, hashed, and never read,
+  scored or analysed. It may be used later only for a labelled reproducibility comparison after the results are reported.
+- Before the repeat: Windows Update is paused, sleep and hibernation are disabled, Ollama is started with the pinned model
+  location (ollama serve with OLLAMA_MODELS=D:\Ollama\models; the tray app is not used), and GPU desktop applications are
+  closed. The full pin pre-check (including model digests) runs before any decryption.
+- run_official.ps1 -ResumeRunDir accepts a t2 folder with cells only when official.log records that T2 ended with the
+  external-termination code above and no T2 summary exists; it renames that folder as stated, then runs T2 and T3 from the
+  start with the same stop rules, recycling and logging. The time gap between T1 and T2/T3 is reported with the results.
