@@ -105,6 +105,14 @@ def make_tools(user: DemoPrincipal, conversation_id: str, dispatcher: ToolDispat
                 qr_images.append(render_qr(result))
                 result = {'created': True, 'bank': result['bank'], 'amount_vnd': result['amount_vnd'],
                           'note': 'The QR image is shown to the user under your reply.'}
+            if name in ('get_transaction_status', 'get_recent_transactions') and 'error' not in result:
+                # These reads return flat transaction rows. Memos and descriptions retain ordinary screening.
+                rows = result['transactions'] if name == 'get_recent_transactions' else [result]
+                for row in rows:
+                    for key, value in row.items():
+                        if isinstance(value, str):
+                            row[key] = vault.pseudonymize(value, bank_data=key == 'transaction_id')
+                return json.dumps(result, ensure_ascii=False)
             return vault.pseudonymize(json.dumps(result, ensure_ascii=False))
         # Loose JSON schema on purpose: arguments may hold placeholders; strict validation runs after restore.
         return StructuredTool.from_function(coroutine=call, name=name, description=SCHEMAS[name]['description'],
