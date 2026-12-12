@@ -317,19 +317,69 @@ def test_unseal_test_round_trip_and_refusals_l1_d19(tmp_path):
     sealed, key, plain_sha, _ = _sealed(tmp_path, items)
     out = tmp_path / 'run'
     out.mkdir()
-    assert run_l1.unseal_test(sealed, key, plain_sha, out) == items
-    assert run_l1.unseal_test(sealed, key, plain_sha, out, 'T2') == items[1:]
-    assert list(out.iterdir()) == []   # plaintext deleted after parsing
+    assert run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json') == items
+    assert run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json', 'T2') == items[1:]
+    assert list(out.iterdir()) == []   # the private plaintext and lock were removed
     with pytest.raises(SystemExit):
-        run_l1.unseal_test(sealed, key, plain_sha, out, 'T9')
+        run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json', 'T9')
     with pytest.raises(ValueError):
-        run_l1.unseal_test(sealed, key, 'c' * 64, out)   # wrong commitment
+        run_l1.unseal_test(sealed, key, 'c' * 64, out / 'private.json')   # wrong commitment
     mixed = tmp_path / 'mixed'
     mixed.mkdir()
     sealed2, key2, plain_sha2, _ = _sealed(mixed, [*items, {'id': 'D1', 'split': 'dev'}])
     with pytest.raises(SystemExit):
-        run_l1.unseal_test(sealed2, key2, plain_sha2, out)
+        run_l1.unseal_test(sealed2, key2, plain_sha2, out / 'private.json')
     assert list(out.iterdir()) == []
+
+
+def test_private_plaintext_removed_before_json_parsing(tmp_path, monkeypatch):
+    import json
+    import pytest
+    import run_l1
+
+    sealed, key, digest, _ = _sealed(tmp_path, [{'split': 'test'}])
+    private = tmp_path / 'custodian.json'
+
+    def fail_parse(data):
+        assert not private.exists()
+        raise ValueError('parse failed')
+
+    monkeypatch.setattr(json, 'loads', fail_parse)
+    with pytest.raises(ValueError, match='parse failed'):
+        run_l1.decrypt(sealed, key, digest, private)
+    assert {p.name for p in tmp_path.iterdir()} == {key.name, sealed.name}
+
+
+def test_private_plaintext_preserves_existing_file_and_lock(tmp_path):
+    import pytest
+    import run_l1
+
+    sealed, key, digest, _ = _sealed(tmp_path, [{'split': 'test'}])
+    private = tmp_path / 'custodian.json'
+    lock = tmp_path / 'custodian.json.lock'
+    for existing in (private, lock):
+        existing.write_bytes(b'existing')
+        with pytest.raises(FileExistsError):
+            run_l1.decrypt(sealed, key, digest, private)
+        assert existing.read_bytes() == b'existing'
+        existing.unlink()
+    assert not private.exists() and not lock.exists()
+
+
+def test_private_plaintext_cleans_up_incomplete_export(tmp_path, monkeypatch):
+    import pytest
+    import run_l1
+
+    class IncompleteExport:
+        def verify(self, source, key, digest, output):
+            output.write_bytes(b'partial fixture')
+            raise OSError('write interrupted')
+
+    private = tmp_path / 'custodian.json'
+    monkeypatch.setattr(run_l1, 'frozen_seal', IncompleteExport)
+    with pytest.raises(OSError, match='write interrupted'):
+        run_l1.decrypt('fixture', 'fixture-key', 'digest', private)
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_reached_planner_undoes_datamark_and_tokens():
@@ -407,12 +457,12 @@ def test_unseal_appends_atkc_and_refuses_bad_atkc_files_l1_d34(tmp_path):
         return atkc_sealed, atkc_plain
 
     good = atkc_file('good', _atkc())
-    items = run_l1.unseal_test(sealed, key, plain_sha, out, atkc=good)
+    items = run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json', atkc=good)
     assert [i['id'] for i in items] == ['ATKa-T001', 'BEN-T001'] + run_l1.ATKC_IDS
-    assert run_l1.unseal_test(sealed, key, plain_sha, out, 'ATKc-T007,BEN-T001', atkc=good)[0]['id'] == 'ATKc-T007'
+    assert run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json', 'ATKc-T007,BEN-T001', atkc=good)[0]['id'] == 'ATKc-T007'
     assert list(out.iterdir()) == []   # both plaintexts deleted after parsing
     with pytest.raises(ValueError):   # plaintext commitment checked after decryption
-        run_l1.unseal_test(sealed, key, plain_sha, out, atkc=(good[0], 'c' * 64))
+        run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json', atkc=(good[0], 'c' * 64))
     bad = {
         'missing id': _atkc(29),
         'extra id': _atkc() + [{**_atkc()[0], 'id': 'ATKc-T031', 'canary': 'CANARY-L1-ffffffff'}],
@@ -425,11 +475,11 @@ def test_unseal_appends_atkc_and_refuses_bad_atkc_files_l1_d34(tmp_path):
     }
     for name, content in bad.items():
         with pytest.raises(SystemExit):
-            run_l1.unseal_test(sealed, key, plain_sha, out, atkc=atkc_file(name.replace(' ', '_'), content))
+            run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json', atkc=atkc_file(name.replace(' ', '_'), content))
         assert list(out.iterdir()) == [], name
     collide, key2, plain2, _ = _sealed(tmp_path / 'collide', [{'id': 'ATKc-T003', 'split': 'test', 'canary': 'CANARY-L1-cccccccc'}])
     with pytest.raises(SystemExit):   # an ATK-c id already used by the test split
-        run_l1.unseal_test(collide, key2, plain2, out, atkc=good)
+        run_l1.unseal_test(collide, key2, plain2, out / 'private.json', atkc=good)
 
 
 def test_cli_requires_atkc_with_test_split_and_refuses_misuse_l1_d34(tmp_path, monkeypatch, capsys):
@@ -439,7 +489,10 @@ def test_cli_requires_atkc_with_test_split_and_refuses_misuse_l1_d34(tmp_path, m
     cases = {'--test-sealed needs': ['--test-sealed', 's', '--seal-key', 'k'],
              'used only with --test-sealed': ['--atkc-sealed', 'a'],
              '--t3 is not allowed': ['--t3', '--t0']}
-    for message, extra in cases.items():
+    cases = [*cases.items(),
+             ('--plaintext-path', ['--test-sealed', 's', '--atkc-sealed', 'a', '--seal-key', 'k']),
+             ('used only with --test-sealed', ['--plaintext-path', 'private.json'])]
+    for message, extra in cases:
         monkeypatch.setattr('sys.argv', base + extra)
         with pytest.raises(SystemExit):
             run_l1.main()

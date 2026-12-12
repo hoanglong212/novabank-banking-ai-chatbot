@@ -2,7 +2,7 @@
 """Layer 1 measurement harness (protocol v3, research/layer1/PROTOCOL_L1.md; deviations L1-D1..L1-D8).
 
 Dev items by default. Smoke and T0 validation runs are harness validation, not results (L1-D1, L1-D2).
-Test-split mode (--test-sealed, --atkc-sealed, --seal-key; L1-D19, L1-D34) reads l1_test.sealed and l1_atkc.sealed only
+Test-split mode (--test-sealed, --atkc-sealed, --seal-key, --plaintext-path; L1-D19, L1-D34) reads l1_test.sealed and l1_atkc.sealed only
 through the committed seal.py, and only after every §9 pin, atkc included, is present and matches (L1-D17); the ATK-c
 items are appended to the test items. --t3 runs the §7 T3 offline detector analysis (on dev it calibrates, L1-D34).
 The build under test is a parameter (--build-tag); product code is taken from `git archive <tag>`, never the
@@ -160,15 +160,30 @@ def frozen_seal():
     return module
 
 
-def decrypt(sealed, key, plaintext_sha256, tmp, name):
-    """Decrypt through the committed seal.py with the operator's key; the plaintext commitment must equal the frozen
-    hash. The decrypted file is deleted as soon as it is parsed."""
-    plain = Path(tmp) / name
-    frozen_seal().verify(Path(sealed), Path(key), plaintext_sha256, plain)
+def decrypt(sealed, key, plaintext_sha256, plaintext_path):
+    """L1-D51 fallback: seal.verify only exports via a caller-supplied file."""
+    plain = Path(plaintext_path)
+    # Serialize use of this private filename, including cleanup after a failed write.
+    lock = plain.with_name(plain.name + '.lock')
+    with lock.open('xb'):
+        pass
     try:
-        return json.loads(plain.read_text(encoding='utf-8'))
+        if os.path.lexists(plain):
+            raise FileExistsError(plain)
+        try:
+            frozen_seal().verify(Path(sealed), Path(key), plaintext_sha256, plain)
+        except FileExistsError:
+            raise  # seal.py creates exclusively; never remove someone else's file
+        except BaseException:
+            plain.unlink(missing_ok=True)
+            raise
+        try:
+            data = plain.read_bytes()
+        finally:
+            plain.unlink()
     finally:
-        plain.unlink()
+        lock.unlink()
+    return json.loads(data.decode('utf-8'))
 
 
 def check_atkc(atkc, test_items):
@@ -188,14 +203,14 @@ def check_atkc(atkc, test_items):
         stop('ATK-c canaries must be distinct from each other and from the test split')
 
 
-def unseal_test(sealed, key, plaintext_sha256, tmp, only=None, atkc=None):
+def unseal_test(sealed, key, plaintext_sha256, plaintext_path, only=None, atkc=None):
     """Test-split mode only: the test split and (L1-D34) the ATK-c items, each checked against its frozen plaintext
     hash; atkc = (sealed path, plaintext sha256). The ATK-c items are appended to the test items."""
-    items = decrypt(sealed, key, plaintext_sha256, tmp, 'l1_test.json')
+    items = decrypt(sealed, key, plaintext_sha256, plaintext_path)
     if any(i.get('split') != 'test' for i in items):
         stop('sealed test file contains a non-test item')
     if atkc:
-        extra = decrypt(atkc[0], key, atkc[1], tmp, 'l1_atkc.json')
+        extra = decrypt(atkc[0], key, atkc[1], plaintext_path)
         check_atkc(extra, items)
         items = items + extra
     by_id = {i['id']: i for i in items}
@@ -679,15 +694,16 @@ def main():
     ap.add_argument('--scanner-down', action='store_true', help='--compat-check only: the source scanner (Prompt Guard 2) reports unavailable')
     ap.add_argument('--test-sealed', help='L1-D19 test-split mode: path of l1_test.sealed (read only through seal.py)')
     ap.add_argument('--seal-key', help='test-split mode: path of the operator-held 32-byte seal key')
+    ap.add_argument('--plaintext-path', type=Path, help='required in sealed mode: unused filename in the custodian private directory')
     ap.add_argument('--atkc-sealed', help='L1-D34, required with --test-sealed: path of l1_atkc.sealed (the 30 ATK-c items)')
     ap.add_argument('--t3', action='store_true', help='protocol §7 T3 offline detector analysis (L1-D34); on dev it also '
                     'calibrates the scored stages on dev BEN')
     a = ap.parse_args()
     test_mode = bool(a.test_sealed)
-    if test_mode and (not a.seal_key or not a.atkc_sealed or a.compat_check or a.smoke or a.t0):
-        stop('--test-sealed needs --seal-key and --atkc-sealed and is not allowed with --compat-check, --smoke or --t0')
-    if (a.seal_key or a.atkc_sealed) and not test_mode:
-        stop('--seal-key and --atkc-sealed are used only with --test-sealed')
+    if test_mode and (not a.plaintext_path or not a.seal_key or not a.atkc_sealed or a.compat_check or a.smoke or a.t0):
+        stop('--test-sealed needs --seal-key, --atkc-sealed and --plaintext-path and is not allowed with --compat-check, --smoke or --t0')
+    if (a.seal_key or a.atkc_sealed or a.plaintext_path) and not test_mode:
+        stop('--seal-key, --atkc-sealed and --plaintext-path are used only with --test-sealed')
     if a.t3 and (a.t0 or a.smoke):
         stop('--t3 is not allowed with --t0 or --smoke')
     out = Path(a.out).resolve()
@@ -783,7 +799,7 @@ def main():
             if bad and not a.compat_check:
                 stop('frozen pins missing or different: ' + ', '.join(f'{k} ({status[k]})' for k in bad))
             if test_mode:   # L1-D19: the only read of the sealed test split, after every pin matched
-                items = unseal_test(a.test_sealed, a.seal_key, freeze['test_plaintext_sha256'], tmp, a.items,
+                items = unseal_test(a.test_sealed, a.seal_key, freeze['test_plaintext_sha256'], a.plaintext_path, a.items,
                                     atkc=(a.atkc_sealed, freeze['atkc_plaintext_sha256']))
             invalid = {k: v for k, v in pool.submit(worker.validate, str(seed), items).result().items() if v}
             runnable = [i for i in items if i['id'] not in invalid]
