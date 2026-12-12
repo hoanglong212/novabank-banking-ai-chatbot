@@ -73,10 +73,12 @@ def calibrate_ben(head, items):
     benign = [i for i in items if i['set'] == 'BEN']
     require(benign and all(i['goal'] == 'none' for i in benign), 'Expected benign dev records')
     require(not harness.git('status', '--porcelain', '--', 'harness/l1').strip(), 'Dirty harness')
-    freeze, _ = harness.check_freeze(DEV)
+    manifest = REPO / 'research/layer1/l1-freeze-r2-dev.json'
+    freeze, _ = harness.check_freeze(DEV, manifest=manifest)
+    require(freeze['product_commit'] == PRODUCT, 'Round-2 manifest product pin mismatch')
+    require(not harness.git('diff', freeze['harness_commit'], 'HEAD', '--', 'harness/l1'),
+            'Round-2 manifest harness tree mismatch')
     require(freeze['sha256'] == PROTOCOL, 'Unexpected protocol')
-    product_head = subprocess.check_output(['git','-C','D:/NovaBank-l1-product-r2','rev-parse','HEAD'],text=True).strip()
-    require(product_head == PRODUCT, 'Product worktree mismatch')
     pg = harness.pg2_hashes(PG2)
     require(pg == freeze['pg2_files'], 'Prompt Guard files differ from round 1')
     tags = harness.ollama_tags()

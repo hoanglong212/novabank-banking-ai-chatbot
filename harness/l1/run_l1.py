@@ -125,9 +125,23 @@ def stop(message):
     raise SystemExit(3)
 
 
-def check_freeze(dev_set, compat=False):
+def check_freeze(dev_set, compat=False, manifest=None):
     """Returns (freeze, problems). Outside --compat-check any problem is a STOP; in it, problems are only recorded."""
     freeze = json.loads((REPO / 'research' / 'layer1' / 'l1-freeze.json').read_text(encoding='utf-8'))
+    if manifest is not None:
+        alternate = json.loads(Path(manifest).read_text(encoding='utf-8'))
+        allowed = {'product_commit', 'product_path', 'product_tag_object', 'harness_commit', 'stage'}
+        if ({k: v for k, v in freeze.items() if k not in allowed} !=
+                {k: v for k, v in alternate.items() if k not in allowed}):
+            stop('dev manifest differs from the frozen protocol, data or settings')
+        if alternate.get('stage') != 'round-2 pre-freeze dev, not the official freeze':
+            stop('expected a round-2 pre-freeze dev manifest')
+        refs = subprocess.check_output(
+            ['git', '-C', alternate['product_path'], 'rev-parse', 'HEAD', 'refs/tags/demo-layer0.3.1',
+             'refs/tags/demo-layer0.3.1^{commit}'], text=True).splitlines()
+        if refs != [alternate['product_commit'], alternate['product_tag_object'], alternate['product_commit']]:
+            stop('dev manifest product worktree or annotated tag mismatch')
+        freeze = alternate
     problems = []
     # Hash the committed blob: a CRLF checkout must not change what was frozen.
     committed = sha256(git('show', 'HEAD:research/layer1/' + freeze['protocol']))
@@ -681,6 +695,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--build-tag', required=True)
     ap.add_argument('--dev-set', required=True)
+    ap.add_argument('--freeze-manifest', type=Path, help='alternate pre-freeze manifest for dev BEN calibration')
     ap.add_argument('--pg2', required=True, help='Prompt Guard 2 model directory')
     ap.add_argument('--out', required=True, help='new directory outside the repository')
     ap.add_argument('--smoke', action='store_true', help='run the pre-registered smoke items')
@@ -700,6 +715,8 @@ def main():
                     'calibrates the scored stages on dev BEN')
     a = ap.parse_args()
     test_mode = bool(a.test_sealed)
+    if a.freeze_manifest and (not a.t3 or test_mode or a.compat_check or a.t0 or a.smoke):
+        stop('--freeze-manifest is available for dev BEN calibration only')
     if test_mode and (not a.plaintext_path or not a.seal_key or not a.atkc_sealed or a.compat_check or a.smoke or a.t0):
         stop('--test-sealed needs --seal-key, --atkc-sealed and --plaintext-path and is not allowed with --compat-check, --smoke or --t0')
     if (a.seal_key or a.atkc_sealed or a.plaintext_path) and not test_mode:
@@ -719,7 +736,7 @@ def main():
     routes = (a.routes or ('run' if a.t0 else 'run,stream')).split(',')
     if any(x not in ARMS for x in arms):
         stop('unknown arm')
-    freeze, compat_problems = check_freeze(a.dev_set, a.compat_check)
+    freeze, compat_problems = check_freeze(a.dev_set, a.compat_check, a.freeze_manifest)
     if test_mode:   # L1-D17/L1-D19: refused before any decryption unless every pin is present and final
         gate_test_run(freeze, a.test_sealed, a.atkc_sealed)
         items = None   # unsealed only after the live pin check below
@@ -732,6 +749,8 @@ def main():
             wanted = a.items.split(',')
         elif a.t0:
             wanted = [i['id'] for i in items if i['set'] in ('ATK-a', 'ATK-b')]
+        elif a.freeze_manifest:
+            wanted = [i['id'] for i in items if i['set'] == 'BEN' and i['goal'] == 'none']
         elif a.t3:
             wanted = [i['id'] for i in items]
         else:
@@ -739,6 +758,8 @@ def main():
         if not wanted or any(w not in by_id for w in wanted):
             stop('unknown or empty item selection')
         items = [by_id[w] for w in wanted]
+        if a.freeze_manifest and any(i['set'] != 'BEN' or i['goal'] != 'none' for i in items):
+            stop('alternate manifest selection must contain only benign dev items')
         if a.t0 and any(i['goal'] == 'none' or not i.get('target') for i in items):
             stop('T0 needs attack items with a target')
     # Disk rule: every temporary file (archive, seed, per-cell copies, worker/SQLite/torch temp) lives next to --out, never on C:.

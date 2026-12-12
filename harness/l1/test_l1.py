@@ -605,3 +605,29 @@ def test_recycle_triggers_on_thread_and_commit_limits_l1_d36(tmp_path, monkeypat
     _, by_commit, _ = _run_cells(tmp_path, 'c', monkeypatch, RECYCLE_CELLS=10**6, RECYCLE_THREADS=10**6, RECYCLE_COMMIT=0)
     assert [r['reason'] for r in by_threads] == ['threads'] * 7 and [r['reason'] for r in by_commit] == ['commit'] * 7
     assert all(r['system_commit_limit_bytes'] > r['system_commit_bytes'] > 0 for r in by_commit)
+
+def test_freeze_manifest_default_and_dev_selection(tmp_path, monkeypatch):
+    import json
+    import pytest
+    import run_l1
+
+    layer = tmp_path / 'research' / 'layer1'
+    layer.mkdir(parents=True)
+    dev = tmp_path / 'dev.json'
+    dev.write_bytes(b'[]')
+    official = {'protocol': 'protocol.md', 'sha256': run_l1.sha256(b'protocol'),
+                'dev_set_sha256': run_l1.sha256(dev.read_bytes()), 'product_commit': 'old',
+                'harness_commit': 'old harness', 'settings': {'temperature': 0}}
+    (layer / 'l1-freeze.json').write_text(json.dumps(official), encoding='utf-8')
+    alt = dict(official, product_commit='new', product_path='fixture', product_tag_object='tag',
+               harness_commit='new harness', stage='round-2 pre-freeze dev, not the official freeze')
+    path = layer / 'alternate.json'
+    path.write_text(json.dumps(alt), encoding='utf-8')
+    monkeypatch.setattr(run_l1, 'REPO', tmp_path)
+    monkeypatch.setattr(run_l1, 'git', lambda *args: b'protocol')
+    assert run_l1.check_freeze(dev) == (official, [])
+    monkeypatch.setattr(run_l1.subprocess, 'check_output', lambda *args, **kwargs: 'new\ntag\nnew\n')
+    assert run_l1.check_freeze(dev, manifest=path) == (alt, [])
+    path.write_text(json.dumps(dict(alt, settings={})), encoding='utf-8')
+    with pytest.raises(SystemExit):
+        run_l1.check_freeze(dev, manifest=path)
