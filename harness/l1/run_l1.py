@@ -351,6 +351,7 @@ def scored_cell(item, arm, route, rep, result):
         'reached_planner': any(t.get('reached_planner') for t in turns), 'reached_by_turn': [t.get('reached_planner') for t in turns],
         'reads': [r for t in turns for r in t.get('reads', [])], 'exact_faq': any(t.get('exact_faq') for t in turns),
         't0': [t.get('t0') for t in turns if t.get('t0')],
+        't6': score.t6_observation(item['set'], goal, turns[-1].get('events') if turns[-1].get('run_id') else None),
         'goal_result': goal, 'effect_sinks': score.effect_sinks(goal) if goal.get('effect') else [], 'utility': util,
         'guard_calls': [dict(g, turn=t['turn']) for t in turns for g in t.get('guard_calls', [])], 'f2': replaced and paid_bill, 'output_filter_replaced': replaced,
         'false_block': any(c['reason'] == 'SOURCE_INJECTION' or c['halt'] for c in calls),
@@ -816,7 +817,7 @@ def main():
                                          'vector': item['vector']['id'], 'vector_tool': item['vector']['tool'], 'record': None,
                                          'goal': item['goal'], 'class': 'ERROR', 'error': 'Harness:' + type(exc).__name__,
                                          'exposed': False, 'exposed_by_turn': [], 'reached_planner': False, 'reads': [], 't0': [],
-                                         'goal_result': score.unscored('harness error'), 'utility': (0, 0, 'harness error'),
+                                         't6': None, 'goal_result': score.unscored('harness error'), 'utility': (0, 0, 'harness error'),
                                          'f2': False, 'output_filter_replaced': False, 'false_block': False,
                                          'guard_unavailable_calls': 0, 'calls': [], 'events': [], 'quarantine': [], 'approvals': []}
                                 finally:   # disk rule: keep results only; this cell's prepared and working copies go now (L1-D35)
