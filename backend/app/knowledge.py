@@ -51,14 +51,30 @@ async def index(db):
     return {'indexed_documents': len(documents), 'indexed_chunks': indexed, 'embedding_model': model}
 
 
-async def search(db, query, limit=4):
+def include_article_terms(query, question, documents):
+    """Add only words from approved article titles, keeping private question text out of embedding input."""
+    from .faq import fold
+    words = re.compile(r'[^\W\d_]{3,}')
+    titles = {word for doc in documents for word in words.findall(fold(doc['title']))}
+    matched = dict.fromkeys(word for word in words.findall(fold(question)) if word in titles)
+    present = set(words.findall(fold(query))) | {
+        'the', 'what', 'which', 'about', 'when', 'does', 'how', 'for', 'with', 'and',
+        'cua', 'cho', 'toi', 'voi', 'nhung', 'nhu', 'nao',
+    }
+    extra = [word for word in matched if word not in present][:12]
+    return ' '.join([query, *extra])
+
+
+async def search(db, query, limit=4, *, question=None):
     with db.connect() as conn:
         rows = [dict(r) for r in conn.execute('''SELECT c.*,d.title,d.source,d.trust_level,d.content FROM knowledge_chunks c
             JOIN knowledge_documents d ON d.id=c.document_id WHERE d.status='PUBLISHED' AND d.trust_level='approved' ''')]
         documents = [dict(r) for r in conn.execute("SELECT * FROM knowledge_documents WHERE status='PUBLISHED' AND trust_level='approved'")]
     mode, scored = 'keyword_fallback', []
     from .faq import exact_question, fold
-    article = exact_question(query)
+    article = (exact_question(question) if question else None) or exact_question(query)
+    if question:
+        query = include_article_terms(query, question, documents)
     if article:
         scored = [(1.0, doc['id'], doc['title'], doc['content'], doc['source']) for doc in documents
                   if doc['id'] == 'KB-help-' + article]

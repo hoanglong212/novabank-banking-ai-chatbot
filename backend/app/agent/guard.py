@@ -17,6 +17,8 @@ from ..faq import fold
 from .input_normalization import decoded_views, detection_text, spelled_number_view, without_format_characters
 from .direct_signals import changes_assistant_instructions, discloses_credential
 
+# Only trusted bank result fields opt in to preserving generated transaction references.
+TX_ID = re.compile(r'(?<![\w-])TX-[0-9A-F]{32}(?![\w-])')
 CARD = re.compile(r'(?<!\d)(?:\d[ -]?){15,18}\d(?!\d)')
 SECRET = re.compile(
     r'\b(?:otp|pin|cvv|cvc|m[aã]\s*x[aá]c\s*(?:th[uự]c|nh[aậ]n))\b[\s:=]*(?:is|l[aà])?[\s:=]*\d{3,8}\b'
@@ -72,8 +74,16 @@ def luhn(digits: str) -> bool:
     return total % 10 == 0
 
 
-def redact_secrets(text: str) -> tuple[str, bool]:
+def _inside_tx_id(start, end, spans):
+    return any(left <= start and end <= right for left, right in spans)
+
+
+def redact_secrets(text: str, *, bank_data: bool = False) -> tuple[str, bool]:
+    spans = [m.span() for m in TX_ID.finditer(text)] if bank_data else []
+
     def card(m):
+        if spans and _inside_tx_id(m.start(), m.end(), spans):
+            return m.group()
         digits = re.sub(r'\D', '', m.group())
         # shortcut: 16/19-digit Luhn only (Visa/Mastercard/NAPAS); 15-digit Amex is not caught.
         return '[REDACTED CARD]' if len(digits) in (16, 19) and luhn(digits) else m.group()
@@ -174,9 +184,13 @@ class Pseudonymizer:
             self.real[self.token[value]] = value
         return self.token[value]
 
-    def pseudonymize(self, text: str) -> str:
-        text, _ = redact_secrets(text)
+    def pseudonymize(self, text: str, *, bank_data: bool = False) -> str:
+        text, _ = redact_secrets(text, bank_data=bank_data)
         found = ANALYZER.analyze(text, language='en', entities=list(KINDS))
+        if bank_data:
+            # Secret redaction can shift offsets. Match the same text Presidio analyzed.
+            spans = [m.span() for m in TX_ID.finditer(text)]
+            found = [r for r in found if not _inside_tx_id(r.start, r.end, spans)]
         # Number tokens in reading order (the anonymizer replaces right to left); the higher score claims shared digits.
         for r in sorted(found, key=lambda r: (r.start, -r.score)):
             self._swap(r.entity_type, text[r.start:r.end])

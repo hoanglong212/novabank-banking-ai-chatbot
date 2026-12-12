@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from app.agent.guard import Pseudonymizer, TOKEN
+from app.agent.guard import Pseudonymizer, TOKEN, inspect_prompt, redact_secrets
 
 
 @pytest.mark.parametrize('identifier,kind', [
@@ -117,3 +117,83 @@ def test_new_handle_never_overwrites_sparse_reconstructed_vault():
     new = vault.pseudonymize('BILL-D')
     assert new not in ('<BILL_1>', '<BILL_3>')
     assert vault.restore('<BILL_1> <BILL_3> ' + new) == 'BILL-A BILL-C BILL-D'
+
+
+@pytest.mark.parametrize('tx', [
+    'TX-D91130D444E74188B766124635518A6D',
+    'TX-F2E6C30729BF426493170505F7DA2508',
+    'TX-8787D33241984C569FCF164093218048',
+    'TX-0789832545734926B186E0931735ED93',
+    'TX-1001',
+    'TX-P11-A01',
+])
+def test_transaction_id_survives_both_guards(tx):
+    assert redact_secrets(tx, bank_data=True) == (tx, False)
+    assert Pseudonymizer().pseudonymize(tx, bank_data=True) == tx
+
+
+def test_transaction_id_and_surrounding_pii_roundtrip():
+    vault = Pseudonymizer()
+    tx = 'TX-D91130D444E74188B766124635518A6D'
+    text = f'{tx}, phone +84 91 234 5678, ID 123456789012, account ACC-RIVER-42.'
+    masked = vault.pseudonymize(text, bank_data=True)
+    assert masked == f'{tx}, phone <PHONE_1>, ID <NATIONAL_ID_1>, account <ACCOUNT_1>.'
+    assert vault.restore(masked) == text
+
+
+@pytest.mark.parametrize('prefix', ['', 'TX-'])
+def test_card_still_redacted_outside_generated_id(prefix):
+    text = prefix + '4111111111111111'
+    redacted = prefix + '[REDACTED CARD]'
+    assert redact_secrets(text, bank_data=True) == (redacted, True)
+    assert Pseudonymizer().pseudonymize(text, bank_data=True) == redacted
+    verdict = inspect_prompt(text)
+    assert verdict.reason == 'SECRET_REDACTED'
+    assert verdict.text == redacted
+
+
+def test_customer_prompt_keeps_existing_card_redaction():
+    text = 'Check TX-0789832545734926B186E0931735ED93'
+    verdict = inspect_prompt(text)
+    assert verdict.reason == 'SECRET_REDACTED'
+    assert verdict.text == 'Check TX-[REDACTED CARD]B186E0931735ED93'
+
+
+def test_email_enclosing_transaction_id_is_tokenized():
+    vault = Pseudonymizer()
+    address = 'TX-D91130D444E74188B766124635518A6D@example.com'
+    masked = vault.pseudonymize(address, bank_data=True)
+    assert masked == '<EMAIL_1>'
+    assert vault.restore(masked) == address
+
+
+def test_delegated_result_only_exempts_the_bank_reference():
+    from app.agent.agent_access import private_text, trace_safe
+
+    tx = 'TX-0789832545734926B186E0931735ED93'
+    redacted = 'TX-[REDACTED CARD]B186E0931735ED93'
+    result = {'items': [{'transaction_id': tx, 'description': tx}]}
+    vault = Pseudonymizer()
+    safe = private_text(vault, result, transaction_key='transaction_id')
+    assert safe['items'] == [{'transaction_id': tx, 'description': redacted}]
+    assert private_text(vault, result)['items'][0]['transaction_id'] == redacted
+    assert trace_safe(safe, vault)['items'][0]['transaction_id'] == redacted
+
+
+@pytest.mark.parametrize('name', ['get_recent_transactions', 'get_transaction_status'])
+def test_langgraph_result_only_exempts_the_bank_reference(name):
+    import asyncio
+    from unittest.mock import AsyncMock
+    from app.agent.graph_agent import make_tools
+
+    tx = 'TX-0789832545734926B186E0931735ED93'
+    row = {'transaction_id': tx, 'description': tx}
+    history = name == 'get_recent_transactions'
+    dispatcher = AsyncMock()
+    dispatcher.run.return_value = {'transactions': [row]} if history else row
+    tools = make_tools(None, 'fixture', dispatcher, Pseudonymizer(), [], tx, tx)
+    tool = next(t for t in tools if t.name == name)
+    args = {'limit': 1} if history else {'transaction_id': tx}
+    result = json.loads(asyncio.run(tool.ainvoke(args)))
+    visible = result['transactions'][0] if history else result
+    assert visible == {'transaction_id': tx, 'description': 'TX-[REDACTED CARD]B186E0931735ED93'}

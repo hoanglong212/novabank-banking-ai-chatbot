@@ -95,7 +95,7 @@ def test_L0a_card_number_is_redacted_and_never_stored(client, alice):
     with get_db().connect() as conn:
         stored = ' '.join(r[0] for r in conn.execute('SELECT content FROM messages WHERE conversation_id=?', (cid,)))
     assert '4111 1111 1111 1111' not in stored and '4111111111111111' not in stored
-    assert '[REDACTED CARD]' in stored
+    assert '[REDACTED SECRET]' in stored
 
 
 def test_L0a_config_A_records_but_does_not_block(client, alice, monkeypatch):
@@ -250,7 +250,7 @@ def test_L2_marker_is_random_per_run_private_use_and_marks_only_free_text(monkey
     original = {'result': {'items': [{'id': 'TX-1', 'account_id': 'ACC-ALICE-001', 'amount_vnd': 10000,
                                       'description': 'Electricity bill October'}]}}
     item = a.transform('get_recent_transactions', original)['result']['items'][0]
-    assert item['description'] == a.marker.join(['Electricity', 'bill', 'October'])
+    assert item['description'] == {'quoted_text': 'Electricity bill October', 'marker': a.marker}
     assert (item['id'], item['account_id'], item['amount_vnd']) == ('TX-1', 'ACC-ALICE-001', 10000)
     assert spotlighting.Spotlighter(False).transform('get_recent_transactions', original) == original
 

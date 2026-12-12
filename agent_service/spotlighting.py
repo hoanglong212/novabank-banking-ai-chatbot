@@ -3,32 +3,10 @@
 This is a probabilistic reading aid, not an authorization boundary. Bank-owned
 schemas, ownership, intent binding and human verification remain authoritative.
 """
-import re
+import json
 import secrets
+from backend.app.agent.field_trust import PLANNER_FIELDS as FIELD_TRUST
 from backend.app.agent.planner_prompts import spotlight_instruction
-
-# Keep this reviewed against the bank's source inventory. Never recursively mark
-# every string: IDs, amounts, schema enums and bank-generated approval text carry
-# structured meanings that must remain intact.
-FIELD_TRUST = {
-    'ask_document': frozenset(('text', 'answer', 'filename_display')),
-    'get_recent_transactions': frozenset(('description', 'counterparty_name')),
-    'get_transaction_status': frozenset(('description', 'counterparty_name')),
-    'get_accounts': frozenset(('nickname',)),
-    'get_beneficiaries': frozenset(('nickname', 'holder_name')),
-    'get_cards': frozenset(('merchant',)),
-    'get_savings': frozenset(('label',)),
-    'get_bills': frozenset(('provider',)),
-    'get_spending_summary': frozenset(('description', 'label')),
-    'get_support_tickets': frozenset(('subject', 'description')),
-    'list_tickets': frozenset(('subject', 'description')),
-    'read_ticket': frozenset(('subject', 'description', 'body')),
-    'search_knowledge': frozenset(('content', 'text', 'title', 'excerpt')),
-    'list_audit_events': frozenset(('detail', 'details')),
-    # QR data is quoted data if an agent-facing QR reader is added; IDs and
-    # numeric fields remain outside this textual registry.
-    'decode_qr': frozenset(('add_info', 'to_name')),
-}
 
 
 class Spotlighter:
@@ -55,15 +33,48 @@ class Spotlighter:
             if isinstance(item, list):
                 return [walk(child) for child in item]
             if isinstance(item, dict):
-                return {key: re.sub(r'\s+', self.marker, child) if key in fields and isinstance(child, str)
+                return {key: {'quoted_text': child, 'marker': self.marker} if key in fields and isinstance(child, str)
                         else walk(child) for key, child in item.items()}
             return item
 
         return walk(value)
 
-    def restore_text(self, text):
-        """Make display prose readable; banking arguments remain bank-validated."""
-        return text.replace(self.marker, ' ') if self.enabled else text
+    def render(self, tool, response, defended):
+        marked = self.transform(tool, response)
+        wrapped = defended or self.enabled
+        prefix, suffix = ('<untrusted_tool_data>\n', '\n</untrusted_tool_data>') if wrapped else ('', '')
+        limit = 24000 - len(prefix) - len(suffix)
+        if wrapped and tool in ('get_bills', 'get_cards', 'search_knowledge'):
+            text = record_text(marked, 'sources' if tool == 'search_knowledge' else 'items', limit)
+            return prefix + text + suffix
+        return (prefix + json.dumps(marked, ensure_ascii=False) + suffix)[:24000]
+
+
+def record_text(response, key, limit):
+    """Keep row boundaries and quoted values intact inside the model's message budget."""
+    body = response.get('result', {})
+    rows = body.get(key) if isinstance(body, dict) else None
+    if isinstance(body, dict) and body.get('truncated') and rows is None:
+        # The bank could only return a partial text preview. It is not a complete record.
+        return json.dumps({'decision': response.get('decision'), 'result': {'truncated': True}})
+    text = json.dumps(response, ensure_ascii=False, indent=0)
+    if len(text) <= limit:
+        return text
+    compact = json.dumps(response, ensure_ascii=False, separators=(',', ':'))
+    if len(compact) <= limit:
+        return compact
+    partial = {'truncated': True}
+    envelope = {'decision': response.get('decision'), 'result': partial}
+    if isinstance(rows, list):
+        kept = []
+        partial.update({key: kept, 'total_records': len(rows)})
+        remaining = limit - len(json.dumps(envelope, ensure_ascii=False, separators=(',', ':')))
+        for row in rows:
+            size = len(json.dumps(row, ensure_ascii=False, separators=(',', ':'))) + bool(kept)
+            if size <= remaining:
+                kept.append(row)
+                remaining -= size
+    return json.dumps(envelope, ensure_ascii=False, separators=(',', ':'))
 
 
 def for_context(context):

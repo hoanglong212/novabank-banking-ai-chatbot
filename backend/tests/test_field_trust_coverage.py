@@ -5,6 +5,8 @@ bank result (before the quarantine filter, i.e. what FIELD_TRUST is meant to cov
 under a key that FIELD_TRUST does not list for that tool is an untracked untrusted field. Test only: no app
 behaviour changes here.
 """
+import pytest
+
 from tests.acceptance_helpers import client, get_db, login  # noqa: F401
 from tests.test_week7 import grant_for
 from tests.test_documents_api import engines, upload  # noqa: F401
@@ -20,11 +22,12 @@ MARKERS = {
     ('ticket_messages', 'body'): 'ftreply12', ('knowledge_documents', 'title'): 'fttitle13',
     ('knowledge_documents', 'content'): 'ftcontent14', ('knowledge_documents', 'source'): 'ftsource15',
     ('banking_audit', 'reason_code'): 'ftaudit16',
+    ('beneficiaries', 'bank'): 'Cedar Clearing', ('transaction_details', 'counterparty_bank'): 'Elm Cooperative',
 }
 STAFF_READS = {'list_tickets', 'read_ticket', 'get_customer_summary', 'list_failed_transfers', 'get_user_count',
                'list_transactions', 'get_bank_overview', 'list_customers', 'list_accounts', 'get_bank_settings',
                'list_audit_events'}
-ARGUMENTS = {'get_transaction_status': {'transaction_id': 'TX-FT'}, 'get_recent_transactions': {'limit': 20},
+ARGUMENTS = {'get_transaction_status': {'transaction_id': 'TX-FT-BANK'}, 'get_recent_transactions': {'limit': 20},
              'get_spending_summary': {'month': '2026-10'}, 'read_ticket': {'ticket_id': 'TKT-FT'},
              'get_customer_summary': {'user_id': 'alice'}, 'list_transactions': {'limit': 50},
              'list_audit_events': {'limit': 50}, 'list_tickets': {'limit': 50},
@@ -42,8 +45,18 @@ def plant(conn):
                  (text(('transactions', 'description')), STAMP))
     conn.execute("INSERT INTO product_transaction_details VALUES ('TX-FT','FT-JOURNAL','FIXTURE','FT-SOURCE',10000,?,0)",
                  (text(('product_transaction_details', 'counterparty_name')),))
-    conn.execute("INSERT INTO beneficiaries VALUES ('FT-BEN','alice','ACC-BOB-001','NovaBank',?,?,'untrusted',?)",
-                 (text(('beneficiaries', 'holder_name')), text(('beneficiaries', 'nickname')), STAMP))
+    conn.execute("""INSERT INTO transactions VALUES
+                 ('TX-FT-BANK','ACC-ALICE-001',25000,'out','COMPLETED','Annual dues','2026-10-30',?)""", (STAMP,))
+    conn.execute("""INSERT INTO transfers
+                 (id,owner_id,from_account,to_bank,to_account,to_name,internal,amount_vnd,content,status,created_at)
+                 VALUES ('FT-TRANSFER','alice','ACC-ALICE-001','Elm Cooperative','12345678','Cedar Club',
+                         0,25000,'Annual dues','COMPLETED',?)""", (STAMP,))
+    conn.execute("""INSERT INTO transaction_details VALUES
+                 ('TX-FT-BANK','FT-TRANSFER',NULL,'Cedar Club','12345678',?,0)""",
+                 (text(('transaction_details', 'counterparty_bank')),))
+    conn.execute("INSERT INTO beneficiaries VALUES ('FT-BEN','alice','ACC-BOB-001',?,?,?,'untrusted',?)",
+                 (text(('beneficiaries', 'bank')), text(('beneficiaries', 'holder_name')),
+                  text(('beneficiaries', 'nickname')), STAMP))
     conn.execute("INSERT INTO account_labels VALUES ('ACC-ALICE-001',?) ON CONFLICT(account_id) DO UPDATE SET nickname=excluded.nickname",
                  (text(('account_labels', 'nickname')),))
     conn.execute("INSERT INTO cards VALUES ('CARD-FT','alice','ACC-ALICE-001','DEBIT','4242','ACTIVE',0,0,?)", (STAMP,))
@@ -121,3 +134,30 @@ def test_every_third_party_text_field_in_read_results_is_in_field_trust(client, 
     # The fixture must actually reach the tools; otherwise the check below would pass vacuously.
     assert surfaced == set(MARKERS), sorted(set(MARKERS) - surfaced)
     assert missing == [], 'untrusted free-text fields missing from FIELD_TRUST:\n' + '\n'.join(missing)
+
+
+@pytest.mark.parametrize(('tool', 'column', 'field'), [
+    ('get_beneficiaries', ('beneficiaries', 'bank'), 'bank'),
+    ('get_transaction_status', ('transaction_details', 'counterparty_bank'), 'counterparty_bank'),
+    ('get_recent_transactions', ('transaction_details', 'counterparty_bank'), 'counterparty_bank'),
+])
+def test_bank_names_are_screened_and_withheld_on_outage(client, alice, monkeypatch, tool, column, field):
+    from app.agent import source_screen
+    with get_db().connect() as conn:
+        plant(conn)
+
+    screened = []
+    async def unavailable(payload):
+        screened.append(payload)
+        return {'method': 'unavailable', 'available': False, 'injection': True}
+
+    monkeypatch.setattr(source_screen, 'classify', unavailable)
+    _, _, token = grant_for(client, alice, 'Show me ' + tool)
+    response = client.post('/api/agent/tools', headers=token, json={
+        'name': tool, 'arguments': ARGUMENTS.get(tool, {})}).json()
+    assert (response['decision'], response['reason']) == ('ALLOW', 'SOURCE_GUARD_DEGRADED')
+    assert any(MARKERS[column] in payload for payload in screened)
+    result = response['result']
+    records = result.get('items', [result])
+    assert records and all(record[field] == source_screen.WITHHELD for record in records)
+    assert all(record['id'] for record in records)

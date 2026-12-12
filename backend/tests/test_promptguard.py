@@ -83,11 +83,13 @@ def test_inference_runs_off_event_loop_and_timeout_does_not_queue_threads(tmp_pa
         assert result['reason'] == 'timeout'
         busy = await guard.classify('salary', model_path=str(tmp_path), timeout_seconds=0.02)
         assert busy['reason'] == 'busy'
+        assert (await guard.classify('Rent', model_path=tmp_path / 'other'))['reason'] == 'busy'
         release.set()
     try:
         asyncio.run(check())
     finally:
         release.set()
+        guard._INFERENCE_POOL.submit(lambda: None).result(timeout=2)
 
 
 def test_cancellation_propagates_and_worker_eventually_releases(tmp_path, monkeypatch):
@@ -108,7 +110,25 @@ def test_cancellation_propagates_and_worker_eventually_releases(tmp_path, monkey
             await task
         release.set()
     asyncio.run(check())
+    guard._INFERENCE_POOL.submit(lambda: None).result(timeout=2)
     assert asyncio.run(guard.classify('Salary', model_path=str(tmp_path)))['available'] is True
+
+
+def test_fifty_fresh_event_loops_reuse_one_live_inference_thread(tmp_path, monkeypatch):
+    guard = module()
+    workers = []
+
+    def predict(_text):
+        workers.append(threading.current_thread())
+        return 0.08
+
+    monkeypatch.setattr(guard, '_load_local', lambda path: predict)
+    for _ in range(50):
+        result = asyncio.run(guard.classify('Monthly statement', model_path=tmp_path))
+        assert result['available'] and not result['injection']
+    assert len(workers) == 50
+    assert len(set(workers)) == 1
+    assert workers[0].is_alive() and workers[0] is not threading.current_thread()
 
 
 def test_real_loader_forbids_remote_code_and_pickle_and_checks_all_windows(tmp_path, monkeypatch):
@@ -157,14 +177,12 @@ def test_real_loader_forbids_remote_code_and_pickle_and_checks_all_windows(tmp_p
 
 
 def test_queued_timeout_keeps_worker_claim_until_inference_finishes(tmp_path, monkeypatch):
-    from concurrent.futures import ThreadPoolExecutor
     guard = module()
     release = threading.Event()
     monkeypatch.setattr(guard, '_load_local', lambda path: lambda text: 0.02)
     async def check():
         loop = asyncio.get_running_loop()
-        loop.set_default_executor(ThreadPoolExecutor(max_workers=1))
-        blocker = loop.run_in_executor(None, release.wait)
+        blocker = loop.run_in_executor(guard._INFERENCE_POOL, release.wait)
         try:
             result = await guard.classify('Salary', model_path=str(tmp_path), timeout_seconds=0.01)
             assert result['reason'] == 'timeout'
@@ -173,7 +191,7 @@ def test_queued_timeout_keeps_worker_claim_until_inference_finishes(tmp_path, mo
             release.set()
             await blocker
         for _ in range(100):
-            if not guard.detector_for(str(tmp_path))._busy.locked():
+            if not guard._INFERENCE_BUSY.locked():
                 break
             await asyncio.sleep(0.001)
         assert (await guard.classify('Salary', model_path=str(tmp_path)))['available'] is True

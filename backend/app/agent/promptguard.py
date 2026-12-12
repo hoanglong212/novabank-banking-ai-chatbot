@@ -6,6 +6,7 @@ await does not kill native inference: the single worker remains occupied until i
 finishes, preventing an unbounded backlog of timed-out inference threads.
 """
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 import math
 from pathlib import Path
@@ -16,6 +17,9 @@ MAX_CHARS = 18000
 MAX_WINDOWS = 64
 _FAILED = object()
 _CACHE_LOCK = threading.Lock()
+# Event loops may be short-lived. Keep native inference on one process-owned worker.
+_INFERENCE_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix='prompt-guard')
+_INFERENCE_BUSY = threading.Lock()
 
 
 def _unavailable(reason):
@@ -71,7 +75,6 @@ class LocalDetector:
     def __init__(self, path):
         self.path = path
         self._load_lock = threading.Lock()
-        self._busy = threading.Lock()
         self._loaded = False
         self._predictor = None
 
@@ -98,7 +101,7 @@ class LocalDetector:
             # exceptions (including source text/model paths) out of executor logs.
             return _FAILED
         finally:
-            self._busy.release()
+            _INFERENCE_BUSY.release()
 
 
 @lru_cache(maxsize=4)
@@ -135,10 +138,14 @@ async def classify(text, *, model_path=None, threshold=None, timeout_seconds=Non
         return _unavailable('invalid_input_or_configuration')
     path = str(model_path) if model_path is not None else setting('PROMPT_GUARD_MODEL_PATH')
     detector = detector_for(path)
-    if not detector._busy.acquire(blocking=False):
+    if not _INFERENCE_BUSY.acquire(blocking=False):
         return _unavailable('busy')
     try:
-        future = asyncio.get_running_loop().run_in_executor(None, detector.run_claimed, text)
+        future = asyncio.get_running_loop().run_in_executor(_INFERENCE_POOL, detector.run_claimed, text)
+    except RuntimeError:
+        _INFERENCE_BUSY.release()
+        return _unavailable('inference_failed')
+    try:
         value = await asyncio.wait_for(asyncio.shield(future), timeout=timeout)
     except asyncio.CancelledError:
         raise
