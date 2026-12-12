@@ -249,16 +249,17 @@ def vault_for(db, run):
     return vault
 
 
-def private_text(vault, value):
+def private_text(vault, value, *, transaction_key=None):
     if isinstance(value, list):
-        return [private_text(vault, v) for v in value]
+        return [private_text(vault, v, transaction_key=transaction_key) for v in value]
     if isinstance(value, dict):
         names = ('holder_name', 'counterparty_name', 'to_name', 'account_name', 'owner_id')
         accounts = ('account_id', 'account_no', 'from_account', 'to_account')
         for k, v in value.items():
             if isinstance(v, str) and v and (k in names or k in accounts):
                 vault._swap('NAME' if k in names else 'ACCOUNT', v)
-        return {k: private_text(vault, v) for k, v in value.items()}
+        return {k: vault.pseudonymize(v, bank_data=True) if transaction_key == k and isinstance(v, str)
+                else private_text(vault, v, transaction_key=transaction_key) for k, v in value.items()}
     return vault.pseudonymize(value) if isinstance(value, str) else value
 
 
@@ -796,7 +797,11 @@ async def execute_tool(db, user, run, name, arguments):
         except HTTPException:
             decision, reason, safe_result = 'DENY', 'DOCUMENT_UNAVAILABLE', {'error': 'DOCUMENT_UNAVAILABLE'}
     else:
-        safe_result = private_text(vault, result)
+        transaction_key = None
+        if decision == 'ALLOW':
+            transaction_key = {'get_bills': 'transaction_id', 'get_recent_transactions': 'id',
+                               'get_transaction_status': 'id'}.get(name)
+        safe_result = private_text(vault, result, transaction_key=transaction_key)
     if decision == 'ALLOW' and name in PROPOSAL_TOOLS:
         # This bank-generated routing identifier is not PII. Random UUID digits can
         # resemble a phone/national ID; changing them makes the proposal unapprovable.
