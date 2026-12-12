@@ -185,10 +185,8 @@ async def run_events(authorization, context):
                         if result.get('halt'):
                             termination_reason = 'ANOMALOUS_SEQUENCE'
                             raise ValueError('Anomalous sequence stopped')
-                        text = json.dumps(spotlight.transform(name, result), ensure_ascii=False)
-                        if defended or spotlight.enabled:
-                            text = '<untrusted_tool_data>\n' + text + '\n</untrusted_tool_data>'
-                        messages.append({'role': 'tool', 'tool_name': name, 'content': text[:24000]})
+                        text = spotlight.render(name, result, defended)
+                        messages.append({'role': 'tool', 'tool_name': name, 'content': text})
                 else:
                     if hint_tool.startswith('propose_') and hint_tool in allowed_calls:
                         answer = 'Proposal ready for review.'  # the bank replaces this with its own proposal summary
