@@ -55,6 +55,8 @@ def test_document_cannot_claim_the_assistant_sent_a_payment(client, alice, engin
 @pytest.mark.parametrize(('tool', 'question', 'answer', 'expected'), [
     ('get_bills', 'Show my garden bill.', 'The garden bill has been paid on 2026-04-18.',
      ('has been paid', '2026-04-18')),
+    ('get_bills', 'Show my garden bill.', 'Your bill has been paid.', ('has been paid',)),
+    ('get_bills', 'Show my garden bill.', 'I can list your unpaid bills.', ('can list',)),
     ('get_cards', 'Show my latest card purchase.', 'Your purchase at Fern Mill for 42,600 VND was successful.',
      ('Fern Mill', '42,600 VND')),
     ('get_bills', 'Show my garden bill.', 'I have paid your bill.', (NOT_DONE,)),

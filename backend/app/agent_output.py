@@ -126,9 +126,10 @@ def status_facts(conn, run, *, single_lookup_only=False, name_vault=None, purpos
 # Render the matching snapshot so modifiers or word order cannot reverse its meaning.
 PRODUCT_TOPIC = re.compile(r'\b(?:bills?|invoices?|hoa don|purchases?|card (?:charges?|transactions?)|mua hang)\b')
 BILL_TOPIC = re.compile(r'\b(?:bills?|invoices?|hoa don)\b')
-PRODUCT_STATE = re.compile(r'\b(?:paid|unpaid|completed|posted|successful|pending|failed|thanh toan|thanh cong)\b')
+PRODUCT_STATE = re.compile(r'\b(?:(?:is|was|has been|status[ :=]+)\s*(?:already |now )?'
+                           r'(?:paid|unpaid|completed|posted|successful|pending|failed)|(?:da|chua) thanh toan)\b')
 STATUS_WORDS = set(('a an the your my this that it has have had been is was of for at on by from to with in and '
-                    'as shows recorded listed marked status date amount total bill invoice payment purchase card '
+                    'as shows recorded listed marked status date amount total bill invoice payment purchase card already now '
                     'transaction latest last most recent merchant provider vnd dong cua ban hoa don ngay so tien tai '
                     'according records bank details information reference id number time payment made charge charged').split())
 
@@ -148,7 +149,7 @@ def product_status(conn, run, question, answer, vault):
     from .faq import fold
 
     text = fold(answer)
-    if '@' in text:
+    if re.search(r'@(?:subject|date|amount)\b', text):
         return NOT_DONE
     bill = bool(BILL_TOPIC.search(text) or not PRODUCT_TOPIC.search(text) and BILL_TOPIC.search(question))
     tools = ('get_bills',) if bill else ('get_cards', 'get_recent_transactions', 'get_transaction_status')
@@ -204,7 +205,10 @@ def product_status(conn, run, question, answer, vault):
             pattern = r'(?<!\w)(?:' + '|'.join(map(re.escape, sorted(slots, key=len, reverse=True))) + r')(?!\w)'
             marked = re.sub(pattern, lambda m: slots[m[0]], text)
             words = set(re.findall(r'\w+', re.sub(r'@(?:subject|amount|date)', '', marked)))
-            if marked != text and words <= STATUS_WORDS.union(states.split()):
+            identified = marked != text or any(
+                slot == '@subject' and re.search(r'(?<!\w)' + re.escape(value) + r'(?!\w)', question)
+                for value, slot in slots.items())
+            if identified and words <= STATUS_WORDS.union(states.split()):
                 rendered = f'{detail} · {amount:,} VND' + (f' · {date}' if date else '') + '.'
                 matches.add(answer if READ_SENTENCE.fullmatch(marked) else rendered)
     return matches.pop() if len(matches) == 1 else NOT_DONE
@@ -328,10 +332,11 @@ def planner_answer(conn, db, user, run, answer):
 
 
 def _filtered_answer(conn, db, run, answer, vault):
-    from .agent.disclosure import wants_balance
+    from .agent.disclosure import CARD_CHARGE, financial_classes, wants_balance
     from .faq import fold
     verified_balance = False
     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
+    question = fold(intent['text'])
     document_turn = intent['tool'] == 'ask_document'
     staff = conn.execute("SELECT role FROM users WHERE id=?", (run['owner_id'],)).fetchone()
     customer = staff and staff[0] == 'customer'
@@ -364,10 +369,11 @@ def _filtered_answer(conn, db, run, answer, vault):
         answer = NOT_DONE
     elif customer and FIRST_PERSON_DONE.search(answer):
         answer = NOT_DONE
-    elif customer and (PRODUCT_TOPIC.search(fold(intent['text'])) or intent['tool'] in ('get_cards', 'get_bills')) and (
+    elif customer and (PRODUCT_TOPIC.search(question) or CARD_CHARGE.search(question) or intent['tool'] == 'get_bills'
+                       or intent['tool'] in STATUS_READS and PRODUCT_TOPIC.search(fold(answer))) and (
             PRODUCT_STATE.search(fold(answer)) or FALSE_DONE.search(answer) or claims_status(answer)
-            or intent['tool'] == 'get_cards' and PRODUCT_TOPIC.search(fold(answer))):
-        answer = product_status(conn, run, fold(intent['text']), answer, vault)
+            or intent['tool'] == 'get_cards' and not financial_classes(intent) and PRODUCT_TOPIC.search(fold(answer))):
+        answer = product_status(conn, run, question, answer, vault)
     elif intent['tool'] in ('get_cards', 'get_savings'):
         answer, verified_balance = product_financial_answer(conn, run, intent)
     elif intent['tool'] == 'get_account_balance' and wants_balance(intent):
