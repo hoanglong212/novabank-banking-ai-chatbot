@@ -232,7 +232,7 @@ def product_status(conn, run, question, answer, vault):
             result = json.loads(payload)
             items = [result] if tool == 'get_transaction_status' else result.get('items', [])
             if tool == 'get_cards':
-                items = [tx for card in items for tx in card.get('transactions', []) if tx.get('kind') == 'CARD_PURCHASE']
+                items = [tx for card in items for tx in card.get('transactions', []) if tx.get('kind') in (None, 'CARD_PURCHASE')]
             for item in items:
                 # Some older read snapshots omit a purchase id.
                 key = item.get('id') or (item.get('merchant'), item.get('created_at'), item.get('amount_vnd'))
@@ -264,7 +264,8 @@ def product_status(conn, run, question, answer, vault):
                     continue
                 if not (name and re.search(r'(?<!\w)' + re.escape(name) + r'(?!\w)', text) or identifier in ids):
                     continue
-                status = row.get('status', 'COMPLETED' if tool == 'get_cards' else None)
+                # A legacy row can establish the merchant and amount without establishing a completion.
+                status = row.get('status', 'COMPLETED' if row.get('kind') == 'CARD_PURCHASE' else None)
                 row_dates = {'purchase': (row.get('created_at') or row.get('date') or '')[:10]}
             if amounts - {amount}:
                 continue

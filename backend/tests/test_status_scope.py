@@ -166,3 +166,14 @@ def test_transaction_facts_use_latest_allowed_observation_of_this_run():
                 candidate if candidate == answer else NOT_DONE)
     finally:
         conn.close()
+
+
+def test_card_read_without_kind_or_status_only_supports_observed_facts(client, alice, monkeypatch):
+    from app import products
+
+    charge = {'merchant': 'Sable Loom', 'amount_vnd': 62800}
+    monkeypatch.setattr(products, 'list_products', lambda db, user, kind: {'items': [{'transactions': [charge]}]})
+    _, _, token = grant_for(client, alice, 'Show my recent card purchases.')
+    read(client, token, 'get_cards')
+    assert preview(client, token, 'Sable Loom charged 62,800 VND.') == 'Sable Loom charged 62,800 VND.'
+    assert finish(client, token, 'Your purchase at Sable Loom for 62,800 VND was completed.') == NOT_DONE
