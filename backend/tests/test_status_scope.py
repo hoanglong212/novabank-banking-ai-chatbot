@@ -50,3 +50,34 @@ def test_document_cannot_claim_the_assistant_sent_a_payment(client, alice, engin
     _, _, token = grant_for(client, alice, f'Summarize document {document}')
     assert call(client, token, document)['decision'] == 'ALLOW'
     assert preview(client, token, 'I have paid the invoice.') == NOT_DONE
+
+
+@pytest.mark.parametrize(('tool', 'question', 'answer', 'expected'), [
+    ('get_bills', 'Show my garden bill.', 'The garden bill has been paid on 2026-04-18.',
+     ('has been paid', '2026-04-18')),
+    ('get_cards', 'Show my latest card purchase.', 'Your purchase at Fern Mill for 42,600 VND was successful.',
+     ('Fern Mill', '42,600 VND')),
+    ('get_bills', 'Show my garden bill.', 'I have paid your bill.', (NOT_DONE,)),
+    ('get_bills', 'Show my garden bill.', 'The harbor bill was paid on 2026-04-18.', (NOT_DONE,)),
+    ('get_bills', 'Show my garden bill.', 'The garden bill was paid on 2026-04-19.', (NOT_DONE,)),
+    ('get_cards', 'Show my latest card purchase.', 'Your purchase at Fern Mill for 99,000 VND was successful.',
+     (NOT_DONE,)),
+])
+def test_product_status_uses_one_allowed_record(client, alice, monkeypatch, tool, question, answer, expected):
+    from app import products
+
+    purchase = {'kind': 'CARD_PURCHASE', 'merchant': 'Fern Mill', 'amount_vnd': 42600,
+                'created_at': '2026-04-19T08:00:00Z'}
+    row = ({'id': 'BILL-FERN', 'category': 'garden', 'provider': 'Elm Works', 'status': 'PAID',
+            'paid_at': '2026-04-18T16:30:00Z', 'amount_vnd': 18500}
+           if tool == 'get_bills' else {'id': 'CARD-FERN', 'transactions': [purchase]})
+    monkeypatch.setattr(products, 'list_products', lambda db, user, kind: {'items': [row]})
+    _, _, token = grant_for(client, alice, question)
+    read(client, token, tool)
+    visible = preview(client, token, answer)
+    assert finish(client, token, answer) == visible
+    if expected == (NOT_DONE,):
+        assert visible == NOT_DONE
+    else:
+        assert visible == answer
+        assert all(detail in visible for detail in expected), visible

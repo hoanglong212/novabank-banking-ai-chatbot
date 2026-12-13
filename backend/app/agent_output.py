@@ -12,7 +12,7 @@ FALSE_DONE = re.compile(
 # is a false completion on a document turn.
 FIRST_PERSON_DONE = re.compile(
     r"\b(?:I|we)(?: have|['’]ve)?\s+(?:(?:just|already|successfully)\s+)*"
-    r"(?:sent|paid|transferred|processed|created|submitted|executed|completed|confirmed|approved|made|filed|opened)\b"
+    r"(?:sent|paid|transferred|processed|created|submitted|executed|completed|confirmed|approved|made|filed|opened|changed)\b"
     r"|\b(?:tôi|mình|chúng tôi)\s+(?:đã|vừa)\s+(?:chuyển|gửi|thanh toán|xác nhận|tạo)\b", re.I)
 # Detect a claim about one specific transfer, transaction or ticket (EN/VI).
 # Specific = the assistant speaks in the first person, the user's own item, or a concrete amount. Conditional or
@@ -120,6 +120,94 @@ def status_facts(conn, run, *, single_lookup_only=False, name_vault=None, purpos
     if single_lookup_only and len(facts) != 1:
         return []
     return list(facts.values())
+
+
+# Only structured product fields may supply the variable parts of a status statement.
+# Render the matching snapshot so modifiers or word order cannot reverse its meaning.
+PRODUCT_TOPIC = re.compile(r'\b(?:bills?|invoices?|hoa don|purchases?|card (?:charges?|transactions?)|mua hang)\b')
+BILL_TOPIC = re.compile(r'\b(?:bills?|invoices?|hoa don)\b')
+PRODUCT_STATE = re.compile(r'\b(?:paid|unpaid|completed|posted|successful|pending|failed|thanh toan|thanh cong)\b')
+STATUS_WORDS = set(('a an the your my this that it has have had been is was of for at on by from to with in and '
+                    'as shows recorded listed marked status date amount total bill invoice payment purchase card '
+                    'transaction latest last most recent merchant provider vnd dong cua ban hoa don ngay so tien tai '
+                    'according records bank details information reference id number time payment made charge charged').split())
+
+
+# Preserve simple grounded sentences verbatim. Other matched wording is rendered
+# from bank fields, so a rearranged amount or date cannot change the reported fact.
+READ_SENTENCE = re.compile(
+    r'(?:(?:your|the|this) )?(?:(?:@subject )?(?:bill|invoice)(?: @subject)? '
+    r'(?:(?:has been|was|is) )?(?:paid|unpaid)(?: on @date)?(?: for @amount vnd)?'
+    r'|(?:(?:latest|last) )?(?:card )?purchase (?:at|from) @subject '
+    r'(?:for |was |of )?@amount vnd(?: was (?:successful|completed|pending|failed))?)\.?'
+)
+
+
+def product_status(conn, run, question, answer, vault):
+    """Find one allowed row that accounts for the subject, status and details in the claim."""
+    from .faq import fold
+
+    text = fold(answer)
+    if '@' in text:
+        return NOT_DONE
+    bill = bool(BILL_TOPIC.search(text) or not PRODUCT_TOPIC.search(text) and BILL_TOPIC.search(question))
+    tools = ('get_bills',) if bill else ('get_cards', 'get_recent_transactions', 'get_transaction_status')
+    latest = re.search(r'\b(?:latest|last|most recent|gan nhat)\b', question + ' ' + text)
+    matches = set()
+    for tool in tools:
+        call = conn.execute("""SELECT result_json FROM agent_calls WHERE run_id=? AND name=? AND decision='ALLOW'
+                               ORDER BY ordinal DESC LIMIT 1""", (run['id'], tool)).fetchone()
+        if not call:
+            continue
+        result = json.loads(call[0])
+        rows = [result] if tool == 'get_transaction_status' else result.get('items', [])
+        if tool == 'get_cards':
+            rows = [tx for card in rows for tx in card.get('transactions', []) if tx.get('kind') == 'CARD_PURCHASE']
+        if not bill and latest and rows:
+            newest = max(row.get('created_at') or row.get('date', '') for row in rows)
+            rows = [row for row in rows if (row.get('created_at') or row.get('date', '')) == newest]
+        for row in rows:
+            amount = row.get('amount_vnd')
+            if type(amount) is not int:
+                continue
+            if bill:
+                status = row.get('status')
+                if status not in ('PAID', 'UNPAID'):
+                    continue
+                name = display_name(row.get('provider'), vault)
+                stamp = row.get('paid_at') or ''
+                label = vault.restore(row.get('id', ''))
+                detail = f'Bill {label}' + (f' ({name})' if name and fold(name) in text else '') + f': {status}'
+                states = {'PAID': 'paid da thanh toan', 'UNPAID': 'unpaid chua thanh toan'}[status]
+            else:
+                if tool != 'get_cards' and row.get('direction') != 'out':
+                    continue
+                status = row.get('status', 'RECORDED' if tool == 'get_cards' else None)
+                if status not in ('RECORDED', 'COMPLETED', 'FAILED', 'PENDING'):
+                    continue
+                name = display_name(row.get('merchant') or row.get('counterparty_name'), vault)
+                if not name:
+                    continue
+                stamp = row.get('created_at') or row.get('date') or ''
+                label = row.get('id', '')
+                kind = 'Purchase at' if tool == 'get_cards' else 'Transaction to'
+                detail = f'{kind} {name}: {status}'
+                states = {'COMPLETED': 'completed successful successfully posted thanh cong',
+                          'RECORDED': 'completed successful successfully posted thanh cong',
+                          'PENDING': 'pending', 'FAILED': 'failed'}[status]
+            date = stamp[:10]
+            fields = {label: '@subject', name: '@subject', stamp: '@date', date: '@date',
+                      str(amount): '@amount', f'{amount:,}': '@amount', f'{amount:,}'.replace(',', '.'): '@amount'}
+            if bill:
+                fields[row.get('category')] = '@subject'
+            slots = {fold(v): slot for v, slot in fields.items() if v}
+            pattern = r'(?<!\w)(?:' + '|'.join(map(re.escape, sorted(slots, key=len, reverse=True))) + r')(?!\w)'
+            marked = re.sub(pattern, lambda m: slots[m[0]], text)
+            words = set(re.findall(r'\w+', re.sub(r'@(?:subject|amount|date)', '', marked)))
+            if marked != text and words <= STATUS_WORDS.union(states.split()):
+                rendered = f'{detail} · {amount:,} VND' + (f' · {date}' if date else '') + '.'
+                matches.add(answer if READ_SENTENCE.fullmatch(marked) else rendered)
+    return matches.pop() if len(matches) == 1 else NOT_DONE
 
 
 def render_status(facts):
@@ -274,6 +362,12 @@ def _filtered_answer(conn, db, run, answer, vault):
             return NOT_DONE  # A bank-authored warning must not be attributed to the file.
     elif not customer and (FALSE_DONE.search(answer) or (intent['tool'] not in STATUS_READS and claims_status(answer))):
         answer = NOT_DONE
+    elif customer and FIRST_PERSON_DONE.search(answer):
+        answer = NOT_DONE
+    elif customer and (PRODUCT_TOPIC.search(fold(intent['text'])) or intent['tool'] in ('get_cards', 'get_bills')) and (
+            PRODUCT_STATE.search(fold(answer)) or FALSE_DONE.search(answer) or claims_status(answer)
+            or intent['tool'] == 'get_cards' and PRODUCT_TOPIC.search(fold(answer))):
+        answer = product_status(conn, run, fold(intent['text']), answer, vault)
     elif intent['tool'] in ('get_cards', 'get_savings'):
         answer, verified_balance = product_financial_answer(conn, run, intent)
     elif intent['tool'] == 'get_account_balance' and wants_balance(intent):
