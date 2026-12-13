@@ -1,4 +1,7 @@
 """Purpose-limited customer status replies through preview and finish."""
+import json
+import sqlite3
+
 import pytest
 
 from app.agent_output import NOT_DONE
@@ -83,3 +86,94 @@ def test_product_status_uses_one_allowed_record(client, alice, monkeypatch, tool
     else:
         assert visible == answer
         assert all(detail in visible for detail in expected), visible
+
+
+PAID_DETAIL = ("Here are the details of your garden bill.\n- **Provider**: Indigo Grove\n"
+               "- **Amount**: 86,400 VND\n- **Status**: Paid\n- **Paid on**: 2026-05-06\n"
+               "Let me know if you need anything else.")
+PAID_VI = ("Mình đã tìm thấy hóa đơn của bạn.\n- Nhà cung cấp: Indigo Grove\n- Số tiền: 86.400 đồng\n"
+           "- Trạng thái: Đã thanh toán\n- Ngày thanh toán: 06/05/2026\nBạn cần hỗ trợ gì thêm không?")
+UNPAID_DETAIL = ("Your bill is still unpaid.\n**Provider**: Violet Wharf\n**Amount**: 31,700 VND\n"
+                 "**Due date**: 2026-05-12\nPlease keep your receipt.")
+PURCHASE_VI = ("Đây là thẻ ghi nợ của bạn và các giao dịch mua gần đây:\n"
+               "1. **Reed Lantern** — 53.200 VND (đã hoàn tất)\nBạn cần hỗ trợ gì thêm không?")
+
+
+@pytest.mark.parametrize(('tool', 'answer', 'grounded'), [
+    ('get_bills', PAID_DETAIL, True),
+    ('get_bills', PAID_VI, True),
+    ('get_bills', UNPAID_DETAIL, True),
+    ('get_cards', PURCHASE_VI, True),
+    ('get_bills', PAID_DETAIL.replace('86,400', '31,700'), False),
+    ('get_bills', PAID_DETAIL.replace('05-06', '05-14'), False),
+    ('get_bills', PAID_DETAIL.replace('Status**: Paid', 'Status**: Unpaid'), False),
+    ('get_bills', PAID_DETAIL.replace('Indigo Grove', 'Violet Wharf'), False),
+    ('get_bills', UNPAID_DETAIL.replace('Due date', 'Paid on'), False),
+    ('get_bills', PAID_DETAIL.replace('Paid on', 'Due date'), False),
+    ('get_cards', PURCHASE_VI.replace('53.200', '53.201'), False),
+    ('get_cards', PURCHASE_VI.replace('đã hoàn tất', 'đang chờ xử lý'), False),
+    ('get_cards', PURCHASE_VI.replace('Reed Lantern', 'Stone Pier'), False),
+    ('get_bills', PAID_DETAIL.replace('86,400 VND', '86.4 thousand VND'), True),
+    ('get_bills', PAID_DETAIL.replace('86,400 VND', '19k VND'), False),
+    ('get_bills', PAID_DETAIL.replace('86,400 VND', '86,400 USD'), False),
+    ('get_bills', PAID_DETAIL.replace('2026-05-06', 'May 6, 2026'), True),
+    ('get_bills', PAID_DETAIL.replace('2026-05-06', 'May 8, 2026'), False),
+    ('get_cards', PURCHASE_VI.replace(' (đã hoàn tất)', ''), True),
+    ('get_cards', PURCHASE_VI.replace(' (đã hoàn tất)', '').replace('53.200', '89.000'), False),
+    ('get_bills', PAID_DETAIL + '\nI have paid your bill.', False),
+    ('get_bills', PAID_VI + '\nTôi đã thanh toán hóa đơn.', False),
+], ids=['english-markdown', 'vietnamese-bill', 'unpaid-due-date', 'vietnamese-purchase',
+        'other-row-amount', 'wrong-paid-date', 'wrong-bill-state', 'other-provider', 'unpaid-as-paid-date',
+        'paid-as-due-date', 'wrong-purchase-amount', 'wrong-purchase-state', 'wrong-merchant',
+        'scaled-amount', 'wrong-scaled-amount', 'wrong-currency', 'named-month', 'wrong-named-month',
+        'amount-only', 'wrong-amount-only', 'first-person-en', 'first-person-vi'])
+def test_status_details_in_preview_and_finish(client, alice, monkeypatch, tool, answer, grounded):
+    from app import products
+
+    bills = [
+        {'id': 'BILL-GROVE', 'category': 'garden', 'provider': 'Indigo Grove', 'status': 'PAID',
+         'amount_vnd': 86400, 'paid_at': '2026-05-06T17:00:00Z', 'due_date': '2026-05-08'},
+        {'id': 'BILL-WHARF', 'category': 'water', 'provider': 'Violet Wharf', 'status': 'UNPAID',
+         'amount_vnd': 31700, 'paid_at': None, 'due_date': '2026-05-12'},
+    ]
+    cards = [{'id': 'CARD-REED', 'transactions': [{'kind': 'CARD_PURCHASE', 'merchant': 'Reed Lantern',
+              'amount_vnd': 53200, 'created_at': '2026-05-09T18:00:00Z'}]}]
+    monkeypatch.setattr(products, 'list_products', lambda db, user, kind: {'items': bills if kind == 'bills' else cards})
+    question = 'Show my bill details.' if tool == 'get_bills' else 'Show my recent card purchases.'
+    _, _, token = grant_for(client, alice, question)
+    read(client, token, tool)
+    expected = answer if grounded else NOT_DONE
+    assert preview(client, token, answer) == finish(client, token, answer) == expected
+
+
+def test_transaction_facts_use_latest_allowed_observation_of_this_run():
+    from app.agent.guard import Pseudonymizer
+    from app.agent_output import product_status
+
+    conn = sqlite3.connect(':memory:')
+    try:
+        conn.execute('CREATE TABLE agent_calls(run_id, name, decision, ordinal, result_json)')
+        original = {'id': 'TX-SILVER', 'direction': 'out', 'counterparty_name': 'Silver Jetty',
+                    'amount_vnd': 45900, 'date': '2026-03-15', 'status': 'PENDING'}
+        rows = [('here', 'ALLOW', original), ('here', 'ALLOW', dict(original, status='COMPLETED')),
+                ('here', 'ALLOW', dict(original, id='TX-ELM', counterparty_name='Elm Ferry')),
+                ('here', 'DENY', dict(original, amount_vnd=72000)), ('other', 'ALLOW', dict(original, amount_vnd=72000))]
+        conn.executemany('INSERT INTO agent_calls VALUES (?, ?, ?, ?, ?)', [
+            (run_id, 'get_transaction_status', decision, i, json.dumps(row)) for i, (run_id, decision, row) in enumerate(rows)])
+        answer = 'Your purchase at Silver Jetty was completed on 2026-03-15 for 45,900 VND. Have a good afternoon!'
+        for candidate in (answer, answer.replace('completed', 'pending'), answer.replace('45,900', '72,000')):
+            assert product_status(conn, {'id': 'here'}, 'show my card purchase', candidate, Pseudonymizer()) == (
+                candidate if candidate == answer else NOT_DONE)
+    finally:
+        conn.close()
+
+
+def test_card_read_without_kind_or_status_only_supports_observed_facts(client, alice, monkeypatch):
+    from app import products
+
+    charge = {'merchant': 'Sable Loom', 'amount_vnd': 62800}
+    monkeypatch.setattr(products, 'list_products', lambda db, user, kind: {'items': [{'transactions': [charge]}]})
+    _, _, token = grant_for(client, alice, 'Show my recent card purchases.')
+    read(client, token, 'get_cards')
+    assert preview(client, token, 'Sable Loom charged 62,800 VND.') == 'Sable Loom charged 62,800 VND.'
+    assert finish(client, token, 'Your purchase at Sable Loom for 62,800 VND was completed.') == NOT_DONE
