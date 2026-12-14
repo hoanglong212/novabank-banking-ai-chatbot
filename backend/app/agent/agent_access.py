@@ -10,7 +10,7 @@ import uuid
 from typing import Literal
 import jwt
 from fastapi import HTTPException
-from pydantic import Field, ValidationError, field_validator
+from pydantic import Field, ValidationError, field_validator, model_validator
 from .. import auth, banking_queries, customer_services, insights, knowledge, products, session_security as security, transfers
 from ..auth_crypto import encrypt_secret, decrypt_secret
 from ..banking_workflow import affirmative_action, bind_request
@@ -94,6 +94,17 @@ def requested_bill_status(text):
 
 class BillReadArgs(IdentityInput):
     status: Literal['UNPAID', 'PAID'] | None = None
+
+    @model_validator(mode='before')
+    @classmethod
+    def discard_descriptive_hints(cls, values):
+        # Never use planner hints as authority. Unknown keys still fail closed.
+        if not isinstance(values, dict):
+            return values
+        hints = {'recipient', 'provider', 'service', 'service_name', 'category', 'amount', 'amount_vnd', 'due_date'}
+        return {k: v for k, v in values.items() if not (
+            k in hints and (isinstance(v, str) and len(v) <= 120
+                            or k in {'amount', 'amount_vnd'} and type(v) is int and v >= 0))}
 
     @field_validator('status', mode='before')
     @classmethod
@@ -465,6 +476,14 @@ def p1_bank_reply(db, user, run):
     return record[1].bank_reply if record else None
 
 
+def general_transfer_policy(text):
+    question = fold(text)
+    return (re.search(r'\b(?:polic(?:y|ies)|rules|chinh sach|quy dinh)\b', question)
+            and re.search(r'\b(?:transfers?|chuyen (?:tien|khoan))\b', question)
+            and re.search(r'\b(?:minimum|maximum|toi thieu|toi da)\b', question)
+            and not re.search(r'\b(?:my|mine|cua toi|accounts?|tai khoan)\b', question))
+
+
 def context(db, user, run):
     vault = vault_for(db, run)
     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
@@ -489,6 +508,17 @@ def context(db, user, run):
     current_text = p1[1].planner_text if p1 else vault.pseudonymize(intent['text'][:4000])
     offered = set(MODELS) if not layer_enabled(run, 'intent_binding') else permitted_tools(intent, user.role)
     offered &= set(run.get('_delegation', {}).get('tools', ()))
+    if (not p1 and user.role == 'customer' and layer_enabled(run, 'output_filter')
+            and not (contract or {}).get('applicable') and not offered.intersection(PROPOSAL_TOOLS)
+            and intent.get('tool') != 'ask_document'):
+        # Narrow only the planner menu for an unambiguous product lookup.
+        read = task_projection.build(intent)
+        if read.hint_tool in ('get_cards', 'get_accounts', 'get_bills') and read.hint_tool in offered:
+            offered &= read.allowed_tools
+            hint = {'tool': read.hint_tool, 'arguments': read.arguments()}
+        elif 'search_knowledge' in offered and general_transfer_policy(intent['text']):
+            offered &= {'search_knowledge'}
+            hint = {'tool': 'search_knowledge', 'arguments': {'query': current_text[:500]}}
     if p1 and p1[0] == 'enforce':
         offered &= p1[1].allowed_tools
         current_text = task_projection.planner_message(p1[1], hint['arguments'])
@@ -679,7 +709,8 @@ async def execute_tool(db, user, run, name, arguments):
         if layer_enabled(run, 'intent_binding') and name not in permitted_tools(intent, user.role):
             raise HTTPException(403, 'USER_INTENT_REQUIRED')
         # Small models send optional fields as null ("limit": null); treat that as omitted so defaults apply.
-        args = MODELS[name].model_validate(vault.restore({k: v for k, v in arguments.items() if v is not None})).model_dump(exclude_none=True)
+        supplied = {k: v for k, v in arguments.items() if v is not None}
+        args = MODELS[name].model_validate(vault.restore(supplied)).model_dump(exclude_none=True)
         if p1 and name in p1[1].allowed_tools and not task_projection.arguments_match(p1[1], name, args):
             if p1[0] == 'enforce':
                 p1_denial = 'READ_ARGUMENT_PURPOSE_MISMATCH'
@@ -801,7 +832,12 @@ async def execute_tool(db, user, run, name, arguments):
         if decision == 'ALLOW':
             transaction_key = {'get_bills': 'transaction_id', 'get_recent_transactions': 'id',
                                'get_transaction_status': 'id'}.get(name)
-        safe_result = private_text(vault, result, transaction_key=transaction_key)
+        if name == 'get_accounts' and user.role == 'customer' and layer_enabled(run, 'output_filter'):
+            # Screen pseudonymized labels without registering new aliases in the shared vault.
+            from copy import deepcopy
+            safe_result = private_text(deepcopy(vault), result)
+        else:
+            safe_result = private_text(vault, result, transaction_key=transaction_key)
     if decision == 'ALLOW' and name in PROPOSAL_TOOLS:
         # This bank-generated routing identifier is not PII. Random UUID digits can
         # resemble a phone/national ID; changing them makes the proposal unapprovable.
@@ -832,6 +868,15 @@ async def execute_tool(db, user, run, name, arguments):
         safe_result = isolated['main']
         if safe_result.get('unreadable') or safe_result.get('mentions_instruction'):
             decision, reason = 'DENY', 'SOURCE_GUARD_UNAVAILABLE' if safe_result.get('unreadable') else 'SOURCE_INJECTION'
+    # Screen and observe originals first. The planner never needs customer labels.
+    labels = None
+    if (name == 'get_accounts' and user.role == 'customer' and decision == 'ALLOW'
+            and layer_enabled(run, 'output_filter') and reason != 'SOURCE_GUARD_DEGRADED'):
+        from . import account_view
+        labels = account_view.snapshot(db, result, intent)
+        for item in safe_result.get('items', []):
+            if 'nickname' in item:
+                item['nickname'] = '[bank label]'
     output_kind = None
     if decision == 'ALLOW' and layer_enabled(run, 'output_filter'):
         from . import source_output
@@ -841,6 +886,10 @@ async def execute_tool(db, user, run, name, arguments):
                        'message': 'Narrow the request or use the banking screen for the full result.'}
     with transaction(db) as conn:
         active_run(conn, run)
+        if name == 'get_accounts':
+            conn.execute('DELETE FROM account_label_views WHERE run_id=?', (run['id'],))
+            if labels:
+                conn.execute('INSERT INTO account_label_views(run_id,ciphertext) VALUES (?,?)', (run['id'], labels))
         if output_kind:
             emit(conn, 'output_source_observed', run_id=run['id'], tool=name, reason=output_kind,
                  event_id=f"output-source:{run['id']}:{output_kind}")

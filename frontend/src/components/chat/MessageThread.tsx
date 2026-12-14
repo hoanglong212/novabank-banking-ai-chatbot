@@ -49,7 +49,14 @@ export function MessageThread({ messages, busy, openTransfer }: MessageThreadPro
                 {m.role === 'assistant' ? 'Nova' : 'You'}
                 <span>{formatTime(m.created_at)}</span>
               </div>
-              <div className="message-content">{safeMessageParts(m.content)}</div>
+              <div className="message-content">{safeMessageParts(m.content)}
+                {m.role === 'assistant' && m.account_labels && <dl aria-label="Payment account nicknames">
+                  {m.account_labels.map(account => <div key={account.id}>
+                    <dt>{account.id}</dt>
+                    <dd>Nickname · <bdi style={{ whiteSpace: 'normal' }}>{account.nickname}</bdi></dd>
+                  </div>)}
+                </dl>}
+              </div>
               {m.role === 'assistant' && <div className="message-actions">
                 {draftId(m.content) && (
                   // Nova can only draft; the customer reviews and confirms with the OTP outside the chat.

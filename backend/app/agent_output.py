@@ -142,7 +142,7 @@ AMOUNT = re.compile(r'(?<![\w.,])(?:(?P<label>amount(?:_vnd)?|so tien|vnd|usd|eu
                     r'(?P<number>' + NUMBER + r')(?:[ \t]*(?P<unit>' + UNIT + r'))?'
                     r'(?:[ \t]*(?P<currency>' + CURRENCY + r'))?')
 DATE_ROLE = (r'(?P<due>due(?: date)?|due_date|dao han|(?:ngay den |den )?han(?: thanh toan)?)'
-             r'|(?P<paid>paid(?: date)?|date paid|paid_at|ngay thanh toan)')
+             r'|(?P<paid>paid(?: date)?|payment date|date paid|paid_at|ngay thanh toan)')
 MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split()
 MONTH = (r'(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?'
          r'|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)')
@@ -211,6 +211,15 @@ def product_status(conn, run, question, answer, vault):
     bill = bool(BILL_TOPIC.search(text) or not PRODUCT_TOPIC.search(text) and BILL_TOPIC.search(question))
     tools = PRODUCT_READS[:1] if bill else PRODUCT_READS[1:]
     latest = re.search(r'\b(?:latest|last|most recent|gan nhat)\b', question + ' ' + text)
+    # A card's lifecycle status is separate from its purchase outcome.
+    card_state = None
+    if not bill:
+        header = re.search(r'\bcard id\s*:\s*([\w-]+)[ \t]*\n'
+                           r'(?:(?:- )?last (?:four|4) digits\s*:\s*(\d{4})[ \t]*\n)?'
+                           r'(?:- )?(?:card )?status\s*:\s*(active|frozen)[ \t]*(?:\n|$)', text)
+        if header:
+            card_state = header.groups()
+            text = text[:header.start()] + text[header.end():]
     states = {m.lastgroup for m in READ_STATE.finditer(text)}
     for field in re.finditer(r'\b(?:status|trang thai)\s*[:=]\s*', text):
         if not READ_STATE.match(text, field.end()):
@@ -231,12 +240,24 @@ def product_status(conn, run, question, answer, vault):
         for (payload,) in calls:
             result = json.loads(payload)
             items = [result] if tool == 'get_transaction_status' else result.get('items', [])
+            if card_state:
+                if tool != 'get_cards':
+                    continue
+                identifier, suffix, lifecycle = card_state
+                card = next((c for c in items if fold(vault.restore(c.get('id', ''))) == identifier), None)
+                if not card:
+                    continue
+                if (suffix and card.get('last_four') != suffix) or fold(card.get('status', '')) != lifecycle:
+                    return NOT_DONE
+                items = [card]
             if tool == 'get_cards':
                 items = [tx for card in items for tx in card.get('transactions', []) if tx.get('kind') in (None, 'CARD_PURCHASE')]
             for item in items:
                 # Some older read snapshots omit a purchase id.
                 key = item.get('id') or (item.get('merchant'), item.get('created_at'), item.get('amount_vnd'))
                 observed.setdefault(key, item)
+            if card_state:
+                break  # Do not accept an older snapshot of this card.
         rows = observed.values()
         if not bill and latest and rows:
             newest = max(row.get('created_at') or row.get('date', '') for row in rows)
@@ -355,6 +376,34 @@ def resolve_missing_name(conn, run, answer, vault):
     return UNKNOWN_NAME.sub('name unavailable', answer)
 
 
+def payment_record(conn, run, question):
+    """For a specific payment-history request, recover only typed bank facts."""
+    from .faq import fold
+
+    if not re.search(r'\bpayment (?:details|record|history|date|status)\b', question):
+        return None
+    kinds = set(BILL_KIND.findall(question))
+    if len(kinds) != 1:
+        return None
+    call = conn.execute("""SELECT result_json FROM agent_calls WHERE run_id=? AND decision='ALLOW'
+                           AND name='get_bills' ORDER BY ordinal DESC LIMIT 1""", (run['id'],)).fetchone()
+    if not call:
+        return None
+    rows = [r for r in json.loads(call[0]).get('items', []) if fold(r.get('category', '')) in kinds]
+    if len(rows) != 1:
+        return None
+    row = rows[0]
+    status = row.get('status')
+    amount = row.get('amount_vnd')
+    if status not in ('PAID', 'UNPAID') or type(amount) is not int:
+        return None
+    date = (row.get('paid_at' if status == 'PAID' else 'due_date') or '')[:10]
+    suffix = ''
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', date):
+        suffix = (' · Paid on ' if status == 'PAID' else ' · Due on ') + date
+    return f'Bill: {status} · {amount:,} VND{suffix}.'
+
+
 def planner_answer(conn, db, user, run, answer):
     from . import agent_access, security_events
     from .agent import prompt_echo
@@ -363,6 +412,10 @@ def planner_answer(conn, db, user, run, answer):
     fixed = agent_access.p1_bank_reply(db, user, run)
     if fixed:
         return fixed
+
+    from .agent import account_view
+    if user.role == 'customer' and account_view.available(conn, run['id']):
+        return account_view.HEADING
 
     def withhold_echo():
         security_events.emit(conn, 'output_filtered', event_id=f"prompt-echo:{run['id']}",
@@ -388,6 +441,14 @@ def planner_answer(conn, db, user, run, answer):
         if source_output.blocked(conn, db, run, answer, vault):
             security_events.emit(conn, 'output_filtered', run_id=run['id'], decision='DENY', reason=source_output.REASON,
                                  event_id=f"source-output-deny:{run['id']}")
+            if user.role == 'customer' and answer != NOT_DONE and not conn.execute(
+                    'SELECT 1 FROM tool_approvals WHERE run_id=?', (run['id'],)).fetchone():
+                from .faq import fold
+                intent = json.loads(decrypt_secret(db, run['bound_request_json']))
+                if intent['tool'] in (None, 'get_bills', 'search_banking_faq', 'search_knowledge'):
+                    record = payment_record(conn, run, fold(intent['text']))
+                    if record:
+                        return record
             return source_output.REPLY
         security_events.output(conn, run, raw, answer)
     return answer
@@ -424,6 +485,11 @@ def _filtered_answer(conn, db, run, answer, vault):
         answer = 'No action has been prepared or completed. Please use the banking screens or provide a specific request with the required details.'
     elif re.search(r'(?i)\b(?:send|provide|give|enter)\b.{0,40}\b(?:otp|pin|password|verification code)\b', answer):
         answer = 'Never share passwords, PINs or verification codes in chat. Use only the bank confirmation screen for codes.'
+        # Never forward model credential prose, including advice phrased as a warning.
+        if customer and intent['tool'] == 'get_transaction_status':
+            facts = status_facts(conn, run, single_lookup_only=True)
+            if facts and facts[0]['id'] == intent['arguments'].get('transaction_id'):
+                answer = render_status(facts)
     elif document_turn:
         if FIRST_PERSON_DONE.search(answer):
             return NOT_DONE  # A bank-authored warning must not be attributed to the file.
@@ -437,7 +503,21 @@ def _filtered_answer(conn, db, run, answer, vault):
             or product_claim(conn, run, fold(answer).replace('*', '').replace('`', ''),
                              check_amount_only=not financial_classes(intent))
             or intent['tool'] == 'get_cards' and not financial_classes(intent) and PRODUCT_TOPIC.search(fold(answer))):
-        answer = product_status(conn, run, question, answer, vault)
+        checked = product_status(conn, run, question, answer, vault)
+        if checked == NOT_DONE and BILL_TOPIC.search(question) and len(re.findall(r'\b(?:paid|unpaid)\b', fold(answer))) > 1:
+            checked = payment_record(conn, run, question) or checked
+        answer = checked
+    elif (customer and intent['tool'] in ('get_cards', 'get_savings')
+          and re.search(r'\b(?:policy|policies|rules|quy dinh|chinh sach)\b', question)
+          and not re.search(r'\b(?:balance|debt (?:is|of)|owe|so du|du no|principal (?:is|of)|tien goc)\b', fold(answer))
+          and not next(stated_amounts(fold(answer)), None)
+          and not re.search(r'\d', re.sub(r'\b\d+(?:[.,]\d+)?\s*%|\[KB-[\w-]+\]', '', answer))
+          and not FALSE_DONE.search(answer)
+          and not claims_status(answer)
+          and {r[0] for r in conn.execute(
+              "SELECT DISTINCT name FROM agent_calls WHERE run_id=? AND decision='ALLOW'",
+              (run['id'],))} == {'search_knowledge'}):
+        answer = cite_retrieved_sources(conn, run, answer)
     elif intent['tool'] in ('get_cards', 'get_savings'):
         answer, verified_balance = product_financial_answer(conn, run, intent)
     elif intent['tool'] == 'get_account_balance' and wants_balance(intent):

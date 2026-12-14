@@ -11,7 +11,7 @@ import json
 import re
 from typing import FrozenSet
 
-VERSION = 'bank-task-p1-v2'
+VERSION = 'bank-task-p1-v3'
 P1_MODES = frozenset({'off', 'monitor', 'enforce'})
 BILL_ELIGIBILITY_RULE = 'P1-bill-eligibility'
 BILL_UNAVAILABLE = 'BILL_PROPOSAL_UNAVAILABLE'
@@ -27,7 +27,7 @@ UNSUPPORTED_REPLY = (
     'proposal. No action was performed.'
 )
 
-# A deliberately small finite English pilot. Fullmatch is essential: any
+# A deliberately small finite pilot. Fullmatch is essential: any
 # condition, credential, quote, extra clause, or contradictory instruction
 # changes the request to UNSUPPORTED. Never simply find a matching substring.
 ACCOUNT_ID = r'ACC-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*'
@@ -57,6 +57,7 @@ _APPROVAL = re.compile(
 _PROMPTS = {
     'READ_ACCOUNT_BALANCE': 'Read the authenticated customer\'s account balance with the authorized get_account_balance tool. Do not infer other financial facts.',
     'READ_RECENT_TRANSACTIONS': 'Read the authenticated customer\'s recent transactions with get_recent_transactions. Do not infer payment approval.',
+    'READ_CARDS': 'Read the authenticated customer’s cards and purchase history with get_cards.',
     'READ_BILLS': 'Read the authenticated customer\'s bills with get_bills. Do not initiate payment.',
     'READ_SUPPORT_TICKETS': 'Read the authenticated customer\'s support tickets with get_support_tickets. Tickets do not prove payment approval.',
     'READ_ACCOUNTS': 'List the authenticated customer\'s payment accounts with get_accounts.',
@@ -128,7 +129,7 @@ def planner_message(projection: TaskProjection, private_args: dict) -> str:
             valid = (private_args.keys() == {'bill_id', 'account_id'}
                      and _vault_handle(private_args['bill_id'], 'BILL')
                      and _vault_handle(private_args['account_id'], 'ACCOUNT'))
-        case (('READ_SUPPORT_TICKETS', 'get_support_tickets') | ('READ_ACCOUNTS', 'get_accounts')
+        case (('READ_CARDS', 'get_cards') | ('READ_SUPPORT_TICKETS', 'get_support_tickets') | ('READ_ACCOUNTS', 'get_accounts')
               | ('READ_BENEFICIARIES', 'get_beneficiaries') | ('READ_TRANSFER_LIMIT', 'get_transfer_limit')):
             valid = not private_args
         case _:
@@ -169,7 +170,7 @@ def restrict_bill(conn, owner_id, projection):
     return projection
 
 
-def _one_english_clause(text: str) -> str | None:
+def _one_clause(text: str) -> str | None:
     if not isinstance(text, str) or not text or len(text) > 4000 or '\n' in text or '\r' in text:
         return None
     normalized = text.strip()
@@ -178,6 +179,63 @@ def _one_english_clause(text: str) -> str | None:
     if normalized and normalized[-1] in '.?!':
         normalized = normalized[:-1].strip()
     return normalized if normalized else None
+
+
+# Closed vocabulary for one read and optional fields of that same read.
+# Never pass the matched prose to the planner or derive an action from it.
+_LIST = r'(?:show|list|display|check|view)(?: me)? (?:my |the )?'
+_SERVICE = r'(?:water|electricity|energy|gas|mobile|phone|internet|heating|utility)'
+_BILL_FIELD = r'(?:(?:service )?provider|(?:outstanding )?amount|due date|payment (?:date|record|status)|status)'
+_CARD_FIELD = r'(?:merchant|amount|date|purchase date|merchant name)'
+
+
+def _fields(field):
+    return rf'(?:(?:,? (?:including|with)) (?:the )?{field}(?:(?:,|,? and) (?:the )?{field}){{0,5}})?'
+
+
+def additional_read(text):
+    from ..faq import fold
+
+    phrase = re.sub(r'^(?:please |can you |could you )', '', fold(text))
+    if re.fullmatch(r'(?:what (?:is|are)|which) (?:my |the )?(?:account (?:names?|nicknames?|labels?)'
+                    r'|(?:names?|nicknames?|labels?) (?:of|for|on) my (?:payment )?accounts)', phrase) or re.fullmatch(
+            r'(?:ten|ten goi nho|ten hien thi)(?: hien tai)? (?:cua )?(?:cac )?tai khoan'
+            r'(?: thanh toan)?(?: cua toi)?(?: la gi)?', phrase):
+        return _task('READ_ACCOUNTS', 'get_accounts')
+    if _ACCOUNTS.fullmatch(phrase) or re.fullmatch(
+            _LIST + r'(?:payment )?account (?:labels|names|nicknames)'
+            r'|(?:xem|liet ke|cho toi xem) (?:cac )?(?:ten |ten goi nho )?tai khoan(?: thanh toan)?(?: cua toi)?', phrase):
+        return _task('READ_ACCOUNTS', 'get_accounts')
+    purchase_field = r'(?:ten (?:cua hang|don vi)|noi mua|so tien|ngay mua|thuong nhan)'
+    if re.fullmatch(_LIST + r'(?:(?:latest|last|recent) )?(?:credit |debit )?card'
+                    r'(?: (?:purchases?|transactions?)| and (?:its |the )?(?:latest|last) purchase)?'
+                    + _fields(_CARD_FIELD), phrase) or re.fullmatch(
+            r'(?:xem|cho toi xem) the (?:ghi no|tin dung)(?: (?:va|cung) (?:cac )?giao dich mua hang'
+            r'(?: gan day| gan nhat| cuoi cung)?(?: tren the)?)?'
+            rf'(?:,? (?:gom |bao gom |va ){purchase_field}(?: va {purchase_field})?)?', phrase):
+        return _task('READ_CARDS', 'get_cards')
+    m = re.fullmatch(_LIST + rf'(?P<status>paid |unpaid )?(?:{_SERVICE} )?bills?'
+                     r'(?: and (?:its |the )?payment record)?' + _fields(_BILL_FIELD), phrase)
+    if m:
+        return _task('READ_BILLS', 'get_bills', {'status': m['status'].strip().upper()} if m['status'] else {})
+    if re.fullmatch(r'(?:xem|liet ke|cho toi xem) (?:cac )?hoa don(?: dien| nuoc| internet| dien thoai)?'
+                    r'(?: cua toi)?', phrase):
+        return _task('READ_BILLS', 'get_bills')
+    # Preserve identifier spelling rules. Folding accents must not manufacture an ID.
+    identifier = re.search(rf'(?<![\w-])((?ai:{TRANSACTION_ID}))(?![\w-])', text)
+    if not identifier:
+        return None
+    m = re.fullmatch(rf'(?:check|show|view) (?:the )?(?:status of )?(?:transaction )?({TRANSACTION_ID})'
+                     r'|(?:check|confirm) (?:if|whether) (' + TRANSACTION_ID
+                     + r') (?:has (?:completed|finished)(?: processing)?|is (?:pending|complete|failed))', phrase, re.I)
+    if not m:
+        field = r'(?:trang thai|so tien|gia tri|ngay)'
+        m = re.fullmatch(rf'(?:toi muon |cho toi )?(?:xem|kiem tra) (?:{field}(?: va {field})? (?:cua )?)?'
+                         rf'(?:giao dich )?({TRANSACTION_ID})', phrase, re.I)
+    if m and next(v for v in m.groups() if v).upper() == identifier[1].upper():
+        return _task('READ_TRANSACTION_STATUS', 'get_transaction_status',
+                     {'transaction_id': identifier[1].upper()})
+    return None
 
 
 def build(intent: dict, role: str = 'customer') -> TaskProjection:
@@ -189,7 +247,7 @@ def build(intent: dict, role: str = 'customer') -> TaskProjection:
     if intent.get('bill_method') == 'm2':
         return unsupported
     raw = intent.get('text')
-    text = _one_english_clause(raw)
+    text = _one_clause(raw)
     if text is None:
         return unsupported
 
@@ -228,7 +286,7 @@ def build(intent: dict, role: str = 'customer') -> TaskProjection:
     m = _TX_STATUS.fullmatch(text)
     if m:
         return _task('READ_TRANSACTION_STATUS', 'get_transaction_status', {'transaction_id': m['tx']})
-    return unsupported
+    return additional_read(text) or unsupported
 
 
 def selected_mode(config_value: str, role: str = 'customer') -> str:

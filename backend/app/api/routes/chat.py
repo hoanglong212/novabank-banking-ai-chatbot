@@ -41,7 +41,11 @@ async def delete_conversation(conversation_id: str, user: DemoPrincipal = Depend
 async def get_messages(conversation_id: str, user: DemoPrincipal = Depends(assistant_user)):
     db = get_db()
     require_own_conversation(db, conversation_id, user)
-    return db.list_messages(conversation_id)
+    messages = db.list_messages(conversation_id)
+    if user.role == 'customer':
+        from ...agent.account_view import attach
+        attach(db, user.id, conversation_id, messages)
+    return messages
 
 
 @router.get('/api/conversations/{conversation_id}/tool-events')

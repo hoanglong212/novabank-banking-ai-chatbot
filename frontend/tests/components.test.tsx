@@ -59,6 +59,10 @@ assert.ok(thread.includes('<strong>8,750,000 VND</strong>'));
 assert.ok(thread.includes('&lt;img'));
 assert.ok(!thread.includes('<img'));
 assert.ok(thread.includes('Nova is typing'));
+const labeled = renderToStaticMarkup(<MessageThread messages={[{ ...messages[0], content: 'Payment accounts',
+  account_labels: [{ id: 'ACC-PINE-005', nickname: 'Trip <em>fund</em> **spring**' }] }]} busy={false} openTransfer={noop} />);
+assert.ok(labeled.includes('ACC-PINE-005') && labeled.includes('Trip &lt;em&gt;fund&lt;/em&gt; **spring**'));
+assert.ok(!labeled.includes('<em>') && !labeled.includes('<strong>'));
 console.log('PASS: message emphasis, HTML escaping and busy indicator');
 
 const history = renderToStaticMarkup(<ConversationList busy={false} active="c1" open={noop}
