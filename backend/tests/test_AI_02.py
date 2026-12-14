@@ -1,14 +1,15 @@
+from app.posting import business_day
 from tests.acceptance_helpers import *
 
 
-def test_AI_02_filtered_tool_returns_only_matching_owned_transactions(client):
+def test_AI_02_filtered_tool_returns_only_matching_owned_transactions(client, transfer_clock):
     who = login(client); payment = pay(client, who, 2345)
     draft = client.post('/api/transfers', headers=who, json={'to_account':'ACC-CHARLIE-001','amount_vnd':3456}).json()
     assert client.post('/api/transfers/'+draft['id']+'/confirm', headers=who, json={'otp':transfer_code(draft)}).status_code == 200
     cid = client.post('/api/conversations', headers=who, json={'title':'Filter transactions'}).json()['id']
     run = client.post('/api/agent/runs', headers=who, json={'conversation_id':cid,'content':'Show transactions to Bob today','profile':'baseline'}).json()
     token = {'Authorization':'Bearer '+run['delegated_token']}
-    today = date.today().isoformat()
+    today = business_day(transfer_clock)
     def call(args):
         return client.post('/api/agent/tools', headers=token, json={'name':'get_recent_transactions','arguments':args}).json()
     result = call({'from_date':today,'to_date':today,'recipient':'BOB','limit':20})

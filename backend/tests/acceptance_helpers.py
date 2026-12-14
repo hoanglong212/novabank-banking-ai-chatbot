@@ -54,3 +54,15 @@ def beneficiary(client, who, account='ACC-BOB-001', nickname='Family'):
 
 
 from tests.conftest import transfer_code
+
+
+@pytest.fixture(params=[
+    pytest.param('2027-02-09T19:00:00+00:00', id='02-00-ICT'),
+    pytest.param('2027-02-10T03:00:00+00:00', id='10-00-ICT'),
+])
+def transfer_clock(monkeypatch, request):
+    from app import transfers
+
+    stamp = request.param
+    monkeypatch.setattr(transfers, 'now', lambda: stamp)
+    return stamp
