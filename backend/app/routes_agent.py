@@ -116,6 +116,9 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
         import uuid
         message = {'id': str(uuid.uuid4()), 'conversation_id': run['conversation_id'], 'role': 'assistant', 'content': answer, 'created_at': now()}
         conn.execute('INSERT INTO messages VALUES (:id,:conversation_id,:role,:content,:created_at)', message)
+        from .agent import account_view
+        if payload.status == 'COMPLETED' and answer == account_view.HEADING and account_view.available(conn, run['id']):
+            conn.execute('UPDATE account_label_views SET message_id=? WHERE run_id=?', (message['id'], run['id']))
         conn.execute('UPDATE conversations SET updated_at=? WHERE id=?', (message['created_at'], run['conversation_id']))
     return {'message': message, 'run_id': run['id'], 'response_source': 'agent_service',
             'tool_events': db.list_events(run['conversation_id'])[-12:]}

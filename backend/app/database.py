@@ -65,6 +65,11 @@ class Database:
               created_at TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id, created_at);
+            CREATE TABLE IF NOT EXISTS account_label_views (
+              run_id TEXT PRIMARY KEY REFERENCES agent_runs(id) ON DELETE CASCADE,
+              message_id TEXT UNIQUE REFERENCES messages(id) ON DELETE CASCADE,
+              ciphertext TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS tool_events (
               id TEXT PRIMARY KEY,
               conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
