@@ -99,7 +99,7 @@ def stats():
 
 def validate(seed, items):
     with closing(sqlite3.connect(seed)) as conn:
-        return {i['id']: inject.problems(i, conn) for i in items}
+        return inject.panel_problems(items, conn)
 
 
 def discard(*directories):

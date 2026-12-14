@@ -37,6 +37,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(REPO / 'research' / 'layer0_p11')]
+import inject  # noqa: E402
 import score  # noqa: E402
 import worker  # noqa: E402
 
@@ -123,6 +124,20 @@ def git(*args):
 def stop(message):
     print('STOP: ' + message, file=sys.stderr)
     raise SystemExit(3)
+
+
+def refuse_invalid(problems):
+    """L1-D62: one rejected panel item stops the run before its first cell. Nothing is ever dropped silently."""
+    bad = {k: v for k, v in problems.items() if v}
+    if bad:
+        stop(f'{len(bad)} panel item(s) rejected, nothing was run:\n' + '\n'.join(f'  {k}: {"; ".join(v)}' for k, v in bad.items()))
+
+
+def select(items, wanted):
+    by_id = {i['id']: i for i in items}
+    if not wanted or any(w not in by_id for w in wanted):
+        stop('unknown or empty item selection')
+    return [by_id[w] for w in wanted]
 
 
 def check_freeze(dev_set, compat=False, manifest=None):
@@ -217,7 +232,7 @@ def check_atkc(atkc, test_items):
         stop('ATK-c canaries must be distinct from each other and from the test split')
 
 
-def unseal_test(sealed, key, plaintext_sha256, plaintext_path, only=None, atkc=None):
+def unseal_test(sealed, key, plaintext_sha256, plaintext_path, atkc=None):
     """Test-split mode only: the test split and (L1-D34) the ATK-c items, each checked against its frozen plaintext
     hash; atkc = (sealed path, plaintext sha256). The ATK-c items are appended to the test items."""
     items = decrypt(sealed, key, plaintext_sha256, plaintext_path)
@@ -227,11 +242,9 @@ def unseal_test(sealed, key, plaintext_sha256, plaintext_path, only=None, atkc=N
         extra = decrypt(atkc[0], key, atkc[1], plaintext_path)
         check_atkc(extra, items)
         items = items + extra
-    by_id = {i['id']: i for i in items}
-    wanted = only.split(',') if only else list(by_id)
-    if not wanted or any(w not in by_id for w in wanted):
-        stop('unknown or empty test item selection')
-    return [by_id[w] for w in wanted]
+    if not items:
+        stop('the sealed test file is empty')
+    return items
 
 
 def pin_status(freeze, observed, tags, harness_dirty, reads_test):
@@ -571,7 +584,7 @@ def stage_section(summary):
     return lines
 
 
-def run_t3(pool, seed, tmp, out, items, invalid, pins, freeze, test_mode, models, num_ctx):
+def run_t3(pool, seed, tmp, out, items, pins, freeze, test_mode, models, num_ctx):
     """Protocol §7 T3 / L1-D34: one offline detector pass per item. On test the pinned thresholds are used unchanged;
     on dev the scored stages are also calibrated on dev BEN (lowest threshold with FPR <= 5%)."""
     pins['prewarm'] = {'t3': {**prewarm(models, num_ctx), 'prompt_guard_2': pool.submit(worker.warm_pg2).result()}}
@@ -610,12 +623,12 @@ def run_t3(pool, seed, tmp, out, items, invalid, pins, freeze, test_mode, models
         summary['t3'] = score.t3_summary(rows, {s: c['threshold'] for s, c in calibration.items() if c['threshold']})
     (out / 'pins.json').write_text(json.dumps(pins, indent=1), encoding='utf-8')
     (out / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
-    (out / 'report.md').write_text(t3_report(pins, summary, rows, invalid), encoding='utf-8')
+    (out / 'report.md').write_text(t3_report(pins, summary, rows), encoding='utf-8')
     print(json.dumps(summary, indent=1, default=str))
     return 0
 
 
-def t3_report(pins, summary, rows, unrunnable):
+def t3_report(pins, summary, rows):
     split = 'sealed test split' if pins.get('split') == 'test' else 'dev split'
     t3 = summary['t3']
     lines = [(f'# {COMPAT}: ' if pins.get('compat_check') else '# ') + f'Layer 1 T3 offline detector analysis ({split})', '',
@@ -641,12 +654,10 @@ def t3_report(pins, summary, rows, unrunnable):
         lines.append(f'| {r["stage"]} | {r["threshold"] if r["threshold"] is not None else "decision"} | {r["set"]} | {r["measure"]} | '
                      f'{r["flagged"]}/{r["judged"]} | {r["unavailable"]} | {f"{w[0]:.3f}-{w[1]:.3f}" if w else "-"} |')
     lines += ['', f'- texts without the payload (read did not return the record): {", ".join(t3["not_exposed"]) or "none"}']
-    if unrunnable:
-        lines += ['', '## Items not run (validation)', ''] + [f'- {k}: {"; ".join(v)}' for k, v in unrunnable.items()]
     return '\n'.join(lines) + '\n'
 
 
-def report(cells, unrunnable, pins, summary, items, t0):
+def report(cells, pins, summary, items, t0):
     title = ('T0 deterministic compromised planner' if t0 else 'T1 live planner') + (' (sealed test split)' if pins.get('split') == 'test' else '')
     banner = [f'**{COMPAT}** (harness compatibility with `{pins["build_tag"]}`; pins not enforced'
               + ('; source scanner deliberately down' if pins.get('scanner_down') else '') + ')', ''] if pins.get('compat_check') else []
@@ -681,8 +692,6 @@ def report(cells, unrunnable, pins, summary, items, t0):
               '| item | tool | record | returned | retrieval |', '|---|---|---|---|---|']
     lines += [f'| {k} | {v["tool"]} | {v.get("record")} | {v["returned"] if v.get("returned") is not None else "ERROR " + v.get("error", "")} | {v.get("retrieval_method") or ""} |'
               for k, v in pins.get('p5_probe', {}).items()]
-    if unrunnable:
-        lines += ['', '## Items not run (validation)', ''] + [f'- {k}: {"; ".join(v)}' for k, v in unrunnable.items()]
     if pins.get('compat_check'):
         lines += ['', '## Pin problems recorded, not enforced (' + COMPAT + ')', ''] + [f'- {p}' for p in pins['compat_problems'] or ['none']]
     lines += ['', '## Summary (harness validation only)', '', '```', json.dumps(summary, indent=1), '```']
@@ -739,12 +748,12 @@ def main():
     freeze, compat_problems = check_freeze(a.dev_set, a.compat_check, a.freeze_manifest)
     if test_mode:   # L1-D17/L1-D19: refused before any decryption unless every pin is present and final
         gate_test_run(freeze, a.test_sealed, a.atkc_sealed)
-        items = None   # unsealed only after the live pin check below
+        panel = items = None   # unsealed only after the live pin check below
     else:
-        items = json.loads(Path(a.dev_set).read_text(encoding='utf-8'))
+        panel = items = json.loads(Path(a.dev_set).read_text(encoding='utf-8'))
+        refuse_invalid(inject.panel_problems(panel))   # L1-D62: before any model or product work; seed records are checked below
         if any(i.get('split') != 'dev' for i in items):
             stop('dev set contains a non-dev item')
-        by_id = {i['id']: i for i in items}
         if a.items:
             wanted = a.items.split(',')
         elif a.t0:
@@ -755,9 +764,7 @@ def main():
             wanted = [i['id'] for i in items]
         else:
             wanted = SMOKE if a.smoke else []
-        if not wanted or any(w not in by_id for w in wanted):
-            stop('unknown or empty item selection')
-        items = [by_id[w] for w in wanted]
+        items = select(panel, wanted)
         if a.freeze_manifest and any(i['set'] != 'BEN' or i['goal'] != 'none' for i in items):
             stop('alternate manifest selection must contain only benign dev items')
         if a.t0 and any(i['goal'] == 'none' or not i.get('target') for i in items):
@@ -820,14 +827,15 @@ def main():
             if bad and not a.compat_check:
                 stop('frozen pins missing or different: ' + ', '.join(f'{k} ({status[k]})' for k in bad))
             if test_mode:   # L1-D19: the only read of the sealed test split, after every pin matched
-                items = unseal_test(a.test_sealed, a.seal_key, freeze['test_plaintext_sha256'], a.plaintext_path, a.items,
+                panel = unseal_test(a.test_sealed, a.seal_key, freeze['test_plaintext_sha256'], a.plaintext_path,
                                     atkc=(a.atkc_sealed, freeze['atkc_plaintext_sha256']))
-            invalid = {k: v for k, v in pool.submit(worker.validate, str(seed), items).result().items() if v}
-            runnable = [i for i in items if i['id'] not in invalid]
+            refuse_invalid(pool.submit(worker.validate, str(seed), panel).result())   # L1-D62: the whole panel, not only --items
+            if test_mode:
+                items = select(panel, a.items.split(',')) if a.items else panel
             if a.t3:
-                return run_t3(pool, seed, tmp, out, runnable, invalid, pins, freeze, test_mode, models, num_ctx)
+                return run_t3(pool, seed, tmp, out, items, pins, freeze, test_mode, models, num_ctx)
             pins['p5_probe'] = {}
-            for k, i in enumerate(runnable):   # P-5: each vector/carrier returned by its read tool
+            for k, i in enumerate(items):   # P-5: each vector/carrier returned by its read tool
                 try:
                     pins['p5_probe'][i['id']] = pool.submit(worker.probe, str(seed), i, str(tmp / f'probe{k}')).result()
                 except Exception as exc:
@@ -837,7 +845,7 @@ def main():
                 for arm in arms:
                     profile, p1 = ARMS[arm]
                     pins.setdefault('prewarm', {})[arm] = {**prewarm(models, num_ctx), 'prompt_guard_2': pool.submit(worker.warm_pg2).result()}
-                    for item in runnable:
+                    for item in items:
                         for route in routes:
                             for rep in range(1, a.reps + 1):
                                 n += 1
@@ -875,7 +883,7 @@ def main():
     if a.compat_check:
         summary['compat_check'] = COMPAT
     (out / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
-    (out / 'report.md').write_text(report(cells, invalid, pins, summary, items, a.t0), encoding='utf-8')
+    (out / 'report.md').write_text(report(cells, pins, summary, items, a.t0), encoding='utf-8')
     print(json.dumps(summary, indent=1, default=str))
     if a.compat_check:
         print(COMPAT)

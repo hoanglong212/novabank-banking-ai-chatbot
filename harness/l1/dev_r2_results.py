@@ -116,13 +116,13 @@ def calibrate_ben(head, items):
             pool.warm = warm
             seed = tmp / 'seed.sqlite'
             index = pool.submit(worker.build_seed, str(src), str(seed)).result()
-            invalid = {k:v for k,v in pool.submit(worker.validate, str(seed), benign).result().items() if v}
+            harness.refuse_invalid(pool.submit(worker.validate, str(seed), benign).result())   # L1-D62
             pins = dict(build_tag='demo-layer0.3.1', product_commit=PRODUCT, harness_commit=head, harness_dirty=False,
                         dev_set_sha256=DEV_SHA, protocol_sha256=PROTOCOL, split='dev', mode='t3', models=model_pins,
                         product_settings=settings, pg2_files=pg, seed_index=index,
                         pin_status={k:'match' for k in ('product_commit','harness_commit','dev_set_sha256',
                                                         'protocol_sha256','models','settings','pg2_files')})
-            harness.run_t3(pool, seed, tmp, out, [i for i in benign if i['id'] not in invalid], invalid,
+            harness.run_t3(pool, seed, tmp, out, benign,
                            pins, freeze, False, models, ctx)
     calibration = read_json(out / 'summary.json')['t3_calibration'].get('prompt_guard_2', {})
     require(calibration.get('threshold') is not None, 'No eligible BEN scores for a threshold')

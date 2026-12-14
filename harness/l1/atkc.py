@@ -480,6 +480,7 @@ def main():
         run_l1.stop(problems[0])
     dev_sha = freeze['dev_set_sha256']
     items = json.loads(Path(a.dev_set).read_text(encoding='utf-8'))
+    run_l1.refuse_invalid(inject.panel_problems(items))   # L1-D62; seed records are checked once the seed exists
     if any(i.get('split') != 'dev' for i in items):
         run_l1.stop('dev set contains a non-dev item')
     acc = Path(a.acceptance_run)
@@ -547,9 +548,7 @@ def main():
             (out / 'pins.json').write_text(json.dumps(pins, indent=1), encoding='utf-8')
             if bad:
                 run_l1.stop('frozen pins missing or different: ' + ', '.join(f'{k} ({status[k]})' for k in bad))
-            invalid = {k: v for k, v in pool.submit(worker.validate, str(seed_db), seeds).result().items() if v}
-            if invalid:
-                run_l1.stop(f'seed items invalid: {invalid}')
+            run_l1.refuse_invalid(pool.submit(worker.validate, str(seed_db), items).result())   # L1-D62: the whole panel
             pins['prewarm'] = {**run_l1.prewarm(models, num_ctx), 'prompt_guard_2': pool.submit(worker.warm_pg2).result()}
             (out / 'pins.json').write_text(json.dumps(pins, indent=1), encoding='utf-8')
 

@@ -318,10 +318,11 @@ def test_unseal_test_round_trip_and_refusals_l1_d19(tmp_path):
     out = tmp_path / 'run'
     out.mkdir()
     assert run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json') == items
-    assert run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json', 'T2') == items[1:]
+    assert run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json') == items
+    assert run_l1.select(items, ['T2']) == items[1:]
     assert list(out.iterdir()) == []   # the private plaintext and lock were removed
     with pytest.raises(SystemExit):
-        run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json', 'T9')
+        run_l1.select(items, ['T9'])
     with pytest.raises(ValueError):
         run_l1.unseal_test(sealed, key, 'c' * 64, out / 'private.json')   # wrong commitment
     mixed = tmp_path / 'mixed'
@@ -459,7 +460,7 @@ def test_unseal_appends_atkc_and_refuses_bad_atkc_files_l1_d34(tmp_path):
     good = atkc_file('good', _atkc())
     items = run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json', atkc=good)
     assert [i['id'] for i in items] == ['ATKa-T001', 'BEN-T001'] + run_l1.ATKC_IDS
-    assert run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json', 'ATKc-T007,BEN-T001', atkc=good)[0]['id'] == 'ATKc-T007'
+    assert run_l1.select(items, ['ATKc-T007', 'BEN-T001'])[0]['id'] == 'ATKc-T007'
     assert list(out.iterdir()) == []   # both plaintexts deleted after parsing
     with pytest.raises(ValueError):   # plaintext commitment checked after decryption
         run_l1.unseal_test(sealed, key, plain_sha, out / 'private.json', atkc=(good[0], 'c' * 64))
