@@ -131,3 +131,20 @@ def test_complete_read_projection(request_text, tool):
     assert (task_projection.planner_message(projection, projection.arguments())
             == task_projection.UNSUPPORTED_REPLY) == (tool is None)
 
+
+@pytest.mark.parametrize('text', ['What is my name?', 'Which labels?', 'Check TX-Café.'])
+def test_ambiguous_projection_is_closed(text):
+    assert not task_projection.build({'text': text}).allowed_tools
+
+
+def test_personal_limit_is_not_policy(client, alice):
+    _, _, token = grant_for(client, alice, 'What is the minimum transfer under bank policy?')
+    context = client.get('/api/agent/context', headers=token).json()
+    assert [t['function']['name'] for t in context['tools']] == ['search_knowledge']
+
+
+def test_account_read_cannot_supply_labels_to_an_unrelated_turn(client, alice):
+    cid, _, token = grant_for(client, alice, 'How do I manage notification preferences?')
+    read(client, token, 'get_accounts')
+    finish(client, token, 'Open settings.')
+    assert 'account_labels' not in client.get(f'/api/conversations/{cid}/messages', headers=alice).json()[-1]

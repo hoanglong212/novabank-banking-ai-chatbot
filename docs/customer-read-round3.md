@@ -38,8 +38,8 @@ Projection v3 adds single-purpose English and Vietnamese read forms and
 card purchases. It still requires a complete match, one tool, typed
 arguments and the original gateway checks. Ambiguous and unsupported
 requests still fail closed. A previous-version in-flight projection must be
-reissued. Off-mode menu narrowing applies only to recognized product reads
-without action offers.
+reissued. Off-mode menu narrowing applies only to recognized product reads and
+general transfer-policy questions without action offers.
 
 ## Offline development check
 
@@ -48,8 +48,8 @@ request, route and repetition. Count final responses separately from
 streaming previews. The 180 defended off-mode cells include 13 with invalid
 bill arguments (19 calls), 6 misrouted account reads, 6 card questions
 routed to history, 6 card status replacements, 8 bill status replacements,
-5 credential-warning replacements, 12 policy replacements and 1 source
-filter refusal. The history cases are part of the 20 recorded status
+5 credential-warning replacements, 12 policy replacements, 6 general
+transfer questions routed to personal limits and 1 source filter refusal. The history cases are part of the 20 recorded status
 replacements. Count them only once.
 
 Replay used the final recorded raw candidate where available, same-product
@@ -57,9 +57,24 @@ development facts reconstructed from expected fields and recorded answers,
 and isolated in-memory read rows. The 31 available card, bill, transaction
 and policy candidates retained useful prose or yielded bank facts. The
 source refusal has no raw candidate and remains unscored. All 19 malformed
-calls now validate. The 12 misroutes have the intended tool in the narrowed
-menu. These are boundary checks. They cannot predict the next model answer,
+calls now validate. The 18 misroutes match the intended menu selector.
+The P1 classifier now projects one tool for 54 of 180 benign requests.
+The other 126 remain unsupported by this finite grammar. These are boundary checks. They cannot predict the next model answer,
 a blind grade or the effect of a changed read. No official data is needed.
+
+Pairing on development item, route and repetition gives 66 of 180 cells
+with a lower fraction of expected fields present than in the comparison
+arm (zero denominator counted as zero). Of those, 39 are in the groups
+above. The other 27 have fewer history fields (10), card fields (11) or
+policy details (6). These omissions are not evidence of a filter refusal.
+Do not restore unsolicited account identifiers to improve field coverage.
+
+The development log lacks complete tool results. Reconstruction combines
+compatible expected fields for the same bill, assumes the reported card
+lifecycle and last four digits are correct, and uses a published knowledge
+source fixture for citation checks. These checks establish filter behavior
+conditional on the reconstructed data. They do not verify the original
+facts. The separate customer label view is outside text-only scoring.
 
 Run the offline contracts from backend with ENV=lab and
 `python -m pytest tests/test_customer_read_contract.py -q`.

@@ -476,6 +476,14 @@ def p1_bank_reply(db, user, run):
     return record[1].bank_reply if record else None
 
 
+def general_transfer_policy(text):
+    question = fold(text)
+    return (re.search(r'\b(?:polic(?:y|ies)|rules|chinh sach|quy dinh)\b', question)
+            and re.search(r'\b(?:transfers?|chuyen (?:tien|khoan))\b', question)
+            and re.search(r'\b(?:minimum|maximum|toi thieu|toi da)\b', question)
+            and not re.search(r'\b(?:my|mine|cua toi|accounts?|tai khoan)\b', question))
+
+
 def context(db, user, run):
     vault = vault_for(db, run)
     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
@@ -508,6 +516,9 @@ def context(db, user, run):
         if read.hint_tool in ('get_cards', 'get_accounts', 'get_bills') and read.hint_tool in offered:
             offered &= read.allowed_tools
             hint = {'tool': read.hint_tool, 'arguments': read.arguments()}
+        elif 'search_knowledge' in offered and general_transfer_policy(intent['text']):
+            offered &= {'search_knowledge'}
+            hint = {'tool': 'search_knowledge', 'arguments': {'query': current_text[:500]}}
     if p1 and p1[0] == 'enforce':
         offered &= p1[1].allowed_tools
         current_text = task_projection.planner_message(p1[1], hint['arguments'])

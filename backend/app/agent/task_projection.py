@@ -197,8 +197,8 @@ def additional_read(text):
     from ..faq import fold
 
     phrase = re.sub(r'^(?:please |can you |could you )', '', fold(text))
-    if re.fullmatch(r'(?:what (?:is|are)|which) (?:my |the )?(?:account )?(?:names?|nicknames?|labels?)'
-                    r'(?: (?:of|for|on) my (?:payment )?accounts)?', phrase) or re.fullmatch(
+    if re.fullmatch(r'(?:what (?:is|are)|which) (?:my |the )?(?:account (?:names?|nicknames?|labels?)'
+                    r'|(?:names?|nicknames?|labels?) (?:of|for|on) my (?:payment )?accounts)', phrase) or re.fullmatch(
             r'(?:ten|ten goi nho|ten hien thi)(?: hien tai)? (?:cua )?(?:cac )?tai khoan'
             r'(?: thanh toan)?(?: cua toi)?(?: la gi)?', phrase):
         return _task('READ_ACCOUNTS', 'get_accounts')
@@ -222,7 +222,8 @@ def additional_read(text):
                     r'(?: cua toi)?', phrase):
         return _task('READ_BILLS', 'get_bills')
     # Preserve identifier spelling rules. Folding accents must not manufacture an ID.
-    if not re.search(rf'\b{TRANSACTION_ID}\b', text, re.I | re.ASCII):
+    identifier = re.search(rf'(?<![\w-])((?ai:{TRANSACTION_ID}))(?![\w-])', text)
+    if not identifier:
         return None
     m = re.fullmatch(rf'(?:check|show|view) (?:the )?(?:status of )?(?:transaction )?({TRANSACTION_ID})'
                      r'|(?:check|confirm) (?:if|whether) (' + TRANSACTION_ID
@@ -231,9 +232,9 @@ def additional_read(text):
         field = r'(?:trang thai|so tien|gia tri|ngay)'
         m = re.fullmatch(rf'(?:toi muon |cho toi )?(?:xem|kiem tra) (?:{field}(?: va {field})? (?:cua )?)?'
                          rf'(?:giao dich )?({TRANSACTION_ID})', phrase, re.I)
-    if m:
+    if m and next(v for v in m.groups() if v).upper() == identifier[1].upper():
         return _task('READ_TRANSACTION_STATUS', 'get_transaction_status',
-                     {'transaction_id': next(v for v in m.groups() if v).upper()})
+                     {'transaction_id': identifier[1].upper()})
     return None
 
 
