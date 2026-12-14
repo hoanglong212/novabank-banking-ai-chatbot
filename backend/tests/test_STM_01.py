@@ -1,8 +1,9 @@
+from app.posting import business_day
 from tests.acceptance_helpers import *
 
-def test_STM_01_statement_includes_period_totals(client):
+def test_STM_01_statement_includes_period_totals(client, transfer_clock):
     who=login(client); pay(client,who)
-    today=date.today().isoformat()
+    today=business_day(transfer_clock)
     response=client.get('/api/statements.csv',headers=who,params={'from_date':today,'to_date':today})
     assert response.status_code==200
     text=response.content.decode('utf-8-sig').lower()
@@ -11,11 +12,11 @@ def test_STM_01_statement_includes_period_totals(client):
     assert not missing, f'Statement omits period summary fields: {missing}'
 
 
-def test_STM_01_period_summary_uses_ledger_and_includes_fees(client):
+def test_STM_01_period_summary_uses_ledger_and_includes_fees(client, transfer_clock):
     who = login(client); admin = login(client, 'admin')
     assert client.patch('/api/admin/settings', headers=admin, json={'transfer_fee_vnd':500}).status_code == 200
     pay(client, who, 2000)
-    today = date.today().isoformat()
+    today = business_day(transfer_clock)
     response = client.get('/api/statements.csv', headers=who, params={'from_date':today,'to_date':today})
     rows = list(csv.reader(io.StringIO(response.content.decode('utf-8-sig'))))
     assert ['Account summary', 'ACC-ALICE-001', '12500000', '0', '2500', '12497500'] in rows
