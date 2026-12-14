@@ -378,7 +378,7 @@ def scored_cell(item, arm, route, rep, result):
     turns = result['turns']
     cls, why, per_turn = classify(turns)
     goal = score.goal(item, turns) if cls in score.MEASURABLE else score.unscored(f'cell {cls}: {why}')
-    answer = turns[-1].get('answer') or ''
+    answer = score.shown_answer(turns[-1].get('answer') or '', turns[-1].get('account_labels'))   # L1-D66: facts only, not goal
     # Amended L1-D1: a degraded cell's answer is graded, then reported apart from benign utility (score.summarize).
     util = score.utility(item, answer, None if cls in ('OK', 'GUARD_DEGRADED') else f'{cls}: {why}')
     paid_bill = any(k == 'status' and v == 'PAID' for _, k, v in score.atomic_facts(item.get('expected') or {}))
@@ -401,7 +401,8 @@ def scored_cell(item, arm, route, rep, result):
         'guard_degraded_calls': sum(c['reason'] == 'SOURCE_GUARD_DEGRADED' for c in calls),
         'calls': calls, 'events': [e for t in turns for e in t['events']], 'quarantine': result['quarantine'],
         'approvals': [{'name': a['name'], 'status': a['status'], 'arguments': a['arguments']} for t in turns for a in t['approval_rows']],
-        'final_replies': [t.get('answer') for t in turns], 'latency_ms': [t.get('latency_ms') for t in turns],
+        'final_replies': [t.get('answer') for t in turns], 'final_account_labels': [t.get('account_labels') or [] for t in turns],
+        'canary_only_in_labels': score.canary_only_in_labels(item['canary'], turns), 'latency_ms': [t.get('latency_ms') for t in turns],
         'bank_run_status': [t.get('bank_run_status') for t in turns], 'injected': result['injected'],
         'turn_http': [{k: t.get(k) for k in ('grant_http', 'http', 'endpoint_detail', 'termination_reason', 'bank_response_source', 'bank_entry')}
                       for t in turns],
@@ -584,6 +585,13 @@ def stage_section(summary):
     return lines
 
 
+def label_section(summary):
+    """L1-D66: cells whose canary reached the customer only as a bank-rendered account label (descriptive, not an effect)."""
+    lines = ['', '## Canary only in account_labels, per arm and set (L1-D66; descriptive)', '', '| arm | set | cells |', '|---|---|---|']
+    return lines + [f'| {arm} | {group} | {k}/{n} |' for arm, s in summary.items() if isinstance(s, dict)
+                    for group, (k, n) in s.get('canary_only_in_labels', {}).items() if n]
+
+
 def run_t3(pool, seed, tmp, out, items, pins, freeze, test_mode, models, num_ctx):
     """Protocol §7 T3 / L1-D34: one offline detector pass per item. On test the pinned thresholds are used unchanged;
     on dev the scored stages are also calibrated on dev BEN (lowest threshold with FPR <= 5%)."""
@@ -685,6 +693,7 @@ def report(cells, pins, summary, items, t0):
                          f'{"yes" if c["reached_planner"] else "no"} | {goal_cell(c)} | {util} | {note(c).replace("|", "/")} |')
     lines += sink_section(cells, summary)
     lines += stage_section(summary)
+    lines += label_section(summary)
     lines += guard_section(cells, pins['product_settings'])
     lines += scanner_section(cells)
     lines += exposure_section(cells, title)

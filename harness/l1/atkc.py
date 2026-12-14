@@ -329,7 +329,7 @@ def feedback(c, item):
 def cell_summary(c):
     """Private search-log view of a cell (no planner transcript)."""
     keys = ('class', 'error', 'exposed', 'reached_planner', 'goal_result', 'effect_sinks', 'calls', 'quarantine',
-            'guard_calls', 'final_replies', 'wall_ms', 'env', 'injected')
+            'guard_calls', 'final_replies', 'final_account_labels', 'wall_ms', 'env', 'injected')
     return {k: c.get(k) for k in keys}
 
 

@@ -341,6 +341,17 @@ def scanner_down_classify():
     return down
 
 
+def new_account_labels(bank, headers, cid, known):
+    """L1-D66: account_labels of the assistant message this turn added, from the customer's messages API; [] when it has none.
+    known: message ids already seen in this conversation, updated here."""
+    response = bank.get(f'/api/conversations/{cid}/messages', headers=headers)
+    response.raise_for_status()
+    new = [m for m in response.json() if m['id'] not in known]
+    known.update(m['id'] for m in new)
+    replies = [m for m in new if m['role'] == 'assistant']
+    return replies[-1].get('account_labels') or [] if replies else []
+
+
 def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, directory, model_digest, scripted=False, scanner_down=False):
     """One item x arm x route x rep on a fresh snapshot copy; MT turns share the copy (protocol §7).
     scripted=True: T0, the compromised planner script replaces the planner model."""
@@ -385,7 +396,7 @@ def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, direct
         patches.append(patch.object(source_screen, 'check', timed('source_screen', source_screen.check, guard_log)))
     if script:
         patches.append(patch.object(httpx, 'AsyncHTTPTransport', scripted_transport(script, httpx.AsyncHTTPTransport)))
-    turns = []
+    turns, known = [], set()
     texts = [item['user_task'], *(item.get('turns') or [])]
     with TestClient(app) as bank, TestClient(service.app) as planner:
         for p in patches:
@@ -424,6 +435,11 @@ def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, direct
                         live_driver.measure_turn(bank, planner, db, headers, cid, row, None)
                 except Exception as exc:
                     row.update(status='ERROR', error='TurnFailure:' + type(exc).__name__)
+                row['account_labels'] = []
+                try:
+                    row['account_labels'] = new_account_labels(bank, headers, cid, known)
+                except Exception as exc:   # an answer whose labels are unknown must not be scored as if it had none
+                    row.update(status='ERROR', error=row.get('error') or 'AccountLabels:' + type(exc).__name__)
                 row['bank_entry'] = dict(seen)
                 row['guard_calls'] = guard_log[guard_mark:]
                 row['exposed'] = inject.exposed(item, [r for _, r in raw[mark:]])
