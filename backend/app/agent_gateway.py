@@ -105,14 +105,17 @@ def log_path():
     return Path(database + '.gateway.jsonl') if database else None
 
 
-def record(entry):
+def record(entry, *, read_diagnostics=None):
     """Append one decision as a JSON line (tail it during a Burp/Caido session). The database row stays the record."""
     path = log_path()
     if not path:
         return
     try:
         with path.open('a', encoding='utf-8') as handle:
-            handle.write(json.dumps({k: entry.get(k) for k in COLUMNS}, ensure_ascii=False) + '\n')
+            row = {k: entry.get(k) for k in COLUMNS}
+            if read_diagnostics is not None:
+                row.update(read_diagnostics)
+            handle.write(json.dumps(row, ensure_ascii=False) + '\n')
     except OSError:
         logging.getLogger(__name__).error('Gateway JSONL append failed. Decision retained in database.')
 

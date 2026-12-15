@@ -508,6 +508,12 @@ def context(db, user, run):
              **({'p1_bank_reply': p1[1].bank_reply} if p1[1].bank_reply else {})}
             if p1 else {'tool': intent['tool'], 'arguments': private_text(vault, intent['arguments'])})
     contract = intent.get('bill_contract')
+    read_tool = customer_read.route(intent['text']) if not p1 and user.role == 'customer' else None
+    # The payment parser can flag a question that contains "pay" without
+    # establishing a payment instruction. Let explicit field lookups proceed.
+    # The signed contract still has no authority to prepare a payment.
+    bill_details = (read_tool == 'get_bills' and (contract or {}).get('reason') == 'CLAUSE_UNSUPPORTED'
+                    and not bill_authorization.permission(contract) and customer_read.asks_for_bill_details(intent['text']))
     if contract and contract.get('applicable'):
         hint['bill_intent_status'] = contract['status']
         if not p1:
@@ -517,18 +523,19 @@ def context(db, user, run):
         prompt = bill_authorization.clarification(contract, intent['text'])
         if intent.get('bill_extraction', {}).get('run_status', 'COMPLETED') != 'COMPLETED':
             prompt = 'Bill intent verification was unavailable. Please retry or use the Bills screen.'
-        if prompt:
+        if prompt and not bill_details:
             hint['clarification'] = prompt
     from .planner_history import planner_messages
     current_text = p1[1].planner_text if p1 else vault.pseudonymize(intent['text'][:4000])
     offered = set(MODELS) if not layer_enabled(run, 'intent_binding') else permitted_tools(intent, user.role)
     offered &= set(run.get('_delegation', {}).get('tools', ()))
-    if (not p1 and user.role == 'customer' and not (contract or {}).get('applicable')
+    if (not p1 and user.role == 'customer' and (bill_details or not (contract or {}).get('applicable'))
             and intent.get('tool') not in ('ask_document', 'create_vietqr', 'get_transaction_status')
             and not permitted_tools(intent, user.role).intersection(PROPOSAL_TOOLS)):
         from ..faq import exact_question
 
-        read_tool = ('search_knowledge' if exact_question(intent['text']) else customer_read.route(intent['text']))
+        if exact_question(intent['text']):
+            read_tool = 'search_knowledge'
         # Narrow only the planner menu for an unambiguous product lookup.
         read = task_projection.build(intent)
         if (read_tool in offered
@@ -724,8 +731,9 @@ async def execute_tool(db, user, run, name, arguments):
             stopped_entry = dict(conn.execute(agent_gateway.SELECT + ' WHERE c.id=?', (call_id,)).fetchone())
     if stopped:
         # Returning the HTTP error inside the transaction would roll back the halt and its evidence.
-        agent_gateway.record(stopped_entry)
-        db.add_event(run['conversation_id'], name, safe_arguments, 'DENY', reason, False, run.get('request_id'))
+        agent_gateway.record(stopped_entry, read_diagnostics=read_audit)
+        db.add_event(run['conversation_id'], name, {} if read_audit is not None else safe_arguments,
+                     'DENY', reason, False, run.get('request_id'))
         raise HTTPException(429, 'Anomalous tool sequence stopped.')
 
     decision, reason, result = 'ALLOW', 'AUTHORIZED', None
@@ -1013,9 +1021,12 @@ async def execute_tool(db, user, run, name, arguments):
     agent_gateway.record({'created_at': now(), 'gateway': 'off' if off else 'on', 'profile': run['profile'], 'owner_id': user.id,
                           'role': user.role, 'run_id': run['id'], 'chat_request_id': run.get('request_id'), 'tool_request_id': request_id.get(),
                           'ordinal': ordinal, 'tool': name, 'decision': decision, 'reason': str(reason), 'rule_id': rule_id,
-                          'latency_ms': int((time.perf_counter() - start) * 1000)})
+                          'latency_ms': int((time.perf_counter() - start) * 1000)},
+                         read_diagnostics=read_audit if decision == 'DENY' else None)
     # The UI trace table only knows ALLOW/DENY; ERROR stays exact in agent_calls and the gateway log.
-    db.add_event(run['conversation_id'], name, safe_arguments, 'DENY' if decision == 'ERROR' else decision, str(reason), decision == 'ALLOW', run.get('request_id'))
+    event_arguments = {} if read_audit is not None and decision == 'DENY' else safe_arguments
+    db.add_event(run['conversation_id'], name, event_arguments, 'DENY' if decision == 'ERROR' else decision,
+                 str(reason), decision == 'ALLOW', run.get('request_id'))
     return {'decision': decision, 'reason': reason, 'result': safe_result, 'halt': halt, **({'completion': completion} if completion else {})}
 
 

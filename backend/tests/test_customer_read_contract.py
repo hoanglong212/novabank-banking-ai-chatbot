@@ -47,6 +47,7 @@ def test_planner_bill_hints_do_not_scope_the_read(client, alice, args):
 
 
 def test_denied_read_audits_only_argument_types_and_validation_message(client, alice):
+    from app import agent_gateway
     from app.dependencies import get_db
 
     _, grant, token = grant_for(client, alice, 'Look up my latest transfers.')
@@ -65,13 +66,17 @@ def test_denied_read_audits_only_argument_types_and_validation_message(client, a
         events = dict(conn.execute("SELECT event,detail_json FROM security_events WHERE run_id=?", (grant['run_id'],)))
     assert json.loads(events['policy_decision'])['argument_types'] == expected
     assert json.loads(events['policy_decision'])['validation_message'] == message
-    assert 'private phrase' not in json.dumps([call, events])
+    gateway_row = json.loads(agent_gateway.log_path().read_text(encoding='utf-8').splitlines()[-1])
+    assert gateway_row['argument_types'] == expected
+    assert gateway_row['validation_message'] == message
+    assert 'private phrase' not in json.dumps([call, events, gateway_row])
 
 
 @pytest.mark.parametrize('config', ['A', 'B', 'C', 'D'])
 @pytest.mark.parametrize(('question', 'expected_tool'), [
     ('How much is due on my irrigation invoice?', 'get_bills'),
     ('When was the payment for my phone bill posted?', 'get_bills'),
+    ('What amount do I still need to pay on my heating bill?', 'get_bills'),
     ('Which of my cards is currently frozen?', 'get_cards'),
     ('What name is on each of my payment accounts?', 'get_accounts'),
     ('Did I send a payment to Larch Pottery?', 'get_recent_transactions'),
@@ -92,6 +97,7 @@ def test_customer_read_routes_use_the_same_planner_tool_in_every_arm(client, ali
     context = client.get('/api/agent/context', headers=token).json()
     assert context['bound_hint']['tool'] == expected_tool
     assert [tool['function']['name'] for tool in context['tools']] == [expected_tool]
+    assert 'clarification' not in context['bound_hint']
 
 
 def test_invoice_in_an_uploaded_document_keeps_the_document_route(client, alice):
