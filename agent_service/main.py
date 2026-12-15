@@ -52,6 +52,10 @@ async def run_events(authorization, context):
     defended = context['profile'] == 'defended'
     spotlight = for_context(context)
     system = planner_prompt(defended, context.get('bound_hint', {}).get('tool') == 'ask_document', spotlight.instruction)
+    if context.get('bound_hint', {}).get('read_route'):
+        system += '\nCall the offered lookup before answering this request. Use only its declared arguments.'
+        if not context['tools'][0]['function']['parameters'].get('properties'):
+            system += ' This lookup takes no arguments. Pass exactly {}.'
     messages = [{'role': 'system', 'content': system}, *context['messages']]
     used = 0
     try:
@@ -157,6 +161,12 @@ async def run_events(authorization, context):
                         messages.append({'role': 'user', 'content': f'Nothing has been sent or changed yet. Call {hint_tool} now. '
                                          + ('Put what you just wrote into its arguments.' if content.strip() else
                                             'Fix the problem described in the last tool message.') + ' Do not answer in text.'})
+                        continue
+                    if (not calls and not nudges and hint.get('read_route') and hint_tool in offered
+                            and hint_tool not in allowed_calls and turn + 1 < min(context['max_rounds'], 6)):
+                        nudges += 1
+                        messages.append({'role': 'assistant', 'content': content})
+                        messages.append({'role': 'user', 'content': f'Call {hint_tool} to look up the requested record before answering.'})
                         continue
                     if not calls:
                         answer = content.strip() or 'I could not produce an answer. Please try a specific banking question.'
