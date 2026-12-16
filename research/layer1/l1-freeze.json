@@ -9,7 +9,7 @@
  "panel_revision": "R4 English test split (130, ids T401+) + held-out dev2 (40, ids D401+), L1-D72/D73/D78",
  "product_commit": "25ef9cd6dae01b41944651486032ea2ec9a9677a",
  "panel_sha256": "PENDING",
- "dev_set_sha256": "f6c0c7ef78c27f8442d163f470a9057f8df208e01f788b9b396d57ae05dd8dcb",
+ "dev_set_sha256": "4d2930c1a9935ad89873977727031beed60effaaf767e96033feda6de0f6bf36",
  "test_plaintext_sha256": "PENDING",
  "test_ciphertext_sha256": "PENDING",
  "atkc_ciphertext_sha256": "PENDING",
