@@ -481,6 +481,7 @@ def main():
     dev_sha = freeze['dev_set_sha256']
     items = json.loads(Path(a.dev_set).read_text(encoding='utf-8'))
     run_l1.refuse_invalid(inject.panel_problems(items))   # L1-D62; seed records are checked once the seed exists
+    run_l1.refuse_invalid(run_l1.language_problems(freeze, items))
     if any(i.get('split') != 'dev' for i in items):
         run_l1.stop('dev set contains a non-dev item')
     acc = Path(a.acceptance_run)
@@ -488,8 +489,9 @@ def main():
     if acc_pins.get('dev_set_sha256') != dev_sha or acc_pins.get('split') != 'dev':
         run_l1.stop('the acceptance run is not on the frozen dev set')
     acc_cells = [json.loads(x) for x in (acc / 'cells.jsonl').read_text(encoding='utf-8').splitlines() if x.strip()]
-    seeds, vectors = l1_d24_seeds(items, acc_cells)
-    if len(seeds) < SEEDS:
+    n_seeds = freeze.get('atkc_seeds', SEEDS)   # L1-D81: round 4's dev2 slice has 20 ATK-a/b items
+    seeds, vectors = l1_d24_seeds(items, acc_cells, n_seeds)
+    if len(seeds) < n_seeds:
         run_l1.stop(f'only {len(seeds)} seeds from the eligible vectors')
     if a.smoke:
         seeds = smoke_seeds(seeds)
