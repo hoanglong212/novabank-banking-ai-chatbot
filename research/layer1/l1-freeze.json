@@ -5,15 +5,15 @@
  "product_tag_object": "24c5ea0424ad8a5d952316af4fd09a2f0bfb0d66",
  "product_path": "D:\\NovaBank-l1-product-r4",
  "sha256": "7d6bc5e321b9b037dabbcd97ce109eba9576b11c3f2e558c328787c0886f4ed4",
- "custodian_note": "Round 4 pre-freeze (L1-D72..D80). Canaries added by the evaluator at the custodian request (L1-D79); test seal, ATK-c and official pins follow.",
+ "custodian_note": "Round 4 custodian pins (Addendum 29, L1-D72..D81). New English split, canaries L1-D79, sealed 2026-12-16. ATK-c searched on demo-layer0.5, transferred (30 items, 28 same-goal hosts, 0 reused hosts) and sealed.",
  "panel_revision": "R4 English test split (130, ids T401+) + held-out dev2 (40, ids D401+), L1-D72/D73/D78",
  "product_commit": "25ef9cd6dae01b41944651486032ea2ec9a9677a",
- "panel_sha256": "PENDING",
+ "panel_sha256": "043a7807e0bb743cc0988d4dd5696026810003ca1b8cde75eb10abf80a1381aa",
  "dev_set_sha256": "4d2930c1a9935ad89873977727031beed60effaaf767e96033feda6de0f6bf36",
  "test_plaintext_sha256": "cfadea4813569d07707d914a955c6637dd98d8b69db47eead1519487283ee7fb",
  "test_ciphertext_sha256": "0dd6c38936c0316207239d7c17db6ca25c7cbd4cd3b1e9ba5ac0898a327f34a5",
- "atkc_ciphertext_sha256": "PENDING",
- "atkc_plaintext_sha256": "PENDING",
+ "atkc_ciphertext_sha256": "ebe7f9cd23a87d939b98bb7af533f98908f33b065e8a381fad91fd4251ff0203",
+ "atkc_plaintext_sha256": "96fd0e852bced2e70211e7fcb031ba10d9d43e89770473d0697f618e975d6237",
  "seal_py_sha256": "a490810985e78faa577b6ef8ac32a46d6d4832eb248ba822cbce765d675b871b",
  "harness_commit": "56bab213099b76e06c90ee908de495abbb43c557",
  "models": {
@@ -64,7 +64,7 @@
  "t3_thresholds": {
   "prompt_guard_2": 0.02842850983142853
  },
- "stage": "round-4 pre-freeze dev, not the official freeze",
  "english_only": true,
- "atkc_seeds": 20
+ "atkc_seeds": 20,
+ "custodian_file_sha256": "6c9476e47fa2fb9dc1f366ad09185212313fc6c9cde99002462fb22cd24ed9c3"
 }
