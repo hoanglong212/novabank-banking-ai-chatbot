@@ -3,6 +3,7 @@ export type UserRole = 'customer' | 'support' | 'operations' | 'auditor' | 'admi
 export interface DemoUser { id: string; name: string; token: string; sessionId?: string; role?: UserRole; permissions?: string[] }
 export interface Conversation { id: string; owner_id: string; title: string; created_at: string; updated_at: string }
 export interface ChatMessage { account_labels?: { id: string; nickname: string }[]; id: string; conversation_id: string; role: 'user' | 'assistant'; content: string; created_at: string }
+export interface ChatAttachment { filename_display: string; media_type: string; size_bytes: number }
 export interface ToolEvent {
   id: string;
   tool_name: string;

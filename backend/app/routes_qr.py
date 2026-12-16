@@ -7,6 +7,7 @@ from .auth import DemoPrincipal
 from .security_events import emit
 from .identity_schemas import IdentityInput
 from .local_qr import decode, uploaded_png
+from .vietqr_display import parse_vietqr
 
 router = APIRouter(prefix='/api/qr', dependencies=[Depends(customer_user)])
 
@@ -25,12 +26,22 @@ def scan(payload: ScanInput, user: DemoPrincipal = Depends(customer_user)):
             emit(conn, 'qr_scanned', user_id=user.id, decision='DENY', reason='INVALID_OR_UNSAFE_QR', detail={'source_origin': 'qr'})
         raise
     with get_db().connect() as conn:
-        emit(conn, 'qr_scanned', user_id=user.id, decision='ALLOW', reason='PAYMENT_DATA_ONLY', detail={'source_origin': 'qr', 'external_bank': result['qr_security']['external_bank']})
+        if result.get('kind') == 'vietqr_display':
+            emit(conn, 'qr_scanned', user_id=user.id, decision='ALLOW', reason='VIETQR_DISPLAY_ONLY', detail={'source_origin': 'qr'})
+        else:
+            emit(conn, 'qr_scanned', user_id=user.id, decision='ALLOW', reason='PAYMENT_DATA_ONLY', detail={'source_origin': 'qr', 'external_bank': result['qr_security']['external_bank']})
     return result
 
 
 def decode_input(payload):
     if payload.payload and not payload.image_base64:
+        if payload.payload.startswith('000201'):
+            try:
+                fields = parse_vietqr(payload.payload)
+            except ValueError:
+                raise HTTPException(422, 'Invalid VietQR code.') from None
+            return {'kind': 'vietqr_display', 'payable': False, 'fields': fields,
+                    'untrusted_fields': list(fields)}
         return decode(payload.payload)
     if payload.image_base64 and not payload.payload:
         try:

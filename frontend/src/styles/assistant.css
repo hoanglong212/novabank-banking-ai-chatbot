@@ -111,3 +111,11 @@
   .safeguard-tag { display: none; }
   .quick-chips { mask-image: linear-gradient(90deg, #000 85%, transparent); }
 }
+.chat-attachment {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: .35rem 0;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}

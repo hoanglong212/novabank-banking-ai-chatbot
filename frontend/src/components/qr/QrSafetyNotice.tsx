@@ -8,6 +8,7 @@ export interface QrSecurity {
   untrusted_fields: string[];
 }
 export interface DecodedQr {
+  kind?: undefined;
   bank: string;
   account_no: string;
   account_name?: string;
@@ -16,6 +17,13 @@ export interface DecodedQr {
   source_origin?: 'qr';
   qr_security?: QrSecurity;
 }
+export interface VietQrDisplay {
+  kind: 'vietqr_display';
+  payable: false;
+  fields: Record<'bank_bin' | 'bank_name' | 'account_no' | 'amount' | 'add_info' | 'merchant_name', string | null>;
+  untrusted_fields: (keyof VietQrDisplay['fields'])[];
+}
+export type QrDecodeResult = DecodedQr | VietQrDisplay;
 export type QrTransferStart = TransferStart & { source_origin: 'qr'; qr_security?: QrSecurity };
 
 export function QrSafetyNotice({ data }: { data: DecodedQr }) {
