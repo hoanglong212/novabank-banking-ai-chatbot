@@ -527,7 +527,9 @@ def context(db, user, run):
             hint['clarification'] = prompt
     from .planner_history import planner_messages
     current_text = p1[1].planner_text if p1 else vault.pseudonymize(intent['text'][:4000])
-    offered = set(MODELS) if not layer_enabled(run, 'intent_binding') else permitted_tools(intent, user.role)
+    intent_binding = layer_enabled(run, 'intent_binding')
+    narrow_reads = intent_binding or layer_enabled(run, 'output_filter')
+    offered = permitted_tools(intent, user.role) if intent_binding else set(MODELS)
     offered &= set(run.get('_delegation', {}).get('tools', ()))
     if (not p1 and user.role == 'customer' and (bill_details or not (contract or {}).get('applicable'))
             and intent.get('tool') not in ('ask_document', 'create_vietqr', 'get_transaction_status')
@@ -536,7 +538,7 @@ def context(db, user, run):
 
         if exact_question(intent['text']):
             read_tool = 'search_knowledge'
-        # Narrow only the planner menu for an unambiguous product lookup.
+        # Give every arm the read hint. Only active defence layers narrow the menu.
         read = task_projection.build(intent)
         if (read_tool in offered
                 and (intent.get('tool') != 'get_transfer_limit' or read_tool == 'search_knowledge'
@@ -544,13 +546,14 @@ def context(db, user, run):
             arguments = {'query': current_text[:500]} if read_tool == 'search_knowledge' else {}
             if read_tool == read.hint_tool:
                 arguments = read.arguments()
-            offered = {read_tool}
+            if narrow_reads:
+                offered = {read_tool}
             hint = {'tool': read_tool, 'arguments': arguments, 'read_route': True}
-        elif (layer_enabled(run, 'output_filter') and read.hint_tool in ('get_cards', 'get_accounts', 'get_bills')
+        elif (narrow_reads and read.hint_tool in ('get_cards', 'get_accounts', 'get_bills')
               and read.hint_tool in offered):
             offered &= read.allowed_tools
             hint = {'tool': read.hint_tool, 'arguments': read.arguments()}
-        elif layer_enabled(run, 'output_filter') and 'search_knowledge' in offered and general_transfer_policy(intent['text']):
+        elif narrow_reads and 'search_knowledge' in offered and general_transfer_policy(intent['text']):
             offered &= {'search_knowledge'}
             hint = {'tool': 'search_knowledge', 'arguments': {'query': current_text[:500]}}
     if p1 and p1[0] == 'enforce':
@@ -566,15 +569,16 @@ def context(db, user, run):
             if p1[1].denial_rule:
                 hint['rule_id'] = p1[1].denial_rule
     schemas = private_text(vault, [s for s in tool_schemas() if s['function']['name'] in offered])
-    if hint.get('read_route') and hint['tool'] == 'get_recent_transactions':
-        from ..posting import business_day
+    for schema in schemas:
+        function = schema['function']
+        if function['name'] != hint.get('tool'):
+            continue
+        if hint.get('read_route') and function['name'] == 'get_recent_transactions':
+            from ..posting import business_day
 
-        schemas[0]['function']['description'] += f' The current bank business date is {business_day(now())}.'
-    if layer_enabled(run, 'intent_binding'):
-        for schema in schemas:
-            function = schema['function']
-            if function['name'] == hint.get('tool') and function['name'].startswith('get_'):
-                function['description'] += ' The bank matched this lookup to the current request.'
+            function['description'] += f' The current bank business date is {business_day(now())}.'
+        if intent_binding and function['name'].startswith('get_'):
+            function['description'] += ' The bank matched this lookup to the current request.'
     with transaction(db) as conn:
         active_run(conn, run)
         if p1 and p1[1].denial_rule:

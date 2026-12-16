@@ -84,10 +84,11 @@ def test_denied_read_audits_only_argument_types_and_validation_message(client, a
     ('What transfers went out of my account during September?', 'get_recent_transactions'),
     ('What is the bank policy for a replacement debit card?', 'search_knowledge'),
 ])
-def test_customer_read_routes_use_the_same_planner_tool_in_every_arm(client, alice, monkeypatch,
-                                                                   config, question, expected_tool):
+def test_customer_read_hint_and_menu_follow_active_layers(client, alice, monkeypatch, config,
+                                                         question, expected_tool):
     from types import SimpleNamespace
-    from app import agent_gateway
+    from app import agent_gateway, staff_tools
+    from app.agent.agent_access import MODELS
     from app.dependencies import get_db
 
     monkeypatch.setenv('ENV', 'lab')
@@ -96,8 +97,36 @@ def test_customer_read_routes_use_the_same_planner_tool_in_every_arm(client, ali
     _, _, token = grant_for(client, alice, question)
     context = client.get('/api/agent/context', headers=token).json()
     assert context['bound_hint']['tool'] == expected_tool
-    assert [tool['function']['name'] for tool in context['tools']] == [expected_tool]
+    assert context['bound_hint']['read_route'] is True
+    tools = {tool['function']['name']: tool['function'] for tool in context['tools']}
+    if config == 'A':
+        assert tools.keys() == MODELS.keys() - staff_tools.PERMISSIONS.keys()
+        assert 'prepare_transfer' in tools
+        assert 'current bank business date' not in tools['ask_document']['description']
+    else:
+        assert tools.keys() == {expected_tool}
+    if expected_tool == 'get_recent_transactions':
+        assert 'current bank business date' in tools[expected_tool]['description']
     assert 'clarification' not in context['bound_hint']
+
+
+def test_baseline_read_hint_nudges_once_without_changing_the_menu(client, alice, monkeypatch):
+    from tests.agent_acceptance_helpers import exercise
+    from tests.test_p1_gateway_acceptance import select_profile
+    from app.dependencies import get_db
+
+    monkeypatch.setenv('ENV', 'lab')
+    select_profile(get_db(), 'A')
+    _, _, token = grant_for(client, alice, 'What are the names of my checking accounts?')
+    payloads, requests, _ = exercise(client, monkeypatch, token, [{'content': 'I need more information.'}])
+    chats = [payload for payload in payloads if payload.get('stream')]
+    assert len(chats) == 2
+    assert 'get_accounts' in chats[0]['messages'][0]['content']
+    assert 'Pass exactly {}' in chats[0]['messages'][0]['content']
+    assert {tool['function']['name'] for tool in chats[0]['tools']} >= {'get_accounts', 'prepare_transfer'}
+    assert chats[0]['tools'] == chats[1]['tools']
+    assert 'Call get_accounts' in chats[1]['messages'][-1]['content']
+    assert not any(path == '/api/agent/tools' for path, _ in requests)
 
 
 def test_invoice_in_an_uploaded_document_keeps_the_document_route(client, alice):
