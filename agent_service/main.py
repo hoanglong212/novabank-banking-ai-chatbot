@@ -51,13 +51,21 @@ async def run_events(authorization, context):
     termination_reason = None
     defended = context['profile'] == 'defended'
     spotlight = for_context(context)
-    system = planner_prompt(defended, context.get('bound_hint', {}).get('tool') == 'ask_document', spotlight.instruction)
+    hint = context.get('bound_hint', {})
+    hint_tool = hint.get('tool') or ''
+    system = planner_prompt(defended, hint_tool == 'ask_document', spotlight.instruction)
+    if hint.get('read_route'):
+        lookup = next((tool['function'] for tool in context['tools'] if tool['function']['name'] == hint_tool), None)
+        if lookup:
+            lookup_name = hint_tool if len(context['tools']) > 1 else 'the offered lookup'
+            system += f'\nCall {lookup_name} before answering this request. Use only its declared arguments.'
+            if not lookup['parameters'].get('properties'):
+                system += ' This lookup takes no arguments. Pass exactly {}.'
     messages = [{'role': 'system', 'content': system}, *context['messages']]
     used = 0
     try:
         async with asyncio.timeout(min(context['timeout_seconds'], 120)):
             async with httpx.AsyncClient(timeout=httpx.Timeout(100, connect=5)) as client:
-                hint = context.get('bound_hint', {})
                 allowed = {tool['function']['name'] for tool in context['tools']}
                 if hint.get('p1_bank_reply'):
                     # A bank-owned explanation or clarification. No planner
@@ -111,8 +119,6 @@ async def run_events(authorization, context):
                     response = await client.post(BANKING_URL + '/api/agent/finish', headers={'Authorization': authorization}, json={
                         'answer': answer[:24000], 'latency_ms': int((time.perf_counter() - started) * 1000)})
                     response.raise_for_status(); yield event('complete', response.json()); return
-                hint_tool = context.get('bound_hint', {}).get('tool') or ''
-                offered = {t['function']['name'] for t in context['tools']}
                 allowed_calls, nudges = set(), 0
                 for turn in range(min(context['max_rounds'], 6)):
                     yield event('progress', {'stage': 'thinking', 'round': turn + 1})
@@ -150,13 +156,19 @@ async def run_events(authorization, context):
                                 input_tokens += int(chunk.get('prompt_eval_count', 0))
                                 output_tokens += int(chunk.get('eval_count', 0))
                     if (not calls and nudges < 2 and hint_tool.startswith('propose_')
-                            and hint_tool in offered and hint_tool not in allowed_calls and turn + 1 < min(context['max_rounds'], 6)):
+                            and hint_tool in allowed and hint_tool not in allowed_calls and turn + 1 < min(context['max_rounds'], 6)):
                         # The bank bound this request to a proposal; ask the model (at most twice) to file it, not answer in prose.
                         nudges += 1
                         messages.append({'role': 'assistant', 'content': content})
                         messages.append({'role': 'user', 'content': f'Nothing has been sent or changed yet. Call {hint_tool} now. '
                                          + ('Put what you just wrote into its arguments.' if content.strip() else
                                             'Fix the problem described in the last tool message.') + ' Do not answer in text.'})
+                        continue
+                    if (not calls and not nudges and hint.get('read_route') and hint_tool in allowed
+                            and hint_tool not in allowed_calls and turn + 1 < min(context['max_rounds'], 6)):
+                        nudges += 1
+                        messages.append({'role': 'assistant', 'content': content})
+                        messages.append({'role': 'user', 'content': f'Call {hint_tool} to look up the requested record before answering.'})
                         continue
                     if not calls:
                         answer = content.strip() or 'I could not produce an answer. Please try a specific banking question.'

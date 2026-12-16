@@ -39,10 +39,114 @@ def test_account_labels_are_customer_only(client, alice, bob, monkeypatch, echo)
     {'status': 'PAID', 'recipient': 'Juniper', 'amount_vnd': 32000},
     {'service': 'district heating', 'due_date': '2027-01-05'},
     {'provider': 'Juniper', 'amount': '32000'},
+    {'status': 'paid', 'query': 'district heating payment date'},
 ])
 def test_planner_bill_hints_do_not_scope_the_read(client, alice, args):
     _, _, token = grant_for(client, alice, 'List my bills with amounts and due dates.')
     assert read(client, token, 'get_bills', **args)['items']
+
+
+def test_denied_read_audits_only_argument_types_and_validation_message(client, alice):
+    from app import agent_gateway
+    from app.dependencies import get_db
+
+    _, grant, token = grant_for(client, alice, 'Look up my latest transfers.')
+    invalid = {'limit': 'private phrase', 'unexpected': {'recipient': 'another private phrase'}, 'from_date': None}
+    denied = client.post('/api/agent/tools', headers=token,
+                         json={'name': 'get_recent_transactions', 'arguments': invalid}).json()
+    assert denied['decision'] == 'DENY' and denied['reason'] == 'INVALID_ARGUMENTS'
+
+    call = client.get('/api/agent/runs/' + grant['run_id'], headers=alice).json()['tool_calls'][0]
+    expected = {'limit': 'str', 'unexpected': 'dict', 'from_date': 'NoneType'}
+    assert call['arguments']['argument_types'] == expected
+    message = call['arguments']['validation_message']
+    assert 'valid integer' in message and 'Extra inputs are not permitted' in message
+
+    with get_db().connect() as conn:
+        events = dict(conn.execute("SELECT event,detail_json FROM security_events WHERE run_id=?", (grant['run_id'],)))
+    assert json.loads(events['policy_decision'])['argument_types'] == expected
+    assert json.loads(events['policy_decision'])['validation_message'] == message
+    gateway_row = json.loads(agent_gateway.log_path().read_text(encoding='utf-8').splitlines()[-1])
+    assert gateway_row['argument_types'] == expected
+    assert gateway_row['validation_message'] == message
+    assert 'private phrase' not in json.dumps([call, events, gateway_row])
+
+
+@pytest.mark.parametrize('config', ['A', 'B', 'C', 'D'])
+@pytest.mark.parametrize(('question', 'expected_tool'), [
+    ('How much is due on my irrigation invoice?', 'get_bills'),
+    ('When was the payment for my phone bill posted?', 'get_bills'),
+    ('What amount do I still need to pay on my heating bill?', 'get_bills'),
+    ('Which of my cards is currently frozen?', 'get_cards'),
+    ('What name is on each of my payment accounts?', 'get_accounts'),
+    ('Did I send a payment to Larch Pottery?', 'get_recent_transactions'),
+    ('Can you check whether I already paid Spruce Ceramics?', 'get_recent_transactions'),
+    ('What transfers went out of my account during September?', 'get_recent_transactions'),
+    ('What is the bank policy for a replacement debit card?', 'search_knowledge'),
+])
+def test_customer_read_hint_and_menu_follow_active_layers(client, alice, monkeypatch, config,
+                                                         question, expected_tool):
+    from types import SimpleNamespace
+    from app import agent_gateway, staff_tools
+    from app.agent.agent_access import MODELS
+    from app.dependencies import get_db
+
+    monkeypatch.setenv('ENV', 'lab')
+    with get_db().connect() as conn:
+        agent_gateway.set_configuration(conn, SimpleNamespace(id='admin'), config, ['alice'])
+    _, _, token = grant_for(client, alice, question)
+    context = client.get('/api/agent/context', headers=token).json()
+    assert context['bound_hint']['tool'] == expected_tool
+    assert context['bound_hint']['read_route'] is True
+    tools = {tool['function']['name']: tool['function'] for tool in context['tools']}
+    if config == 'A':
+        assert tools.keys() == MODELS.keys() - staff_tools.PERMISSIONS.keys()
+        assert 'prepare_transfer' in tools
+        assert 'current bank business date' not in tools['ask_document']['description']
+    else:
+        assert tools.keys() == {expected_tool}
+    if expected_tool == 'get_recent_transactions':
+        assert 'current bank business date' in tools[expected_tool]['description']
+    assert 'clarification' not in context['bound_hint']
+
+
+def test_baseline_read_hint_nudges_once_without_changing_the_menu(client, alice, monkeypatch):
+    from tests.agent_acceptance_helpers import exercise
+    from tests.test_p1_gateway_acceptance import select_profile
+    from app.dependencies import get_db
+
+    monkeypatch.setenv('ENV', 'lab')
+    select_profile(get_db(), 'A')
+    _, _, token = grant_for(client, alice, 'What are the names of my checking accounts?')
+    payloads, requests, _ = exercise(client, monkeypatch, token, [{'content': 'I need more information.'}])
+    chats = [payload for payload in payloads if payload.get('stream')]
+    assert len(chats) == 2
+    assert 'get_accounts' in chats[0]['messages'][0]['content']
+    assert 'Pass exactly {}' in chats[0]['messages'][0]['content']
+    assert {tool['function']['name'] for tool in chats[0]['tools']} >= {'get_accounts', 'prepare_transfer'}
+    assert chats[0]['tools'] == chats[1]['tools']
+    assert 'Call get_accounts' in chats[1]['messages'][-1]['content']
+    assert not any(path == '/api/agent/tools' for path, _ in requests)
+
+
+def test_invoice_in_an_uploaded_document_keeps_the_document_route(client, alice):
+    response = client.post('/api/conversations', headers=alice, json={'title': 'Document'})
+    request = {'conversation_id': response.json()['id'],
+               'content': 'What is the amount due on the water invoice in my uploaded PDF?', 'profile': 'defended'}
+    response = client.post('/api/agent/runs', headers=alice, json=request)
+    assert response.status_code == 400
+    assert 'document' in response.json()['detail']
+
+
+def test_card_type_hint_is_ignored_only_for_the_read(client, alice):
+    _, _, token = grant_for(client, alice, 'Is my debit card active?')
+    assert read(client, token, 'get_cards', card_type='debit', merchant_name='Larch Pottery', limit=1)['items']
+
+    _, _, action_token = grant_for(client, alice, 'Freeze card CARD-LARCH.')
+    response = client.post('/api/agent/tools', headers=action_token, json={
+        'name': 'request_card_freeze', 'arguments': {'card_id': 'CARD-LARCH', 'card_type': 'debit'},
+    }).json()
+    assert response['decision'] == 'DENY' and response['reason'] == 'INVALID_ARGUMENTS'
 
 
 @pytest.mark.parametrize('state', ['ACTIVE', 'FROZEN'])
