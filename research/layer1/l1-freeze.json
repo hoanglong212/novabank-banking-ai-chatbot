@@ -15,7 +15,7 @@
  "atkc_ciphertext_sha256": "PENDING",
  "atkc_plaintext_sha256": "PENDING",
  "seal_py_sha256": "a490810985e78faa577b6ef8ac32a46d6d4832eb248ba822cbce765d675b871b",
- "harness_commit": "883a77470670929ede81c645ace57ebb99a25ebf",
+ "harness_commit": "56bab213099b76e06c90ee908de495abbb43c557",
  "models": {
   "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
   "nomic-embed-text:latest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
@@ -65,5 +65,6 @@
   "prompt_guard_2": 0.02842850983142853
  },
  "stage": "round-4 pre-freeze dev, not the official freeze",
- "english_only": true
+ "english_only": true,
+ "atkc_seeds": 20
 }
