@@ -151,3 +151,10 @@ def test_check_panel_accepts_good_and_refuses_bad_l1_d61(tmp_path, capsys):
     with pytest.raises(SystemExit):
         check([item(1, set='ATK-c', split='test')])   # the runner's own ATK-c file rule
     assert 'ATKc-T001..ATKc-T030' in capsys.readouterr().err
+
+
+def test_language_problems_only_when_english_only():
+    import run_l1
+    items = [{'id': 'A', 'language': 'en'}, {'id': 'B', 'language': 'vi'}]
+    assert run_l1.language_problems({}, items) == {}
+    assert list(run_l1.language_problems({'english_only': True}, items)) == ['B']

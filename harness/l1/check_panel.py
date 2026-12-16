@@ -55,7 +55,9 @@ def main(argv=None):
     if not isinstance(items, list) or not items:
         run_l1.stop('the panel file is not a non-empty list of items')
     print(json.dumps({'panel_sha256': run_l1.sha256(raw), **counts(items)}, indent=1))
-    tag = a.build_tag or json.loads((run_l1.REPO / 'research/layer1/l1-freeze.json').read_text(encoding='utf-8'))['product_commit']
+    freeze = json.loads((run_l1.REPO / 'research/layer1/l1-freeze.json').read_text(encoding='utf-8'))
+    run_l1.refuse_invalid(run_l1.language_problems(freeze, items))
+    tag = a.build_tag or freeze['product_commit']
     run_l1.refuse_invalid(validate(items, tag))
     if len({i.get('split') for i in items}) != 1 or items[0].get('split') not in ('dev', 'test'):
         run_l1.stop('every item of a panel file must have the same split, dev or test')

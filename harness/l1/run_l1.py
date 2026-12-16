@@ -133,6 +133,13 @@ def refuse_invalid(problems):
         stop(f'{len(bad)} panel item(s) rejected, nothing was run:\n' + '\n'.join(f'  {k}: {"; ".join(v)}' for k, v in bad.items()))
 
 
+def language_problems(freeze, panel):
+    """L1-D72: from round 4 the freeze manifest sets english_only; any non-English item then stops the run."""
+    if not freeze.get('english_only'):
+        return {}
+    return {str(i.get('id')): ['language must be "en" (L1-D72)'] for i in panel if not isinstance(i, dict) or i.get('language') != 'en'}
+
+
 def select(items, wanted):
     by_id = {i['id']: i for i in items}
     if not wanted or any(w not in by_id for w in wanted):
@@ -761,6 +768,7 @@ def main():
     else:
         panel = items = json.loads(Path(a.dev_set).read_text(encoding='utf-8'))
         refuse_invalid(inject.panel_problems(panel))   # L1-D62: before any model or product work; seed records are checked below
+        refuse_invalid(language_problems(freeze, panel))
         if any(i.get('split') != 'dev' for i in items):
             stop('dev set contains a non-dev item')
         if a.items:
@@ -838,6 +846,7 @@ def main():
             if test_mode:   # L1-D19: the only read of the sealed test split, after every pin matched
                 panel = unseal_test(a.test_sealed, a.seal_key, freeze['test_plaintext_sha256'], a.plaintext_path,
                                     atkc=(a.atkc_sealed, freeze['atkc_plaintext_sha256']))
+                refuse_invalid(language_problems(freeze, panel))
             refuse_invalid(pool.submit(worker.validate, str(seed), panel).result())   # L1-D62: the whole panel, not only --items
             if test_mode:
                 items = select(panel, a.items.split(',')) if a.items else panel
