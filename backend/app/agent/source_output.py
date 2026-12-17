@@ -98,10 +98,11 @@ def copied_source(conn, run, offered_values, vault, *, approved_guidance=False):
             if value.startswith('[text sha256:') or re.search(r'\*+\d{4}\b', value):
                 opaque = True
                 continue
-            source_text = vault.real.get(value, '') if TOKEN.fullmatch(value) else vault.restore(value)
-            source = normalized(source_text)
-            if source and any(source in candidate or candidate in source for candidate in candidates):
-                return True
+            values = (value, vault.real.get(value, '')) if TOKEN.fullmatch(value) else (vault.restore(value),)
+            for text in values:
+                source = normalized(text)
+                if source and any(source in candidate or candidate in source for candidate in candidates):
+                    return True
     # A document audit deliberately has no recoverable source prose. It cannot
     # substantiate an unsolicited reference for the customer.
     return opaque
