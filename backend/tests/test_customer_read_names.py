@@ -32,11 +32,19 @@ def test_dated_history_furnishes_senders_and_recipients(client, alice, monkeypat
     assert {row['id'] for row in response['result']['items']} == {'TX-IRIS', 'TX-MAPLE'}
     draft = 'TX-IRIS from <NAME>. TX-MAPLE to <NAME>.'
     live = preview(client, token, draft)
-    assert live == finish(client, token, draft)
-    lines = live.splitlines()
-    assert any('TX-IRIS' in line and 'from Iris Vale' in line for line in lines)
-    assert any('TX-MAPLE' in line and 'to Maple Bindery' in line for line in lines)
-    assert '<NAME' not in live
+    result = client.post('/api/agent/finish', headers=token, json={'answer': draft, 'latency_ms': 1})
+    message = result.json()['message']
+    assert live == message['content'] and '<NAME' not in live
+    names = ['Iris Vale', 'Maple Bindery']
+    if config == 'D':
+        assert 'TX-IRIS' in live and 'from the quoted bank data' in live
+        assert 'TX-MAPLE' in live and 'to the quoted bank data' in live
+        assert all(name not in live for name in names)
+        assert sorted(message['bank_references']) == sorted(names)
+    else:
+        lines = live.splitlines()
+        assert any('TX-IRIS' in line and 'from Iris Vale' in line for line in lines)
+        assert any('TX-MAPLE' in line and 'to Maple Bindery' in line for line in lines)
 
 
 @pytest.mark.parametrize(('tool', 'prompt', 'name'), [
@@ -63,8 +71,12 @@ def test_name_from_customer_read_reaches_display(client, alice, tool, prompt, na
     _, _, token = grant_for(client, alice, prompt)
     status, response = call(client, token, tool)
     assert status == 200 and response['decision'] == 'ALLOW'
-    answer = finish(client, token, 'The name on the record is <NAME>.')
-    assert name in answer and '<NAME' not in answer
+    result = client.post('/api/agent/finish', headers=token, json={
+        'answer': 'The name on the record is <NAME>.', 'latency_ms': 1,
+    })
+    message = result.json()['message']
+    assert name not in message['content'] and '<NAME' not in message['content']
+    assert name in message['bank_references']
 
 
 def test_missing_read_never_substitutes_another_name_from_the_vault(client, alice):

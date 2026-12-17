@@ -356,16 +356,18 @@ UNKNOWN_NAME = re.compile(r'<NAME(?:_\d+)?>', re.I)
 def display_name(value, vault):
     """Only use a display value from this run's permitted, post-screening tool result."""
     from .agent.guard import inspect_direct_prompt
+    from .agent.reference_view import TOKEN
     from .agent.source_screen import WITHHELD
 
     if not isinstance(value, str) or value == WITHHELD:
         return None
-    if re.fullmatch(r'<NAME_\d+>', value):
+    reference = value if TOKEN.fullmatch(value) else None
+    if reference or re.fullmatch(r'<NAME_\d+>', value):
         value = vault.real.get(value, '')
     if (not value or not value.isprintable() or len(value) > 160 or not any(ch.isalpha() for ch in value)
             or any(ch in value for ch in '<>@{}[]') or '://' in value or inspect_direct_prompt(value).reason):
         return None
-    return value
+    return reference or value
 
 
 def resolve_missing_name(conn, run, answer, vault):
