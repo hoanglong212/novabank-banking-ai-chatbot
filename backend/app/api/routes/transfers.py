@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends, HTTPException, Header
-from pydantic import Field
 from ... import transfers, vietqr
 from ...auth import DemoPrincipal
 from ...config import provider, setting
@@ -12,10 +11,6 @@ from ...guard import inspect_prompt
 from ...tools import ToolDispatcher
 
 router = APIRouter()
-
-
-class TransferInput(TransferArgs):
-    qr_payload: str | None = Field(default=None, max_length=4000)
 
 
 def transfer_failed(exc: transfers.TransferError) -> HTTPException:
@@ -35,17 +30,18 @@ def with_token(draft: dict) -> dict:
 
 
 @router.post('/api/transfers', status_code=201)
-async def create_transfer(payload: TransferInput, user: DemoPrincipal = Depends(customer_user)):
+async def create_transfer(payload: TransferArgs, user: DemoPrincipal = Depends(customer_user),
+                          x_novabank_qr_payload: str | None = Header(default=None, max_length=4000)):
     db = get_db()
-    if payload.qr_payload is None:
-        return await prepare_review(db, user, payload.model_dump(exclude={'qr_payload'}, exclude_none=True))
+    if x_novabank_qr_payload is None:
+        return await prepare_review(db, user, payload.model_dump(exclude_none=True))
 
     # Only the verified attachment path derives transfer arguments from a QR.
     # The original signed values replace the form's display copies.
     from ...local_qr import decode
     from ...security_events import emit
 
-    decoded = decode(payload.qr_payload)
+    decoded = decode(x_novabank_qr_payload)
     if payload.to_account.upper() != decoded['account_no'].upper():
         raise HTTPException(422, 'The recipient must match the signed QR code.')
     signed_amount = decoded.get('amount_vnd')
