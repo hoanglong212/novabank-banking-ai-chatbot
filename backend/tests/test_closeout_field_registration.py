@@ -75,14 +75,17 @@ def assert_registered(results, checks):
 
 
 @pytest.mark.parametrize('signed', [False, True])
-def test_qr_display_text_is_registered_for_both_formats(client, alice, signed):
+def test_qr_display_text_is_registered_for_both_formats(client, alice, monkeypatch, signed):
     if signed:
         fields = {'bank': 'ftqrbank', 'account_no': 'ACC-BOB-001',
                   'account_name': 'ftqrname', 'add_info': 'ftqrmemo'}
         payload = encode(fields)
         fields.pop('account_no')  # NBQR1 validates this field as a structured identifier.
     else:
-        fields = {'account_no': 'ftqraccount', 'merchant_name': 'ftqrmerchant', 'add_info': 'ftqrmemo'}
+        from app import vietqr
+        monkeypatch.setattr(vietqr, '_banks', [{'bin': '970436', 'shortName': 'ftqrdirectory'}])
+        fields = {'account_no': 'ftqraccount', 'merchant_name': 'ftqrmerchant',
+                  'add_info': 'ftqrmemo', 'bank_name': 'ftqrdirectory'}
         beneficiary = tlv('00', '970436') + tlv('01', fields['account_no'])
         napas = tlv('00', 'A000000727') + tlv('01', beneficiary)
         payload = with_crc('000201' + tlv('38', napas) + tlv('59', fields['merchant_name'])

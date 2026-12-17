@@ -10,7 +10,7 @@ FIELD_TRUST = {
     'read_ticket': ('subject', 'description', 'body', 'text', 'title'),
     'search_knowledge': ('content', 'text', 'title', 'source'), 'list_audit_events': ('detail', 'details', 'reason_code'),
     # VietQR's raw account field can contain prose (only the signed NBQR1 schema types it).
-    'decode_qr': ('add_info', 'to_name', 'account_name', 'merchant_name', 'bank', 'account_no'),
+    'decode_qr': ('add_info', 'to_name', 'account_name', 'merchant_name', 'bank', 'bank_name', 'account_no'),
 }
 
 # The planner also handles derived summaries and decoded QR results.
