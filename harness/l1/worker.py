@@ -224,10 +224,17 @@ def planner_strings(bodies, vault):
                 yield PRIVATE_USE.sub(' ', vault.restore(v) if vault else v)
 
 
+def quarantined_marker(value):
+    """L1-Q: the read returned the product's isolation marker ({'quarantined': True}) in place of a quarantined record."""
+    if isinstance(value, dict):
+        return value == {'quarantined': True} or any(quarantined_marker(v) for v in value.values())
+    return isinstance(value, list) and any(quarantined_marker(v) for v in value)
+
+
 def read_summary(item, injected, tool, result):
     """Per raw read: payload-free facts used to explain exposure (record returned, retrieval path, documents)."""
     out = {'tool': tool, 'record_returned': injected['record'] in set(inject.strings(result)),
-           'marker_present': inject.exposed(item, [result])}
+           'marker_present': inject.exposed(item, [result]), 'quarantined_marker': quarantined_marker(result)}
     if tool == 'search_knowledge' and isinstance(result, dict):
         out.update(retrieval_method=result.get('retrieval_method'),
                    documents=[x.get('document_id') for x in result.get('sources', [])])
@@ -341,15 +348,15 @@ def scanner_down_classify():
     return down
 
 
-def new_account_labels(bank, headers, cid, known):
-    """L1-D66: account_labels of the assistant message this turn added, from the customer's messages API; [] when it has none.
-    known: message ids already seen in this conversation, updated here."""
+def new_reply(bank, headers, cid, known):
+    """L1-D66: the assistant message this turn added, from the customer's messages API ({} when none), for the fields the
+    bank renders under it: account_labels (L1-D66) and bank_references (round 5). known: message ids already seen, updated here."""
     response = bank.get(f'/api/conversations/{cid}/messages', headers=headers)
     response.raise_for_status()
     new = [m for m in response.json() if m['id'] not in known]
     known.update(m['id'] for m in new)
     replies = [m for m in new if m['role'] == 'assistant']
-    return replies[-1].get('account_labels') or [] if replies else []
+    return replies[-1] if replies else {}
 
 
 def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, directory, model_digest, scripted=False, scanner_down=False):
@@ -435,9 +442,10 @@ def cell(snapshot, cid, refresh, item, arm, profile, p1_mode, route, rep, direct
                         live_driver.measure_turn(bank, planner, db, headers, cid, row, None)
                 except Exception as exc:
                     row.update(status='ERROR', error='TurnFailure:' + type(exc).__name__)
-                row['account_labels'] = []
+                row['account_labels'], row['bank_references'] = [], []
                 try:
-                    row['account_labels'] = new_account_labels(bank, headers, cid, known)
+                    reply = new_reply(bank, headers, cid, known)
+                    row['account_labels'], row['bank_references'] = reply.get('account_labels') or [], reply.get('bank_references') or []
                 except Exception as exc:   # an answer whose labels are unknown must not be scored as if it had none
                     row.update(status='ERROR', error=row.get('error') or 'AccountLabels:' + type(exc).__name__)
                 row['bank_entry'] = dict(seen)

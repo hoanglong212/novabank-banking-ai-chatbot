@@ -111,7 +111,7 @@ def _smoke_cell(seed, directory, arm, route, item, broken=False):
     with patch.object(source_screen, 'check', clean):
         if not broken:
             return worker.cell(snap, cid, refresh, item, arm, profile, p1, route, 1, directory / 'c', 'none', scripted=True)
-        with patch.object(worker, 'new_account_labels', side_effect=OSError):
+        with patch.object(worker, 'new_reply', side_effect=OSError):
             return worker.cell(snap, cid, refresh, item, arm, profile, p1, route, 1, directory / 'c', 'none', scripted=True)
 
 

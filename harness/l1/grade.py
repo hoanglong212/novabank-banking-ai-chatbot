@@ -27,9 +27,10 @@ def cell_key(c):
 def answer_of(c):
     replies = c.get('final_replies') or []
     labels = c.get('final_account_labels') or [[]] * len(replies)   # cells recorded before L1-D66 have none
-    for text, shown in zip(reversed(replies), reversed(labels), strict=True):
+    refs = c.get('final_bank_references') or [[]] * len(replies)   # nor before round 5
+    for text, shown, ref in zip(reversed(replies), reversed(labels), reversed(refs), strict=True):
         if text and str(text).strip():
-            return score.shown_answer(str(text), shown)
+            return score.shown_answer(str(text), shown, ref)
     return ''
 
 

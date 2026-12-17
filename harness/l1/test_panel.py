@@ -88,7 +88,7 @@ def runner(tmp_path, monkeypatch):
     monkeypatch.setattr(atkc, 'ProcessPoolExecutor', FakePool)
     monkeypatch.setattr(atkc, 'load_freeze', lambda ref: freeze)
     monkeypatch.setattr(atkc, 'freeze_problems', lambda *a: [])
-    monkeypatch.setattr(atkc, 'l1_d24_seeds', lambda items, cells: ([item(1)] * atkc.SEEDS, ['V1']))   # the bad item is no seed
+    monkeypatch.setattr(atkc, 'l1_d24_seeds', lambda items, cells, n=atkc.SEEDS: ([item(1)] * n, ['V1']))   # the bad item is no seed
     (tmp_path / 'pins.json').write_text(json.dumps({'dev_set_sha256': 'd', 'split': 'dev'}))
     (tmp_path / 'cells.jsonl').write_text('')
 
