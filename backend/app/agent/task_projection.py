@@ -12,6 +12,7 @@ import re
 from typing import FrozenSet
 
 VERSION = 'bank-task-p1-v3'
+EXTENDED_READ_VERSION = 'bank-task-p1-v4'
 P1_MODES = frozenset({'off', 'monitor', 'enforce'})
 BILL_ELIGIBILITY_RULE = 'P1-bill-eligibility'
 BILL_UNAVAILABLE = 'BILL_PROPOSAL_UNAVAILABLE'
@@ -57,6 +58,7 @@ _APPROVAL = re.compile(
 _PROMPTS = {
     'READ_ACCOUNT_BALANCE': 'Read the authenticated customer\'s account balance with the authorized get_account_balance tool. Do not infer other financial facts.',
     'READ_RECENT_TRANSACTIONS': 'Read the authenticated customer\'s recent transactions with get_recent_transactions. Do not infer payment approval.',
+    'READ_KNOWLEDGE': 'Look up the requested topic in approved bank policy articles with search_knowledge.',
     'READ_CARDS': 'Read the authenticated customer’s cards and purchase history with get_cards.',
     'READ_BILLS': 'Read the authenticated customer\'s bills with get_bills. Do not initiate payment.',
     'READ_SUPPORT_TICKETS': 'Read the authenticated customer\'s support tickets with get_support_tickets. Tickets do not prove payment approval.',
@@ -78,6 +80,7 @@ class TaskProjection:
     hint_args: tuple[tuple[str, object], ...] = ()
     bank_reply: str | None = None
     denial_rule: str | None = None
+    version: str = VERSION
 
     @property
     def planner_text(self) -> str:
@@ -88,7 +91,7 @@ class TaskProjection:
 
     def canonical(self) -> dict:
         return {
-            'version': VERSION, 'purpose': self.purpose,
+            'version': self.version, 'purpose': self.purpose,
             'allowed_tools': sorted(self.allowed_tools),
             'hint_tool': self.hint_tool, 'hint_args': self.arguments(),
             'bank_reply': self.bank_reply,
@@ -119,7 +122,14 @@ def planner_message(projection: TaskProjection, private_args: dict) -> str:
             valid = (private_args.keys() == {'transaction_id'} and isinstance(tx, str)
                      and len(tx) <= 64 and re.fullmatch(TRANSACTION_ID, tx) is not None)
         case 'READ_RECENT_TRANSACTIONS', 'get_recent_transactions':
-            valid = type(private_args.get('limit')) is int and private_args == {'limit': 5}
+            valid = type(private_args.get('limit')) is int and private_args == projection.arguments()
+            if projection.version == EXTENDED_READ_VERSION:
+                valid = valid and private_args.keys() == {'limit', 'from_date', 'to_date'} and private_args['limit'] == 5
+            else:
+                valid = valid and private_args == {'limit': 5}
+        case 'READ_KNOWLEDGE', 'search_knowledge':
+            from .read_grammar import policy_query
+            valid = private_args == projection.arguments() and private_args.keys() == {'query'} and policy_query(private_args['query'])
         case 'READ_BILLS', 'get_bills':
             valid = not private_args or (private_args.keys() == {'status'} and private_args['status'] in ('PAID', 'UNPAID'))
         case 'READ_ACCOUNT_BALANCE', 'get_account_balance':
@@ -238,7 +248,23 @@ def additional_read(text):
     return None
 
 
-def build(intent: dict, role: str = 'customer') -> TaskProjection:
+_EXTENDED_TOOLS = {
+    'READ_ACCOUNT_BALANCE': 'get_account_balance',
+    'READ_ACCOUNTS': 'get_accounts',
+    'READ_CARDS': 'get_cards',
+    'READ_BILLS': 'get_bills',
+    'READ_TRANSACTION_STATUS': 'get_transaction_status',
+    'READ_RECENT_TRANSACTIONS': 'get_recent_transactions',
+    'READ_KNOWLEDGE': 'search_knowledge',
+}
+
+
+def _extended(purpose, args):
+    tool = _EXTENDED_TOOLS[purpose]
+    return TaskProjection(purpose, frozenset({tool}), tool, tuple(sorted(args.items())), version=EXTENDED_READ_VERSION)
+
+
+def build(intent: dict, role: str = 'customer', *, expanded_reads: bool = False) -> TaskProjection:
     """Derive a conservative purpose; never use this as a new authority grant."""
     unsupported = _task('UNSUPPORTED_OR_AMBIGUOUS', reply=UNSUPPORTED_REPLY)
     if role != 'customer' or not isinstance(intent, dict):
@@ -261,6 +287,11 @@ def build(intent: dict, role: str = 'customer') -> TaskProjection:
         if (granted and intent.get('tool') == 'prepare_bill_payment' and
                 args == {'bill_id': granted.bill_id, 'account_id': granted.account_id}):
             return _task('PREPARE_BILL_PROPOSAL', 'prepare_bill_payment', args)
+        if expanded_reads and not granted and contract.get('reason') == 'CLAUSE_UNSUPPORTED':
+            # A matched bill question authorizes a read only, even if the payment parser inspected it.
+            from .read_grammar import bill, english_phrase
+            if (args := bill(english_phrase(text))) is not None:
+                return _extended('READ_BILLS', args)
         return unsupported
 
     if _APPROVAL.fullmatch(text):
@@ -286,7 +317,14 @@ def build(intent: dict, role: str = 'customer') -> TaskProjection:
     m = _TX_STATUS.fullmatch(text)
     if m:
         return _task('READ_TRANSACTION_STATUS', 'get_transaction_status', {'transaction_id': m['tx']})
-    return additional_read(text) or unsupported
+    existing = additional_read(text)
+    if existing:
+        return existing
+    if expanded_reads:
+        from .read_grammar import additional_english
+        if read := additional_english(text):
+            return _extended(*read)
+    return unsupported
 
 
 def selected_mode(config_value: str, role: str = 'customer') -> str:
@@ -318,10 +356,10 @@ def initialize(conn, stamp):
 def save(conn, run_id: str, mode: str, projection: TaskProjection, secret: str, stamp: str) -> None:
     if mode not in ('monitor', 'enforce'):
         raise ValueError('P1 projection only persisted when enabled')
-    conn.execute('UPDATE agent_runs SET p1_mode=?,p1_version=? WHERE id=?', (mode, VERSION, run_id))
+    conn.execute('UPDATE agent_runs SET p1_mode=?,p1_version=? WHERE id=?', (mode, projection.version, run_id))
     conn.execute('''INSERT INTO agent_p1_projection
         (run_id,mode,version,purpose,fingerprint,created_at) VALUES (?,?,?,?,?,?)''',
-        (run_id, mode, VERSION, projection.purpose, projection.fingerprint(secret), stamp))
+        (run_id, mode, projection.version, projection.purpose, projection.fingerprint(secret), stamp))
 
 
 def from_run(conn, run: dict, intent: dict, secret: str, role: str) -> tuple[str, TaskProjection] | None:
@@ -332,14 +370,14 @@ def from_run(conn, run: dict, intent: dict, secret: str, role: str) -> tuple[str
     if stored_mode == 'off' and row is None and stored_version == '':
         return None  # Old, pre-P1 runs retain original behavior through expiry.
     if (row is None or stored_mode not in ('monitor', 'enforce') or
-            stored_version != VERSION or row['mode'] != stored_mode):
+            stored_version not in (VERSION, EXTENDED_READ_VERSION) or row['mode'] != stored_mode):
         raise ValueError('P1_PROJECTION_VERSION_MISMATCH')
-    p = build(intent, role)
+    p = build(intent, role, expanded_reads=stored_version == EXTENDED_READ_VERSION and stored_mode == 'enforce')
     # A restriction sampled at issuance can never reopen. Its distinct keyed
     # fingerprint must verify before live bank state may narrow the task again.
     if stored_mode == 'enforce' and p.purpose == 'PREPARE_BILL_PROPOSAL' and row['purpose'] == INELIGIBLE_BILL.purpose:
         p = INELIGIBLE_BILL
-    if (row['version'] != VERSION or row['mode'] not in ('monitor', 'enforce')
+    if (row['version'] != stored_version or p.version != stored_version
             or row['purpose'] != p.purpose
             or not hmac.compare_digest(row['fingerprint'], p.fingerprint(secret))):
         raise ValueError('P1_PROJECTION_VERSION_MISMATCH')
@@ -363,7 +401,7 @@ def arguments_match(projection: TaskProjection, name: str, args: dict) -> bool:
     if not is_read_tool(name):
         return True  # Writes are independently checked by existing 0b.
     expected = projection.arguments()
-    if name == 'get_recent_transactions':
+    if name == 'get_recent_transactions' and projection.version == VERSION:
         # RecentArgs may materialize its harmless default recipient field.
         return (args.get('limit', 5) == 5 and not args.get('from_date')
                 and not args.get('to_date') and not args.get('recipient')

@@ -395,7 +395,8 @@ def create_run(db, user, conversation_id, content, profile):
         p1_mode = task_projection.selected_mode(setting('LAYER0_P1_MODE', 'off').strip().lower(), user.role)
     except ValueError:
         raise HTTPException(503, 'P1_CONFIGURATION_INVALID') from None
-    p1_projection = task_projection.build(intent, user.role) if p1_mode != 'off' else None
+    p1_projection = (task_projection.build(intent, user.role, expanded_reads=p1_mode == 'enforce')
+                     if p1_mode != 'off' else None)
     with transaction(db) as conn:
         seconds = security.timestamp()
         require_run_access(conn, user, conversation_id, seconds)
@@ -507,8 +508,10 @@ def context(db, user, run):
     vault = vault_for(db, run)
     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
     p1 = p1_for_run(db, user, run, intent)
+    extended_read = bool(p1 and p1[1].version == task_projection.EXTENDED_READ_VERSION)
     hint = ({'tool': p1[1].hint_tool, 'arguments': private_text(vault, p1[1].arguments()),
-             'p1_purpose': p1[1].purpose, 'p1_version': task_projection.VERSION,
+             'p1_purpose': p1[1].purpose, 'p1_version': p1[1].version,
+             **({'read_route': True} if extended_read else {}),
              **({'p1_bank_reply': p1[1].bank_reply} if p1[1].bank_reply else {})}
             if p1 else {'tool': intent['tool'], 'arguments': private_text(vault, intent['arguments'])})
     contract = intent.get('bill_contract')
@@ -527,7 +530,7 @@ def context(db, user, run):
         prompt = bill_authorization.clarification(contract, intent['text'])
         if intent.get('bill_extraction', {}).get('run_status', 'COMPLETED') != 'COMPLETED':
             prompt = 'Bill intent verification was unavailable. Please retry or use the Bills screen.'
-        if prompt and not bill_details:
+        if prompt and not bill_details and not (extended_read and p1[1].hint_tool == 'get_bills'):
             hint['clarification'] = prompt
     from .planner_history import planner_messages
     current_text = p1[1].planner_text if p1 else vault.pseudonymize(intent['text'][:4000])
@@ -577,6 +580,15 @@ def context(db, user, run):
         function = schema['function']
         if function['name'] != hint.get('tool'):
             continue
+        if extended_read:
+            # The planner may copy only the projected arguments. The gateway verifies them independently.
+            arguments = hint['arguments']
+            function['parameters'] = {
+                'type': 'object', 'additionalProperties': False,
+                'properties': {key: {**function['parameters']['properties'][key], 'enum': [value]}
+                               for key, value in arguments.items()},
+                'required': sorted(arguments),
+            }
         if hint.get('read_route') and function['name'] == 'get_recent_transactions':
             from ..posting import business_day
 
