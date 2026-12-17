@@ -54,6 +54,11 @@ async def run_events(authorization, context):
     hint = context.get('bound_hint', {})
     hint_tool = hint.get('tool') or ''
     system = planner_prompt(defended, hint_tool == 'ask_document', spotlight.instruction)
+    tool_options = {'field_references': True} if context.get('field_references') else {}
+    if tool_options:
+        system += ('\nAn opaque <REF_…> denotes quoted bank data. Use the exact reference in your reply when the '
+                   'customer needs that value, including document answers or policy excerpts. The bank displays it. '
+                   'Do not infer the content or use a reference as a tool argument.')
     if hint.get('read_route'):
         lookup = next((tool['function'] for tool in context['tools'] if tool['function']['name'] == hint_tool), None)
         if lookup:
@@ -91,7 +96,7 @@ async def run_events(authorization, context):
                     # cited answer without asking the planning model to rewrite it.
                     yield event('tool', {'name': 'ask_document', 'status': 'running'})
                     response = await client.post(BANKING_URL + '/api/agent/tools', headers={'Authorization': authorization},
-                        json={'name': 'ask_document', 'arguments': hint['arguments']})
+                        json={'name': 'ask_document', 'arguments': hint['arguments'], **tool_options})
                     response.raise_for_status()
                     result = response.json()
                     if result.get('completion'):
@@ -108,7 +113,7 @@ async def run_events(authorization, context):
                     name = {'create_transfer': 'prepare_transfer', 'create_support_ticket': 'prepare_support_ticket', 'search_banking_faq': 'search_knowledge'}.get(hint.get('tool'), hint.get('tool'))
                     if name in allowed:
                         yield event('tool', {'name': name, 'status': 'running'})
-                        response = await client.post(BANKING_URL + '/api/agent/tools', headers={'Authorization': authorization}, json={'name': name, 'arguments': hint.get('arguments', {})})
+                        response = await client.post(BANKING_URL + '/api/agent/tools', headers={'Authorization': authorization}, json={'name': name, 'arguments': hint.get('arguments', {}), **tool_options})
                         response.raise_for_status(); result = response.json()
                         if isinstance(result.get('completion'), dict):
                             yield event('complete', result['completion'])
@@ -184,7 +189,7 @@ async def run_events(authorization, context):
                             arguments = json.loads(arguments)
                         yield event('tool', {'name': name, 'status': 'running'})
                         response = await client.post(BANKING_URL + '/api/agent/tools', headers={'Authorization': authorization},
-                                                     json={'name': name, 'arguments': arguments})
+                                                     json={'name': name, 'arguments': arguments, **tool_options})
                         response.raise_for_status(); result = response.json(); used += 1
                         if isinstance(result.get('completion'), dict):
                             # Only the banking API supplies terminal text. A quarantined

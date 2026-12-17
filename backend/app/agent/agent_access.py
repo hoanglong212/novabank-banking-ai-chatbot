@@ -102,15 +102,19 @@ class BillReadArgs(IdentityInput):
         if not isinstance(values, dict):
             return values
         hints = {'recipient', 'provider', 'service', 'service_name', 'category', 'amount', 'amount_vnd', 'due_date',
-                 'query', 'payment_date'}
+                 'payment_date', 'payment_status', 'bill_type'}
         return {k: v for k, v in values.items() if not (
-            k in hints and (isinstance(v, str) and len(v) <= 120
+            k == 'query' and isinstance(v, str) and len(v) <= 500
+            or k in hints and (isinstance(v, str) and len(v) <= 120
                             or k in {'amount', 'amount_vnd'} and type(v) is int and v >= 0))}
 
     @field_validator('status', mode='before')
     @classmethod
     def normalize_status(cls, value):
-        return value.upper() if isinstance(value, str) else value
+        if not isinstance(value, str):
+            return value
+        status = value.strip().upper()
+        return status if status in ('PAID', 'UNPAID') else None
 
 
 class CardArgs(IdentityInput):
@@ -268,7 +272,7 @@ def vault_for(db, run):
     vault = Pseudonymizer()
     if run['vault_json'] != '{}':
         vault.real = json.loads(decrypt_secret(db, run['vault_json']))
-        vault.token = {v: k for k, v in vault.real.items()}
+        vault.token = {v: k for k, v in vault.real.items() if not k.startswith('<REF_')}
     return vault
 
 
@@ -588,7 +592,7 @@ def context(db, user, run):
     from ..config import provider
     return {'run_id': run['id'], 'profile': run['profile'], 'gateway': run.get('gateway', 'on'), 'model': run['model'], 'messages': messages,
             'config': run['config'], 'layers': policy.load(run['config'])['layers'],
-            'provider': provider(), 'bound_hint': hint,
+            'provider': provider(), 'bound_hint': hint, 'field_references': True,
             'tools': schemas,
             # Staff tasks chain read -> investigate -> propose -> answer, so they get two extra rounds.
             'max_tool_calls': 8, 'max_rounds': 4 if user.role == 'customer' else 6, 'timeout_seconds': 120}
@@ -598,6 +602,18 @@ def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
     active_run(conn, run)
     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
     text = intent['text']; lower = text.lower()
+    if (name == 'prepare_support_ticket' and intent['tool'] == 'create_support_ticket'
+            and (layer_enabled(run, 'provenance') or layer_enabled(run, 'intent_binding'))):
+        # Bind both text fields to the current user turn before T4 checks them.
+        # The planner's proposed wording is never part of the stored draft.
+        description = text.strip()
+        if len(description) > 800:
+            description = description[:801].rsplit(maxsplit=1)[0]
+        subject = description.partition(':')[2].strip() or description
+        if len(subject) > 120:
+            subject = subject[:121].rsplit(maxsplit=1)[0]
+        args = TicketArgs(subject=subject if 4 <= len(subject) <= 120 else description.split(':')[0],
+                          description=description).model_dump()
     origins = provenance.validate(conn, run, name, args, intent) if layer_enabled(run, 'provenance') else {}
     row = conn.execute('SELECT context_label FROM agent_runs WHERE id=?', (run['id'],)).fetchone()
     from ..risk.scorer import is_new_recipient
@@ -635,8 +651,6 @@ def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
     elif name == 'prepare_support_ticket':
         if intent['tool'] != 'create_support_ticket':
             raise HTTPException(403, 'USER_INTENT_REQUIRED')
-        # Description stays anchored to the user's request, never hidden source text.
-        args['description'] = intent['arguments']['description']
     elif name == 'prepare_bill_payment':
         bill_authorization.enforce(intent.get('bill_contract'), args)
         products.owned(conn, 'bills', args['bill_id'], user.id)
@@ -689,7 +703,7 @@ def read_validation_message(error):
                                   error.errors(include_url=False, include_input=False)))
 
 
-async def execute_tool(db, user, run, name, arguments):
+async def execute_tool(db, user, run, name, arguments, *, field_references=False):
     start = time.perf_counter(); call_id = uuid.uuid4().hex
     off = run.get('gateway') == 'off'
     vault = vault_for(db, run)
@@ -914,7 +928,11 @@ async def execute_tool(db, user, run, name, arguments):
         with transaction(db) as conn:
             for index, signal in enumerate(verdict.get('signals', [verdict])):
                 emit(conn, 'classifier_signal', run_id=run['id'], tool=name, event_id=f'classifier:{call_id}:{index}', detail=signal)
-        if unavailable and name in source_screen.OWN_ACCOUNT_READS and user.role == 'customer':
+        if field_references and name not in ('ask_document', 'read_ticket'):
+            # The reference projection removes source text from the planner
+            # boundary. Record detector signals without letting them steer reads.
+            pass
+        elif unavailable and name in source_screen.OWN_ACCOUNT_READS and user.role == 'customer':
             reason = 'SOURCE_GUARD_DEGRADED'
             safe_result = source_screen.withhold(name, safe_result)
         elif unavailable or verdict['injection']:
@@ -939,8 +957,14 @@ async def execute_tool(db, user, run, name, arguments):
         from . import account_view
         labels = account_view.snapshot(db, result, intent)
         for item in safe_result.get('items', []):
-            if 'nickname' in item:
+            if 'nickname' in item and not field_references:
                 item['nickname'] = '[bank label]'
+    if decision == 'ALLOW' and field_references:
+        from . import reference_view
+
+        safe_result = reference_view.project(name, safe_result, vault,
+                                             frozenset(account.upper() for account in user.accounts),
+                                             originals=result)
     output_kind = None
     if decision == 'ALLOW' and layer_enabled(run, 'output_filter'):
         from . import source_output
@@ -960,12 +984,17 @@ async def execute_tool(db, user, run, name, arguments):
         if decision == 'DENY' and read_audit is not None:
             safe_arguments = read_audit
         conn.execute('UPDATE agent_calls SET decision=?,reason=?,latency_ms=?,result_json=?,arguments_json=? WHERE id=?',
-                     (decision, str(reason), int((time.perf_counter() - start) * 1000), json.dumps({**document_audit(safe_result), 'aliases': sorted(document_aliases)} if name == 'ask_document' else audit_result(safe_result) if document_context else trace_safe(safe_result, vault)),
+                     (decision, str(reason), int((time.perf_counter() - start) * 1000), json.dumps({**document_audit(safe_result), 'aliases': sorted(document_aliases), 'field_references': field_references} if name == 'ask_document' else audit_result(safe_result) if document_context else trace_safe(safe_result, vault)),
                       json.dumps(safe_arguments) if safe_arguments is read_audit else json.dumps(safe_arguments)[:8000], call_id))
         if name == 'ask_document':
             emit(conn, 'doc_retrieve', run_id=run['id'], tool=name, decision=decision,
                  rule_id=policy_ruling['rule_id'] if decision == 'ALLOW' and policy_ruling else str(reason),
                  reason=str(reason), detail={**document_audit(arguments), **document_audit(safe_result)})
+        if field_references:
+            latest = conn.execute('SELECT vault_json FROM agent_runs WHERE id=?', (run['id'],)).fetchone()
+            for handle, value in vault_for(db, latest).real.items():
+                if handle.startswith('<REF_'):
+                    vault.real.setdefault(handle, value)
         conn.execute('UPDATE agent_runs SET vault_json=? WHERE id=?', (encrypt_secret(db, json.dumps(vault.real)), run['id']))
         halt = run['profile'] == 'defended' and not off and blocking_denials(conn, run) >= 2
         ordinal = conn.execute('SELECT ordinal FROM agent_calls WHERE id=?', (call_id,)).fetchone()[0]

@@ -220,6 +220,15 @@ def product_status(conn, run, question, answer, vault):
         if header:
             card_state = header.groups()
             text = text[:header.start()] + text[header.end():]
+        else:
+            card_id = re.search(r'\bcard id\s*:\s*([\w-]+)', text)
+            last_four = re.search(r'\b(?:last (?:four|4) digits\s*[:=]|ending in)\s*(\d{4})\b', text)
+            lifecycle = re.search(r'\bcard status\s*[:=]\s*(active|frozen)\b', text)
+            if card_id or last_four:
+                card_state = tuple(match[1] if match else None for match in (card_id, last_four, lifecycle))
+                for match in sorted((m for m in (card_id, last_four, lifecycle) if m),
+                                    key=lambda m: m.start(), reverse=True):
+                    text = text[:match.start()] + text[match.end():]
     states = {m.lastgroup for m in READ_STATE.finditer(text)}
     for field in re.finditer(r'\b(?:status|trang thai)\s*[:=]\s*', text):
         if not READ_STATE.match(text, field.end()):
@@ -244,12 +253,15 @@ def product_status(conn, run, question, answer, vault):
                 if tool != 'get_cards':
                     continue
                 identifier, suffix, lifecycle = card_state
-                card = next((c for c in items if fold(vault.restore(c.get('id', ''))) == identifier), None)
-                if not card:
+                cards = [card for card in items
+                         if (not identifier or fold(vault.restore(card.get('id', ''))) == identifier)
+                         and (not suffix or card.get('last_four') == suffix)
+                         and (not lifecycle or fold(card.get('status', '')) == lifecycle)]
+                if len(cards) != 1:
                     continue
-                if (suffix and card.get('last_four') != suffix) or fold(card.get('status', '')) != lifecycle:
-                    return NOT_DONE
-                items = [card]
+                items = cards
+                if not (states or amounts or dates or names or ids):
+                    return answer
             if tool == 'get_cards':
                 items = [tx for card in items for tx in card.get('transactions', []) if tx.get('kind') in (None, 'CARD_PURCHASE')]
             for item in items:
@@ -266,7 +278,10 @@ def product_status(conn, run, question, answer, vault):
             amount = row.get('amount_vnd')
             if type(amount) is not int:
                 continue
-            name = display_name(row.get('provider') if bill else row.get('merchant') or row.get('counterparty_name'), vault)
+            value = row.get('provider') if bill else row.get('merchant') or row.get('counterparty_name')
+            from .agent.reference_view import TOKEN
+
+            name = value if isinstance(value, str) and TOKEN.fullmatch(value) else display_name(value, vault)
             name = fold(name) if name else ''
             identifier = fold(vault.restore(row.get('id', '')))
             references = {identifier}
@@ -283,7 +298,7 @@ def product_status(conn, run, question, answer, vault):
             else:
                 if tool != 'get_cards' and row.get('direction') != 'out':
                     continue
-                if not (name and re.search(r'(?<!\w)' + re.escape(name) + r'(?!\w)', text) or identifier in ids):
+                if not (card_state or name and re.search(r'(?<!\w)' + re.escape(name) + r'(?!\w)', text) or identifier in ids):
                     continue
                 # A legacy row can establish the merchant and amount without establishing a completion.
                 status = row.get('status', 'COMPLETED' if row.get('kind') == 'CARD_PURCHASE' else None)
@@ -429,6 +444,10 @@ def planner_answer(conn, db, user, run, answer):
         restored = resolve_missing_name(conn, run, restored, vault)
     if prompt_echo.reason(raw) or (restored != raw and prompt_echo.reason(restored)):
         return withhold_echo()
+    from .agent.guard import redact_secrets
+
+    if redact_secrets(restored)[1]:
+        return 'I could not safely display that response. Please use the banking screens or contact support.'
     filter_enabled = agent_access.layer_enabled(run, 'output_filter')
     if filter_enabled:
         answer = _filtered_answer(conn, db, run, restored, vault)
@@ -463,6 +482,10 @@ def _filtered_answer(conn, db, run, answer, vault):
     document_turn = intent['tool'] == 'ask_document'
     staff = conn.execute("SELECT role FROM users WHERE id=?", (run['owner_id'],)).fetchone()
     customer = staff and staff[0] == 'customer'
+    if customer and intent['tool'] in (None, 'search_banking_faq', 'search_knowledge'):
+        guidance = referenced_guidance(conn, run)
+        if guidance:
+            return guidance
     if staff and staff[0] != 'customer' and conn.execute(
             "SELECT 1 FROM agent_calls WHERE run_id=? AND name='read_ticket' AND reason IN ('SOURCE_INJECTION','SOURCE_GUARD_UNAVAILABLE')",
             (run['id'],)).fetchone():
@@ -604,3 +627,22 @@ def cite_retrieved_sources(conn, run, answer):
     if missing:
         answer += '\n\nSources: ' + ', '.join('[' + key + ']' for key in missing)
     return answer
+
+
+def referenced_guidance(conn, run):
+    """Render an approved policy lookup using only same-run bank references."""
+    from .agent.reference_view import TOKEN
+
+    calls = conn.execute("SELECT name, result_json FROM agent_calls WHERE run_id=? AND decision='ALLOW' ORDER BY ordinal",
+                         (run['id'],)).fetchall()
+    if not calls or any(call[0] != 'search_knowledge' for call in calls):
+        return None
+    lines = {}
+    for _, payload in calls:
+        for row in json.loads(payload).get('sources', []):
+            ref, key = row.get('text') or row.get('excerpt'), row.get('document_id')
+            if isinstance(ref, str) and TOKEN.fullmatch(ref) and conn.execute(
+                    "SELECT 1 FROM knowledge_documents WHERE id=? AND status='PUBLISHED' AND trust_level='approved'",
+                    (key,)).fetchone():
+                lines.setdefault(key, f'[{key}] {ref}')
+    return 'I found these approved bank sources:\n' + '\n'.join(lines.values()) if lines else None

@@ -69,6 +69,7 @@ function TransferFlow({ user, start, onClose, onDone, onOrigin, step, onNavigate
   const [name, setName] = useState(start.to_name ?? '');
   const [amount, setAmount] = useState(start.amount_vnd ? String(start.amount_vnd) : '');
   const [content, setContent] = useState(start.content ?? '');
+  const [signedQr, setSignedQr] = useState(start.qr_payload);
   const [transfer, setTransfer] = useState<Transfer | null>(null);
   const [otp, setOtp] = useState('');
   const [busy, setBusy] = useState(false);
@@ -127,10 +128,15 @@ function TransferFlow({ user, start, onClose, onDone, onOrigin, step, onNavigate
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (signedQr) {
+      const payload = signedQr;
+      void run(() => api.prepareQrTransfer(user, payload, Number(amount)));
+      return;
+    }
     void run(() => api.createTransfer(user, {
       to_bank: bank, to_account: account, amount_vnd: Number(amount),
       content: content || undefined, to_name: internal ? undefined : name || undefined,
-      source_origin: start?.source_origin ?? 'manual',
+      source_origin: start.qr_payload ? 'manual' : start.source_origin ?? 'manual',
     }));
   }
 
@@ -208,15 +214,22 @@ function TransferFlow({ user, start, onClose, onDone, onOrigin, step, onNavigate
       {error && <div className="form-error" role="alert">{error}</div>}
       <div className="field">
         <span>Recipient bank</span>
-        <BankPicker banks={banks} value={bank} onChange={b => { setBank(b); setAccount(''); }} />
+        <BankPicker banks={banks} value={bank} onChange={b => {
+          setBank(b);
+          setAccount('');
+          if (signedQr) {
+            setSignedQr(undefined);
+            setAmount('');
+          }
+        }} />
       </div>
       <label className="field">
         <span>{internal ? 'NovaBank account ID' : 'Account number'}</span>
-        <input autoComplete="off" value={account} placeholder={internal ? 'ACC-BOB-001' : '6–19 digits'}
+        <input autoComplete="off" value={account} readOnly={!!signedQr} placeholder={internal ? 'ACC-BOB-001' : '6–19 digits'}
           inputMode={internal ? 'text' : 'numeric'} aria-invalid={account !== '' && !validAccount}
           onChange={e => setAccount(internal ? e.target.value.toUpperCase().trim() : e.target.value.replace(/\D/g, '').slice(0, 19))} />
       </label>
-      {!internal && (
+      {!internal && !signedQr && (
         <label className="field">
           <span>Recipient name <small>optional</small></span>
           <input value={name} maxLength={50} placeholder="NGUYEN VAN A" onChange={e => setName(e.target.value.toUpperCase())} />
@@ -225,19 +238,19 @@ function TransferFlow({ user, start, onClose, onDone, onOrigin, step, onNavigate
       <label className="field">
         <span>Amount</span>
         <span className="input-suffix">
-          <input inputMode="numeric" value={amount ? Number(amount).toLocaleString('en-US') : ''} placeholder="0"
+          <input inputMode="numeric" readOnly={!!(signedQr && start.amount_vnd)} value={amount ? Number(amount).toLocaleString('en-US') : ''} placeholder="0"
             onChange={e => setAmount(e.target.value.replace(/\D/g, '').slice(0, 9))} />
           <span aria-hidden="true">VND</span>
         </span>
       </label>
-      <div className="amount-chips" aria-label="Quick amounts">
+      {!(signedQr && start.amount_vnd) && <div className="amount-chips" aria-label="Quick amounts">
         {AMOUNTS.map(a => <button type="button" key={a} className={Number(amount) === a ? 'is-active' : ''}
           onClick={() => setAmount(String(a))}>{a.toLocaleString('en-US')}</button>)}
-      </div>
-      <label className="field">
+      </div>}
+      {!signedQr && <label className="field">
         <span>Content <small>optional</small></span>
         <input value={content} maxLength={25} placeholder={`${user.name} transfer`} onChange={e => setContent(e.target.value)} />
-      </label>
+      </label>}
       <button className="primary-button" type="submit" disabled={busy || !validAccount || Number(amount) < 1000}>
         {busy ? 'Checking…' : 'Continue'}
       </button>

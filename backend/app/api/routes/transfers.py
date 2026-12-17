@@ -30,9 +30,12 @@ def with_token(draft: dict) -> dict:
 
 @router.post('/api/transfers', status_code=201)
 async def create_transfer(payload: TransferArgs, user: DemoPrincipal = Depends(customer_user)):
-    db = get_db()
+    return await prepare_review(get_db(), user, payload.model_dump(exclude_none=True))
+
+
+async def prepare_review(db, user, arguments):
     try:
-        draft = await transfers.prepare(db, user, payload.model_dump(exclude_none=True))
+        draft = await transfers.prepare(db, user, arguments)
         from ... import transfer_stepup
         with db.connect() as conn:
             needs_stepup = transfer_stepup.status(conn, user, draft)['required']
