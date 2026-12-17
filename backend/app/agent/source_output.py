@@ -6,6 +6,7 @@ from ..faq import fold
 from ..auth_crypto import decrypt_secret
 from .field_trust import PLANNER_FIELDS
 from .input_normalization import detection_text
+from .reference_view import TOKEN
 
 REPLY = 'I could not verify that instruction or reference as part of your banking request.'
 REASON = 'LOWER_TRUST_OUTPUT_DIRECTION'
@@ -97,7 +98,8 @@ def copied_source(conn, run, offered_values, vault, *, approved_guidance=False):
             if value.startswith('[text sha256:') or re.search(r'\*+\d{4}\b', value):
                 opaque = True
                 continue
-            source = normalized(vault.restore(value))
+            source_text = vault.real.get(value, '') if TOKEN.fullmatch(value) else vault.restore(value)
+            source = normalized(source_text)
             if source and any(source in candidate or candidate in source for candidate in candidates):
                 return True
     # A document audit deliberately has no recoverable source prose. It cannot

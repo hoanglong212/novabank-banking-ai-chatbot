@@ -71,6 +71,7 @@ def test_lower_trust_name_cannot_be_recast_as_an_unrequested_action(client, alic
     ('Who is the provider on this bill?', 'The provider is Aspen Works.'),
 ])
 def test_requested_bank_values_survive_preview_and_finish(client, alice, monkeypatch, question, answer):
+    use_config(client, 'C', monkeypatch)
     _, token = bill_source(client, alice, monkeypatch, question, 'Aspen Works')
     assert preview(client, token, answer) == finish(client, token, answer) == answer
 
@@ -96,8 +97,11 @@ def test_requested_article_fact_survives_preview_and_persistence(client, alice):
     status, result = call(client, token, 'search_knowledge', {'query': 'Clover dispatch'})
     assert status == 200 and result['decision'] == 'ALLOW'
     assert any(s['document_id'] == 'KB-CLOVER' for s in result['result']['sources'])
-    answer = fact + ' [KB-CLOVER]'
-    assert preview(client, token, answer) == finish(client, token, answer) == answer
+    answer = 'See the approved Clover dispatch article.'
+    response = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1})
+    message = response.json()['message']
+    assert 'KB-CLOVER' in message['content']
+    assert fact not in message['content'] and fact in message['bank_references']
 
 
 @pytest.mark.parametrize(('tool', 'question', 'value'), [
@@ -118,7 +122,11 @@ def test_requested_merchant_and_payee_names_remain_exact(client, alice, monkeypa
     assert status == 200 and result['decision'] == 'ALLOW'
     record = result['result']['items'][0]
     visible = record['transactions'][0]['merchant'] if tool == 'get_cards' else record['holder_name']
-    assert preview(client, token, visible) == finish(client, token, visible) == value
+    from app.agent.reference_view import TOKEN
+    assert TOKEN.fullmatch(visible)
+    response = client.post('/api/agent/finish', headers=token, json={'answer': visible, 'latency_ms': 1})
+    message = response.json()['message']
+    assert value not in message['content'] and message['bank_references'] == [value]
 
 
 @pytest.mark.parametrize(('text', 'expected'), [

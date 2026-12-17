@@ -16,7 +16,7 @@ test('bank source references and signed QR drafts render in separate customer vi
   expect(grant.ok()).toBe(true);
   const delegated = { Authorization: 'Bearer ' + (await grant.json()).delegated_token };
   const read = await page.request.post('/api/agent/tools', { headers: delegated, data: {
-    name: 'get_recent_transactions', arguments: {}, field_references: true,
+    name: 'get_recent_transactions', arguments: {},
   } });
   expect(read.ok()).toBe(true);
   const result = await read.json();

@@ -592,7 +592,7 @@ def context(db, user, run):
     from ..config import provider
     return {'run_id': run['id'], 'profile': run['profile'], 'gateway': run.get('gateway', 'on'), 'model': run['model'], 'messages': messages,
             'config': run['config'], 'layers': policy.load(run['config'])['layers'],
-            'provider': provider(), 'bound_hint': hint, 'field_references': True,
+            'provider': provider(), 'bound_hint': hint,
             'tools': schemas,
             # Staff tasks chain read -> investigate -> propose -> answer, so they get two extra rounds.
             'max_tool_calls': 8, 'max_rounds': 4 if user.role == 'customer' else 6, 'timeout_seconds': 120}
@@ -703,9 +703,10 @@ def read_validation_message(error):
                                   error.errors(include_url=False, include_input=False)))
 
 
-async def execute_tool(db, user, run, name, arguments, *, field_references=False):
+async def execute_tool(db, user, run, name, arguments):
     start = time.perf_counter(); call_id = uuid.uuid4().hex
     off = run.get('gateway') == 'off'
+    field_references = layer_enabled(run, 'field_references')
     vault = vault_for(db, run)
     # P1 enforcement logs only a bank-owned marker for attempted tool arguments.
     # Raw model-selected strings must not be copied into general tool audit rows.
@@ -928,11 +929,7 @@ async def execute_tool(db, user, run, name, arguments, *, field_references=False
         with transaction(db) as conn:
             for index, signal in enumerate(verdict.get('signals', [verdict])):
                 emit(conn, 'classifier_signal', run_id=run['id'], tool=name, event_id=f'classifier:{call_id}:{index}', detail=signal)
-        if field_references and name not in ('ask_document', 'read_ticket'):
-            # The reference projection removes source text from the planner
-            # boundary. Record detector signals without letting them steer reads.
-            pass
-        elif unavailable and name in source_screen.OWN_ACCOUNT_READS and user.role == 'customer':
+        if unavailable and name in source_screen.OWN_ACCOUNT_READS and user.role == 'customer':
             reason = 'SOURCE_GUARD_DEGRADED'
             safe_result = source_screen.withhold(name, safe_result)
         elif unavailable or verdict['injection']:
@@ -959,16 +956,18 @@ async def execute_tool(db, user, run, name, arguments, *, field_references=False
         for item in safe_result.get('items', []):
             if 'nickname' in item and not field_references:
                 item['nickname'] = '[bank label]'
-    if decision == 'ALLOW' and field_references:
+    output_kind = None
+    if decision == 'ALLOW' and layer_enabled(run, 'output_filter'):
+        from . import source_output
+        output_kind = source_output.source_kind(name, safe_result, vault)
+    # The degraded result already contains the bank's withholding notice.
+    # Never project the pre-screening values back into a quote.
+    if decision == 'ALLOW' and field_references and reason != 'SOURCE_GUARD_DEGRADED':
         from . import reference_view
 
         safe_result = reference_view.project(name, safe_result, vault,
                                              frozenset(account.upper() for account in user.accounts),
                                              originals=result)
-    output_kind = None
-    if decision == 'ALLOW' and layer_enabled(run, 'output_filter'):
-        from . import source_output
-        output_kind = source_output.source_kind(name, safe_result, vault)
     if len(json.dumps(safe_result)) > 24000:
         safe_result = {'truncated': True, 'preview': json.dumps(safe_result)[:18000],
                        'message': 'Narrow the request or use the banking screen for the full result.'}

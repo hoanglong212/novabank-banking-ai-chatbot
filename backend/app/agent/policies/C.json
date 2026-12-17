@@ -3,6 +3,7 @@
   "layers": {
     "spotlighting": false,
     "classifier": false,
+    "field_references": false,
     "provenance": true,
     "intent_binding": true,
     "approval_otp": true,

@@ -31,7 +31,6 @@ class RunInput(IdentityInput):
 class ToolInput(IdentityInput):
     name: str = Field(min_length=1, max_length=80)
     arguments: dict = Field(default_factory=dict)
-    field_references: bool = False
 
 
 class FinishInput(IdentityInput):
@@ -68,7 +67,8 @@ def preview(payload: PreviewInput, principal=Depends(delegated), db=Depends(get_
     with transaction(db) as conn:
         agent_access.active_run(conn, run)
         # Bank-authored P1 answers cannot be replaced by a planner preview.
-        return {'text': prose(planner_answer(conn, db, user, run, payload.answer))}
+        answer = planner_answer(conn, db, user, run, payload.answer)
+        return {'text': prose(answer) if agent_access.layer_enabled(run, 'field_references') else answer}
 
 
 @router.post('/agent/runs/{run_id}/cancel')
@@ -87,12 +87,10 @@ def context(principal=Depends(delegated), db=Depends(get_db)):
 
 
 @router.post('/agent/tools')
-async def tool(payload: ToolInput, principal=Depends(delegated), db=Depends(get_db),
-               x_novabank_field_references: str | None = Header(default=None)):
+async def tool(payload: ToolInput, principal=Depends(delegated), db=Depends(get_db)):
     if len(json.dumps(payload.arguments)) > 8000:
         raise HTTPException(422, 'Tool arguments are too large.')
-    return await agent_access.execute_tool(db, *principal, payload.name, payload.arguments,
-                                          field_references=payload.field_references or x_novabank_field_references == '1')
+    return await agent_access.execute_tool(db, *principal, payload.name, payload.arguments)
 
 
 @router.post('/agent/finish')
@@ -113,8 +111,11 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             answer = quarantine.HALTED
         else:
             answer = planner_answer(conn, db, user, run, payload.answer)
-        references = reference_view.selected(answer, vault) if payload.status == 'COMPLETED' else []
-        answer = reference_view.prose(answer)
+        references = []
+        if agent_access.layer_enabled(run, 'field_references'):
+            if payload.status == 'COMPLETED':
+                references = reference_view.selected(answer, vault)
+            answer = reference_view.prose(answer)
         from .documents.privacy import exposed
         document_run = exposed(conn, run)
         from .risk.cases import finish as finish_risk_case

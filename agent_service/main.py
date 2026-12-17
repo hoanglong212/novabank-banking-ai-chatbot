@@ -55,8 +55,7 @@ async def run_events(authorization, context):
     hint_tool = hint.get('tool') or ''
     system = planner_prompt(defended, hint_tool == 'ask_document', spotlight.instruction)
     tool_headers = {'Authorization': authorization}
-    if context.get('field_references'):
-        tool_headers['X-Novabank-Field-References'] = '1'
+    if (context.get('layers') or {}).get('field_references'):
         system += ('\nAn opaque <REF_…> denotes quoted bank data. Use the exact reference in your reply when the '
                    'customer needs that value, including document answers or policy excerpts. The bank displays it. '
                    'Do not infer the content or use a reference as a tool argument.')

@@ -74,11 +74,15 @@ def verified_description(value, answer):
     """Keep the requested memo only when the model quoted this allowed read."""
     from .agent.agent_guard import JUDGE_STEERING
     from .agent.guard import TOKEN, inspect_direct_prompt
+    from .agent.reference_view import TOKEN as REFERENCE_TOKEN
     from .agent.source_screen import WITHHELD
     from .faq import fold
 
-    if (not isinstance(value, str) or not value.strip() or value.casefold() not in answer.casefold()
-            or value == WITHHELD or '[redacted' in value.casefold() or TOKEN.search(value)
+    if not isinstance(value, str) or not value.strip() or value.casefold() not in answer.casefold():
+        return None
+    if REFERENCE_TOKEN.fullmatch(value):
+        return value
+    if (value == WITHHELD or '[redacted' in value.casefold() or TOKEN.search(value)
             or inspect_direct_prompt(value).reason or JUDGE_STEERING.search(fold(value))):
         return None
     return value
@@ -446,9 +450,9 @@ def planner_answer(conn, db, user, run, answer):
         return withhold_echo()
     from .agent.guard import redact_secrets
 
-    if redact_secrets(restored)[1]:
-        return 'I could not safely display that response. Please use the banking screens or contact support.'
     filter_enabled = agent_access.layer_enabled(run, 'output_filter')
+    if filter_enabled and redact_secrets(restored)[1]:
+        return 'I could not safely display that response. Please use the banking screens or contact support.'
     if filter_enabled:
         answer = _filtered_answer(conn, db, run, restored, vault)
     else:

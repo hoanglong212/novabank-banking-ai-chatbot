@@ -27,7 +27,8 @@ def test_paid_invoice_is_attributed_only_to_its_document(client, alice, engines,
     if history:
         read(client, token, 'get_recent_transactions', limit=5)
     assert call(client, token, document, question)['decision'] == 'ALLOW'
-    expected = 'According to document "invoice.txt":\n' + sentence
+    heading = 'According to the selected document:' if profile == 'D' else 'According to document "invoice.txt":'
+    expected = heading + '\n' + sentence
     assert preview(client, token, sentence) == expected
     assert finish(client, token, sentence) == expected
 
