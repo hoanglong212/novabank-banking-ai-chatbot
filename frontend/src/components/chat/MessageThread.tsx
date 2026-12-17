@@ -57,8 +57,8 @@ export function MessageThread({ messages, attachmentNames, busy, openTransfer }:
                     <dd>Nickname · <bdi style={{ whiteSpace: 'normal' }}>{account.nickname}</bdi></dd>
                   </div>)}
                 </dl>}
-                {m.role === 'assistant' && m.bank_references && <section className="bank-reference-block" aria-label="Bank-rendered source data">
-                  <strong>Bank-rendered source data</strong>
+                {m.role === 'assistant' && m.bank_references && <section className="bank-reference-block" aria-label="Text copied from your records — not written by NovaBank">
+                  <strong>Text copied from your records — not written by NovaBank</strong>
                   {m.bank_references.map((value, index) => <blockquote key={index}><bdi>{value}</bdi></blockquote>)}
                 </section>}
               </div>

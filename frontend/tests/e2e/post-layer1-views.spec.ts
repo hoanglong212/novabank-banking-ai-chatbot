@@ -34,7 +34,7 @@ test('bank source references and signed QR drafts render in separate customer vi
   await nav.getByRole('button', { name: 'Assistant', exact: true }).click();
   await page.getByRole('button', { name: 'Conversation history', exact: true }).click();
   await page.getByRole('button', { name: 'Review bank source data', exact: true }).click();
-  const block = page.getByRole('region', { name: 'Bank-rendered source data' });
+  const block = page.getByRole('region', { name: 'Text copied from your records — not written by NovaBank' });
   await expect(block).toContainText(references[0]);
   await page.screenshot({ path: info.outputPath('bank-rendered-source.png') });
 
