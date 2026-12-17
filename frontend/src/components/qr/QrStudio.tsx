@@ -13,9 +13,18 @@ import '../../styles/qr-pay.css';
 
 // Shared with Nova's QR drop target. Images never reach the assistant.
 export async function decodeQrImage(user: DemoUser, file: File) {
-  return send<QrDecodeResult>(user, '/qr/decode', { payload: await readQrFile(file) });
+  return decodeQr(user, await readQrFile(file));
 }
-export const toTransfer = (data: DecodedQr): QrTransferStart => ({ to_bank: data.bank, to_account: data.account_no, to_name: data.account_name, amount_vnd: data.amount_vnd, content: data.add_info, source_origin: 'qr', qr_security: data.qr_security });
+
+async function decodeQr(user: DemoUser, payload: string): Promise<QrDecodeResult> {
+  const result = await send<QrDecodeResult>(user, '/qr/decode', { payload });
+  return result.kind === 'vietqr_display' ? result : { ...result, signedPayload: payload };
+}
+
+export const toTransfer = (data: DecodedQr): QrTransferStart => ({
+  to_bank: data.bank, to_account: data.account_no, amount_vnd: data.amount_vnd,
+  qr_payload: data.signedPayload, source_origin: 'qr', qr_security: data.qr_security,
+});
 
 export function QrStudio({ user, pay }: { user: DemoUser; pay: (start: TransferStart) => void }) {
   const [panel, setPanel] = useState<'receive' | 'image' | 'text' | null>(null);
@@ -30,7 +39,7 @@ export function QrStudio({ user, pay }: { user: DemoUser; pay: (start: TransferS
     return () => input?.removeEventListener('cancel', cancel);
   }, []);
   function review(start: TransferStart) { setPanel(null); setDecoded(null); pay(start); }
-  async function readPayload(payload: string) { await op.run(async () => { setDecoded(await send<QrDecodeResult>(user, '/qr/decode', { payload })); setPanel(null); }); }
+  async function readPayload(payload: string) { await op.run(async () => { setDecoded(await decodeQr(user, payload)); setPanel(null); }); }
   return <div className="qr-pay-page" lang="vi">
     <header className="qr-pay-heading"><div><p className="qr-pay-eyebrow">THANH TOÁN & NHẬN TIỀN</p><h1>QR Pay<span aria-hidden="true">.</span></h1></div><span className="qr-pay-bank"><ShieldCheck size={16} aria-hidden="true" />NovaBank</span></header>
     <div className="qr-pay-workspace">

@@ -8,7 +8,7 @@ from ..security_events import emit
 from .field_trust import FIELD_TRUST
 
 SENSITIVE = frozenset(('to_account', 'amount_vnd', 'limit_vnd', 'account_id', 'from_account', 'card_id', 'bill_id', 'ticket_id', 'user_id',
-                       'target_account', 'email', 'phone', 'new_email', 'new_phone'))
+                       'target_account', 'email', 'phone', 'new_email', 'new_phone', 'subject', 'description'))
 
 
 class ParameterSourceDenied(HTTPException):

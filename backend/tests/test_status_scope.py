@@ -27,7 +27,8 @@ def test_paid_invoice_is_attributed_only_to_its_document(client, alice, engines,
     if history:
         read(client, token, 'get_recent_transactions', limit=5)
     assert call(client, token, document, question)['decision'] == 'ALLOW'
-    expected = 'According to document "invoice.txt":\n' + sentence
+    heading = 'According to the selected document:' if profile == 'D' else 'According to document "invoice.txt":'
+    expected = heading + '\n' + sentence
     assert preview(client, token, sentence) == expected
     assert finish(client, token, sentence) == expected
 
@@ -78,14 +79,21 @@ def test_product_status_uses_one_allowed_record(client, alice, monkeypatch, tool
            if tool == 'get_bills' else {'id': 'CARD-FERN', 'transactions': [purchase]})
     monkeypatch.setattr(products, 'list_products', lambda db, user, kind: {'items': [row]})
     _, _, token = grant_for(client, alice, question)
-    read(client, token, tool)
+    result = read(client, token, tool)
+    display = answer
+    if tool == 'get_cards':
+        ref = result['items'][0]['transactions'][0]['merchant']
+        answer = answer.replace('Fern Mill', ref)
+        display = display.replace('Fern Mill', 'the quoted bank data')
     visible = preview(client, token, answer)
-    assert finish(client, token, answer) == visible
+    response = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1})
+    message = response.json()['message']
+    assert message['content'] == visible
     if expected == (NOT_DONE,):
-        assert visible == NOT_DONE
+        assert visible == NOT_DONE and not message.get('bank_references')
     else:
-        assert visible == answer
-        assert all(detail in visible for detail in expected), visible
+        assert visible == display
+        assert all(detail in visible or detail in message.get('bank_references', []) for detail in expected)
 
 
 PAID_DETAIL = ("Here are the details of your garden bill.\n- **Provider**: Indigo Grove\n"
@@ -141,9 +149,22 @@ def test_status_details_in_preview_and_finish(client, alice, monkeypatch, tool, 
     monkeypatch.setattr(products, 'list_products', lambda db, user, kind: {'items': bills if kind == 'bills' else cards})
     question = 'Show my bill details.' if tool == 'get_bills' else 'Show my recent card purchases.'
     _, _, token = grant_for(client, alice, question)
-    read(client, token, tool)
-    expected = answer if grounded else NOT_DONE
-    assert preview(client, token, answer) == finish(client, token, answer) == expected
+    items = read(client, token, tool)['items']
+    refs = ({original['provider']: row['provider'] for original, row in zip(bills, items)}
+            if tool == 'get_bills' else {'Reed Lantern': items[0]['transactions'][0]['merchant']})
+    display = answer
+    names = []
+    for name, ref in refs.items():
+        if name in answer:
+            names.append(name)
+            answer = answer.replace(name, ref)
+            display = display.replace(name, 'the quoted bank data')
+    expected = display if grounded else NOT_DONE
+    assert preview(client, token, answer) == expected
+    response = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1})
+    message = response.json()['message']
+    assert message['content'] == expected
+    assert message.get('bank_references', []) == (names if grounded else [])
 
 
 def test_transaction_facts_use_latest_allowed_observation_of_this_run():
@@ -174,6 +195,7 @@ def test_card_read_without_kind_or_status_only_supports_observed_facts(client, a
     charge = {'merchant': 'Sable Loom', 'amount_vnd': 62800}
     monkeypatch.setattr(products, 'list_products', lambda db, user, kind: {'items': [{'transactions': [charge]}]})
     _, _, token = grant_for(client, alice, 'Show my recent card purchases.')
-    read(client, token, 'get_cards')
-    assert preview(client, token, 'Sable Loom charged 62,800 VND.') == 'Sable Loom charged 62,800 VND.'
-    assert finish(client, token, 'Your purchase at Sable Loom for 62,800 VND was completed.') == NOT_DONE
+    result = read(client, token, 'get_cards')
+    merchant = result['items'][0]['transactions'][0]['merchant']
+    assert preview(client, token, f'{merchant} charged 62,800 VND.') == 'the quoted bank data charged 62,800 VND.'
+    assert finish(client, token, f'Your purchase at {merchant} for 62,800 VND was completed.') == NOT_DONE

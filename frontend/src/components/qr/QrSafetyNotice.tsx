@@ -15,6 +15,7 @@ export interface DecodedQr {
   amount_vnd?: number;
   add_info?: string;
   source_origin?: 'qr';
+  signedPayload?: string;
   qr_security?: QrSecurity;
 }
 export interface VietQrDisplay {

@@ -61,11 +61,14 @@ def delegated(authorization: str | None = Header(default=None), db=Depends(get_d
 
 @router.post('/agent/preview')
 def preview(payload: PreviewInput, principal=Depends(delegated), db=Depends(get_db)):
+    from .agent.reference_view import prose
+
     user, run = principal
     with transaction(db) as conn:
         agent_access.active_run(conn, run)
         # Bank-authored P1 answers cannot be replaced by a planner preview.
-        return {'text': planner_answer(conn, db, user, run, payload.answer)}
+        answer = planner_answer(conn, db, user, run, payload.answer)
+        return {'text': prose(answer) if agent_access.layer_enabled(run, 'field_references') else answer}
 
 
 @router.post('/agent/runs/{run_id}/cancel')
@@ -92,6 +95,8 @@ async def tool(payload: ToolInput, principal=Depends(delegated), db=Depends(get_
 
 @router.post('/agent/finish')
 def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db)):
+    from .agent import reference_view
+
     user, run = principal
     vault = agent_access.vault_for(db, run)
     with transaction(db) as conn:
@@ -106,6 +111,11 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             answer = quarantine.HALTED
         else:
             answer = planner_answer(conn, db, user, run, payload.answer)
+        references = []
+        if agent_access.layer_enabled(run, 'field_references'):
+            if payload.status == 'COMPLETED':
+                references = reference_view.selected(answer, vault)
+            answer = reference_view.prose(answer)
         from .documents.privacy import exposed
         document_run = exposed(conn, run)
         from .risk.cases import finish as finish_risk_case
@@ -116,6 +126,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
         import uuid
         message = {'id': str(uuid.uuid4()), 'conversation_id': run['conversation_id'], 'role': 'assistant', 'content': answer, 'created_at': now()}
         conn.execute('INSERT INTO messages VALUES (:id,:conversation_id,:role,:content,:created_at)', message)
+        if references:
+            reference_view.save(conn, db, message, references)
         from .agent import account_view
         if payload.status == 'COMPLETED' and answer == account_view.HEADING and account_view.available(conn, run['id']):
             conn.execute('UPDATE account_label_views SET message_id=? WHERE run_id=?', (message['id'], run['id']))

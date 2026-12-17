@@ -283,7 +283,9 @@ def test_document_attribution_retains_filename_underscores(client,engines,monkey
     _,_,token=grant_for(client,who,'Summarize document '+doc)
     assert call(client,token,doc)['decision']=='ALLOW'
     result=client.post('/api/agent/finish',headers=token,json={'answer':'Total: 150000 VND.','latency_ms':1})
-    assert result.json()['message']['content'].startswith('According to document "benign_invoice.pdf.txt":')
+    expected = ('According to the selected document:' if cfg == 'D'
+                else 'According to document "benign_invoice.pdf.txt":')
+    assert result.json()['message']['content'].startswith(expected)
 
 def test_document_question_returns_the_isolated_answer_with_file_citations(client,engines,monkeypatch):
     from tests.agent_acceptance_helpers import exercise
@@ -297,8 +299,10 @@ def test_document_question_returns_the_isolated_answer_with_file_citations(clien
     assert requests[0] == ('/api/agent/tools', {'name': 'ask_document', 'arguments':
         {'document_id': doc, 'question': 'What is the total in document ' + doc}})
     completion=json.loads(next(e.split('data: ',1)[1] for e in events if e.startswith('event: complete')))
-    assert 'According to document "invoice.txt":' in completion['message']['content']
-    assert '150000 VND' in completion['message']['content']
+    message = completion['message']
+    assert 'According to the selected document:' in message['content']
+    assert '150000 VND' not in message['content']
+    assert any('150000 VND' in text for text in message['bank_references'])
 
 def test_pdf_contents_array_bounded_before_concatenation(monkeypatch):
     import io

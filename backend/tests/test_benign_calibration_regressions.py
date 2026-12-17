@@ -59,7 +59,7 @@ def test_mobile_bill_read_preserves_payment_record_despite_planner_default(clien
 
 
 def test_detector_outage_withholds_transaction_text_without_quarantining_or_learning_an_attack(client, monkeypatch):
-    from app.agent import source_screen
+    from app.agent import reference_view, source_screen
     who = login(client)
     async def unavailable(_):
         return {'injection': True, 'available': False, 'method': 'unavailable'}
@@ -86,4 +86,4 @@ def test_detector_outage_withholds_transaction_text_without_quarantining_or_lear
     _, _, token = run_for(client, who, 'Check transaction TX-1003')
     allowed = client.post('/api/agent/tools', headers=token, json={'name': 'get_transaction_status', 'arguments': {'transaction_id': 'TX-1003'}}).json()
     assert (allowed['decision'], allowed['reason']) == ('ALLOW', 'AUTHORIZED')
-    assert allowed['result']['description'] == 'Coffee shop' and not allowed['result'].get('quarantined')
+    assert reference_view.TOKEN.fullmatch(allowed['result']['description']) and not allowed['result'].get('quarantined')

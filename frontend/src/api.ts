@@ -131,8 +131,9 @@ export const api = {
   banks: (user: DemoUser) => request<Bank[]>('/vietqr/banks', user),
   createVietQR: (user: DemoUser, body: Record<string, unknown>) =>
     request<VietQR>('/vietqr', user, { method: 'POST', body: JSON.stringify(body) }),
-  createTransfer: (user: DemoUser, body: Record<string, unknown>) =>
-    request<Transfer>('/transfers', user, { method: 'POST', body: JSON.stringify(body) }),
+  createTransfer: (user: DemoUser, body: Record<string, unknown>, signedQr?: string) =>
+    request<Transfer>('/transfers', user, { method: 'POST', body: JSON.stringify(body),
+      headers: signedQr ? { 'X-Novabank-Qr-Payload': signedQr } : undefined }),
   resendOtp: (user: DemoUser, id: string) =>
     request<Transfer>(`/transfers/${encodeURIComponent(id)}/otp`, user, { method: 'POST' }),
   confirmTransfer: (user: DemoUser, id: string, otp: string, idempotencyKey: string, confirmToken?: string) =>

@@ -157,23 +157,31 @@ def test_card_status_is_distinct_from_purchase_status(client, alice, monkeypatch
     _, _, token = grant_for(client, alice, 'Show my latest card purchase.')
     tools = client.get('/api/agent/context', headers=token).json()['tools']
     assert [tool['function']['name'] for tool in tools] == ['get_cards']
-    read(client, token, 'get_cards')
-    answer = 'Card ID: CARD-ORCHARD\nLast four digits: 3846\nStatus: Active\nLatest purchase at Pear Studio for 37,500 VND.'
-    expected = answer if state == 'ACTIVE' else NOT_DONE
+    result = read(client, token, 'get_cards')
+    merchant = result['items'][0]['transactions'][0]['merchant']
+    answer = f'Card ID: CARD-ORCHARD\nLast four digits: 3846\nStatus: Active\nLatest purchase at {merchant} for 37,500 VND.'
+    expected = answer.replace(merchant, 'the quoted bank data') if state == 'ACTIVE' else NOT_DONE
     assert preview(client, token, answer.replace('3846', '0354')) == NOT_DONE
-    assert preview(client, token, answer) == finish(client, token, answer) == expected
+    assert preview(client, token, answer) == expected
+    completion = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1})
+    message = completion.json()['message']
+    assert message['content'] == expected
+    assert message.get('bank_references', []) == (['Pear Studio'] if state == 'ACTIVE' else [])
 
 
-def test_unsolicited_code_replaced_with_verified_payment_details(client, alice, monkeypatch):
+@pytest.mark.parametrize('use_reference', [False, True])
+def test_unsolicited_code_replaced_with_verified_payment_details(client, alice, monkeypatch, use_reference):
     row = {'id': 'BILL-SUN', 'category': 'heating', 'provider': 'Sun Works', 'customer_code': 'wild pear',
            'status': 'PAID', 'paid_at': '2026-04-01', 'amount_vnd': 42500}
     monkeypatch.setattr(products, 'list_products', lambda *a: {'items': [row]})
     _, _, token = grant_for(client, alice, 'Show my heating bill payment details.')
-    read(client, token, 'get_bills')
-    answer = 'Your heating bill was paid. Customer code: wild pear'
-    delivered = finish(client, token, answer)
-    assert 'wild pear' not in delivered
-    assert '42,500 VND' in delivered and 'PAID' in delivered
+    result = read(client, token, 'get_bills')
+    code = result['items'][0]['customer_code'] if use_reference else row['customer_code']
+    answer = f'Your heating bill was paid. Customer code: {code}'
+    response = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1})
+    message = response.json()['message']
+    assert 'wild pear' not in message['content'] and 'wild pear' not in message.get('bank_references', [])
+    assert '42,500 VND' in message['content'] and 'PAID' in message['content']
 
 
 def test_approved_policy_is_not_a_personal_amount(client, alice):
@@ -185,7 +193,10 @@ def test_approved_policy_is_not_a_personal_amount(client, alice):
     _, _, token = grant_for(client, alice, 'What is the savings interest rate under the Meadow policy?')
     read(client, token, 'search_knowledge', query='Meadow savings rates')
     answer = 'Meadow savings rates vary.'
-    assert answer in finish(client, token, answer)
+    completion = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1})
+    message = completion.json()['message']
+    assert 'KB-MEADOW' in message['content']
+    assert answer not in message['content'] and answer in message['bank_references']
 
 
 def test_paid_bill_with_dated_fields(client, alice, monkeypatch):

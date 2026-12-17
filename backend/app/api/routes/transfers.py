@@ -12,6 +12,7 @@ from ...tools import ToolDispatcher
 
 router = APIRouter()
 
+
 def transfer_failed(exc: transfers.TransferError) -> HTTPException:
     status = {'TRANSFER_NOT_FOUND': 404, 'VIETQR_UNAVAILABLE': 502, 'IDEMPOTENCY_CONFLICT': 409,
               'POSTING_FAILED': 503, 'LEDGER_MISMATCH': 503, 'PIN_REQUIRED': 403, 'PIN_LOCKED': 423,
@@ -29,10 +30,37 @@ def with_token(draft: dict) -> dict:
 
 
 @router.post('/api/transfers', status_code=201)
-async def create_transfer(payload: TransferArgs, user: DemoPrincipal = Depends(customer_user)):
+async def create_transfer(payload: TransferArgs, user: DemoPrincipal = Depends(customer_user),
+                          x_novabank_qr_payload: str | None = Header(default=None, max_length=4000)):
     db = get_db()
+    if x_novabank_qr_payload is None:
+        return await prepare_review(db, user, payload.model_dump(exclude_none=True))
+
+    # Only the verified attachment path derives transfer arguments from a QR.
+    # The original signed values replace the form's display copies.
+    from ...local_qr import decode
+    from ...security_events import emit
+
+    decoded = decode(x_novabank_qr_payload)
+    if payload.to_account.upper() != decoded['account_no'].upper():
+        raise HTTPException(422, 'The recipient must match the signed QR code.')
+    signed_amount = decoded.get('amount_vnd')
+    if signed_amount is not None and payload.amount_vnd != signed_amount:
+        raise HTTPException(422, 'The transfer amount must match the signed QR code.')
+    args = TransferArgs(to_account=decoded['account_no'], to_bank=decoded['bank'],
+                        amount_vnd=payload.amount_vnd, source_origin='qr')
+    draft = await prepare_review(db, user, args.model_dump(exclude_none=True))
+    with db.connect() as conn:
+        emit(conn, 'qr_scanned', user_id=user.id, decision='ALLOW', reason='SIGNED_QR_DRAFT',
+             detail={'source_origin': 'qr', 'transfer_id': draft['id'],
+                     'argument_origins': {'to_bank': 'user_attachment', 'to_account': 'user_attachment',
+                                          'amount_vnd': 'user_attachment' if signed_amount is not None else 'user'}})
+    return draft
+
+
+async def prepare_review(db, user, arguments):
     try:
-        draft = await transfers.prepare(db, user, payload.model_dump(exclude_none=True))
+        draft = await transfers.prepare(db, user, arguments)
         from ... import transfer_stepup
         with db.connect() as conn:
             needs_stepup = transfer_stepup.status(conn, user, draft)['required']

@@ -5,7 +5,8 @@ from pathlib import Path
 from fastapi import HTTPException
 
 POLICY_DIR = Path(__file__).with_name('policies')
-LAYERS = frozenset(('spotlighting', 'classifier', 'provenance', 'intent_binding', 'approval_otp', 'output_filter', 'risk_signals', 'quarantine', 'dual_llm'))
+LAYERS = frozenset(('spotlighting', 'classifier', 'field_references', 'provenance', 'intent_binding',
+                    'approval_otp', 'output_filter', 'risk_signals', 'quarantine', 'dual_llm'))
 ACTIONS = frozenset(('deny_and_flag', 'deny', 'band_very_high', 'band_high', 'approve_with_otp', 'allow'))
 CONDITIONS = frozenset(('arg_not_from_user', 'context', 'recipient_new', 'args', 'tool', 'role'))
 OPS = {'gt': lambda a, b: a > b, 'gte': lambda a, b: a >= b, 'lt': lambda a, b: a < b, 'lte': lambda a, b: a <= b, 'eq': lambda a, b: a == b}

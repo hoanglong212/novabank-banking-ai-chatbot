@@ -177,6 +177,8 @@ class Database:
             initialize_p1(conn, now())
             from .central_audit import initialize as initialize_audit
             initialize_audit(conn, now())
+            from .agent.reference_view import initialize as initialize_reference_views
+            initialize_reference_views(conn)
 
     def create_conversation(self, owner_id: str, title: str):
         result = dict(id=str(uuid.uuid4()), owner_id=owner_id, title=title, created_at=now(), updated_at=now())

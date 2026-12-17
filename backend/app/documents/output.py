@@ -46,7 +46,7 @@ def cited_document(conn, db, run):
     except HTTPException:
         return None
     if set(evidence['cited_chunk_ids']) <= {chunk['id'] for chunk in chunks}:
-        return doc, len(chunks)
+        return doc, len(chunks), evidence.get('field_references', False)
     return None
 
 
@@ -67,5 +67,6 @@ def attribute(conn, db, run, answer):
         intent = json.loads(decrypt_secret(db, run['bound_request_json']))
         if summary_requested((intent.get('arguments') or {}).get('question', '')):
             caveat = '\n\nThis overview is based on selected passages from across the document.'
-    return 'According to document "' + name + '":\n' + answer + caveat
+    heading = 'According to the selected document:\n' if evidence[2] else 'According to document "' + name + '":\n'
+    return heading + answer + caveat
 

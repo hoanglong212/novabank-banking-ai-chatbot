@@ -8,7 +8,6 @@
 
 ## Phase 2
 
-- Add the `user_attachment` origin in T4-bind.
-- Add `decode_qr` in `FIELD_TRUST`.
-- Provide the planner with references for untrusted fields.
-- Add chat entry into `transfers.prepare()` with `source_origin`.
+- Decoded attachment values use the `user_attachment` provenance origin. Only a signed NBQR1 code with a valid bank HMAC can create a transfer draft from an attachment. The bank verifies the original payload and passes its recipient and signed amount to `transfers.prepare()` with `source_origin='qr'`. The standard transfer review and verification still apply.
+- VietQR stays display-only with `payable: false`. PDF text and QR names and notes carry no authority to fill transfer arguments.
+- Decoded text fields have individual display length limits. Those limits apply after decoding and do not alter the signed payload or the fields used to prepare the draft.

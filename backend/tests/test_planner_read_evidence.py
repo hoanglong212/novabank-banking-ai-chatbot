@@ -3,6 +3,7 @@ import json
 import pytest
 
 from agent_service.spotlighting import Spotlighter
+from app.agent.reference_view import TOKEN
 from tests.test_layer_verification import call, use_config
 from tests.test_tier5_status import finish, preview
 from tests.test_week7 import grant_for
@@ -28,13 +29,21 @@ def test_card_charge_returns_merchant_in_both_profiles(client, alice, monkeypatc
     status, result = call(client, token, 'get_cards')
     assert status == 200 and result['decision'] == 'ALLOW'
     card = result['result']['items'][0]
-    assert card['transactions'][0]['merchant'] == merchant
-    if config == 'D':
+    value = card['transactions'][0]['merchant']
+    answer = f'{value} charged 37,500 VND.'
+    if config == 'A':
+        assert value == merchant
+        assert preview(client, token, answer) == finish(client, token, answer) == answer
+    else:
+        assert TOKEN.fullmatch(value)
         assert 'outstanding_vnd' not in card
         shown = quoted_message('get_cards', result['result'])['items'][0]['transactions'][0]
-        assert shown['merchant']['quoted_text'] == merchant and shown['amount_vnd'] == 37500
-    answer = f'{merchant} charged 37,500 VND.'
-    assert preview(client, token, answer) == finish(client, token, answer) == answer
+        assert merchant not in json.dumps(shown) and shown['amount_vnd'] == 37500
+        response = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1})
+        message = response.json()['message']
+        assert merchant not in message['content']
+        assert message['bank_references'] == [merchant]
+
 
 
 def test_distinct_bill_rows_keep_provider_and_category_together():

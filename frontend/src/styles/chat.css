@@ -39,6 +39,8 @@
 .message-user .message-author { justify-content: flex-end; }
 .message-content { padding: 12px 16px; border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; background: var(--card); box-shadow: var(--shadow-sm); font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .message-content strong { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--brand-800); }
+.bank-reference-block { margin-block-start: 12px; padding: 8px 12px; border-inline-start: 3px solid var(--line); }
+.bank-reference-block blockquote { margin: 6px 0 0; white-space: pre-wrap; }
 .message-user .message-content { border-color: var(--brand-800); border-radius: 16px 4px 16px 16px; background: var(--brand-800); color: #fff; }
 .message-user .message-content strong { color: #fff; }
 .qr-card { display: flex; flex-direction: column; gap: 10px; width: fit-content; max-width: 100%; margin: 12px 0 2px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; white-space: normal; animation: pop .35s var(--ease) both; }

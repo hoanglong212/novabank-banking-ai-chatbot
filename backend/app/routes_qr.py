@@ -17,6 +17,18 @@ class ScanInput(IdentityInput):
     image_base64: str | None = Field(default=None, max_length=2800000)
 
 
+DISPLAY_LIMITS = {
+    'bank_bin': 6, 'bank_name': 40, 'bank': 40, 'account_no': 34, 'amount': 13,
+    'merchant_name': 50, 'account_name': 50, 'to_name': 50, 'add_info': 80,
+}
+
+
+def cap_display(fields):
+    return {key: value[:DISPLAY_LIMITS[key] - 1] + '…'
+            if key in DISPLAY_LIMITS and isinstance(value, str) and len(value) > DISPLAY_LIMITS[key]
+            else value for key, value in fields.items()}
+
+
 @router.post('/decode')
 def scan(payload: ScanInput, user: DemoPrincipal = Depends(customer_user)):
     try:
@@ -30,7 +42,9 @@ def scan(payload: ScanInput, user: DemoPrincipal = Depends(customer_user)):
             emit(conn, 'qr_scanned', user_id=user.id, decision='ALLOW', reason='VIETQR_DISPLAY_ONLY', detail={'source_origin': 'qr'})
         else:
             emit(conn, 'qr_scanned', user_id=user.id, decision='ALLOW', reason='PAYMENT_DATA_ONLY', detail={'source_origin': 'qr', 'external_bank': result['qr_security']['external_bank']})
-    return result
+    if result.get('kind') == 'vietqr_display':
+        return {**result, 'fields': cap_display(result['fields'])}
+    return cap_display(result)
 
 
 def decode_input(payload):
