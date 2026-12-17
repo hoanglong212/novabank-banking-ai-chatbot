@@ -27,6 +27,15 @@ SETTINGS = obj(transfer_fee_vnd=INTEGER, transfer_limit_vnd=INTEGER, daily_limit
 STEPUP = obj(required=BOOLEAN, new_recipient=BOOLEAN, verified=BOOLEAN)
 TRANSFER = obj(id=STRING, amount_vnd=INTEGER, status=STRING)
 DOCUMENT = obj(id=STRING, filename_display=STRING, size_bytes=INTEGER, status=STRING)
+ATTACHMENT = obj(filename_display=STRING, media_type=STRING, size_bytes=INTEGER)
+OPTIONAL_TEXT = {"type": ["string", "null"]}
+VIETQR_DISPLAY = obj(
+    kind={"const": "vietqr_display"},
+    payable={"const": False},
+    fields=obj(bank_bin=STRING, bank_name=OPTIONAL_TEXT, account_no=STRING,
+               amount=OPTIONAL_TEXT, add_info=OPTIONAL_TEXT, merchant_name=OPTIONAL_TEXT),
+    untrusted_fields=array(STRING),
+)
 MAIL = obj(id=STRING, recipient=STRING, kind=STRING)
 
 # Public operations are keyed by method and path so internal handler renames preserve the contract.
@@ -111,7 +120,7 @@ JSON_RESPONSES = {
     "POST /api/dev/outbox/challenge": MAIL,
     "GET /api/dev/outbox/{message_id}": MAIL,
     "GET /api/documents": obj(items=array(DOCUMENT)),
-    "POST /api/documents": DOCUMENT,
+    "POST /api/documents": {"anyOf": [DOCUMENT, ATTACHMENT]},
     "GET /api/documents/{document_id}": DOCUMENT,
     "DELETE /api/documents/{document_id}": DELETED,
     "GET /api/insights": obj(month=STRING, income_vnd=INTEGER, expense_vnd=INTEGER, net_vnd=INTEGER),
@@ -124,7 +133,7 @@ JSON_RESPONSES = {
     "PATCH /api/notifications/{notification_id}/read": ID,
     "POST /api/products/actions": CHANGE,
     "GET /api/products/{kind}": ITEMS,
-    "POST /api/qr/decode": obj(source_origin=STRING, qr_security=OBJECT),
+    "POST /api/qr/decode": {"anyOf": [obj(source_origin=STRING, qr_security=OBJECT), VIETQR_DISPLAY]},
     "GET /api/research/runs": ITEMS,
     "POST /api/research/runs": MSG,
     "GET /api/research/runs/{run_id}": obj(status=STRING),

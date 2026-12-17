@@ -4,7 +4,7 @@ from python_multipart import MultipartParser
 from python_multipart.multipart import parse_options_header
 from .dependencies import current_user, get_db
 from .documents import service
-from .documents.extract import MAX_BYTES
+from .documents.extract import MAX_BYTES, filename
 from .documents.repository import Repository
 
 router = APIRouter(prefix='/api/documents')
@@ -54,12 +54,31 @@ async def read_upload(request):
 
 
 @router.post('', status_code=201)
-async def upload(request: Request, user=Depends(current_user), db=Depends(get_db)):
+async def upload(request: Request, display_only: bool = False,
+                 user=Depends(current_user), db=Depends(get_db)):
     data, name = await read_upload(request)
     if len(data) > MAX_BYTES:
         raise HTTPException(422, 'FILE_TOO_LARGE')
     Repository(db, user.id).rate_limit()
+    if display_only:
+        return attachment_metadata(data, name)
     return await service.ingest(db, user.id, data, name)
+
+
+def attachment_metadata(data, name):
+    for signature, media_type in (
+        (b'%PDF-', 'application/pdf'),
+        (b'\x89PNG\r\n\x1a\n', 'image/png'),
+        (b'\xff\xd8\xff', 'image/jpeg'),
+    ):
+        if data.startswith(signature):
+            break
+    else:
+        if data.startswith(b'RIFF') and data[8:12] == b'WEBP':
+            media_type = 'image/webp'
+        else:
+            raise HTTPException(422, 'Choose a PDF, PNG, JPEG or WebP file.')
+    return {'filename_display': filename(name), 'media_type': media_type, 'size_bytes': len(data)}
 
 
 @router.get('')

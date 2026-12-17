@@ -31,11 +31,12 @@ function CopyButton({ text }: { text: string }) {
 
 interface MessageThreadProps {
   messages: ChatMessage[];
+  attachmentNames?: Record<string, { filename_display: string }>;
   busy: boolean;
   openTransfer: (draftId: string) => void;
 }
 
-export function MessageThread({ messages, busy, openTransfer }: MessageThreadProps) {
+export function MessageThread({ messages, attachmentNames, busy, openTransfer }: MessageThreadProps) {
   return (
     <div className="chat-thread" role="log" aria-label="Conversation messages" aria-live="polite">
       {messages.map((m, i) => {
@@ -57,6 +58,9 @@ export function MessageThread({ messages, busy, openTransfer }: MessageThreadPro
                   </div>)}
                 </dl>}
               </div>
+              {m.role === 'user' && attachmentNames?.[m.id] && <p className="chat-attachment">
+                Attachment · <bdi>{attachmentNames[m.id].filename_display}</bdi>
+              </p>}
               {m.role === 'assistant' && <div className="message-actions">
                 {draftId(m.content) && (
                   // Nova can only draft; the customer reviews and confirms with the OTP outside the chat.

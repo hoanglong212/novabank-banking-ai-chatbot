@@ -19,6 +19,8 @@ interface ComposerProps {
   stopResponse?: () => void;
   pickSuggestion: (text: string) => void;
   attachmentActions?: ReactNode;
+  attachmentPreview?: ReactNode;
+  uploadingAttachment?: boolean;
 }
 
 export function Composer({
@@ -34,6 +36,8 @@ export function Composer({
   stopResponse,
   pickSuggestion,
   attachmentActions,
+  attachmentPreview,
+  uploadingAttachment,
 }: ComposerProps) {
   const staff = !!user?.role && user.role !== 'customer';
   // Grow with the text up to the CSS max-height, and shrink back after sending.
@@ -66,6 +70,7 @@ export function Composer({
           </span>
         </button>)}
       </div>}
+      {attachmentPreview}
       <div className="composer">
         {attachmentActions}
         <textarea
@@ -88,7 +93,7 @@ export function Composer({
         {busy ? <button className="send-button" aria-label="Stop response" onClick={stopResponse}><X size={18} /></button> : <button
           className="send-button"
           aria-label="Send message"
-          disabled={!draft.trim() || busy || !user}
+          disabled={!draft.trim() || busy || !user || uploadingAttachment}
           onClick={() => void sendMessage()}>
           <Send size={18} strokeWidth={2.25} />
         </button>}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
-import { ImagePlus, Paperclip, ShieldCheck } from 'lucide-react';
+import { FolderOpen, ImagePlus, Paperclip, ShieldCheck, X } from 'lucide-react';
 
 import type { useBankingChat } from '../../hooks/useBankingChat';
 import type { TransferStart } from '../../types';
@@ -8,7 +8,7 @@ import { ToolActivity } from '../insights/ToolActivity';
 import { Documents } from '../explore/Documents';
 import { decodeQrImage, toTransfer } from '../qr/QrStudio';
 import { QrReviewSheet } from '../qr/QrReviewSheet';
-import type { DecodedQr } from '../qr/QrSafetyNotice';
+import type { QrDecodeResult } from '../qr/QrSafetyNotice';
 import { Sheet } from '../ui/Sheet';
 import { Composer } from './Composer';
 import { ConversationList } from './ConversationList';
@@ -20,10 +20,11 @@ import { AgentActivity } from './AgentActivity';
 export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingChat>; pay: (start: TransferStart) => void }) {
   const [panel, setPanel] = useState<'history' | 'log' | 'documents' | null>(null);
   const [documentFile, setDocumentFile] = useState<File | null>(null);
-  const [decodedQr, setDecodedQr] = useState<DecodedQr | null>(null);
+  const [decodedQr, setDecodedQr] = useState<QrDecodeResult | null>(null);
   const [readingQr, setReadingQr] = useState(false);
   const [dragging, setDragging] = useState(false);
   const qrInput = useRef<HTMLInputElement>(null);
+  const attachmentInput = useRef<HTMLInputElement>(null);
   const canPay = !chat.user.role || chat.user.role === 'customer';
   const openTransfer = (draftId: string) => pay({ draftId });
   const innerRef = useRef<HTMLDivElement>(null);
@@ -108,7 +109,7 @@ export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingCha
             {chat.messages.length === 0 && (!chat.user.role || chat.user.role === 'customer') ? (
               <Welcome user={chat.user} busy={chat.busy} pickSuggestion={chat.pickSuggestion} />
             ) : (
-              <MessageThread messages={chat.messages} busy={chat.busy} openTransfer={openTransfer} />
+              <MessageThread messages={chat.messages} attachmentNames={chat.attachments} busy={chat.busy} openTransfer={openTransfer} />
             )}
             {chat.busy && chat.progress && <p role="status" className="muted small">{chat.progress}</p>}
             {readingQr && <p role="status" className="muted small">Reading QR image…</p>}
@@ -126,12 +127,27 @@ export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingCha
           setError={chat.setError}
           hasMessages={chat.messages.length > 0}
           textareaRef={chat.textareaRef}
-          sendMessage={chat.sendMessage}
+          sendMessage={chat.sendDraft}
           stopResponse={chat.stopResponse}
           pickSuggestion={chat.pickSuggestion}
+          uploadingAttachment={chat.uploadingAttachment}
+          attachmentPreview={chat.uploadingAttachment ? <p role="status">Uploading attachment…</p> :
+            chat.draftAttachment && <div className="chat-attachment">
+              <span>Attachment · <bdi>{chat.draftAttachment.filename_display}</bdi></span>
+              <button type="button" className="icon-button" aria-label="Remove attachment" onClick={chat.removeAttachment}><X size={16} /></button>
+            </div>}
           attachmentActions={<>
+            <button type="button" className="icon-button" title="Attach QR image or PDF" aria-label="Attach QR image or PDF"
+              disabled={chat.busy || chat.uploadingAttachment} onClick={() => attachmentInput.current?.click()}><Paperclip size={18} aria-hidden="true" /></button>
+            <input ref={attachmentInput} tabIndex={-1} className="qr-file-input" type="file"
+              accept="application/pdf,image/png,image/jpeg,image/webp" aria-label="Choose attachment"
+              onChange={event => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = '';
+                if (file) void chat.attachFile(file);
+              }} />
             <button type="button" className="icon-button" title="Attach document" aria-label="Attach document"
-              disabled={chat.busy || readingQr} onClick={() => openDocuments(null)}><Paperclip size={18} aria-hidden="true" /></button>
+              disabled={chat.busy || readingQr} onClick={() => openDocuments(null)}><FolderOpen size={18} aria-hidden="true" /></button>
             {canPay && <>
               <button type="button" className="icon-button" title="Upload QR image" aria-label="Upload QR image"
                 disabled={chat.busy || readingQr} onClick={() => qrInput.current?.click()}><ImagePlus size={18} aria-hidden="true" /></button>

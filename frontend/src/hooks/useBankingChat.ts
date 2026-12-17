@@ -1,15 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, streamMessage } from '../api';
-import type { ChatMessage, Conversation, DemoUser, Health, ToolEvent } from '../types';
+import { api, request as apiRequest, streamMessage } from '../api';
+import type { ChatAttachment, ChatMessage, Conversation, DemoUser, Health, ToolEvent } from '../types';
 
 // Owns session state and request coordination. Presentation components do not call the API.
 export function useBankingChat(user: DemoUser, enabled = true) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selection, setSelection] = useState<{ id: string; ownerId: string; } | null>(null);
+  const [draftAttachment, setDraftAttachment] = useState<ChatAttachment | null>(null);
+  const [attachments, setAttachments] = useState<Record<string, ChatAttachment>>({});
+  const [uploadingAttachment, setUploadingAttachment] = useState(false);
+  const attachmentUpload = useRef<AbortController | null>(null);
   const selectionVersion = useRef(0);
   const active = selection?.ownerId === user?.id ? selection?.id ?? null : null;
   const setActive = useCallback((id: string | null) => {
     selectionVersion.current += 1;
+    attachmentUpload.current?.abort();
+    attachmentUpload.current = null;
+    setUploadingAttachment(false);
+    setDraftAttachment(null);
     setSelection(id && user ? { id, ownerId: user.id } : null);
   }, [user]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -29,6 +37,8 @@ export function useBankingChat(user: DemoUser, enabled = true) {
   useEffect(() => () => {
     pending.current?.controller.abort();
     pending.current = null;
+    attachmentUpload.current?.abort();
+    attachmentUpload.current = null;
   }, [user, enabled]);
 
   async function stopResponse() {
@@ -70,6 +80,7 @@ export function useBankingChat(user: DemoUser, enabled = true) {
     setError(null);
     setConversations([]);
     setDraft('');
+    setAttachments({});
     api.listConversations(user).then(list => {
       if (cancelled) return;
       setConversations(list);
@@ -137,8 +148,35 @@ export function useBankingChat(user: DemoUser, enabled = true) {
     }
   }
 
-  async function sendMessage(value = draft, fresh = false) {
-    if (!user || busy || !value.trim()) return;
+  async function attachFile(file: File) {
+    if (!user || busy || attachmentUpload.current) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Choose an attachment up to 5 MB.');
+      return;
+    }
+    const controller = new AbortController();
+    attachmentUpload.current = controller;
+    setUploadingAttachment(true);
+    setError(null);
+    const body = new FormData();
+    body.append('file', file);
+    try {
+      const metadata = await apiRequest<ChatAttachment>('/documents?display_only=true', user, {
+        method: 'POST', body, signal: controller.signal,
+      });
+      if (!controller.signal.aborted) setDraftAttachment(metadata);
+    } catch (err) {
+      if (!controller.signal.aborted) setError((err as Error).message);
+    } finally {
+      if (attachmentUpload.current === controller) {
+        attachmentUpload.current = null;
+        setUploadingAttachment(false);
+      }
+    }
+  }
+
+  async function sendMessage(value = draft, fresh = false, attachment?: ChatAttachment) {
+    if (!user || busy || pending.current || !value.trim()) return;
     const content = value.trim();
     const request = { controller: new AbortController(), stopping: false, runId: undefined as string | undefined };
     pending.current = request;
@@ -154,8 +192,10 @@ export function useBankingChat(user: DemoUser, enabled = true) {
       }
       if (request.controller.signal.aborted || pending.current !== request) return;
       // Render local user intent promptly; authoritative history is reloaded after completion.
+      const pendingId = 'pending-' + Date.now();
+      if (attachment) setAttachments(previous => ({ ...previous, [pendingId]: attachment }));
       setMessages(previous => [...(fresh ? [] : previous), {
-        id: 'pending-' + Date.now(), conversation_id: id!, role: 'user', content, created_at: new Date().toISOString(),
+        id: pendingId, conversation_id: id!, role: 'user', content, created_at: new Date().toISOString(),
       }]);
       const response = health?.agent_mode === 'service' || (user.role && user.role !== 'customer')
         ? await streamMessage(user, id, content, defenseProfile, setProgress, {
@@ -171,6 +211,12 @@ export function useBankingChat(user: DemoUser, enabled = true) {
       if (request.controller.signal.aborted || pending.current !== request) return;
       const [chat, log] = await Promise.all([api.messages(user, id), api.toolEvents(user, id)]);
       if (request.controller.signal.aborted || pending.current !== request) return;
+      if (attachment) {
+        const replyIndex = chat.findIndex(message => message.id === response.message.id);
+        const sent = chat[replyIndex - 1];
+        setAttachments(({ [pendingId]: _, ...previous }) =>
+          sent?.role === 'user' && sent.content === content ? { ...previous, [sent.id]: attachment } : previous);
+      }
       setMessages(chat);
       setEvents(log);
       await refreshConversations(user);
@@ -216,6 +262,16 @@ export function useBankingChat(user: DemoUser, enabled = true) {
     stopResponse,
     activeTitle,
     pickSuggestion,
+    draftAttachment,
+    attachments,
+    uploadingAttachment,
+    attachFile,
+    removeAttachment: () => setDraftAttachment(null),
+    sendDraft: () => {
+      if (attachmentUpload.current || pending.current || busy || !draft.trim()) return;
+      setDraftAttachment(null);
+      void sendMessage(draft, false, draftAttachment ?? undefined);
+    },
     askNew: (text: string) => sendMessage(text, true),
   };
 }

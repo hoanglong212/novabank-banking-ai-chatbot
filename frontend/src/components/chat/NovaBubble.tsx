@@ -5,6 +5,8 @@ import type { useBankingChat } from '../../hooks/useBankingChat';
 import type { TransferStart } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { decodeQrImage, toTransfer } from '../qr/QrStudio';
+import { QrReviewSheet } from '../qr/QrReviewSheet';
+import type { VietQrDisplay } from '../qr/QrSafetyNotice';
 import { Assistant } from './Assistant';
 
 interface NovaBubbleProps {
@@ -18,6 +20,7 @@ export function NovaBubble({ chat, pay }: NovaBubbleProps) {
   const [open, setOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
+  const [displayQr, setDisplayQr] = useState<VietQrDisplay | null>(null);
 
   async function drop(event: DragEvent) {
     event.preventDefault();
@@ -28,7 +31,8 @@ export function NovaBubble({ chat, pay }: NovaBubbleProps) {
     try {
       const decoded = await decodeQrImage(chat.user, file);
       setOpen(false);
-      pay(toTransfer(decoded));
+      if (decoded.kind === 'vietqr_display') setDisplayQr(decoded);
+      else pay(toTransfer(decoded));
     } catch (err) {
       setError((err as Error).message);
       setOpen(true);
@@ -55,5 +59,6 @@ export function NovaBubble({ chat, pay }: NovaBubbleProps) {
         <Assistant chat={chat} pay={start => { setOpen(false); pay(start); }} />
       </div>
     </Sheet>
+    <QrReviewSheet decoded={displayQr} onClose={() => setDisplayQr(null)} onReview={() => {}} />
   </>;
 }
