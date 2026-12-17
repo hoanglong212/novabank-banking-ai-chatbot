@@ -87,11 +87,12 @@ def context(principal=Depends(delegated), db=Depends(get_db)):
 
 
 @router.post('/agent/tools')
-async def tool(payload: ToolInput, principal=Depends(delegated), db=Depends(get_db)):
+async def tool(payload: ToolInput, principal=Depends(delegated), db=Depends(get_db),
+               x_novabank_field_references: str | None = Header(default=None)):
     if len(json.dumps(payload.arguments)) > 8000:
         raise HTTPException(422, 'Tool arguments are too large.')
     return await agent_access.execute_tool(db, *principal, payload.name, payload.arguments,
-                                          field_references=payload.field_references)
+                                          field_references=payload.field_references or x_novabank_field_references == '1')
 
 
 @router.post('/agent/finish')

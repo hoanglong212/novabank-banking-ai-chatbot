@@ -48,7 +48,8 @@ test('bank source references and signed QR drafts render in separate customer vi
   await page.getByLabel('QR text').fill(payload);
   await page.getByRole('button', { name: 'Đọc mã QR', exact: true }).click();
   await page.getByRole('button', { name: 'Kiểm tra chuyển tiền', exact: true }).click();
-  const pending = page.waitForResponse(response => response.url().endsWith('/api/qr/prepare'));
+  const pending = page.waitForResponse(response => response.url().endsWith('/api/transfers')
+    && response.request().method() === 'POST');
   await page.getByRole('dialog', { name: 'Transfer money', exact: true })
     .getByRole('button', { name: 'Continue', exact: true }).click();
   const draft = await pending;

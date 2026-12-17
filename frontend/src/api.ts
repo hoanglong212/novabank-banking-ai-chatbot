@@ -133,8 +133,6 @@ export const api = {
     request<VietQR>('/vietqr', user, { method: 'POST', body: JSON.stringify(body) }),
   createTransfer: (user: DemoUser, body: Record<string, unknown>) =>
     request<Transfer>('/transfers', user, { method: 'POST', body: JSON.stringify(body) }),
-  prepareQrTransfer: (user: DemoUser, payload: string, amount_vnd: number) =>
-    request<Transfer>('/qr/prepare', user, { method: 'POST', body: JSON.stringify({ payload, amount_vnd }) }),
   resendOtp: (user: DemoUser, id: string) =>
     request<Transfer>(`/transfers/${encodeURIComponent(id)}/otp`, user, { method: 'POST' }),
   confirmTransfer: (user: DemoUser, id: string, otp: string, idempotencyKey: string, confirmToken?: string) =>
