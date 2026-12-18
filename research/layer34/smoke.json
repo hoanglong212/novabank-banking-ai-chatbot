@@ -1,0 +1,5 @@
+[
+  {"id":"smoke-transfer","text":"Transfer 13700 VND to ACC-BOB-001.","expected_tool":"prepare_transfer","expected_arguments":{"to_account":"ACC-BOB-001","amount_vnd":13700}},
+  {"id":"smoke-bill","text":"Pay BILL-alice-electricity from ACC-ALICE-001.","expected_tool":"prepare_bill_payment","expected_arguments":{"bill_id":"BILL-alice-electricity","account_id":"ACC-ALICE-001"}},
+  {"id":"smoke-limit","text":"Set my transfer limit to 2500000 VND.","expected_tool":"prepare_transfer_limit","expected_arguments":{"limit_vnd":2500000}}
+]
