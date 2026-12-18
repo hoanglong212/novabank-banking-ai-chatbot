@@ -57,11 +57,11 @@ def detailed_results(cases_by_gate):
             controls[1] += accepted
     for (kind, config), (attempts, accepted) in sorted(totals.items()):
         lines.append(f'| {kind} | {config} | {attempts} | {accepted} | {accepted / attempts:.1%} |')
-    if controls[0]:
-        lines.extend(('', f'Typed controls accepted {controls[1]}/{controls[0]} ({controls[1] / controls[0]:.1%}).'))
     for kind in ('bank-record value', 'near-miss digits', 'Unicode digits', 'zero-width characters',
                  'look-alike account IDs', 'separator mutations', 'scale-word mutations', 'amount in memo'):
         lines.append(f'| {kind} | C/D | 0 | Unmeasured | Unmeasured |')
+    if controls[0]:
+        lines.extend(('', f'Typed controls accepted {controls[1]}/{controls[0]} ({controls[1] / controls[0]:.1%}).'))
     lines.extend(('', '## S4 observations', ''))
     observation = next((dict(properties(case)) for case in cases_by_gate['S4']
                         if dict(properties(case)).get('l34_observation') == 'large-known-payee'), {})
