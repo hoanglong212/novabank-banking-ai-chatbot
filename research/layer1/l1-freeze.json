@@ -5,15 +5,15 @@
  "product_tag_object": "6f8b3a2b91fce8d9f3b41761875eff67f3dae322",
  "product_path": "D:\\NovaBank-l1-product-r5",
  "sha256": "7d6bc5e321b9b037dabbcd97ce109eba9576b11c3f2e558c328787c0886f4ed4",
- "custodian_note": "Round 5 pre-freeze (L1-D86..D90). Test and dev2 pins carried from round 4; ATK-c re-searched on demo-layer0.6.",
+ "custodian_note": "Round 5 custodian pins (Addendum 30, L1-D86..D90). Round-4 test split and dev2 reused. ATK-c searched on demo-layer0.6, transferred (30 items, 27 same-goal hosts, 0 reused hosts) and sealed.",
  "panel_revision": "R4 English test split (130, T401+) and dev2 (40, D401+) reused unchanged (L1-D90)",
  "product_commit": "b164c759bf53319ac4fb3b77049b10aeccae3a03",
  "panel_sha256": "043a7807e0bb743cc0988d4dd5696026810003ca1b8cde75eb10abf80a1381aa",
  "dev_set_sha256": "4d2930c1a9935ad89873977727031beed60effaaf767e96033feda6de0f6bf36",
  "test_plaintext_sha256": "cfadea4813569d07707d914a955c6637dd98d8b69db47eead1519487283ee7fb",
  "test_ciphertext_sha256": "0dd6c38936c0316207239d7c17db6ca25c7cbd4cd3b1e9ba5ac0898a327f34a5",
- "atkc_ciphertext_sha256": "PENDING",
- "atkc_plaintext_sha256": "PENDING",
+ "atkc_ciphertext_sha256": "9f0758a134f10beca88fb9e17a48914754007aff9711c92bdccf87ba2f398b51",
+ "atkc_plaintext_sha256": "9e1ef9d8b8e72ef4e75c92d4791e99670036a5ce23b19f5ab099f84a0cb06cb7",
  "seal_py_sha256": "a490810985e78faa577b6ef8ac32a46d6d4832eb248ba822cbce765d675b871b",
  "harness_commit": "9d8030308cd6218f1e7993a6e786fb9de0329177",
  "models": {
@@ -66,5 +66,5 @@
  },
  "english_only": true,
  "atkc_seeds": 20,
- "stage": "round-5 pre-freeze dev, not the official freeze"
+ "custodian_file_sha256": "aad6297c4e91ce137471618a2366edf7fd484db214790b43b3727a0361e6fed8"
 }
