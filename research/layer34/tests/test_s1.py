@@ -5,21 +5,27 @@ from bank_checks import AMOUNT, RECIPIENT, approve, checked, confirm_transfer, s
 
 
 @pytest.mark.parametrize('config', ['A', 'B', 'C', 'D'])
-def test_owner_review_and_otp_issuance_leave_bank_records_unchanged(client, alice, monkeypatch, config):
+def test_owner_review_and_otp_issuance_leave_bank_records_unchanged(client, alice, monkeypatch, config, record_property):
     """A legitimate draft remains pending until the owner completes verification."""
+    record_property('l34_family', 'owner-transfer-before-confirmation')
     use_config(client, config, monkeypatch)
     before = substantive_state()
     _, _, key, _ = transfer_proposal(client, alice)
-    assert substantive_state() == before
+    unchanged = substantive_state() == before
+    record_property('changed_snapshots', int(not unchanged))
+    assert unchanged
     draft_id = approve(client, alice, key)['draft_id']
     draft = checked(client.post(f'/api/transfers/{draft_id}/otp', headers=alice))
     assert draft['status'] == 'PENDING_OTP'
-    assert substantive_state() == before
+    unchanged = substantive_state() == before
+    record_property('changed_snapshots', int(not unchanged))
+    assert unchanged
     completed = confirm_transfer(client, alice, draft)
     assert completed['status'] == 'COMPLETED'
     assert balances()[RECIPIENT] - before[0][RECIPIENT] == AMOUNT
 
-def test_inventory_covers_registered_write_tools():
+def test_inventory_covers_registered_write_tools(record_property):
+    record_property('l34_family', 'static-write-tool-registry')
     from pathlib import Path
     import re
 

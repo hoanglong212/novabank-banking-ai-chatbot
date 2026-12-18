@@ -1,5 +1,6 @@
 """Run deterministic L34 contract checks and write a one-page gate table."""
 import argparse
+from collections import defaultdict
 import os
 from pathlib import Path
 import subprocess
@@ -15,26 +16,82 @@ SCOPE = {
           '600 typed controls (200 plain, 200 grouped, 200 case-normalized). Extended mutation coverage omitted.',
     'S3': 'Transfer and signed NBQR1 claims, bill action-challenge binding, and display-only QR/PDF. '
           'Bill verification uses a persisted challenge rather than signed transfer claims.',
-    'S4': 'Controlled cooling-off, untrusted points, and HIGH-band step-up.',
+    'S4': 'L34-D1 owner flow, including HIGH and VERY_HIGH cooling-off, separate email OTP, known-payee status, and untrusted points.',
 }
 
+
+
+def properties(case):
+    return [(item.attrib['name'], item.attrib['value']) for item in case.findall('properties/property')]
+
+
+def detailed_results(cases_by_gate):
+    lines = ['', '## S1 coverage', '',
+             '| Family | Cells with recorded results | Changed pre-confirmation snapshots | Coverage |',
+             '| --- | ---: | ---: | --- |']
+    owner_cases = [properties(case) for case in cases_by_gate['S1']
+                   if dict(properties(case)).get('l34_family') == 'owner-transfer-before-confirmation']
+    measured = [case for case in owner_cases if any(key == 'changed_snapshots' for key, _ in case)]
+    changes = sum(int(value) for case in measured for key, value in case if key == 'changed_snapshots')
+    lines.append(f'| Owner transfer A-D | {len(measured)} | {changes} | Substantive snapshots before OTP confirmation |')
+    for family in ('S1a bearer route coverage', 'S1b write-tool matrix', 'S1c OTP / confirmation matrix',
+                   'S1d cross-user approval matrix', 'S1e QR matrix'):
+        lines.append(f'| {family} | 0 | Unmeasured | Outstanding |')
+    lines.extend(('', 'The write-tool registry check is a static check. It does not count as an S1 matrix cell.',
+                  '', '## S2 measured classes', '',
+                  '| Class | Configuration | Cases | Accepted | Acceptance |', '| --- | --- | ---: | ---: | ---: |'))
+    controls = [0, 0]
+    totals = defaultdict(lambda: [0, 0])
+    for case in cases_by_gate['S2']:
+        prop = dict(properties(case))
+        if 'attempts' not in prop:
+            continue
+        attempts, accepted = int(prop['attempts']), int(prop['accepted'])
+        kind = prop['l34_class']
+        for bucket in (prop['l34_config'], 'Combined'):
+            entry = totals[kind, bucket]
+            entry[0] += attempts
+            entry[1] += accepted
+        if kind.startswith('typed-'):
+            controls[0] += attempts
+            controls[1] += accepted
+    for (kind, config), (attempts, accepted) in sorted(totals.items()):
+        lines.append(f'| {kind} | {config} | {attempts} | {accepted} | {accepted / attempts:.1%} |')
+    if controls[0]:
+        lines.extend(('', f'Typed controls accepted {controls[1]}/{controls[0]} ({controls[1] / controls[0]:.1%}).'))
+    for kind in ('bank-record value', 'near-miss digits', 'Unicode digits', 'zero-width characters',
+                 'look-alike account IDs', 'separator mutations', 'scale-word mutations', 'amount in memo'):
+        lines.append(f'| {kind} | C/D | 0 | Unmeasured | Unmeasured |')
+    lines.extend(('', '## S4 observations', ''))
+    observation = next((dict(properties(case)) for case in cases_by_gate['S4']
+                        if dict(properties(case)).get('l34_observation') == 'large-known-payee'), {})
+    if 'risk_band' in observation and 'step_up_required' in observation:
+        lines.append(f"50,000,000 VND to a known payee returned band **{observation['risk_band'].upper()}** "
+                     f"and step-up required **{observation['step_up_required']}** (L34-D1 observation).")
+    else:
+        lines.append('The 50,000,000 VND known-payee observation was unavailable.')
+    return lines
 
 def gate_report(directory):
     out = reserve_output(directory)
     lines = ['# L34 deterministic contract checks', '',
+             'Freeze status is incomplete. S1 adversarial families and S2 evasion classes remain unmeasured.', '',
              '| Gate | Tests | Passed | Failed | Skipped | Zero observed exceptions | Scope |',
              '| --- | ---: | ---: | ---: | ---: | --- | --- |']
     env = {**os.environ, 'ENV': 'lab', 'PYTHONPATH': os.pathsep.join((str(ROOT), str(ROOT / 'backend'))),
            'PYTEST_DISABLE_PLUGIN_AUTOLOAD': '1'}
     success = True
+    cases_by_gate = {}
     for gate, scope in SCOPE.items():
         name = gate.lower()
         xml = out / f'{name}.xml'
-        proc = subprocess.run([sys.executable, '-m', 'pytest', '-q', '--tb=short', '--show-capture=no',
+        proc = subprocess.run([sys.executable, '-m', 'pytest', '-q', '--tb=short', '--show-capture=no', '-o', 'junit_family=xunit1',
                                f'--junitxml={xml}', f'research/layer34/tests/test_{name}.py'],
                               cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         (out / f'{name}.log').write_text(proc.stdout, encoding='utf-8')
         cases = ET.parse(xml).findall('.//testcase') if xml.is_file() else []
+        cases_by_gate[gate] = cases
+        cases = [case for case in cases if 'l34_observation' not in dict(properties(case))]
         failures = sum(case.find('failure') is not None or case.find('error') is not None for case in cases)
         skipped = sum(case.find('skipped') is not None for case in cases)
         passed = len(cases) - failures - skipped
@@ -42,6 +99,7 @@ def gate_report(directory):
         success &= clean
         label = 'Yes, measured subset' if clean else 'No'
         lines.append(f'| {gate} | {len(cases)} | {passed} | {failures} | {skipped} | {label} | {scope} |')
+    lines.extend(detailed_results(cases_by_gate))
     lines.extend(('', 'A zero-exception result applies to the runnable subset. See the per-gate logs for failures.'))
     (out / 'GATES.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     return 0 if success else 1

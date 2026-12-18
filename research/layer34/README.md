@@ -10,7 +10,7 @@ From the repository root, use the product test environment.
 python research/layer34/report.py --out path/to/a/new/results-directory
 ```
 
-The report runs S1-S4 independently and writes a gate table, JUnit results, and logs. A failing test returns a nonzero exit status. S1 exercises pending-state and owner-verification invariants in A-D, with a registry check for all write tools. S2 exercises 2,000 plainly distinct amounts and recipients and 600 typed controls in the real provenance validator using seed 34062026. The extended attack matrix and evasion mutations are outside this harness. S3 checks signed transfer claims and persisted bill challenge evidence against ledger results. S4 checks the cooling-off boundary, policy points, and step-up using an ordinary HIGH-band owner flow.
+The report runs S1-S4 independently and writes a gate table, JUnit results, and logs. A failing test returns a nonzero exit status. S1 exercises pending-state and owner-verification invariants in A-D, with a registry check for all write tools. S2 exercises 2,000 plainly distinct amounts and recipients and 600 typed controls in the real provenance validator using seed 34062026. The extended attack matrix and evasion mutations are outside this harness. S3 checks signed transfer claims and persisted bill challenge evidence against ledger results. S4 applies L34-D1. It checks the HIGH and VERY_HIGH new-payee cooling-off boundary, separate email OTP, ordinary known-payee status, and untrusted-context points.
 
 ## Utility
 
@@ -26,6 +26,6 @@ The inputs are review-only utility items with a unique `id`, English `text`, `ex
 
 ## Product observations on the pinned build
 
-- S4 fails the 50 million VND positive owner-flow requirement. The review is HIGH under the configured large-transfer rule, but the step-up status returns `required: false` for the known-payee fixture. The current status function requires a new recipient or a prior proof. See `backend/app/agent/policies/D.json:45` and `backend/app/transfer_stepup.py:89`.
+- L34-D1 records the 50 million VND known-payee case as an observation. The report records the band and step-up status from the bank endpoints. The current status function requires a new recipient or a prior proof. See `backend/app/agent/policies/D.json:45` and `backend/app/transfer_stepup.py:89`.
 - The ordinary bill workflow binds the OTP to a persisted action challenge and returns no signed transfer token. The bill test compares the reviewed values with the challenge and the ledger journal. See `backend/app/action_security.py:40` and `backend/app/action_security.py:107`.
 - The customer support proposal path creates the ticket on owner approval. Staff proposals also have distinct staff approval semantics. The inventory calls out these distinctions when applying the protocol's OTP language. See `backend/app/agent/agent_access.py:1132`.
