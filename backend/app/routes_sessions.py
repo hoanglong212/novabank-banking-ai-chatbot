@@ -55,7 +55,8 @@ def login(payload: LoginRequest, request: Request, response: Response, db=Depend
 @router.post('/mfa/verify')
 def verify(payload: VerifyInput, request: Request, db=Depends(get_db)):
     request_limit(db, request)
-    return mfa.complete(db, payload.challenge_id, payload.code, binding=request.cookies.get(mfa.binding_cookie(payload.challenge_id)))
+    return mfa.complete(db, payload.challenge_id, payload.code, peer=security.metadata(request)[0],
+                        binding=request.cookies.get(mfa.binding_cookie(payload.challenge_id)))
 
 
 @router.post('/mfa/email', status_code=202)

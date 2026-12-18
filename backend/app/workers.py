@@ -3,7 +3,8 @@ import asyncio
 import logging
 from .config import setting
 from .database import now
-from .identity import transaction
+from .identity import timestamp, transaction
+from . import gmail
 from .action_security import notify
 from .ledger import reconcile
 from .settlement import process_due
@@ -38,10 +39,38 @@ def maintenance(db):
     return settled
 
 
+def send_pending_verification(db):
+    if not gmail.configured():
+        return
+    with transaction(db) as conn:
+        stamp = timestamp()
+        conn.execute('''DELETE FROM verification_mail_queue WHERE message_id IN (
+            SELECT id FROM dev_outbox WHERE action_path IS NULL OR expires_at<=?)''', (stamp,))
+        mail = conn.execute('''SELECT d.id,d.recipient,d.action_path,q.attempts
+            FROM verification_mail_queue q JOIN dev_outbox d ON d.id=q.message_id
+            WHERE q.next_attempt<=? AND q.attempts<4 AND d.kind='VERIFY_EMAIL'
+            ORDER BY q.next_attempt LIMIT 1''', (stamp,)).fetchone()
+        if not mail:
+            return
+        # Reserve the message before releasing SQLite for network I/O.
+        conn.execute('UPDATE verification_mail_queue SET attempts=attempts+1,next_attempt=? WHERE message_id=?',
+                     (stamp + 90 * 2 ** mail['attempts'], mail['id']))
+    try:
+        origin = setting('BANKING_API_URL', 'http://127.0.0.1:8080')
+        gmail.send_verification(mail['recipient'], mail['action_path'], origin)
+    except (OSError, ValueError) as exc:
+        log.warning('Verification mail attempt %s failed (%s)', mail['attempts'] + 1, type(exc).__name__)
+        return
+    with transaction(db) as conn:
+        conn.execute('DELETE FROM verification_mail_queue WHERE message_id=?', (mail['id'],))
+        conn.execute('UPDATE dev_outbox SET action_path=NULL WHERE id=?', (mail['id'],))
+
+
 async def loop(db):
     while True:
         try:
             await asyncio.to_thread(maintenance, db)
+            await asyncio.to_thread(send_pending_verification, db)
         except Exception:
             log.exception('bank_worker_failed')
         await asyncio.sleep(2)

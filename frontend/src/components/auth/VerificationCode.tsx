@@ -1,8 +1,9 @@
 import { useId, useRef, useState, type ClipboardEvent, type PointerEvent } from 'react';
 
 /** One native, accessible input preserves paste/autofill/caret behavior; cells are visual only. */
-export function VerificationCode({ value, onChange, disabled, invalid, shake }: {
-  value: string; onChange: (value: string) => void; disabled: boolean; invalid: boolean; shake: boolean;
+export function VerificationCode({ value, onChange, disabled, invalid, shake, pinLabel, helpId }: {
+  value: string; onChange: (value: string) => void; disabled: boolean; invalid?: boolean; shake?: boolean;
+  pinLabel?: string; helpId?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const labelId = useId();
@@ -30,12 +31,13 @@ export function VerificationCode({ value, onChange, disabled, invalid, shake }: 
   }
 
   return <label className="auth-field auth-code-field">
-    <span id={labelId}>Verification code</span>
+    <span id={labelId}>{pinLabel ?? 'Verification code'}</span>
     <span className={`auth-otp-control${focused ? ' is-focused' : ''}${value.length === 6 ? ' is-complete' : ''}${shake ? ' has-error' : ''}`}
       data-invalid={invalid} data-disabled={disabled}>
-      <input ref={input} className="auth-otp-input" autoComplete="one-time-code" inputMode="numeric"
+      <input ref={input} className="auth-otp-input" type={pinLabel ? 'password' : 'text'}
+        autoComplete={pinLabel ? 'off' : 'one-time-code'} inputMode="numeric"
         pattern="[0-9]{6}" minLength={6} maxLength={6} required value={value} disabled={disabled}
-        aria-labelledby={labelId} aria-invalid={invalid} aria-describedby="auth-code-help" spellCheck={false}
+        aria-labelledby={labelId} aria-invalid={invalid} aria-describedby={helpId} spellCheck={false}
         onChange={event => {
           const digits = event.target.value.replace(/\D/g, '').slice(0, 6);
           onChange(digits);
@@ -48,7 +50,7 @@ export function VerificationCode({ value, onChange, disabled, invalid, shake }: 
       <span className="auth-otp-slots" aria-hidden="true">
         {Array.from({ length: 6 }, (_, index) => <span key={index}
           className={`auth-otp-slot${value[index] ? ' is-filled' : ''}${focused && cursor === index ? ' is-active' : ''}`}>
-          {value[index] ? <span key={`${index}-${value[index]}`} className="auth-otp-digit">{value[index]}</span>
+          {value[index] ? <span key={value[index]} className="auth-otp-digit">{pinLabel ? '●' : value[index]}</span>
             : <span className="auth-otp-placeholder">·</span>}
         </span>)}
       </span>

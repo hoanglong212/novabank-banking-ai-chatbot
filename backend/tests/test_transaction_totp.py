@@ -45,8 +45,10 @@ def test_actions_use_the_authenticator_but_new_email_still_gets_a_code(client, m
     assert email['method'] == 'email'
 
 
-def test_new_accounts_must_set_a_pin_before_transacting(client):
+def test_legacy_accounts_without_a_pin_must_set_one_before_transacting(client):
     who = verified(client)
+    with get_db().connect() as conn:
+        conn.execute("DELETE FROM transaction_pins WHERE user_id='dana'")
     assert client.get('/api/auth/mfa', headers=who).json()['setup_required'] is True
     blocked = client.post('/api/transfers', headers=who, json={'to_account': 'ACC-BOB-001', 'amount_vnd': 2000, 'content': 'x'})
     assert blocked.status_code == 403 and blocked.json()['detail'] == 'PIN_REQUIRED'

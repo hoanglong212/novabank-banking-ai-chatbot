@@ -19,7 +19,7 @@ export interface SendResponse {
 }
 export interface Health { status: string; llm_provider: string; gateway_mode: string; demo_only: boolean; agent_mode?: string }
 export interface Decision { decision: 'ALLOW' | 'DENY'; reason_code: string; executed: boolean }
-export interface MfaChallenge { mfa_required: true; challenge_id: string; method: 'email' | 'totp'; expires_in: number; message: string }
+export interface MfaChallenge { mfa_required: true; challenge_id: string; method: 'email' | 'totp' | 'pin'; expires_in: number; message: string }
 export interface LoginResponse {
   must_change_password?: boolean;
   access_token: string; refresh_token: string; session_id: string; expires_in: number;

@@ -49,7 +49,7 @@ export function TransactionPinSettings({ user, status, changed }: { user: DemoUs
   return <>
     <p><strong>{status.pin_set ? 'Transaction PIN set' : 'No transaction PIN yet'}</strong></p>
     <p className="muted small">{status.pin_set
-      ? 'Use your PIN for transfers to verified recipients. The bank also checks your authenticator when you pay a new recipient.'
+      ? 'Use your PIN for transfers to verified recipients. The local demo also uses this PIN for sign-in when an authenticator is not enabled.'
       : 'Set a 6-digit PIN to confirm future transfers to verified recipients.'}</p>
     <button className="secondary-button" onClick={() => setOpen(true)}><KeyRound size={16} aria-hidden="true" /> {status.pin_set ? 'Change PIN' : 'Create PIN'}</button>
     <Sheet open={open} onClose={() => setOpen(false)} title={status.pin_set ? 'Change transaction PIN' : 'Create transaction PIN'}>

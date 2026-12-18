@@ -15,7 +15,7 @@ def test_disposable_bank_server():
     output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix='run-', dir=output))
     db_path = run / 'acceptance.sqlite3'
-    os.environ.update(ENV='demo', DB_PATH=str(db_path), FRONTEND_DIST=str(ROOT / 'frontend' / 'dist'),
+    os.environ.update(ENV='demo', NOVABANK_LOCAL_PIN_LOGIN='1', DB_PATH=str(db_path), FRONTEND_DIST=str(ROOT / 'frontend' / 'dist'),
                       LLM_PROVIDER='mock', GATEWAY_MODE='local', JWT_SECRET=secrets.token_urlsafe(48), LEGACY_AGENT_TEST_MODE='true')
     # Use the 10m fixture BEFORE migrations derive the opening ledger.
     from app import database

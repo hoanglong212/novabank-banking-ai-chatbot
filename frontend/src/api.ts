@@ -101,7 +101,7 @@ export const api = {
   enableTotp: (user: DemoUser, code: string) => request<{ message: string }>('/auth/mfa/enable', user, { method: 'POST', body: JSON.stringify({ code }) }),
   disableTotpRequest: (user: DemoUser, password: string) => request<MfaChallenge>('/auth/mfa/disable-request', user, { method: 'POST', body: JSON.stringify({ password }) }),
   disableTotp: (user: DemoUser, challenge_id: string, code: string) => request<{ message: string }>('/auth/mfa/disable', user, { method: 'POST', body: JSON.stringify({ challenge_id, code }) }),
-  register: (body: { username: string; name: string; email: string; password: string }) =>
+  register: (body: { username: string; name: string; email: string; password: string; pin: string }) =>
     request<{ message: string }>('/auth/register', undefined, { method: 'POST', body: JSON.stringify(body) }),
   resendVerification: (email: string) =>
     request<{ message: string }>('/auth/resend-verification', undefined, { method: 'POST', body: JSON.stringify({ email }) }),

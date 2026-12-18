@@ -17,7 +17,7 @@ NEW_PASSWORD = 'A different passphrase 2026!'
 
 
 def register(client, **changes):
-    payload = dict(username='dana', name='Đặng An', email='dana@example.test', password=PASSWORD)
+    payload = dict(username='dana', name='Đặng An', email='dana@example.test', password=PASSWORD, pin='482916')
     payload.update(changes)
     response = client.post('/api/auth/register', json=payload)
     assert response.status_code == 202, response.text
@@ -74,6 +74,78 @@ def test_register_verify_and_login_creates_one_zero_balance_account(client):
     assert report(get_db())['balanced']
 
 
+def test_local_login_uses_registered_pin_and_rejects_replay(client, monkeypatch):
+    monkeypatch.setenv('ENV', 'demo')
+    monkeypatch.setenv('NOVABANK_LOCAL_PIN_LOGIN', '1')
+    register(client, pin='042819')
+    register(client, pin='847296')
+    assert client.post('/api/auth/verify-email', json={'token': token('VERIFY_EMAIL')}).status_code == 200
+    challenge = client.post('/api/auth/login', json={'username': 'dana', 'password': PASSWORD}).json()
+    assert challenge['method'] == 'pin'
+    body = {'challenge_id': challenge['challenge_id']}
+    assert client.post('/api/auth/mfa/email', json=body).status_code == 400
+    assert client.post('/api/auth/mfa/verify', json={**body, 'code': '847296'}).status_code == 400
+    body['code'] = '042819'
+    session = client.post('/api/auth/mfa/verify', json=body)
+    assert session.status_code == 200 and 'device_token' not in session.json()
+    assert client.post('/api/auth/mfa/verify', json=body).status_code == 400
+    headers = {'Authorization': 'Bearer ' + session.json()['access_token']}
+    assert client.get('/api/auth/mfa', headers=headers).json()['pin_set']
+    with get_db().connect() as conn:
+        assert not conn.execute("SELECT 1 FROM dev_outbox WHERE user_id='dana' AND kind='LOGIN_OTP'").fetchone()
+
+
+def test_registration_queues_entered_address_until_sender_connects(client, monkeypatch):
+    from app import gmail, workers
+    from unittest.mock import Mock
+    monkeypatch.setattr(gmail, 'enabled', lambda: True)
+    monkeypatch.setattr(gmail, 'configured', lambda: False)
+    send = Mock()
+    monkeypatch.setattr(gmail, 'send_verification', send)
+    recipient = 'new.customer@example.test'
+    result = register(client, email=recipient)
+    assert 'waiting' in result.json()['message']
+    link = mail('VERIFY_EMAIL')['action_path']
+    workers.send_pending_verification(get_db())
+    send.assert_not_called()
+    monkeypatch.setattr(gmail, 'configured', lambda: True)
+    workers.send_pending_verification(get_db())
+    workers.send_pending_verification(get_db())
+    send.assert_called_once()
+    assert send.call_args.args[:2] == (recipient, link)
+
+
+def test_gmail_sends_only_latest_verification_and_retries(client, monkeypatch):
+    from app import gmail, workers
+    from unittest.mock import MagicMock
+    monkeypatch.setattr(gmail, 'enabled', lambda: True)
+    monkeypatch.setattr(gmail, 'configured', lambda: True)
+    monkeypatch.setattr(gmail, 'windows_protect', lambda data, decrypt: b'["sender@example.test","dummy"]')
+    smtp = MagicMock()
+    monkeypatch.setattr(gmail, 'connect', lambda: smtp)
+    monkeypatch.setattr(gmail, 'credentials_file', MagicMock())
+    monkeypatch.setenv('BANKING_API_URL', 'http://127.0.0.1:8080')
+    assert 'check your email' in register(client).json()['message']
+    client.post('/api/auth/resend-verification', json={'email': 'dana@example.test'})
+    latest = mail('VERIFY_EMAIL')['action_path']
+    send = smtp.__enter__.return_value.send_message
+    send.side_effect = [OSError('offline'), None]
+    db = get_db()
+    workers.send_pending_verification(db)
+    workers.send_pending_verification(db)
+    assert send.call_count == 1
+    with db.connect() as conn:
+        assert conn.execute('UPDATE verification_mail_queue SET next_attempt=0').rowcount == 1
+    workers.send_pending_verification(db)
+    workers.send_pending_verification(db)
+    assert send.call_count == 2
+    message = send.call_args.args[0]
+    assert message['To'] == 'dana@example.test'
+    assert 'http://127.0.0.1:8080' + latest in message.get_content()
+    assert mail('VERIFY_EMAIL')['action_path'] is None
+    assert client.post('/api/auth/verify-email', json={'token': latest.split('token=')[1]}).status_code == 200
+
+
 def test_duplicates_do_not_overwrite_pending_identity_or_disclose_presence(client):
     first = register(client)
     value = token('VERIFY_EMAIL')
@@ -89,13 +161,14 @@ def test_duplicates_do_not_overwrite_pending_identity_or_disclose_presence(clien
 
 
 @pytest.mark.parametrize('change', [
+    {'pin': '123456'}, {'pin': '777777'}, {'pin': '8832'}, {'pin': '12345a'},
     {'role': 'admin'}, {'balance_vnd': 1000000}, {'username': 'bad name'},
     {'username': 'a'}, {'email': 'bad@'}, {'email': 'a\nb@example.test'},
     {'name': ' '}, {'password': 'short-secret'}, {'password': 'x' * 129},
 ])
 def test_invalid_registration_rejected_without_echoing_password(client, change):
     response = client.post('/api/auth/register', json={
-        'username': 'dana', 'name': 'Dana', 'email': 'dana@example.test', 'password': PASSWORD, **change})
+        'username': 'dana', 'name': 'Dana', 'email': 'dana@example.test', 'password': PASSWORD, 'pin': '482916', **change})
     assert response.status_code == 422
     assert PASSWORD not in response.text and 'short-secret' not in response.text
 
@@ -165,7 +238,8 @@ def test_seed_password_reset_is_not_undone_by_migration(client, alice):
     assert report(get_db())['balanced']
 
 
-def test_unknown_and_pending_recovery_have_same_public_response(client):
+def test_unknown_and_pending_recovery_have_same_public_response(client, monkeypatch):
+    monkeypatch.setenv('NOVABANK_DEV_ROUTES', '0')
     register(client)
     known = client.post('/api/auth/forgot-password', json={'email': 'alice@novabank.test'})
     unknown = client.post('/api/auth/forgot-password', json={'email': 'missing@example.test'})

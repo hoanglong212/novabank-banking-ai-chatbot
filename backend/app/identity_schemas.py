@@ -25,6 +25,7 @@ class PasswordInput(IdentityInput):
 
 
 class RegisterInput(EmailInput, PasswordInput):
+    pin: str = Field(pattern=r'^[0-9]{6}$', min_length=6, max_length=6, repr=False)
     username: str = Field(max_length=64)
     name: str = Field(max_length=80)
 

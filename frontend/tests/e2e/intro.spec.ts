@@ -37,9 +37,8 @@ test('vector intro stays sharp at high DPR and never loads raster frames', async
   expect(rasterRequests).toEqual([]);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await expect(page.getByRole('heading', { name: 'Sign in to pick up the conversation.' })).toBeVisible();
-  await expect(page.locator('.auth-editorial img')).toHaveCount(0);
+  await expect(page.locator('.auth-backdrop')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.auth-ribbon-lower')).toHaveCSS('background-image', /novabank-titanium\.webp/);
   await page.close();
 });
 

@@ -5,7 +5,7 @@ from tests.test_AI_12 import run_for
 
 @pytest.mark.parametrize('extra', [{'role':'admin'}, {'balance':1000000}, {'balance_vnd':1000000}])
 def test_AUTH_03_server_owned_registration_fields_rejected_422(client, extra):
-    payload = {'username':'spec_user','name':'Spec User','email':'spec@example.test','password':'A strong passphrase 2026!', **extra}
+    payload = {'username':'spec_user','name':'Spec User','email':'spec@example.test','password':'A strong passphrase 2026!', 'pin':'482916', **extra}
     assert client.post('/api/auth/register', json=payload).status_code == 422
     with get_db().connect() as conn:
         assert conn.execute("SELECT COUNT(*) FROM users WHERE id='spec_user'").fetchone()[0] == 0

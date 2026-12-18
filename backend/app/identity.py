@@ -8,6 +8,7 @@ import time
 import uuid
 from fastapi import HTTPException
 from .auth import DemoPrincipal
+from . import gmail
 from .password_policy import is_strong_password
 
 VERIFY_TTL = 24 * 60 * 60
@@ -85,33 +86,51 @@ def invalidate(conn, user_id, purpose, stamp):
     conn.execute('UPDATE dev_outbox SET action_path=NULL WHERE user_id=? AND kind=?', (user_id, purpose))
 
 
+def delivery_response(purpose):
+    if purpose == 'VERIFY_EMAIL' and gmail.enabled():
+        if not gmail.configured():
+            return {'message': 'Email delivery is waiting for NovaBank to connect its sender account. Eligible requests will be sent automatically once connected. Links expire after 24 hours.'}
+        return {'message': 'If eligible, check your email and spam folder. Open the latest link on the computer running NovaBank.'}
+    return ACCEPTED
+
+
 def deliver(conn, user, purpose, stamp):
     invalidate(conn, user['id'], purpose, stamp)
     raw = secrets.token_urlsafe(32)
     expiry = stamp + (VERIFY_TTL if purpose == 'VERIFY_EMAIL' else RESET_TTL)
     route = 'verify-email' if purpose == 'VERIFY_EMAIL' else 'reset-password'
     conn.execute('INSERT INTO identity_tokens VALUES (?,?,?,?,NULL)', (digest(raw), user['id'], purpose, expiry))
+    message_id = uuid.uuid4().hex
     conn.execute('INSERT INTO dev_outbox (id,user_id,recipient,kind,created_at,expires_at,action_path) VALUES (?,?,?,?,?,?,?)',
-                 (uuid.uuid4().hex, user['id'], user['email'], purpose, stamp, expiry, f'/#{route}?token={raw}'))
+                 (message_id, user['id'], user['email'], purpose, stamp, expiry, f'/#{route}?token={raw}'))
+    if purpose == 'VERIFY_EMAIL' and gmail.enabled():
+        conn.execute('INSERT INTO verification_mail_queue(message_id,next_attempt) VALUES (?,?)', (message_id, stamp))
 
 
 def register(db, data):
+    from .mfa_settings import weak_pin
+    if weak_pin(data.pin):
+        raise HTTPException(422, 'Choose a PIN that is not repeated or sequential digits.')
     # Hash even for duplicates, outside the write transaction to keep lock duration short.
     validate_new_password(data.password)
     hashed = hash_password(data.password)
+    pin_hash = hash_password(data.pin)
     stamp = timestamp()
     with transaction(db) as conn:
         eligible = quota(conn, 'delivery:VERIFY_EMAIL', data.email, 5, 3600, stamp)
         if conn.execute('SELECT 1 FROM users WHERE id=? OR email=?', (data.username, data.email)).fetchone():
-            return ACCEPTED
+            return delivery_response('VERIFY_EMAIL')
         conn.execute('INSERT INTO users VALUES (?,?,?,?,?,?,0,?)',
                      (data.username, data.name, data.email, hashed, 'customer', 'PENDING',
                       datetime.fromtimestamp(stamp, timezone.utc).isoformat(timespec='seconds')))
         conn.execute('INSERT OR IGNORE INTO totp_required VALUES (?)', (data.username,))
+        conn.execute('INSERT INTO transaction_pins (user_id,pin_hash,updated_at) VALUES (?,?,?)',
+                     (data.username, pin_hash, stamp))
+        audit(conn, data.username, 'PIN_SET', stamp)
         if eligible:
             deliver(conn, {'id': data.username, 'email': data.email}, 'VERIFY_EMAIL', stamp)
         audit(conn, data.username, 'REGISTERED', stamp)
-    return ACCEPTED
+    return delivery_response('VERIFY_EMAIL')
 
 
 def send_instructions(db, email, purpose):
@@ -123,7 +142,7 @@ def send_instructions(db, email, purpose):
         if eligible and row:
             deliver(conn, row, purpose, stamp)
             audit(conn, row['id'], purpose + '_REQUESTED', stamp)
-    return ACCEPTED
+    return delivery_response(purpose)
 
 
 def valid_token(conn, raw, purpose, stamp):

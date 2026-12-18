@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from . import session_security as security, sessions
 from .auth import DUMMY_HASH, verify_password
 from .auth_crypto import otp_digest, decrypt_secret, match_totp
+from .config import setting
 from .identity import transaction, digest, lookup_principal, quota, audit
 
 TRUSTED_DEVICE_SECONDS = 30 * 86400  # Unused this long, the device must pass MFA again.
@@ -67,8 +68,22 @@ def create_challenge(conn, user, purpose, ip, ua, stamp, method='email', session
     row = conn.execute('SELECT * FROM mfa_challenges WHERE id=?', (digest(raw),)).fetchone()
     if method == 'email':
         send_code(conn, row, stamp)
+    messages = {'totp': 'Enter your authenticator code.', 'pin': 'Enter your 6-digit PIN.',
+                'email': 'A verification code is available in the local demo inbox.'}
     return {'mfa_required': True, 'challenge_id': raw, 'method': method, 'expires_in': 300,
-            'message': 'Enter your authenticator code.' if method == 'totp' else 'A verification code is available in the local demo inbox.'}
+            'message': messages[method]}
+
+
+def login_method(conn, user, ip):
+    from .mfa_settings import has_pin
+    configured = conn.execute('SELECT secret_encrypted FROM mfa_settings WHERE user_id=?', (user.id,)).fetchone()
+    if configured and configured[0]:
+        return 'totp'
+    if (user.role == 'customer' and setting('ENV') == 'demo' and setting('NOVABANK_LOCAL_PIN_LOGIN') == '1'
+            and ip in ('127.0.0.1', '::1')
+            and has_pin(conn, user.id)):
+        return 'pin'
+    return 'email'
 
 
 def begin_login(db, username, password, ip, ua, device_token=None, *, binding):
@@ -88,15 +103,14 @@ def begin_login(db, username, password, ip, ua, device_token=None, *, binding):
             security.failure(conn, key, stamp)
             security.history(conn, current['id'] if current else None, 'PASSWORD_FAILED', 'password', ip, ua, stamp, target=key)
             rejection = HTTPException(401, 'Invalid username or password')
-        elif trusted_device(conn, candidate, device_token, stamp):
+        elif (method := login_method(conn, candidate, ip)) != 'pin' and trusted_device(conn, candidate, device_token, stamp):
             security.clear_failures(conn, key)
             result = sessions.create(conn, candidate, ip, ua, 'trusted_device', stamp)
         else:
-            configured = conn.execute('SELECT secret_encrypted FROM mfa_settings WHERE user_id=?', (key,)).fetchone()
             from .posting import audit as bank_audit
             from .database import now
             bank_audit(conn, key, 'LOGIN_PASSWORD', key, 'MFA_REQUIRED', now(), outcome='CHALLENGE', ip=ip)
-            result = create_challenge(conn, candidate, 'LOGIN', ip, ua, stamp, 'totp' if configured and configured[0] else 'email', session_id=digest(binding))
+            result = create_challenge(conn, candidate, 'LOGIN', ip, ua, stamp, method, session_id=digest(binding))
     if rejection:
         raise rejection
     return result
@@ -106,6 +120,8 @@ def resend(db, raw, binding):
     with transaction(db) as conn:
         stamp = security.timestamp()
         row = challenge_row(conn, raw, 'LOGIN', stamp, binding=binding)
+        if row['method'] == 'pin':
+            raise HTTPException(400, 'This sign-in requires your PIN.')
         remaining = security.lock_remaining(conn, row['user_id'], stamp)
         if remaining:
             raise security.locked(remaining)
@@ -113,7 +129,7 @@ def resend(db, raw, binding):
     return {'method': 'email', 'message': 'A new code is available in the local demo inbox.'}
 
 
-def complete(db, raw, code, purpose='LOGIN', user=None, *, binding=None):
+def complete(db, raw, code, purpose='LOGIN', user=None, *, binding=None, peer=None):
     rejection = None
     result = None
     from .posting import audit as bank_audit
@@ -127,6 +143,17 @@ def complete(db, raw, code, purpose='LOGIN', user=None, *, binding=None):
         step = None
         if remaining:
             rejection = security.locked(remaining)
+        elif row['method'] == 'pin':
+            from .mfa_settings import verify_pin
+            principal = lookup_principal(db, row['user_id'])
+            if purpose != 'LOGIN' or not principal or login_method(conn, principal, peer) != 'pin':
+                raise invalid()
+            check = verify_pin(conn, row['user_id'], code, stamp)
+            accepted = check == 'ok'
+            if check == 'locked':
+                security.consume_challenge(conn, row['id'], stamp)
+                security.history(conn, row['user_id'], 'LOCKED', 'pin', row['ip'], row['user_agent'], stamp)
+                rejection = HTTPException(429, 'PIN locked. Try again in 15 minutes.')
         elif row['method'] == 'email':
             accepted = row['otp_expires_at'] > stamp and hmac.compare_digest(otp_digest(row['id'], code), row['otp_hash'])
         else:
@@ -140,7 +167,7 @@ def complete(db, raw, code, purpose='LOGIN', user=None, *, binding=None):
             security.history(conn, row['user_id'], 'MFA_FAILED', row['method'], row['ip'], row['user_agent'], stamp)
             if row['attempts'] + 1 >= 5:
                 security.consume_challenge(conn, row['id'], stamp)
-            rejection = invalid()
+            rejection = HTTPException(400, 'Incorrect PIN. Please try again.') if row['method'] == 'pin' else invalid()
         elif rejection is None:
             if step is not None:
                 conn.execute('UPDATE mfa_settings SET last_step=? WHERE user_id=?', (step, row['user_id']))
@@ -149,7 +176,7 @@ def complete(db, raw, code, purpose='LOGIN', user=None, *, binding=None):
             if purpose == 'LOGIN':
                 principal = lookup_principal(db, row['user_id'])
                 result = sessions.create(conn, principal, row['ip'], row['user_agent'], row['method'], stamp)
-                if principal.role == 'customer':
+                if principal.role == 'customer' and row['method'] != 'pin':
                     device = secrets.token_urlsafe(32)
                     conn.execute('INSERT INTO trusted_devices VALUES (?,?,?,?,?)',
                                  (digest(device), principal.id, principal.auth_version, stamp, stamp))

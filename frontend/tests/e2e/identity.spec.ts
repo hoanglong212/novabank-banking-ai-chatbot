@@ -1,5 +1,5 @@
 import { test, expect, type Page } from './fixtures';
-import { authenticatorCode, completeEmailMfa, createTransactionPin, demoLogin, localMessage } from './auth-helpers';
+import { authenticatorCode, createTransactionPin, demoLogin, localMessage } from './auth-helpers';
 
 const password = 'A long browser passphrase 2026!';
 const replacement = 'A different browser passphrase 2026!';
@@ -13,7 +13,8 @@ async function signIn(page: Page, name: string, secret: string) {
   await page.getByLabel('Username', { exact: true }).fill(name);
   await page.getByLabel('Password', { exact: true }).fill(secret);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await completeEmailMfa(page, name + '@example.test');
+  await page.getByLabel('6-digit PIN', { exact: true }).fill('482916');
+  await page.getByRole('button', { name: 'Verify and sign in' }).click();
 }
 
 test('register, verify, recover and revoke previous sessions through the real UI', async ({ page, browser }, info) => {
@@ -25,11 +26,17 @@ test('register, verify, recover and revoke previous sessions through the real UI
   await page.getByLabel('Display name', { exact: true }).fill('Đặng An');
   await page.getByLabel('Username', { exact: true }).fill('browser_dana');
   await page.getByLabel('Email', { exact: true }).fill('browser_dana@example.test');
+  await expect(page.getByLabel('6-digit PIN', { exact: true })).toHaveCount(0);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Confirm password', { exact: true }).fill('Different password');
-  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Passwords do not match');
   await page.getByLabel('Confirm password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Create your PIN' })).toBeVisible();
+  await expect(page.getByLabel('Password', { exact: true })).toHaveCount(0);
+  await page.getByLabel('6-digit PIN', { exact: true }).fill('482916');
+  await page.getByLabel('Confirm PIN', { exact: true }).fill('482916');
   await page.screenshot({ path: info.outputPath('register-desktop.png'), fullPage: true });
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('local demo inbox');
@@ -39,13 +46,6 @@ test('register, verify, recover and revoke previous sessions through the real UI
   await page.getByRole('button', { name: 'Verify email', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Email verified');
   await signIn(page, 'browser_dana', password);
-  // New accounts must create a transaction PIN before banking.
-  await expect(page.getByRole('heading', { name: 'Create your transaction PIN', exact: true })).toBeVisible();
-  await page.screenshot({ path: info.outputPath('pin-gate.png'), fullPage: true });
-  await page.getByLabel('Current password', { exact: true }).fill(password);
-  await page.getByLabel('New 6-digit PIN', { exact: true }).fill('482916');
-  await page.getByLabel('Repeat PIN', { exact: true }).fill('482916');
-  await page.getByRole('button', { name: 'Create PIN and start banking', exact: true }).click();
   await page.getByRole('button', { name: 'Show balance', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Payment account' })).toContainText('0 VND');
   const old = await page.evaluate(() => JSON.parse(sessionStorage.getItem('novabank-session')!).token);

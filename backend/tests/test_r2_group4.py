@@ -17,7 +17,7 @@ from tests.test_identity import request_reset, reset, verified
 
 @pytest.mark.parametrize("weak", ["PasswordPassword2026!", "ab" * 16])
 def test_registration_rejects_weak_password_before_creating_identity(client, weak):
-    payload = {"username": "delta", "name": "Delta Test", "email": "delta@example.test", "password": weak}
+    payload = {"username": "delta", "name": "Delta Test", "email": "delta@example.test", "password": weak, "pin": "482916"}
     response = client.post("/api/auth/register", json=payload)
     assert response.status_code in (400, 422)
     assert weak not in response.text

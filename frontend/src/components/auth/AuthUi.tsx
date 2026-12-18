@@ -1,12 +1,12 @@
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { ArrowLeft, ArrowRight, LoaderCircle, type LucideIcon } from 'lucide-react';
 
-export function AuthHeading({ title, subtitle, eyebrow, icon: Icon, headingRef }: {
-  title: string; subtitle: string; eyebrow: string; icon?: LucideIcon; headingRef?: Ref<HTMLHeadingElement>;
+export function AuthHeading({ title, subtitle, eyebrow, icon: Icon, mark, headingRef }: {
+  title: string; subtitle: string; eyebrow?: string; icon?: LucideIcon; mark?: ReactNode; headingRef?: Ref<HTMLHeadingElement>;
 }) {
   return <header className="auth-heading">
-    {Icon && <span className="auth-heading-icon" aria-hidden="true"><Icon size={25} strokeWidth={1.5} /></span>}
-    <p className="auth-overline">{eyebrow}</p>
+    {(mark || Icon) && <span className="auth-heading-icon" aria-hidden="true">{mark || (Icon && <Icon size={25} strokeWidth={1.5} />)}</span>}
+    {eyebrow && <p className="auth-overline">{eyebrow}</p>}
     <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{title}</h1>
     <p className="auth-description">{subtitle}</p>
   </header>;

@@ -10,10 +10,10 @@ export function AuthenticatorSettings({ user, status, changed }: {
 }) {
   const [action, setAction] = useState<Action | null>(null);
   return <>
-    <p><strong>{status.totp_enabled ? 'Authenticator enabled' : 'Email codes enabled'}</strong></p>
+    <p><strong>{status.totp_enabled ? 'Authenticator enabled' : 'Authenticator not configured'}</strong></p>
     <p className="muted small">{status.totp_enabled
       ? 'Use your authenticator for sign-in and to verify new recipients. Your transaction PIN confirms transfers to verified recipients once set. Email codes remain available for sign-in.'
-      : 'Every sign-in needs a code from the local demo inbox. Add an authenticator app for another way to verify.'}</p>
+      : 'Add an authenticator app to verify sign-ins and new recipients.'}</p>
     <button className="secondary-button" onClick={() => setAction(status.totp_enabled ? 'disable' : 'setup')}>
       {status.totp_enabled ? 'Disable authenticator' : 'Set up authenticator'}
     </button>

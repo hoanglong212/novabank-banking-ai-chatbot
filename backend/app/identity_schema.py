@@ -2,6 +2,9 @@
 
 
 def initialize_identity(conn, stamp: str):
+    conn.execute('''CREATE TABLE IF NOT EXISTS verification_mail_queue (
+        message_id TEXT PRIMARY KEY REFERENCES dev_outbox(id) ON DELETE CASCADE,
+        attempts INTEGER NOT NULL DEFAULT 0, next_attempt INTEGER NOT NULL)''')
     conn.execute('CREATE TABLE IF NOT EXISTS must_change_password (user_id TEXT PRIMARY KEY REFERENCES users(id))')
     if conn.execute('SELECT 1 FROM schema_migrations WHERE version=3').fetchone():
         return

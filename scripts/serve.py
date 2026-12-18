@@ -33,6 +33,7 @@ def main():
         parser.error('Choose two different unprivileged ports.')
     load_dotenv(ROOT / 'backend' / '.env')
     env = os.environ.copy()
+    env['NOVABANK_LOCAL_PIN_LOGIN'] = '1' if args.host == '127.0.0.1' else '0'
     env.update(FRONTEND_DIST=str(ROOT / 'frontend' / 'dist'),
                BANKING_API_URL=f'http://127.0.0.1:{args.port}', AGENT_SERVICE_URL=f'http://127.0.0.1:{args.agent_port}',
                BANK_REQUIRE_AGENT='true', LEGACY_AGENT_TEST_MODE='false', PYTHONIOENCODING='utf-8')
@@ -42,6 +43,7 @@ def main():
         # httpx honours these; an empty NO_PROXY makes loopback calls go through the proxy too.
         env.update(HTTP_PROXY=args.proxy, HTTPS_PROXY=args.proxy, NO_PROXY='', no_proxy='')
     agent_env = {k: v for k, v in env.items() if k not in ('JWT_SECRET', 'QR_SIGNING_KEY', 'OTP_HASH_KEY', 'TRANSFER_TOKEN_KEY', 'MFA_ENCRYPTION_KEY', 'DB_PATH', 'FRONTEND_DIST')}
+    env['NOVABANK_LOCAL_GMAIL'] = '1' if args.host == '127.0.0.1' and not args.db else '0'
     children = []
     def stop(*_):
         raise KeyboardInterrupt
