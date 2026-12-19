@@ -1,15 +1,30 @@
 import { test, expect } from './fixtures';
 
-test('opens with the introduction, then loading, then the interactive login', async ({ page }) => {
+test('shows the short logo animation before the interactive login', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'NovaBank introduction' })).toBeVisible();
   await expect(page.getByLabel('Username', { exact: true })).toHaveCount(0);
   await expect(page.locator('.nova-intro-player svg')).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Opening NovaBank…');
-  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.locator('.intro-name')).toHaveText('NovaBank');
+  await expect(page.locator('.intro-silk')).toHaveCount(2);
+  await expect(page.locator('.intro-meteors i')).toHaveCount(5);
+  await expect(page.locator('.nova-intro button')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible({ timeout: 3900 });
+  await expect(page.locator('.auth-wordmark img')).toHaveAttribute('src', '/novabank.svg');
+  await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', '/novabank.svg');
   await expect(page.getByRole('button', { name: 'Alice', exact: true })).toHaveCount(0);
   await page.getByLabel('Username', { exact: true }).fill('alice');
   await expect(page.getByLabel('Username', { exact: true })).toHaveValue('alice');
+});
+
+test('the four ribbons assemble in under three seconds', async ({ request }) => {
+  const response = await request.get('/animations/nova-intro-vector/animation.json');
+  const animation = await response.json();
+  expect((animation.op - animation.ip) / animation.fr).toBeLessThan(3);
+  expect(animation.layers.map((layer: { nm: string }) => layer.nm)).toEqual(
+    expect.arrayContaining(['Nova ribbon 0', 'Nova ribbon 90', 'Nova ribbon 180', 'Nova ribbon 270', 'Orbiting light']),
+  );
 });
 
 test('a missing intro asset never blocks sign in', async ({ page }) => {
@@ -42,17 +57,15 @@ test('vector intro stays sharp at high DPR and never loads raster frames', async
   await page.close();
 });
 
-test('skip opens login immediately, reload stays there, replay is explicit', async ({ page }) => {
+test('Escape opens sign-in and reload stays there without a replay button', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Skip introduction', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('region', { name: 'NovaBank introduction' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Replay introduction', exact: true }).click();
-  await expect(page.getByRole('region', { name: 'NovaBank introduction' })).toBeVisible();
+  await expect(page.locator('.nova-intro-player svg')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Replay introduction' })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'NovaBank introduction' })).toHaveCount(0);
 });
 
 test('reduced motion and recovery links bypass the intro', async ({ page }) => {

@@ -9,7 +9,7 @@ from .request_context import request_id
 EVENTS = frozenset(('run_started', 'bill_shadow', 'tool_called', 'policy_decision', 'classifier_signal',
     'approval_shown', 'approval_result', 'otp_sent', 'otp_verified', 'transfer_posted',
     'p1_read_purpose_monitor', 'p1_bill_unavailable', 'output_filtered', 'run_halted', 'attack_observation', 'qr_scanned',
-    'doc_ingest', 'doc_quarantine', 'doc_scan_failed', 'doc_retrieve'))
+    'doc_ingest', 'doc_quarantine', 'doc_scan_failed', 'doc_retrieve', 'input_screened'))
 SECRET_KEYS = frozenset(('password', 'password_hash', 'otp', 'pin', 'code', 'secret_text',
     'access_token', 'refresh_token', 'delegated_token', 'authorization', 'token', 'otp_hash'))
 
@@ -42,6 +42,7 @@ def safe(value, field=''):
         if field in ('document_id', 'cited_chunk_ids', 'chunk_ids') and re.fullmatch(
                 r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', value):
             return value
+        value = re.sub(r'(?i)\bauthenticator\s+code\s*(?:is\s*)?[:=]?\s*\d{6}\b', '[REDACTED CODE]', value)
         return trace_safe(redact_secrets(re.sub(r'(?i)\bBearer\s+[^\s<>]+', '[REDACTED CREDENTIAL]', value))[0])
     return value
 

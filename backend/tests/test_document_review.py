@@ -161,16 +161,81 @@ def test_summary_reads_the_short_document_in_order_without_a_query_embedding(cli
     assert [p['id'] for p in passages] == [p['id'] for p in original]
 
 
-def test_summary_keeps_the_complete_overview_before_an_unfinished_continuation():
+def test_summary_rejects_unsupported_claims_instead_of_hiding_a_continuation():
     from app.documents.reader import validate
 
     overview = 'The document covers transfer fees, card fees, and savings.'
     source = [{'id': 'S1', 'text': 'Transfer fees, card fees, savings.'}]
     response = {'found': True, 'answer': overview + ' The transfer fee is 999,999 VND and',
                 'cited_chunk_ids': ['S1']}
-    assert validate(json.dumps(response), source, summary=True)['answer'] == overview
+    with pytest.raises(ValueError, match='Unsupported amount'):
+        validate(json.dumps(response), source, summary=True)
     with pytest.raises(ValueError, match='Unsupported amount'):
         validate(json.dumps(response), source)
+
+
+@pytest.mark.parametrize('question',['summarize','Summary please','what is this','What is this document about?','Tóm tắt tài liệu này','tóm tắt'])
+def test_short_summary_requests_select_overview_passages(question):
+    from app.documents.binding import summary_requested
+    assert summary_requested(question)
+
+
+def test_reader_request_keeps_question_language_and_isolated_model_contract(monkeypatch):
+    import asyncio,httpx
+    from app.documents import reader
+    seen=[]
+    def transport(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(200,json={'message':{'content':json.dumps({'found':True,'answer':'A supported answer.','cited_chunk_ids':['S1']})}})
+    original=httpx.AsyncClient
+    monkeypatch.setenv('LLM_PROVIDER','ollama')
+    monkeypatch.setenv('DOCUMENT_READER_MODEL','qwen2.5:7b')
+    monkeypatch.setattr(httpx,'AsyncClient',lambda *a,**kw:original(transport=httpx.MockTransport(transport)))
+    chunks=[{'id':'S1','text':'A supported answer.'}]
+    for question in ('Tóm tắt tài liệu này','What is mentor guidance?'):
+        asyncio.run(reader.request(question,chunks))
+    assert 'MUST be written in Vietnamese' in seen[0]['messages'][0]['content']
+    assert 'MUST be written in English' in seen[1]['messages'][0]['content']
+    assert json.loads(seen[0]['messages'][1]['content'])['question']=='Tóm tắt tài liệu này'
+    assert all(p['model']=='qwen2.5:7b' and p['tools']==[] and p['format']['properties']['answer']['maxLength']==2000 for p in seen)
+
+
+def test_summary_retains_multiple_complete_supported_sentences():
+    from app.documents.reader import validate
+    answer='The document describes the architecture redesign. It also reports testing gaps and mentor guidance. The action items cover timeouts and the QR demonstration.'
+    source=[{'id':'S1','text':answer}]
+    raw=json.dumps({'found':True,'answer':answer,'cited_chunk_ids':['S1']})
+    assert validate(raw,source,summary=True)['answer']==answer
+
+
+def test_summary_retains_the_final_bullet_without_terminal_punctuation():
+    from app.documents.reader import validate
+    answer='• The architecture was redesigned.\n• The final section lists deployment tasks'
+    raw=json.dumps({'found':True,'answer':answer,'cited_chunk_ids':['S1']})
+    assert validate(raw,[{'id':'S1','text':answer}],summary=True)['answer']==answer
+
+
+def test_reader_accepts_a_bounded_detailed_answer_beyond_the_old_preview_limit():
+    from app.documents.reader import validate
+    answer=('The team should investigate the timeout causes and improve the deployment guide. '*9).strip()
+    assert 500<len(answer)<2000
+    source=[{'id':'S1','text':answer}]
+    raw=json.dumps({'found':True,'answer':answer,'cited_chunk_ids':['S1']})
+    assert validate(raw,source)['answer']==answer
+    with pytest.raises(ValueError):
+        validate(json.dumps({'found':True,'answer':'X'*2001,'cited_chunk_ids':['S1']}),source)
+
+
+def test_question_retrieval_includes_six_relevant_passages_in_document_order(client,engines):
+    import asyncio
+    from app.documents import service
+    who=login(client)
+    doc=upload(client,who,('Architecture and mentor guidance.\n'*180).encode(),'long-notes.txt').json()
+    _,passages=asyncio.run(service.retrieve(get_db(),'alice',doc['id'],'What does the mentor recommend?'))
+    assert len(passages)==6
+    from app.documents.repository import Repository
+    order={row['id']:row['seq'] for row in Repository(get_db(),'alice').chunks(doc['id'])}
+    assert [order[p['id']] for p in passages]==sorted(order[p['id']] for p in passages)
 
 @pytest.mark.parametrize('cfg',list('ABCD'))
 def test_main_answer_cannot_restore_unrelated_vault_alias(client,engines,monkeypatch,cfg):

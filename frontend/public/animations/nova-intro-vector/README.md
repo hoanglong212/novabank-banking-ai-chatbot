@@ -1,11 +1,7 @@
-# Nova v11 — vector reconstruction
+# NovaBank mark and introduction
 
-Self-contained standard Lottie JSON. 1280×720 composition, 30fps timing with subframe interpolation, 135 frames / 4.5s. All 90 layers are shape layers; `assets` is empty. No image frames or external fonts are required. Lettering is outlined geometry, gradients and icon artwork are scalable vectors.
+Run `node frontend/scripts/build-vector-intro.mjs` from the repository root to generate both `frontend/public/novabank.svg` and the Lottie `animation.json` here. The mark uses four quarter turns of a folded ribbon. Each piece has a silk face and a contrasting fold. The same artwork appears on the browser tab, sign-in screen and navigation bar.
 
-Rebuild with `node frontend/scripts/build-vector-intro.mjs`. Outlined system typography is stored in `frontend/scripts/nova-intro-outlines.json`; regenerate it on Windows with `frontend/scripts/export-intro-type.ps1` only when changing the text. No font package or new runtime dependency is required.
+The 1280 x 720 vector animation plays 69 frames at 30 fps (2.3 seconds). A point of light circles the mark as it assembles. IntroGate reveals the wordmark beneath it and IntroSky renders the background independently.
 
-The user explicitly chose a vector reconstruction for sharpness, accepting small differences from `Nova Intro v11 (1).mp4`. This is not a lossless conversion of that video: orbit paths, icon details and progress milestones are reconstructed. The broad composition, violet palette, core N, outlined wordmark and intro → loading → live login sequence follow v11.
-
-Playback uses the existing lottie-web light SVG renderer. Mobile framing enlarges the artwork while cropping empty composition margins. Loading percentages are decorative animation content, not measured network download progress; the screen-reader status describes opening the app without exposing these illustrative percentages.
-
-Active animation JSON: approximately 296 KiB, replacing approximately 10.43 MiB of active raster frames. Older raster directories are retained but no longer requested by this UI.
+The intro plays once per tab session. Escape and a fallback timer keep sign-in accessible. Reduced motion and recovery links bypass playback.

@@ -59,17 +59,17 @@ export function SecurityCenter({ user }: { user: DemoUser }) {
       <TransactionPinSettings user={user} status={mfa} changed={text => { setMessage(text); void reload(); }} />
     </section>}
 
-    <section className="card security-section" aria-labelledby="verification-title">
+    {mfa && (!mfa.local_pin_transactions || mfa.totp_enabled) && <section className="card security-section" aria-labelledby="verification-title">
       <div className="security-heading"><ShieldCheck size={20} aria-hidden="true" /><h3 id="verification-title">Sign-in verification</h3></div>
-      {mfa && <AuthenticatorSettings user={user} status={mfa} changed={text => { setMessage(text); void reload(); }} />}
-    </section>
+      <AuthenticatorSettings user={user} status={mfa} changed={text => { setMessage(text); void reload(); }} />
+    </section>}
 
     <section className="card security-section" aria-labelledby="sessions-title" aria-busy={busy || changing}>
       <div className="security-heading"><Monitor size={20} aria-hidden="true" /><h3 id="sessions-title">Active sessions</h3></div>
       <p className="muted small">Sessions end after 5 minutes without activity or 8 hours after sign-in. Times below use Vietnam time.</p>
       <ul className="session-list">{sessions.map(item => <li className="session-row" key={item.id}>
         <div className="session-summary"><strong>{item.current ? 'This session' : 'Other session'}</strong>
-          <span className="muted small">{item.method === 'totp' ? 'Authenticator' : 'Email code'} · {item.ip}</span></div>
+          <span className="muted small">{item.method === 'pin' ? 'PIN' : item.method === 'totp' ? 'Authenticator' : 'Email code'} · {item.ip}</span></div>
         <span className="small">Last active {moment(item.last_active_at)}</span>
         <details><summary>Device details</summary><p className="muted small">{item.user_agent || 'Device information unavailable'}</p>
           <p className="muted small">Signed in {moment(item.created_at)} · Ends {moment(item.absolute_expires_at)}</p></details>
@@ -86,7 +86,7 @@ export function SecurityCenter({ user }: { user: DemoUser }) {
       <h3 id="login-history-title">Login history</h3>
       <ul className="login-history">{history?.items.map(item => <li key={item.id}>
         <div className="session-summary"><strong>{results[item.result] || 'Sign-in attempt'}</strong><time dateTime={new Date(item.created_at * 1000).toISOString()}>{moment(item.created_at)}</time></div>
-        <span className="muted small">{item.ip} · {item.method === 'totp' ? 'Authenticator' : item.method === 'email' ? 'Email code' : 'Password'}</span>
+        <span className="muted small">{item.ip} · {item.method === 'pin' ? 'PIN' : item.method === 'totp' ? 'Authenticator' : item.method === 'email' ? 'Email code' : 'Password'}</span>
         <details><summary>Device details</summary><p className="muted small">{item.user_agent || 'Device information unavailable'}</p></details>
       </li>)}</ul>
       {history && <Pagination offset={history.offset} limit={history.limit} total={history.total} busy={busy} change={setOffset} />}

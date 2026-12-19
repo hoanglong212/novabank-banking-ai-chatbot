@@ -2,7 +2,8 @@
 export type UserRole = 'customer' | 'support' | 'operations' | 'auditor' | 'admin';
 export interface DemoUser { id: string; name: string; token: string; sessionId?: string; role?: UserRole; permissions?: string[] }
 export interface Conversation { id: string; owner_id: string; title: string; created_at: string; updated_at: string }
-export interface ChatMessage { id: string; conversation_id: string; role: 'user' | 'assistant'; content: string; created_at: string }
+export interface DocumentReference { id: string; name: string }
+export interface ChatMessage { id: string; conversation_id: string; role: 'user' | 'assistant'; content: string; created_at: string; trace_id?: string; document?: DocumentReference; bill_review?: boolean }
 export interface ToolEvent {
   id: string;
   tool_name: string;
@@ -31,7 +32,7 @@ export interface UserSession {
   ip: string; user_agent: string; method: string; current: boolean;
 }
 export interface LoginAttempt { id: string; created_at: number; ip: string; user_agent: string; result: string; method: string }
-export interface MfaStatus { totp_enabled: boolean; email_fallback: boolean; pin_set?: boolean; setup_required?: boolean }
+export interface MfaStatus { local_pin_transactions?: boolean; totp_enabled: boolean; email_fallback: boolean; pin_set?: boolean; setup_required?: boolean }
 export interface TotpSetup { secret: string; otpauth_uri: string; qr_png?: string; expires_in: number }
 export interface Transaction {
   id: string; amount_vnd: number; status: string; description: string; direction: 'in' | 'out'; date: string;

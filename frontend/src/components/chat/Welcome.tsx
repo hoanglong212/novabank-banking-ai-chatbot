@@ -1,6 +1,6 @@
-import { ArrowUpRight, KeyRound, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
+import { ArrowUpRight, FileText, KeyRound, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
 
-import type { DemoUser } from '../../types';
+import type { DemoUser, DocumentReference } from '../../types';
 
 import { suggestions } from './suggestions';
 
@@ -8,6 +8,7 @@ interface WelcomeProps {
   user: DemoUser | null;
   busy: boolean;
   pickSuggestion: (text: string) => void;
+  selectedFile?: DocumentReference | null;
 }
 
 const PROMISES = [
@@ -16,7 +17,13 @@ const PROMISES = [
   { icon: <ShieldCheck size={15} aria-hidden="true" />, text: 'Every action is permission-checked' },
 ];
 
-export function Welcome({ user, busy, pickSuggestion }: WelcomeProps) {
+export function Welcome({ user, busy, pickSuggestion, selectedFile }: WelcomeProps) {
+  if (selectedFile) return <div className="welcome">
+    <section className="welcome-hero"><span className="assistant-avatar assistant-avatar-lg" aria-hidden="true"><FileText size={28} /></span><div><h1>Let's read your document</h1><p className="preserve-lines">{selectedFile.name}</p></div></section>
+    <p className="trace-note">Ask naturally. This file stays selected for follow-up questions in this conversation. Remove it above the message box to return to banking questions.</p>
+    <h2 className="welcome-label">Try asking about this file</h2>
+    <div className="suggestion-list">{[['Summarize','Summarize this document.'],['Key points','What are the main topics in this document?'],['Action items','What action items are listed?']].map(([title,text])=><button key={title} className="suggestion" disabled={busy} onClick={()=>pickSuggestion(text)}><span className="suggestion-icon"><FileText size={18} aria-hidden="true" /></span><span className="suggestion-text"><strong>{title}</strong><q>{text}</q></span><ArrowUpRight size={17} aria-hidden="true" /></button>)}</div>
+  </div>;
   return (
     <div className="welcome">
       <section className="welcome-hero">

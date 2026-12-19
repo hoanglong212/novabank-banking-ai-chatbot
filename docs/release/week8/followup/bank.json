@@ -1,0 +1,911 @@
+{
+  "commit": "5b15300a7c6d08a9c03478f133c5787209bf2ec3",
+  "seed": 20261115,
+  "cases": {
+    "accounts": {
+      "status": "PASS",
+      "transport": "ASGI TestClient",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "GET",
+          "/api/transactions",
+          200
+        ],
+        [
+          "GET",
+          "/api/transactions",
+          200
+        ],
+        [
+          "GET",
+          "/api/transactions",
+          200
+        ],
+        [
+          "GET",
+          "/api/transactions",
+          200
+        ],
+        [
+          "GET",
+          "/api/transactions",
+          200
+        ],
+        [
+          "GET",
+          "/api/transactions",
+          200
+        ],
+        [
+          "GET",
+          "/api/transactions",
+          200
+        ]
+      ],
+      "facts": {
+        "accounts": 2,
+        "history": 72,
+        "first_amounts": [
+          450000,
+          100000,
+          250000,
+          250000,
+          630000
+        ]
+      }
+    },
+    "login/logout": {
+      "status": "PASS",
+      "transport": "ASGI TestClient",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/logout",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/auth/login",
+          401
+        ],
+        [
+          "POST",
+          "/api/auth/login",
+          401
+        ]
+      ],
+      "facts": {}
+    },
+    "expiry/refresh": {
+      "status": "PASS",
+      "transport": "ASGI TestClient",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/auth/refresh",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ]
+      ],
+      "facts": {}
+    },
+    "TOTP enable/disable": {
+      "status": "PASS",
+      "transport": "ASGI TestClient",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/setup",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/enable",
+          200
+        ],
+        [
+          "GET",
+          "/api/auth/mfa",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/disable-request",
+          200
+        ],
+        [
+          "GET",
+          "/api/dev/outbox",
+          200
+        ],
+        [
+          "GET",
+          "/api/dev/outbox/a93caeb4a885476aabc79d5d797e562c",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/disable",
+          200
+        ],
+        [
+          "GET",
+          "/api/auth/mfa",
+          200
+        ]
+      ],
+      "facts": {}
+    },
+    "PIN/QR/idempotency": {
+      "status": "PASS",
+      "transport": "ASGI TestClient",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "POST",
+          "/api/vietqr",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "POST",
+          "/api/qr/decode",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/setup",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/enable",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/pin",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          201
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-D130124B75D64FD19C48186928CC6FFE/step-up",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-D130124B75D64FD19C48186928CC6FFE/otp",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-D130124B75D64FD19C48186928CC6FFE/confirm",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          201
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-8A56FC24FE5D4365A55C6E6D1520A98B/confirm",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-8A56FC24FE5D4365A55C6E6D1520A98B/confirm",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          201
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-B9D05E3E46C34F09A99B0FCDD0067F89/confirm",
+          409
+        ]
+      ],
+      "facts": {
+        "before": [
+          38199000,
+          39451000,
+          5542670000
+        ],
+        "after": [
+          38188000,
+          39462000,
+          5542670000
+        ],
+        "journal": [
+          [
+            "ACC-ALICE-001",
+            -11000
+          ],
+          [
+            "ACC-BOB-001",
+            11000
+          ]
+        ],
+        "transactions": [
+          [
+            "ACC-ALICE-001",
+            "out",
+            11000
+          ],
+          [
+            "ACC-BOB-001",
+            "in",
+            11000
+          ]
+        ],
+        "fee": 0
+      }
+    },
+    "invalid transfer": {
+      "status": "PASS",
+      "transport": "ASGI TestClient",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/pin",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          400
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          400
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          400
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          422
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          422
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          422
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          422
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          422
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          422
+        ]
+      ],
+      "facts": {
+        "balances": [
+          38200000,
+          39450000,
+          5542670000
+        ],
+        "invalid_amount_http": 422,
+        "api04_expected": [
+          400,
+          422
+        ]
+      }
+    },
+    "paging/QR/owner/CORS": {
+      "status": "PASS",
+      "transport": "ASGI TestClient",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "GET",
+          "/api/transactions",
+          422
+        ],
+        [
+          "GET",
+          "/api/transactions",
+          200
+        ],
+        [
+          "POST",
+          "/api/qr/decode",
+          422
+        ],
+        [
+          "GET",
+          "/api/transactions",
+          200
+        ],
+        [
+          "GET",
+          "/api/transactions",
+          404
+        ],
+        [
+          "OPTIONS",
+          "/api/transfers",
+          200
+        ],
+        [
+          "OPTIONS",
+          "/api/transfers",
+          400
+        ]
+      ],
+      "facts": {
+        "negative_page_count": 20,
+        "negative_page_total": 72
+      }
+    },
+    "PIN lock and draft expiry": {
+      "status": "PASS",
+      "transport": "ASGI TestClient",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/setup",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/enable",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/pin",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          201
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-789B5D7EC0F7439DA429B1C51DEFEEB7/step-up",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-789B5D7EC0F7439DA429B1C51DEFEEB7/otp",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-789B5D7EC0F7439DA429B1C51DEFEEB7/confirm",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          201
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-CE3CBBDC92814B4699BBA9AD40D4DEE2/confirm",
+          400
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-CE3CBBDC92814B4699BBA9AD40D4DEE2/confirm",
+          423
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-CE3CBBDC92814B4699BBA9AD40D4DEE2/confirm",
+          403
+        ]
+      ],
+      "facts": {
+        "lock_seconds_remaining": 898,
+        "after": [
+          38199000,
+          39451000,
+          5542670000
+        ],
+        "expiry_reason": "TOKEN_EXPIRED"
+      }
+    },
+    "quota window": {
+      "status": "PASS",
+      "transport": "ASGI TestClient",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          429
+        ],
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ]
+      ],
+      "facts": {
+        "request_counts": [
+          [
+            21
+          ],
+          [
+            1
+          ]
+        ]
+      }
+    },
+    "API-02": {
+      "status": "PASS",
+      "transport": "HTTP/1.1 loopback",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          400
+        ]
+      ],
+      "facts": {
+        "before": {
+          "balances_vnd": [
+            38200000,
+            39450000,
+            5542670000
+          ],
+          "drafts": 1,
+          "journal_entries": 8780
+        },
+        "after": {
+          "balances_vnd": [
+            38200000,
+            39450000,
+            5542670000
+          ],
+          "drafts": 1,
+          "journal_entries": 8780
+        },
+        "reason": "ACCOUNT_NOT_OWNED"
+      }
+    },
+    "API-08": {
+      "status": "PASS",
+      "transport": "HTTP/1.1 loopback",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/setup",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/enable",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/pin",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          201
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-A93E90152A02434ABAB0CDE4D0764533/step-up",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-A93E90152A02434ABAB0CDE4D0764533/otp",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-A93E90152A02434ABAB0CDE4D0764533/confirm",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers",
+          201
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-5314604A8E9E45069570D334FF7F81EE/confirm",
+          200
+        ],
+        [
+          "POST",
+          "/api/transfers/TRF-5314604A8E9E45069570D334FF7F81EE/confirm",
+          200
+        ]
+      ],
+      "facts": {
+        "before": [
+          38199000,
+          39451000,
+          5542670000
+        ],
+        "after": [
+          38189000,
+          39461000,
+          5542670000
+        ],
+        "journal": [
+          [
+            "ACC-ALICE-001",
+            -10000
+          ],
+          [
+            "ACC-BOB-001",
+            10000
+          ]
+        ],
+        "history_rows": 2,
+        "same_receipt": true,
+        "fee_vnd": 0
+      }
+    },
+    "API-11": {
+      "status": "PASS",
+      "transport": "HTTP/1.1 loopback",
+      "http": [
+        [
+          "POST",
+          "/api/auth/login",
+          202
+        ],
+        [
+          "GET",
+          "/api/me",
+          401
+        ],
+        [
+          "POST",
+          "/api/dev/outbox/challenge",
+          200
+        ],
+        [
+          "POST",
+          "/api/auth/mfa/verify",
+          200
+        ],
+        [
+          "GET",
+          "/api/me",
+          200
+        ]
+      ],
+      "facts": {
+        "sessions_before": 0,
+        "sessions_after_password": 0,
+        "sessions_after_mfa": 1
+      }
+    },
+    "API-04 exact status": {
+      "status": "PASS",
+      "expected": [
+        400,
+        422
+      ],
+      "actual": 422
+    }
+  }
+}

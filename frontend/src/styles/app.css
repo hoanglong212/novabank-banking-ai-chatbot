@@ -4,7 +4,7 @@
 .app-main.is-assistant { display: flex; overflow: hidden; }
 .app-nav { position: relative; z-index: 40; display: flex; flex-direction: column; gap: 24px; flex-shrink: 0; width: 240px; padding: 22px 14px 16px; background: var(--card); border-right: 1px solid var(--line); }
 .nav-brand { display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; background: transparent; color: inherit; text-align: left; }
-.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--hero); color: #fff; font-size: 17px; font-weight: 800; }
+.brand-mark { flex: none; }
 .brand-word { font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
 .brand-word span { color: var(--brand-700); }
 .nav-items { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -171,7 +171,6 @@
 .login-hero::before, .login-hero::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; border: 1px solid rgb(255 255 255 / .1); }
 .login-hero::before { right: -180px; bottom: -180px; width: 520px; height: 520px; box-shadow: 0 0 0 60px rgb(255 255 255 / .03), 0 0 0 140px rgb(255 255 255 / .02); }
 .login-hero::after { top: 60px; right: 80px; width: 90px; height: 90px; background: rgb(245 183 46 / .12); animation: float 6s ease-in-out infinite; }
-.login-hero .brand-mark { background: #fff; color: var(--brand-800); }
 .login-hero .brand-word { color: #fff; }
 .login-hero .brand-word span { color: var(--accent); }
 .login-hero h2 { max-width: 16ch; font-size: clamp(28px, 3vw, 40px); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }

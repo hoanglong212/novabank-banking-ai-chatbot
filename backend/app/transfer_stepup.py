@@ -87,6 +87,12 @@ def status(conn, user, transfer):
     if transfer.get('owner_id') != user.id:
         raise TransferError('TRANSFER_NOT_FOUND')
     is_new = new_recipient(conn, transfer)
+    if mfa_settings.local_pin_transactions():
+        missing = not mfa_settings.has_pin(conn, user.id)
+        return {'required': False, 'new_recipient': is_new, 'totp_enabled': bool(_factor(conn, user.id)),
+                'pin_setup_required': missing, 'enrollment_required': False, 'verified': False,
+                'expires_in': 0, 'confirmation_method': 'pin',
+                'message': 'Create your transaction PIN.' if missing else 'Confirm with your transaction PIN.'}
     prior_proof = conn.execute('SELECT 1 FROM transfer_stepups WHERE transfer_id=? AND verified_at IS NOT NULL',
                               (transfer['id'],)).fetchone()
     required = transfer['status'] == 'PENDING_OTP' and (is_new or bool(prior_proof))
@@ -126,9 +132,9 @@ def email_confirmation_required(conn, user, transfer):
 
 def confirmation_method(conn, user, transfer):
     state = require_stepup(conn, user, transfer)
+    if state['pin_setup_required']:
+        raise TransferError('PIN_REQUIRED')
     if state['required']:
-        if state['pin_setup_required']:
-            raise TransferError('PIN_REQUIRED')
         return 'stepup_email'
     return 'pin' if mfa_settings.has_pin(conn, user.id) else mfa_settings.transaction_factor(conn, user.id)
 

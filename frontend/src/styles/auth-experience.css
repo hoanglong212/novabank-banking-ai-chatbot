@@ -84,22 +84,7 @@
   letter-spacing: -.05em;
 }
 .auth-wordmark > span > span { color: #dbcaff; }
-.auth-logo {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid #e4d4ff6e;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #9b72fa, #5824bc 65%, #40207a);
-  box-shadow: inset 0 1px 1px #ffffff66, 0 4px 8px #0c052f45;
-}
-.auth-logo i {
-  width: 17px;
-  height: 15px;
-  background: linear-gradient(125deg, #fff 20%, #d5bbff 95%);
-  clip-path: polygon(0 100%, 0 0, 26% 0, 74% 58%, 74% 0, 100% 0, 100% 100%, 74% 100%, 26% 42%, 26% 100%);
-}
+.auth-logo { flex: none; filter: drop-shadow(0 3px 10px #8d53ff40); }
 .auth-demo-tag {
   padding: 6px 10px;
   border: 1px solid #e9d9ff59;
@@ -231,10 +216,7 @@
 
 .auth-page-footer {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0 14px;
   min-height: 56px;
   padding-block: 0 8px;
   color: #f3eaff;
@@ -243,8 +225,6 @@
 .auth-page-footer p { display: flex; gap: 6px; align-items: center; }
 .auth-page-footer p .signin-icon { width: 16px; height: 16px; color: #efe3ff; }
 .auth-page-footer p .signin-icon-tint { fill: #bc9fee40; }
-.auth-page-footer .nova-intro-replay { min-height: 44px; font-size: inherit; }
-.auth-page-footer .nova-intro-replay:hover { color: #fff; }
 
 .auth-back { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; min-height: 40px; margin-block: -10px -4px; padding: 0; border: 0; background: transparent; color: var(--auth-secondary); font-size: 15px; }
 .auth-back:hover { color: var(--auth-purple); }

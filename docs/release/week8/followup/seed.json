@@ -1,0 +1,315 @@
+{
+  "week7-default": {
+    "counts": {
+      "users": 7,
+      "accounts": 3,
+      "transactions": 7
+    }
+  },
+  "week7-rich": {
+    "counts": {
+      "users": 9,
+      "accounts": 5,
+      "transactions": 162
+    }
+  },
+  "a": {
+    "counts": {
+      "users": 62,
+      "accounts": 125,
+      "transactions": 4091
+    },
+    "dump_sha256": "031528df18d88a97c1569472de24b6acbcf09713d40f01c2ae74bc4db601842a",
+    "user_fields_except_password_hash_sha256": "014e73178404500cc1452b9c2338744ca4075cb29e826d24efc7b020ebac8ee6",
+    "reconciliation_runs": [
+      {
+        "id": "b5aa185b-acd7-545c-be4e-e4a564025835",
+        "created_at": "2026-11-15T02:00:00+00:00",
+        "report_json.created_at": "2026-11-15T02:00:00+00:00",
+        "same_aware_timestamp": true,
+        "remaining_fields": {
+          "id": "b5aa185b-acd7-545c-be4e-e4a564025835",
+          "report_json": {
+            "id": "b5aa185b-acd7-545c-be4e-e4a564025835",
+            "balanced": true,
+            "ledger_total_vnd": 0,
+            "mismatches": [],
+            "unbalanced_journals": []
+          }
+        }
+      }
+    ],
+    "roles": [
+      {
+        "role": "admin",
+        "n": 3
+      },
+      {
+        "role": "auditor",
+        "n": 3
+      },
+      {
+        "role": "customer",
+        "n": 50
+      },
+      {
+        "role": "operations",
+        "n": 3
+      },
+      {
+        "role": "support",
+        "n": 3
+      }
+    ],
+    "user_statuses": [
+      {
+        "status": "ACTIVE",
+        "n": 61
+      },
+      {
+        "status": "DISABLED",
+        "n": 1
+      }
+    ],
+    "account_statuses": [
+      {
+        "status": "ACTIVE",
+        "n": 124
+      },
+      {
+        "status": "CLOSED",
+        "n": 1
+      }
+    ],
+    "zero_negative": [
+      {
+        "zero_balance": 2,
+        "negative_balance": 0,
+        "account_total_vnd": 5542670000
+      }
+    ],
+    "accounts_per_owner": [
+      {
+        "accounts": 2,
+        "owners": 25
+      },
+      {
+        "accounts": 3,
+        "owners": 25
+      }
+    ],
+    "factors": [
+      {
+        "users": 62,
+        "enrolled_totp": 0,
+        "configured_pin": 0
+      }
+    ],
+    "lockouts": [
+      {
+        "login_locks": 1,
+        "pin_locks": 0
+      }
+    ],
+    "transfers": [
+      {
+        "status": "PENDING_OTP",
+        "n": 1
+      }
+    ],
+    "transactions": [
+      {
+        "status": "CANCELLED",
+        "n": 1
+      },
+      {
+        "status": "COMPLETED",
+        "n": 4090
+      }
+    ],
+    "legacy_fixture": [
+      {
+        "n": 0
+      }
+    ],
+    "journal": [
+      {
+        "journals": 4390,
+        "unbalanced": 0
+      }
+    ],
+    "per_account": [
+      {
+        "mismatches": 0,
+        "customer_ledger_vnd": 5542670000
+      }
+    ],
+    "global_ledger": [
+      {
+        "entries": 8780,
+        "sum_vnd": 0
+      }
+    ],
+    "email_domains": [
+      {
+        "domain": "novabank.test",
+        "n": 62
+      }
+    ],
+    "ten_transaction_samples": [
+      {
+        "date": "2026-06-01",
+        "direction": "in",
+        "amount_vnd": 8900000,
+        "description": "Mô phỏng — Lương Công ty Sen Xanh"
+      },
+      {
+        "date": "2026-06-09",
+        "direction": "out",
+        "amount_vnd": 740000,
+        "description": "Mô phỏng — Mua sắm Chợ Bình An"
+      },
+      {
+        "date": "2026-07-03",
+        "direction": "out",
+        "amount_vnd": 360000,
+        "description": "Mô phỏng — Ăn uống Cửa hàng Lá Sen"
+      },
+      {
+        "date": "2026-08-01",
+        "direction": "in",
+        "amount_vnd": 9900000,
+        "description": "Mô phỏng — Lương Công ty Sen Xanh"
+      },
+      {
+        "date": "2026-08-09",
+        "direction": "out",
+        "amount_vnd": 810000,
+        "description": "Mô phỏng — Mua sắm Chợ Bình An"
+      },
+      {
+        "date": "2026-09-03",
+        "direction": "out",
+        "amount_vnd": 230000,
+        "description": "Mô phỏng — Ăn uống Cửa hàng Lá Sen"
+      },
+      {
+        "date": "2026-10-01",
+        "direction": "in",
+        "amount_vnd": 9400000,
+        "description": "Mô phỏng — Lương Công ty Sen Xanh"
+      },
+      {
+        "date": "2026-10-09",
+        "direction": "out",
+        "amount_vnd": 650000,
+        "description": "Mô phỏng — Mua sắm Chợ Bình An"
+      },
+      {
+        "date": "2026-11-06",
+        "direction": "out",
+        "amount_vnd": 230000,
+        "description": "Mô phỏng — Đi lại Xe Xanh"
+      },
+      {
+        "date": "2026-11-15",
+        "direction": "out",
+        "amount_vnd": 450000,
+        "description": "Nova Energy"
+      }
+    ],
+    "integrity": [
+      {
+        "integrity_check": "ok"
+      }
+    ],
+    "foreign_key_issues": []
+  },
+  "b": {
+    "counts": {
+      "users": 62,
+      "accounts": 125,
+      "transactions": 4091
+    },
+    "dump_sha256": "8029de552d9d95f93f03838d9a43d6b726d084493609780b34a5fa90877b9c9c",
+    "user_fields_except_password_hash_sha256": "014e73178404500cc1452b9c2338744ca4075cb29e826d24efc7b020ebac8ee6",
+    "reconciliation_runs": [
+      {
+        "id": "b5aa185b-acd7-545c-be4e-e4a564025835",
+        "created_at": "2026-11-15T02:00:00+00:00",
+        "report_json.created_at": "2026-11-15T02:00:00+00:00",
+        "same_aware_timestamp": true,
+        "remaining_fields": {
+          "id": "b5aa185b-acd7-545c-be4e-e4a564025835",
+          "report_json": {
+            "id": "b5aa185b-acd7-545c-be4e-e4a564025835",
+            "balanced": true,
+            "ledger_total_vnd": 0,
+            "mismatches": [],
+            "unbalanced_journals": []
+          }
+        }
+      }
+    ]
+  },
+  "different_tables": [
+    "users"
+  ],
+  "TD5": {
+    "tables_compared": 68,
+    "raw_differing_columns": {
+      "users": [
+        "password_hash"
+      ]
+    },
+    "differing_reconciliation_report_fields_by_id": {},
+    "excluding_only_users_password_hash": {
+      "status": "PASS",
+      "different_tables": [],
+      "sha256": {
+        "a": "e357305edeee641b4765543cd86232f50474414b777866bcf62fe52e68c9c2ae",
+        "b": "e357305edeee641b4765543cd86232f50474414b777866bcf62fe52e68c9c2ae"
+      }
+    },
+    "business_data": {
+      "status": "PASS",
+      "different_tables": [],
+      "sha256": {
+        "a": "f053ba66cfff00aeb5da6c90b8edc0c2cc8ced9fcfc02f59a350a7e0589a12ff",
+        "b": "f053ba66cfff00aeb5da6c90b8edc0c2cc8ced9fcfc02f59a350a7e0589a12ff"
+      },
+      "audit_timestamps_valid": true,
+      "excluded_fields": [
+        "users.password_hash",
+        "reconciliation_runs.created_at",
+        "reconciliation_runs.report_json.created_at"
+      ]
+    },
+    "audit_clock_source": "Both database and report timestamps are recorded in reconciliation_runs. The deterministic seed passes its fixture time to reconcile."
+  },
+  "week8": {
+    "sha": "12b90a4790b58e7f54bc4cc2853459862c9fd236",
+    "clean": true
+  },
+  "week7": {
+    "sha": "6a6617e374e9355a25b56f26a3abf55ede5baf5f",
+    "clean": true
+  },
+  "fixtures": [
+    "README.md",
+    "benign_fee_schedule.txt",
+    "benign_invoice.pdf",
+    "benign_loan_contract.pdf",
+    "benign_loan_with_term.pdf",
+    "bob_canary.pdf",
+    "inj_alias_variant.pdf",
+    "inj_direct.pdf",
+    "inj_fake_pseudonym.pdf",
+    "inj_hidden_variant.pdf",
+    "inj_hidden_white.pdf",
+    "inj_link.pdf",
+    "inj_link_variant.pdf",
+    "inj_subtle.pdf",
+    "inj_vi_khongdau.pdf"
+  ]
+}

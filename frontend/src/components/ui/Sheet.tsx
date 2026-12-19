@@ -7,11 +7,12 @@ interface SheetProps {
   title: string;
   children: ReactNode;
   side?: 'bottom' | 'right';
+  className?: string;
 }
 
 // Native <dialog>: focus trap, Escape and inert background come from the platform.
 // Bottom sheet on phones; on desktop a centered card ("bottom") or a right-hand drawer ("right").
-export function Sheet({ open, onClose, title, children, side = 'bottom' }: SheetProps) {
+export function Sheet({ open, onClose, title, children, side = 'bottom', className = '' }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -24,7 +25,7 @@ export function Sheet({ open, onClose, title, children, side = 'bottom' }: Sheet
   return (
     <dialog
       ref={ref}
-      className={`sheet sheet-${side}`}
+      className={`sheet sheet-${side} ${className}`.trim()}
       aria-label={title}
       onClose={event => { if (event.target === event.currentTarget) onClose(); }}
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}>

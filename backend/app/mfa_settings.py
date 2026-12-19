@@ -3,6 +3,7 @@ from urllib.parse import quote, urlencode
 from fastapi import HTTPException
 from . import mfa, session_security as security
 from .auth import verify_password
+from .config import setting
 from .auth_crypto import new_totp_secret, encrypt_secret, decrypt_secret, match_totp
 from .identity import transaction, audit
 
@@ -19,8 +20,16 @@ def has_pin(conn, user_id):
     return bool(conn.execute('SELECT 1 FROM transaction_pins WHERE user_id=?', (user_id,)).fetchone())
 
 
+def local_pin_transactions():
+    """Only the loopback demo launcher opts into PIN-only payments."""
+    return setting('ENV') == 'demo' and setting('NOVABANK_LOCAL_PIN_TRANSACTIONS') == '1'
+
+
 def transaction_factor(conn, user_id):
     """'totp' (authenticator) > 'pin' (customer-chosen) > 'setup_required' (new account) > 'email' (API fallback)."""
+    if local_pin_transactions():
+        # verify_pin rejects confirmations until the customer has enrolled.
+        return 'pin'
     row = conn.execute('SELECT secret_encrypted FROM mfa_settings WHERE user_id=?', (user_id,)).fetchone()
     if row and row[0]:
         return 'totp'
@@ -101,7 +110,9 @@ def status(db, user):
         pin = has_pin(conn, user.id)
         required = bool(conn.execute('SELECT 1 FROM totp_required WHERE user_id=?', (user.id,)).fetchone())
     totp = bool(row and row[0])
-    return {'totp_enabled': totp, 'email_fallback': True, 'pin_set': pin, 'setup_required': required and not pin and not totp}
+    local = user.role == 'customer' and local_pin_transactions()
+    return {'totp_enabled': totp, 'email_fallback': True, 'pin_set': pin,
+            'local_pin_transactions': local, 'setup_required': required and not pin and not totp and not local}
 
 
 def check_password(db, user, password):

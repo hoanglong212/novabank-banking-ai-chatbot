@@ -13,7 +13,7 @@ interface ProfileProps {
 }
 
 const SECURITY = [
-  { icon: KeyRound, title: 'Session', text: 'Sign-ins require a verification code. Manage your sessions below.' },
+  { icon: KeyRound, title: 'Session', text: 'Review signed-in devices and end sessions you no longer use.' },
   { icon: EyeOff, title: 'Privacy', text: 'Account numbers, phones, emails and names are hidden from the assistant.' },
   { icon: ShieldCheck, title: 'Permissions', text: 'Every assistant action is permission-checked and logged.' },
 ];
@@ -32,9 +32,9 @@ export function Profile({ user, profile, logout }: ProfileProps) {
       <NotificationPreferences user={user} />
       </div>
       <div className="profile-col">
+      {!!profile?.accounts.length && <>
       <h2 className="section-label">Accounts</h2>
       <ul className="card settings-list">
-        {profile?.accounts.length === 0 && <li className="muted">No personal payment accounts for this role.</li>}
         {(profile?.accounts ?? []).map(a => (
           <li key={a.id}>
             <span className="row-icon"><Wallet size={20} aria-hidden="true" /></span>
@@ -42,6 +42,7 @@ export function Profile({ user, profile, logout }: ProfileProps) {
           </li>
         ))}
       </ul>
+      </>}
       <h2 className="section-label">Security & privacy</h2>
       <ul className="card settings-list">
         {SECURITY.map(({ icon: Icon, title, text }) => (

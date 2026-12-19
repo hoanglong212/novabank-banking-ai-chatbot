@@ -1,0 +1,190 @@
+/* Shared surfaces for signed-in customers and staff. */
+.bill-review { display: grid; gap: 14px; margin-block: 14px; min-width: 0; }
+.bill-review .rail-head, .bill-review-row { flex-wrap: wrap; gap: 10px; }
+.bill-review h2, .bill-review-row { display: flex; align-items: center; gap: 10px; }
+.bill-review-row { padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.bill-review-row > div { flex: 1; min-width: 104px; overflow-wrap: anywhere; }
+.bill-review-row small { display: block; color: var(--muted); }
+.bill-review select { min-width: 0; width: 100%; }
+.app-shell {
+  --surface: #f5f6fc;
+  --subtle: #f6f7fc;
+  --line: #e6e6f2;
+  --muted: #615e78;
+  --brand-700: #6031cd;
+  --brand-800: #4922ac;
+  --brand-50: #f2efff;
+  --panel-shadow: 0 3px 12px rgb(36 27 84 / .04), 0 1px 2px rgb(36 27 84 / .03);
+  background: var(--surface);
+}
+.app-shell .app-nav { border-color: var(--line); }
+.app-shell .brand-word { font-size: 20px; letter-spacing: -.045em; }
+.app-shell .brand-word span { color: var(--brand-700); }
+.app-shell :is(.page-title,.explore-heading h1,.admin-page-heading h1,.qr-pay-heading h1) {
+  font-size: clamp(25px, 2.5vw, 31px);
+  line-height: 1.22;
+  letter-spacing: -.04em;
+  font-weight: 730;
+}
+.app-shell :is(.service-heading h2,.document-upload-heading h3,.empty-state h2) { font-weight: 660; }
+.app-shell :is(.card,.day-group,.suggestion,.explore-service,.admin-panel) { box-shadow: var(--panel-shadow); }
+.app-shell .day-group .card { box-shadow: none; }
+.app-shell :is(.document-empty,.service-empty,.empty-state) {
+  background: white;
+  border: 1px solid var(--line);
+  padding-block: clamp(32px,6vh,62px);
+}
+.app-shell :is(.document-empty,.service-empty,.empty-state) > svg {
+  box-sizing: content-box;
+  padding: 13px;
+  border-radius: 18px;
+  color: var(--brand-700);
+  background: var(--brand-50);
+}
+.app-shell :is(.document-empty strong,.document-upload-heading h3,.card-title,.rail-head h2) { font-size: 16px; }
+.app-shell :is(.document-empty p,.document-upload-heading p,.admin-panel-heading p,.explore-service small,.suggestion-text small) { font-size: 13px; }
+.app-shell :is(.wallet,.month-card,.welcome-hero) {
+  background: linear-gradient(105deg, #351675f5, #5121acbf 53%, #2b105776),
+    url('/images/auth/novabank-titanium.webp') right 19% / cover, #30166f;
+  box-shadow: 0 12px 26px -15px #34108390;
+  border-radius: 22px;
+}
+.app-shell :is(.wallet,.month-card,.welcome-hero)::before,
+.app-shell :is(.wallet,.month-card,.welcome-hero)::after { content: none; }
+.app-shell :is(.wallet-head,.wallet-stat span,.welcome-hero p) { color: #f3eeff; }
+.app-shell .wallet .balance { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.app-shell .home-quick { margin-top: 6px; padding-top: 10px; }
+.app-shell .home-quick .tile-icon { border-radius: 16px; box-shadow: 0 4px 14px #17053530; }
+.app-shell .home-services .tile-icon { border: 1px solid rgb(45 29 143 / .04); }
+.home-services li:nth-child(1) .tile-icon, .app-shell .explore-service-accounts .explore-service-icon { background: #e7efff; color: #2858c0; }
+.home-services li:nth-child(3) .tile-icon, .app-shell .explore-service-savings .explore-service-icon { background: #ffebf3; color: #ba326f; }
+.home-services li:nth-child(4) .tile-icon, .app-shell .explore-service-insights .explore-service-icon { background: #dcf7ef; color: #087962; }
+.home-services li:nth-child(5) .tile-icon, .app-shell .explore-service-goals .explore-service-icon { background: #fff1db; color: #b05708; }
+.home-services li:nth-child(6) .tile-icon, .app-shell .explore-service-statements .explore-service-icon { background: #e2f4fc; color: #16668d; }
+.home-services li:nth-child(7) .tile-icon, .app-shell .explore-service-support .explore-service-icon { background: #ffebed; color: #be3d50; }
+.app-shell .recent-activity { padding: 0; overflow: hidden; }
+.recent-activity .rail-head { padding: 18px 20px 8px; }
+.recent-activity .tx-list { margin: 0; padding: 0; list-style: none; }
+.recent-activity .tx { width: 100%; padding: 13px 20px; }
+.app-shell .rail-list .rail-main { gap: 3px; }
+.app-shell .rail-flow strong { white-space: normal; overflow-wrap: anywhere; }
+.app-shell .profile-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 18px;
+  align-items: center;
+  text-align: left;
+  padding: 22px;
+  background: linear-gradient(105deg,#fff 30%,#ede8ff);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.profile-head .avatar { grid-row: span 2; background: var(--hero); color: white; }
+.profile-head h1 { align-self: end; overflow-wrap: anywhere; }
+.profile-head .muted { align-self: start; overflow-wrap: anywhere; }
+.app-shell .explore-heading { margin: 0; border: none; padding: 0; gap: 12px; }
+.app-shell .explore-heading .link-button { margin-bottom: 6px; }
+.app-shell .explore-group { margin-top: 6px; }
+.app-shell .explore-service { min-height: 86px; padding: 16px; }
+.app-shell .explore-service strong { margin-bottom: 2px; }
+.app-shell .suggestion-text q { white-space: normal; line-height: 1.45; font-size: 13px; }
+.app-shell .suggestion-text strong { font-size: 16px; }
+.app-shell .welcome-promises { background: white; border-radius: 14px; border: 1px solid var(--line); }
+.app-shell .welcome-promises li { border: none; background: transparent; }
+.app-shell .admin-tabs { flex-wrap: wrap; gap: 6px; border: 0; margin-bottom: 18px; }
+.app-shell .admin-tabs .secondary-button {
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 12px;
+}
+.app-shell .admin-tabs .secondary-button[aria-pressed=true] { color: white; background: var(--brand-700); }
+@media (min-width: 768px) {
+  .app-shell .app-nav { overflow-y: auto; }
+  .app-shell .nav-item { min-height: 47px; font-size: 15px; border-radius: 13px; }
+  .app-shell .nav-item[aria-current=page] { background: #eee9ff; color: #5322c7; font-weight: 670; }
+  .app-shell .home-tiles button { font-size: 14px; font-weight: 550; }
+  .app-shell .home-hello strong { font-size: 21px; }
+  .app-shell .home-hello small { font-size: 13px; }
+  .app-shell .wallet { padding: 20px 26px 16px; }
+  .app-shell .wallet .balance { font-size: 36px; }
+  .app-shell .explore-service:hover, .app-shell .suggestion:hover { border-color: #b7a4fd; box-shadow: 0 6px 16px #35216510; }
+}
+@media (max-width: 767px) {
+  .app-shell .nova-bubble, .app-shell .staff-prefix { display: none; }
+  .app-shell .app-nav { box-shadow: 0 -4px 22px #31225d0a; }
+  .app-shell .nav-label { font-size: clamp(10px,2.85vw,12px); }
+  .app-shell .welcome-promises { gap: 0; padding-block: 5px; }
+  .app-shell .welcome-promises li { padding: 5px 12px; }
+  .app-shell .welcome-hero { padding: 18px; }
+  .app-shell .welcome-hero h1 { font-size: 20px; }
+  .app-shell .welcome .suggestion { padding: 14px; gap: 10px; }
+  .app-shell .profile-head { padding: 16px; gap: 4px 12px; }
+  .profile-head .avatar { width: 56px; height: 56px; }
+  .app-shell .admin-tabs { display: grid; grid-template-columns: repeat(auto-fit,minmax(104px,1fr)); }
+  .app-shell .admin-tabs .secondary-button { padding: 6px 3px; font-size: 12px; }
+  .app-shell .explore-service { padding: 13px; gap: 12px; }
+  .recent-activity .tx { padding: 13px; }
+}
+
+.app-shell .alerts.narrow > .rail-main { display: flex; flex-direction: column; gap: 16px; }
+.app-shell .page.document-library > .service-heading h2,
+.app-shell .page > .sr-only + * .service-heading h2 { font-size: clamp(25px,2.5vw,31px); }
+.app-shell .qr-camera:not(.is-live) { background-color: #201833; box-shadow: 0 12px 30px -15px #35176a70; }
+.app-shell .qr-camera-content p { font-size: 14px; }
+.app-shell .qr-camera-symbol { color: #e2d8ff; opacity: .8; }
+@media (max-width: 767px) {
+  .nav-item[data-tab=assistant] .nav-label { text-transform: capitalize; }
+}
+
+/* The directory supplies the page title. Keep the service instructions and controls. */
+.explore-page.is-service .service-heading:has(.service-eyebrow) :is(.service-eyebrow,h2) { display: none; }
+.explore-page.is-service .service-heading:has(.service-eyebrow) > div > p:last-child {
+  margin-top: 0;
+  max-width: 68ch;
+  font-size: 14px;
+}
+.app-shell .service-metrics, .app-shell .product-card { box-shadow: var(--panel-shadow); }
+.app-shell .service-metric > span { font-size: 14px; font-weight: 550; }
+.app-shell .bank-card {
+  background: linear-gradient(105deg,#201343ee,#21144b55), url('/images/auth/novabank-titanium.webp') center / cover;
+  color: white;
+}
+.app-shell .bank-card.credit {
+  background: linear-gradient(105deg,#5022addd,#6133ba55), url('/images/auth/novabank-titanium.webp') right top / cover;
+}
+.app-shell .bank-card::after { content: none; }
+.app-shell .bank-card .badge { font-size: 12px; background: #24104a66; }
+.app-shell .bank-card .card-number { font-variant-numeric: tabular-nums; font-weight: 600; }
+.app-shell .bank-card .service-toolbar { font-size: 16px; }
+.operations-content { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr); min-width: 0; }
+.operations-content .operations-table td strong { font-size: 13px; }
+.operations-content .operations-table thead { background: var(--subtle); }
+@media (max-width: 850px) {
+  .operations-content .operations-table { padding: 0; background: transparent; border: none; box-shadow: none; }
+  .operations-table table, .operations-table tbody { display: block; min-width: 0; }
+  .operations-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .operations-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 14px 8px;
+    align-items: center;
+    padding: 16px;
+    border-radius: 16px;
+    background: white;
+    border: 1px solid var(--line);
+    margin-bottom: 12px;
+  }
+  .operations-table tbody td { padding: 0; border: 0; overflow-wrap: anywhere; }
+  .operations-table tbody td:nth-child(3) { grid-area: 1 / 2; font-weight: 650; text-align: right; }
+  .operations-table tbody td:nth-child(4) { text-align: right; }
+  .operations-table tbody td:last-child { grid-column: 1 / -1; }
+  .operations-table .secondary-button { width: 100%; }
+}
+@media (max-width: 767px) {
+  .app-shell .explore-page .service-stack { gap: 16px; }
+  .app-shell .explore-page .service-metrics { padding: 0; }
+  .app-shell .explore-page .service-metric { padding: 15px 18px; gap: 4px; }
+  .app-shell .bank-card .card-number { font-size: clamp(15px,4.6vw,19px); letter-spacing: .1em; }
+}

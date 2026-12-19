@@ -48,7 +48,9 @@ export function TransactionPinSettings({ user, status, changed }: { user: DemoUs
   const [open, setOpen] = useState(false);
   return <>
     <p><strong>{status.pin_set ? 'Transaction PIN set' : 'No transaction PIN yet'}</strong></p>
-    <p className="muted small">{status.pin_set
+    <p className="muted small">{status.local_pin_transactions
+      ? (status.pin_set ? 'Use your PIN to confirm payments, including transfers to new recipients.' : 'Create your PIN now or when you make your first payment.')
+      : status.pin_set
       ? 'Use your PIN for transfers to verified recipients. The local demo also uses this PIN for sign-in when an authenticator is not enabled.'
       : 'Set a 6-digit PIN to confirm future transfers to verified recipients.'}</p>
     <button className="secondary-button" onClick={() => setOpen(true)}><KeyRound size={16} aria-hidden="true" /> {status.pin_set ? 'Change PIN' : 'Create PIN'}</button>

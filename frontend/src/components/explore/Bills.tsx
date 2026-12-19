@@ -7,7 +7,7 @@ import { EmptyState, Metric, ServiceHeading, ServiceNote, displayDate } from './
 import { Sheet } from '../ui/Sheet';
 import { useProducts } from './useProducts';
 
-interface Bill { id: string; provider: string; category: string; amount_vnd: number; due_date: string; status: string; saved: number; customer_code: string; paid_at?: string; transaction_id?: string }
+export interface Bill { id: string; provider: string; category: string; amount_vnd: number; due_date: string; status: string; saved: number; customer_code: string; paid_at?: string; transaction_id?: string }
 export function Bills({ user }: { user: DemoUser }) {
   const p = useProducts<Bill>(user, 'bills');
   const [filter, setFilter] = useState('All'), [category, setCategory] = useState('all'), [selected, setSelected] = useState<Bill | null>(null);

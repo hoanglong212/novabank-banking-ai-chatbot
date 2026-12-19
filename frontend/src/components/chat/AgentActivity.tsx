@@ -1,20 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Activity, LifeBuoy, ReceiptText, Scale, Send, ShieldCheck, SlidersHorizontal, Snowflake, UserCog } from 'lucide-react';
+import { LifeBuoy, ReceiptText, Scale, Send, ShieldCheck, SlidersHorizontal, Snowflake, UserCog } from 'lucide-react';
 import type { DemoUser } from '../../types';
 import { ConfirmAction, Feedback, Loading, send, useOperation, useResource, type ActionDraft } from '../explore/shared';
-import { Sheet } from '../ui/Sheet';
 import { vnd } from '../../format';
 import { navigate } from '../../router';
 import { ApprovalEvidence, type ReviewEvidence } from './ApprovalEvidence';
 
 interface Approval { id: string; name: string; status: string; arguments: Record<string, string | number>; expires_at: number; review?: ReviewEvidence }
-interface Run { id: string; status: string; model: string; profile: string; latency_ms: number | null; input_tokens: number; output_tokens: number }
-interface Trace extends Run { human_assessments?: { ticket_id: string; assessment: { summary?: string; category?: string; urgency?: string; mentions_instruction?: boolean } }[]; tool_calls: { id: string; name: string; decision: string; reason: string; latency_ms: number; arguments: unknown; result: unknown }[] }
 export function AgentActivity({ user, conversationId, revision, openTransfer }: { user: DemoUser; conversationId: string; revision: number; openTransfer: (id: string) => void }) {
   const approvals = useResource<{ items: Approval[] }>(user, '/agent/approvals?conversation_id=' + conversationId);
-  const runs = useResource<{ items: Run[] }>(user, '/agent/runs?conversation_id=' + conversationId);
-  const [draft, setDraft] = useState<ActionDraft | null>(null); const [selected, setSelected] = useState<string | null>(null); const op = useOperation();
-  useEffect(() => { approvals.reload(); runs.reload(); }, [revision, approvals.reload, runs.reload]);
+  const [draft, setDraft] = useState<ActionDraft | null>(null); const op = useOperation();
+  useEffect(() => { approvals.reload(); }, [revision, approvals.reload]);
   async function decide(id: string, approve: boolean) {
     await op.run(async () => { const result = await send<{ message: string; draft_id?: string; action?: ActionDraft }>(user, '/agent/approvals/' + id, { approve }); approvals.reload(); op.setMessage(result.message); if (result.draft_id) openTransfer(result.draft_id); if (result.action) setDraft(result.action); });
   }
@@ -53,23 +49,6 @@ export function AgentActivity({ user, conversationId, revision, openTransfer }: 
         </div>
       </section>;
     })}
-    {!!runs.data?.items.length && <details className="runs-disclosure"><summary><Activity size={15} aria-hidden="true" />Behind the scenes · assistant runs and sources ({runs.data.items.length})</summary><ul className="runs-list">{runs.data.items.map(r => <li key={r.id}><span className={`run-dot ${r.status === 'COMPLETED' ? 'ok' : r.status === 'RUNNING' ? 'busy' : 'bad'}`} aria-hidden="true" /><div><strong>{r.model} · {r.profile}</strong><small>{r.status.toLowerCase()} · {r.latency_ms == null ? 'running' : `${(r.latency_ms / 1000).toFixed(1)} s`} · {r.input_tokens + r.output_tokens} tokens</small></div><button className="link-button" onClick={() => setSelected(r.id)}>View trace</button></li>)}</ul></details>}
     <ConfirmAction user={user} draft={draft} close={() => setDraft(null)} done={result => { setDraft(null); op.setMessage(result.message); approvals.reload(); }} />
-    <Sheet open={!!selected} onClose={() => setSelected(null)} title="Assistant run trace" side="right">{selected && <RunTrace key={selected} user={user} id={selected} />}</Sheet>
   </div>;
-}
-function RunTrace({ user, id }: { user: DemoUser; id: string }) {
-  const state = useResource<Trace>(user, '/agent/runs/' + id);
-  return <><Loading state={state} />{state.data && <><p>{state.data.model} · {state.data.profile} · {state.data.status}</p>
-    {user.role !== 'customer' && state.data.human_assessments?.map(item => <section className="card" key={item.ticket_id} aria-label="Ticket assessment for staff"><h3>Ticket assessment · {item.ticket_id}</h3><p className="muted">AI assessment for staff review. Check the original ticket before acting.</p><p>{item.assessment.summary ?? 'Assessment unavailable. Read the original ticket.'}</p>{item.assessment.mentions_instruction && <p className="form-error">Suspicious instructions detected in this ticket.</p>}<button className="link-button" onClick={() => navigate('/support')}>Open original ticket in Support</button></section>)}
-    <ol className="audit-list">{state.data.tool_calls.map(c => <li key={c.id}><strong>{c.name}</strong><span>{c.decision} · {c.reason} · {c.latency_ms} ms</span>{c.name === 'search_knowledge' && <SourceCards user={user} result={c.result} />}<details><summary>Arguments and result / sources</summary><pre className="trace-json">{JSON.stringify({ arguments: c.arguments, result: c.result }, null, 2)}</pre></details></li>)}</ol></>}</>;
-}
-
-function SourceCards({ user, result }: { user: DemoUser; result: unknown }) {
-  const sources = result && typeof result === 'object' && 'sources' in result && Array.isArray(result.sources) ? result.sources : [];
-  return <>{sources.filter(s => s && typeof s.document_id === 'string' && /^KB-[a-zA-Z0-9-]+$/.test(s.document_id)).map(s => <details key={s.document_id}><summary>Source: {String(s.title)} · {s.document_id}</summary><SourceDocument user={user} id={s.document_id} /></details>)}</>;
-}
-function SourceDocument({ user, id }: { user: DemoUser; id: string }) {
-  const state = useResource<{ content: string; source: string }>(user, '/knowledge/' + encodeURIComponent(id));
-  return <><Loading state={state} />{state.data && <><p className="preserve-lines">{state.data.content}</p><small>{state.data.source}</small></>}</>;
 }

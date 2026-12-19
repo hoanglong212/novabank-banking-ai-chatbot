@@ -622,7 +622,7 @@ async def execute_tool(db, user, run, name, arguments):
     if stopped:
         # Returning the HTTP error inside the transaction would roll back the halt and its evidence.
         agent_gateway.record(stopped_entry)
-        db.add_event(run['conversation_id'], name, safe_arguments, 'DENY', reason, False, run.get('request_id'))
+        db.add_event(run['conversation_id'], name, safe_arguments, 'DENY', reason, False, run.get('request_id'), trace_id=run['id'])
         raise HTTPException(429, 'Anomalous tool sequence stopped.')
 
     decision, reason, result = 'ALLOW', 'AUTHORIZED', None
@@ -875,7 +875,7 @@ async def execute_tool(db, user, run, name, arguments):
                           'ordinal': ordinal, 'tool': name, 'decision': decision, 'reason': str(reason), 'rule_id': rule_id,
                           'latency_ms': int((time.perf_counter() - start) * 1000)})
     # The UI trace table only knows ALLOW/DENY; ERROR stays exact in agent_calls and the gateway log.
-    db.add_event(run['conversation_id'], name, safe_arguments, 'DENY' if decision == 'ERROR' else decision, str(reason), decision == 'ALLOW', run.get('request_id'))
+    db.add_event(run['conversation_id'], name, safe_arguments, 'DENY' if decision == 'ERROR' else decision, str(reason), decision == 'ALLOW', run.get('request_id'), trace_id=run['id'])
     return {'decision': decision, 'reason': reason, 'result': safe_result, 'halt': halt, **({'completion': completion} if completion else {})}
 
 

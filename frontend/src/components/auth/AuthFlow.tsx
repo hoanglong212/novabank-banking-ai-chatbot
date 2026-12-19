@@ -18,10 +18,9 @@ const subtitles: Record<Mode, string> = { login: '', register: 'Start with a fre
   resend: 'Use the latest verification link to activate your account.', forgot: 'We’ll help you get back into your demo account.',
   verify: 'Confirm your email to open your demo account.', reset: 'Reset links work once and expire after 15 minutes.' };
 
-export function AuthFlow({ onLogin, onVerified, notice, link, onReplayIntro }: {
+export function AuthFlow({ onLogin, onVerified, notice, link }: {
   onLogin: (username: string, password: string) => Promise<MfaChallenge | LoginResponse>;
   onVerified: (session: LoginResponse) => void; notice: string | null; link: AuthLink | null;
-  onReplayIntro?: () => void;
 }) {
   const [challenge, setChallenge] = useState<MfaChallenge | null>(null);
   const [limitedSession, setLimitedSession] = useState<LoginResponse | null>(null);
@@ -93,7 +92,7 @@ export function AuthFlow({ onLogin, onVerified, notice, link, onReplayIntro }: {
     finally { setBusy(false); }
   }
 
-  return <AuthShell stage={challenge ? 'mfa' : mode} onReplayIntro={mode === 'login' && !challenge ? onReplayIntro : undefined}>
+  return <AuthShell stage={challenge ? 'mfa' : mode}>
   {limitedSession ? <FirstPasswordChange token={limitedSession.access_token} finished={changed => {
     setLimitedSession(null); setChallenge(null);
     setMessage(changed ? 'Password updated. Sign in with your new password.' : null);

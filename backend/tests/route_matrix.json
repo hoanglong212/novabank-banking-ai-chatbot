@@ -797,6 +797,18 @@
   },
   {
     "method": "GET",
+    "path": "/api/conversations/{conversation_id}/activity",
+    "roles": ["customer", "support", "operations", "auditor", "admin"],
+    "scope": "own"
+  },
+  {
+    "method": "GET",
+    "path": "/api/conversations/{conversation_id}/activity/{trace_id}",
+    "roles": ["customer", "support", "operations", "auditor", "admin"],
+    "scope": "own"
+  },
+  {
+    "method": "GET",
     "path": "/api/conversations/{conversation_id}/tool-events",
     "roles": [
       "customer",

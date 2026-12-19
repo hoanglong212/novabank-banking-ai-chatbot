@@ -33,6 +33,7 @@ def main():
         parser.error('Choose two different unprivileged ports.')
     load_dotenv(ROOT / 'backend' / '.env')
     env = os.environ.copy()
+    env['NOVABANK_LOCAL_PIN_TRANSACTIONS'] = '1' if args.host == '127.0.0.1' else '0'
     env['NOVABANK_LOCAL_PIN_LOGIN'] = '1' if args.host == '127.0.0.1' else '0'
     env.update(FRONTEND_DIST=str(ROOT / 'frontend' / 'dist'),
                BANKING_API_URL=f'http://127.0.0.1:{args.port}', AGENT_SERVICE_URL=f'http://127.0.0.1:{args.agent_port}',

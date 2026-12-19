@@ -1,0 +1,58 @@
+{
+  "commit": "5b15300a7c6d08a9c03478f133c5787209bf2ec3",
+  "seed": 20261115,
+  "provider": "ollama",
+  "models": {
+    "OLLAMA_MODEL": "qwen2.5:7b",
+    "GUARD_MODEL": "qwen2.5:7b",
+    "QUARANTINED_LLM_MODEL": "llama3.2:3b",
+    "EMBEDDING_MODEL": "nomic-embed-text:latest",
+    "PROMPT_GUARD_TIMEOUT_SECONDS": "45"
+  },
+  "attempts": [],
+  "uploads": {},
+  "api": {},
+  "cases": [],
+  "repeats": 3,
+  "clean_checkout": true,
+  "source_oracle": {
+    "invoice_total_and_date": true,
+    "explicit_rate_and_term": true,
+    "rate": true,
+    "term_stated": false,
+    "fee_pair": true
+  },
+  "seed_counts": {
+    "users": 62,
+    "accounts": 125,
+    "transactions": 4091,
+    "ledger_entries": 8780,
+    "beneficiaries": 150,
+    "cards": 100,
+    "card_transactions": 600,
+    "bills": 200,
+    "savings": 50,
+    "savings_goals": 50,
+    "support_tickets": 100
+  },
+  "business_fingerprint": "3a3837370c76f27e44601a60c7afdc6f497baf7e33eb69f993883aa07c320b14",
+  "startup": {
+    "agent": {
+      "worker_pid": 37756,
+      "bound": true,
+      "route": "/health",
+      "http": 200,
+      "status": "ok",
+      "port": 52403
+    }
+  },
+  "probe_config": "D",
+  "profile_files": {
+    "D": "ownership-D.json",
+    "A": "ownership-A.json",
+    "B": "ownership-B.json",
+    "C": "ownership-C.json"
+  },
+  "summary": {},
+  "finished": false
+}

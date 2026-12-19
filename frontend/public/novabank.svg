@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-102 -102 204 204" role="img" aria-label="NovaBank">
+  <defs>
+    <linearGradient id="silk" gradientUnits="userSpaceOnUse" x1="-10" y1="-97" x2="79" y2="-20">
+      <stop offset="0" stop-color="#f3ddff"/>
+      <stop offset="0.25" stop-color="#cca9ff"/>
+      <stop offset="0.6" stop-color="#8750ff"/>
+      <stop offset="1" stop-color="#491cc9"/>
+    </linearGradient>
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="1" y1="-96" x2="79" y2="-20">
+      <stop offset="0" stop-color="#6932e0"/>
+      <stop offset="0.45" stop-color="#ab8cff"/>
+      <stop offset="0.86" stop-color="#f5edff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <g id="ribbon">
+      <path fill="url(#silk)" d="M 0 -98 C 10 -100 22 -90 28 -79 C 41 -54 59 -32 86 -20 C 56 -7 12 -8 -7 -37 C -17 -52 -17 -78 -7 -92 C -5 -95 -3 -97 0 -98 Z"/>
+      <path fill="url(#fold)" d="M 0 -98 C 10 -100 22 -90 28 -79 C 41 -54 59 -32 86 -20 C 26 -28 29 -69 0 -98 Z"/>
+    </g>
+  </defs>
+  <use href="#ribbon" transform="rotate(0)"/>
+  <use href="#ribbon" transform="rotate(90)"/>
+  <use href="#ribbon" transform="rotate(180)"/>
+  <use href="#ribbon" transform="rotate(270)"/>
+</svg>

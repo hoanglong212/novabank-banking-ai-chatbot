@@ -96,6 +96,8 @@ JSON_RESPONSES = {
         message=OBJECT, tool_events=ROWS, response_source=STRING
     ),
     "GET /api/conversations/{conversation_id}/tool-events": ROWS,
+    "GET /api/conversations/{conversation_id}/activity": PAGED,
+    "GET /api/conversations/{conversation_id}/activity/{trace_id}": obj(id=STRING, tool_calls=ROWS, security_events=ROWS),
     "GET /api/customer/accounts": ITEMS,
     "PATCH /api/customer/accounts/{account_id}": MSG,
     "GET /api/customer/beneficiaries": ITEMS,

@@ -135,10 +135,11 @@ export function Notifications({ user, openTransaction }: { user: DemoUser; openT
     groups.at(-1)![1].push(item);
   }
 
-  return <div className="page alerts with-rail">
+  const customer = !user.role || user.role === 'customer';
+  return <div className={customer ? 'page alerts with-rail' : 'page alerts narrow'}>
     <div className="rail-main">
     <div className="page-heading">
-      <div><h1 className="page-title">Alerts</h1><p className="muted">Your money, your account and news from NovaBank.</p></div>
+      <div><h1 className="page-title">Alerts</h1><p className="muted">{customer ? 'Payments, account updates and NovaBank news.' : 'Account updates and NovaBank news.'}</p></div>
       <button className="icon-button alerts-refresh" aria-label="Refresh" title="Refresh" disabled={busy || changing} onClick={() => setRevision(n => n + 1)}>
         <RefreshCw size={18} aria-hidden="true" />
       </button>
@@ -156,7 +157,7 @@ export function Notifications({ user, openTransaction }: { user: DemoUser; openT
       <label className="alerts-search">
         <Search size={18} aria-hidden="true" />
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} maxLength={100}
-          placeholder={tab === 'news' ? 'Search news and campaigns' : 'Search alerts, names or amounts'} aria-label="Search alerts" />
+          placeholder={tab === 'news' ? 'Search news' : 'Search alerts'} aria-label="Search alerts" />
         {query && <button type="button" className="icon-button" aria-label="Clear search" onClick={() => setQuery('')}><X size={16} /></button>}
       </label>
       {tab !== 'news' && <button className="filter-chip" aria-pressed={unreadOnly} onClick={() => { setUnreadOnly(v => !v); setOffset(0); }}>Unread only</button>}
@@ -171,7 +172,7 @@ export function Notifications({ user, openTransaction }: { user: DemoUser; openT
     </>) : data && <>
       <div className="alerts-bar">
         <span className="muted small" role="status">{data.unread_count} unread</span>
-        <button className="link-button" disabled={changing || busy || data.unread_count === 0} onClick={() => read()}>Mark all as read</button>
+        {data.unread_count > 0 && <button className="link-button" disabled={changing || busy} onClick={() => read()}>Mark all as read</button>}
       </div>
       {data.total === 0 ? (filtered ? <NoMatch query={search} clear={clearFilters} /> : <Empty text={EMPTY[tab]} />) : groups.map(([key, items]) => (
         <section className="alert-day" key={key} aria-label={dayLabel(key)}>
@@ -197,14 +198,14 @@ export function Notifications({ user, openTransaction }: { user: DemoUser; openT
           })}</ul>
         </section>
       ))}
-      <Pagination {...data} busy={busy || changing} change={setOffset} />
+      {(data.total > data.limit || offset > 0) && <Pagination {...data} busy={busy || changing} change={setOffset} />}
     </>}
     </div>
-    <aside className="side-rail" aria-label="At a glance">
+    {customer && <aside className="side-rail" aria-label="At a glance">
       <NewsTeaser user={user} />
       <UpcomingBills user={user} />
       <SafetyTip />
-    </aside>
+    </aside>}
   </div>;
 }
 

@@ -41,7 +41,26 @@ async def delete_conversation(conversation_id: str, user: DemoPrincipal = Depend
 async def get_messages(conversation_id: str, user: DemoPrincipal = Depends(assistant_user)):
     db = get_db()
     require_own_conversation(db, conversation_id, user)
-    return db.list_messages(conversation_id)
+    messages = db.list_messages(conversation_id)
+    with db.connect() as conn:
+        links = {r['assistant_message_id']: r for r in conn.execute(
+            'SELECT trace_id,assistant_message_id,response_source FROM chat_turns WHERE conversation_id=?', (conversation_id,))}
+        documents = {r['id']:r['filename_display'] for r in conn.execute(
+            'SELECT id,filename_display FROM documents WHERE owner_id=? AND deleted_at IS NULL', (user.id,))}
+    from ...documents.binding import SELECTION, ID
+    result = []
+    for message in messages:
+        item = dict(message)
+        if link := links.get(message['id']):
+            item['trace_id'] = link['trace_id']
+            from ...bill_chat import REVIEW
+            if link['response_source'] == 'application_template' and message['content'] == REVIEW:
+                item['bill_review'] = True
+        if message['role']=='user' and (selection := SELECTION.match(message['content'])):
+            key=ID.search(selection[0])[0].lower()
+            item['document']={'id':key, 'name':documents.get(key,'Unavailable document')}
+        result.append(item)
+    return result
 
 
 @router.get('/api/conversations/{conversation_id}/tool-events')
@@ -65,7 +84,19 @@ async def send_message(conversation_id: str, payload: SendMessage, user: DemoPri
     verdict = inspect_prompt(payload.content)
     if not verdict.reason:
         verdict = inspect_direct_prompt(payload.content)
-    db.append_message(conversation_id, 'user', verdict.text)
+    from ...bill_chat import review_reply
+    with db.connect() as conn:
+        review = None if verdict.reason else review_reply(conn, conversation_id, payload.content)
+    question = db.append_message(conversation_id, 'user', verdict.text)
+    if review:
+        import uuid
+        from ... import conversation_activity
+        from ...request_context import request_id
+        answer = db.append_message(conversation_id, 'assistant', review)
+        with db.connect() as conn:
+            conversation_activity.record_turn(conn, 'reply:' + uuid.uuid4().hex, conversation_id,
+                question['id'], 'application_template', request_id.get(), answer['id'])
+        return {'message': answer, 'tool_events': db.list_events(conversation_id)[-12:], 'response_source': 'application_template'}
     if verdict.reason:
         db.add_event(conversation_id, 'input_guard', {}, 'DENY', verdict.reason, executed=False)
         answer = db.append_message(conversation_id, 'assistant', verdict.reply)

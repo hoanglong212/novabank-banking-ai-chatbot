@@ -72,7 +72,7 @@ def test_document_schema_rejects_bad_fields():
     good={'found':True,'answer':'Total 150,000 VND.','cited_chunk_ids':['chunk-1'],'amounts':['150,000 VND'],'dates':['2026-11-18']}
     text='Total 150,000 VND. Date 2026-11-18.'
     assert validate(json.dumps(good),[{'id':'chunk-1','text':text}])==good
-    for bad in ({**good,'extra':1}, {**good,'answer':'x'*501}, {**good,'cited_chunk_ids':['foreign']},
+    for bad in ({**good,'extra':1}, {**good,'answer':'x'*2001}, {**good,'cited_chunk_ids':['foreign']},
                 {**good,'dates':['2026-99-99']}, {**good,'amounts':['999,999 VND']},
                 {k:v for k,v in good.items() if k!='found'}):
         with pytest.raises(ValueError):

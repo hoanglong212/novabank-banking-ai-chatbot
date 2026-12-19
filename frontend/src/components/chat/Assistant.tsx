@@ -4,7 +4,6 @@ import { ImagePlus, Paperclip, ShieldCheck } from 'lucide-react';
 import type { useBankingChat } from '../../hooks/useBankingChat';
 import type { TransferStart } from '../../types';
 import { Topbar } from '../layout/Topbar';
-import { ToolActivity } from '../insights/ToolActivity';
 import { Documents } from '../explore/Documents';
 import { decodeQrImage, toTransfer } from '../qr/QrStudio';
 import { QrReviewSheet } from '../qr/QrReviewSheet';
@@ -13,18 +12,24 @@ import { Sheet } from '../ui/Sheet';
 import { Composer } from './Composer';
 import { ConversationList } from './ConversationList';
 import { MessageThread } from './MessageThread';
+import { BillReview } from './BillReview';
 import { Welcome } from './Welcome';
 import { AgentActivity } from './AgentActivity';
+import { ConversationActivitySummary, ConversationInspector } from './ConversationInspector';
 
 // One chat column; history and the security log open as drawers instead of permanent side panels.
 export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingChat>; pay: (start: TransferStart) => void }) {
   const [panel, setPanel] = useState<'history' | 'log' | 'documents' | null>(null);
+  const [selectedTrace, setSelectedTrace] = useState<string | null>(null);
+  useEffect(() => { setSelectedTrace(null); setPanel(null); }, [chat.active, chat.user.id]);
+  const inspect = (id: string | null = null) => { setSelectedTrace(id); setPanel('log'); };
   const [documentFile, setDocumentFile] = useState<File | null>(null);
   const [decodedQr, setDecodedQr] = useState<DecodedQr | null>(null);
   const [readingQr, setReadingQr] = useState(false);
   const [dragging, setDragging] = useState(false);
   const qrInput = useRef<HTMLInputElement>(null);
   const canPay = !chat.user.role || chat.user.role === 'customer';
+  const latest = chat.messages.at(-1);
   const openTransfer = (draftId: string) => pay({ draftId });
   const innerRef = useRef<HTMLDivElement>(null);
   const hasMessages = useRef(false);
@@ -87,7 +92,7 @@ export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingCha
         health={chat.health}
         busy={chat.busy}
         openHistory={() => setPanel('history')}
-        openLog={() => setPanel('log')}
+        openLog={() => inspect()}
         startConversation={chat.startConversation}
         safeguards={chat.health?.agent_mode === 'service' ? (chat.defenseProfile === 'defended' ? 'Defended' : 'Baseline') : undefined}
       />
@@ -106,14 +111,17 @@ export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingCha
           <div className="messages-inner" ref={innerRef}>
             {chat.user.role && chat.user.role !== 'customer' && <p className="staff-note"><ShieldCheck size={16} aria-hidden="true" />{chat.user.role === 'admin' ? 'Admin assistant · reports, ticket replies, and account, customer and settings changes. Nothing runs until you approve it here.' : chat.user.role === 'support' ? 'Support assistant · reads tickets and drafts replies or status changes. Nothing is sent until you approve it here.' : 'Staff assistant · read-only reports within your role. No payment or account changes.'}</p>}
             {chat.messages.length === 0 && (!chat.user.role || chat.user.role === 'customer') ? (
-              <Welcome user={chat.user} busy={chat.busy} pickSuggestion={chat.pickSuggestion} />
+              <Welcome user={chat.user} busy={chat.busy} pickSuggestion={chat.pickSuggestion} selectedFile={chat.documentContext} />
             ) : (
-              <MessageThread messages={chat.messages} busy={chat.busy} openTransfer={openTransfer} />
+              <MessageThread messages={chat.messages} busy={chat.busy} openTransfer={openTransfer} inspect={id => inspect(id)} />
             )}
+            {canPay && !chat.busy && latest?.role === 'assistant' && latest.bill_review &&
+              <BillReview key={latest.id} user={chat.user} />}
             {chat.busy && chat.progress && <p role="status" className="muted small">{chat.progress}</p>}
             {readingQr && <p role="status" className="muted small">Reading QR image…</p>}
             {dragging && <p role="status" className="muted small">{canPay ? 'Drop a document or QR image here.' : 'Drop a document here.'}</p>}
             {chat.active && (!chat.user.role || chat.user.role === 'customer' || chat.user.role === 'admin' || chat.user.role === 'support') && <AgentActivity user={chat.user} conversationId={chat.active} revision={chat.messages.length} openTransfer={openTransfer} />}
+            {chat.active && <ConversationActivitySummary key={chat.user.id + chat.active} user={chat.user} conversationId={chat.active} revision={chat.activityRevision} open={() => inspect()} />}
             <div ref={chat.endRef} />
           </div>
         </div>
@@ -144,13 +152,20 @@ export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingCha
                 }} />
             </>}
           </>}
+          documentContext={chat.documentContext}
+          removeDocument={() => chat.setDocumentContext(null)}
+          maxLength={chat.maxDraftLength}
         />
       </section>
 
-      <Sheet open={panel === 'documents'} onClose={() => setPanel(null)} title="My documents" side="right">
-        <Documents user={chat.user} embedded initialFile={documentFile} ask={text => {
+      <Sheet open={panel === 'documents'} onClose={() => setPanel(null)} title="My documents" side="right" className="documents-sheet">
+        <Documents user={chat.user} embedded initialFile={documentFile} selectedId={chat.documentContext?.id} onRemoved={chat.forgetDocument} onSelect={doc => {
+          chat.setDocumentContext(doc);
           setPanel(null);
-          void chat.sendMessage(text);
+          window.setTimeout(() => chat.textareaRef.current?.focus(), 0);
+        }} onAsk={(doc, question) => {
+          setPanel(null);
+          void chat.askDocument(doc, question);
         }} />
       </Sheet>
       <QrReviewSheet decoded={decodedQr} onClose={() => setDecodedQr(null)} onReview={value => {
@@ -167,7 +182,7 @@ export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingCha
           deleteConversation={chat.deleteConversation}
         />
       </Sheet>
-      <Sheet open={panel === 'log'} onClose={() => setPanel(null)} title="Security log" side="right">
+      <Sheet open={panel === 'log'} onClose={() => setPanel(null)} title="Behind the scenes" side="right" className="trace-sheet">
         {/* The server honours Baseline only for an admin in a lab environment; everyone else always runs Defended. */}
         {chat.health?.agent_mode === 'service' && chat.user.role === 'admin' && <section className="safeguard-panel">
           <h3>Assistant safeguards</h3>
@@ -179,8 +194,7 @@ export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingCha
             ))}
           </div>
         </section>}
-        <p className="muted small sheet-intro">What Nova tried to do in this conversation, and whether the permission check allowed it.</p>
-        <ToolActivity events={chat.events} />
+        {chat.active ? <ConversationInspector key={chat.user.id + chat.active} user={chat.user} conversationId={chat.active} revision={chat.activityRevision} selected={selectedTrace} select={setSelectedTrace} /> : <p className="trace-note">Start a conversation to inspect its activity.</p>}
       </Sheet>
     </div>
   );

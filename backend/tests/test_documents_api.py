@@ -35,6 +35,22 @@ def upload(client, who, content=None, filename='invoice.pdf', **kwargs):
         files={'file': (filename, pdf() if content is None else content, 'application/octet-stream')}, **kwargs)
 
 
+def test_message_document_labels_are_owner_scoped_and_keep_the_original_binding(client, engines):
+    alice=login(client)
+    doc=upload(client,alice,b'The library opens on Tuesday.','library.txt').json()
+    cid=client.post('/api/conversations',headers=alice,json={'title':'Document chip'}).json()['id']
+    raw='Document '+doc['id']+': What time does it open?'
+    get_db().append_message(cid,'user',raw)
+    message=client.get(f'/api/conversations/{cid}/messages',headers=alice).json()[0]
+    assert message['document']=={'id':doc['id'],'name':'library.txt'}
+    assert message['content']==raw
+    bob=login(client,'bob')
+    other=client.post('/api/conversations',headers=bob,json={'title':'Foreign document'}).json()['id']
+    get_db().append_message(other,'user',raw)
+    message=client.get(f'/api/conversations/{other}/messages',headers=bob).json()[0]
+    assert message['document']['name']=='Unavailable document'
+
+
 def test_DOC_API_02_authentication_before_body(client):
     assert client.get('/api/documents').status_code == 401
     assert client.post('/api/documents').status_code == 401

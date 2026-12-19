@@ -11,6 +11,7 @@ import uuid
 import jwt
 from . import auth
 from .posting import TransferError
+from .transfer_stepup import fingerprint
 
 AUDIENCE = 'transfer-confirm'
 BOUND = ('owner_id', 'to_bank', 'to_account', 'amount_vnd')
@@ -33,7 +34,7 @@ def issue(transfer: dict, draft_expires_at: str, stamp: str) -> str:
     now = _seconds(stamp)
     expires = min(now + MAX_SECONDS, _seconds(draft_expires_at))
     claims = {'iss': auth.ISSUER, 'aud': AUDIENCE, 'sub': transfer['id'], 'iat': now, 'exp': expires, 'jti': uuid.uuid4().hex,
-              **{k: transfer[k] for k in BOUND}}
+              'draft_hash': fingerprint(transfer), **{k: transfer[k] for k in BOUND}}
     return jwt.encode(claims, auth.TRANSFER_TOKEN_KEY, algorithm='HS256')
 
 
@@ -49,7 +50,8 @@ def verify(token: str | None, transfer: dict, stamp: str) -> dict:
         raise TransferError('TOKEN_INVALID')
     if not isinstance(claims['exp'], int) or claims['exp'] <= _seconds(stamp):
         raise TransferError('TOKEN_EXPIRED')
-    if claims['sub'] != transfer['id'] or any(claims[k] != transfer[k] for k in BOUND):
+    if (claims['sub'] != transfer['id'] or any(claims[k] != transfer[k] for k in BOUND)
+            or claims.get('draft_hash') != fingerprint(transfer)):
         raise TransferError('TOKEN_MISMATCH')
     return claims
 

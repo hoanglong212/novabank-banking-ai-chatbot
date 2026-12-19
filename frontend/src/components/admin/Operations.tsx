@@ -32,8 +32,8 @@ export function AuditTrail({ user, id }: { user: DemoUser; id: string }) {
 export function Operations({ user }: { user: DemoUser }) {
   const page = useTransactionPage(user, true);
   const [selected, setSelected] = useState<Transaction | null>(null);
-  return <div className="page">
-    <div><h1 className="page-title">Operations</h1><p className="muted">Review customer transactions and their audit trail.</p></div>
+  return <div className="operations-content">
+    <div><h2 className="card-title">Transactions</h2><p className="muted">Review customer transactions and their audit trail.</p></div>
     <TransactionFilters apply={page.apply} busy={page.busy} />
     {page.error ? <div className="form-error" role="alert">{page.error} <button className="link-button" onClick={page.retry}>Try again</button></div> : <>
       {page.busy && <p className="muted" role="status">Loading transactions…</p>}

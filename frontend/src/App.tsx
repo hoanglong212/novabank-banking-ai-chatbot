@@ -48,9 +48,8 @@ function MainApp() {
     return () => window.removeEventListener('hashchange', consumeLink);
   }, [logout]);
   if (!session.user || authLink) return <IntroGate bypass={!!authLink || !!session.notice}>
-    {replay => <AuthFlow key={authLink ? authLink.mode + authLink.token : 'login'}
-      link={authLink} onLogin={session.login} onVerified={result => { session.completeLogin(result); setAuthLink(null); }} notice={session.notice}
-      onReplayIntro={replay} />}
+    <AuthFlow key={authLink ? authLink.mode + authLink.token : 'login'}
+      link={authLink} onLogin={session.login} onVerified={result => { session.completeLogin(result); setAuthLink(null); }} notice={session.notice} />
   </IntroGate>;
   // Keyed by session so no state from a prior sign-in survives, even for the same customer.
   return <BankApp key={session.user.sessionId} user={session.user} logout={() => { navigate('/'); void session.logout(); }} />;
@@ -126,14 +125,14 @@ function BankApp({ user, logout }: { user: DemoUser; logout: () => void }) {
             if (conversation) setTransferOrigin({ draftId: id, conversationId: conversation });
             navigate('/transfer/' + encodeURIComponent(id) + '/otp');
           }} /> : <>
-        {tab === 'home' && <Home user={user} profile={profile} profileError={profileError} revision={refresh} navigate={setTab} ask={ask} transfer={() => setTransfer({})} />}
+        {tab === 'home' && <Home openTransaction={setTransactionId} user={user} profile={profile} profileError={profileError} revision={refresh} navigate={setTab} ask={ask} transfer={() => setTransfer({})} />}
         {tab === 'activity' && <Activity user={user} profile={profile} openTransaction={setTransactionId} />}
         {tab === 'notifications' && <Notifications user={user} openTransaction={setTransactionId} />}
         {tab === 'admin' && <AdminConsole user={user} />}
         {tab === 'qr' && <QrStudio user={user} pay={setTransfer} />}
         {tab === 'explore' && <Explore key={path} user={user} pay={setTransfer} initial={exploreMatch?.[1]} ticket={exploreMatch?.[2]} />}
-        {tab === 'support' && <div className="page"><h1 className="page-title">Support</h1><Support user={user} /></div>}
-        {tab === 'documents' && <Documents user={user} ask={ask} />}
+        {tab === 'support' && <div className="page"><h1 className="sr-only">Support</h1><Support user={user} /></div>}
+        {tab === 'documents' && <Documents user={user} onAsk={(doc, question) => { setTab('assistant'); void chat.askDocument(doc, question, true); }} onSelect={doc => { setTab('assistant'); chat.setDocumentContext(doc); }} onRemoved={chat.forgetDocument} selectedId={chat.documentContext?.id} />}
         {tab === 'profile' && <Profile user={user} profile={profile} logout={logout} />}
         {tab === 'assistant' && <Assistant chat={chat} pay={setTransfer} />}
         </>}

@@ -1,8 +1,8 @@
 import { useEffect, type ReactNode, type RefObject } from 'react';
 
-import { ShieldAlert, X, Send, Shield } from 'lucide-react';
+import { FileText, ShieldAlert, X, Send, Shield } from 'lucide-react';
 
-import type { DemoUser } from '../../types';
+import type { DemoUser, DocumentReference } from '../../types';
 
 import { suggestions } from './suggestions';
 
@@ -19,6 +19,9 @@ interface ComposerProps {
   stopResponse?: () => void;
   pickSuggestion: (text: string) => void;
   attachmentActions?: ReactNode;
+  documentContext?: DocumentReference | null;
+  removeDocument?: () => void;
+  maxLength?: number;
 }
 
 export function Composer({
@@ -34,6 +37,9 @@ export function Composer({
   stopResponse,
   pickSuggestion,
   attachmentActions,
+  documentContext,
+  removeDocument,
+  maxLength = 4000,
 }: ComposerProps) {
   const staff = !!user?.role && user.role !== 'customer';
   // Grow with the text up to the CSS max-height, and shrink back after sending.
@@ -54,7 +60,7 @@ export function Composer({
           <X size={17} />
         </button>
       </div>}
-      {hasMessages && !staff && <div className="quick-chips" aria-label="Quick requests">
+      {hasMessages && !staff && !documentContext && <div className="quick-chips" aria-label="Quick requests">
         {suggestions.map(s => <button
           key={s.chip}
           className={`chip tone-${s.tone}`}
@@ -66,13 +72,14 @@ export function Composer({
           </span>
         </button>)}
       </div>}
+      {documentContext && <div className="composer-document"><FileText size={17} aria-hidden="true" /><div><small>Asking about this file</small><strong>{documentContext.name}</strong></div><button className="icon-button" disabled={busy} aria-label="Remove document context" onClick={removeDocument}><X size={15} /></button></div>}
       <div className="composer">
         {attachmentActions}
         <textarea
           id="message-input"
           ref={textareaRef}
           rows={1}
-          placeholder={staff ? 'Ask Nova for a report within your role' : 'Ask Nova anything about your money'}
+          placeholder={documentContext ? 'Ask a question about this file' : staff ? 'Ask Nova for a report' : 'Ask Nova a question'}
           value={draft}
           disabled={!user || busy}
           onChange={e => setDraft(e.target.value)}
@@ -82,9 +89,9 @@ export function Composer({
               void sendMessage();
             }
           }}
-          maxLength={4000}
+          maxLength={maxLength}
           aria-label="Message" />
-        {draft.length > 3500 && <span className="composer-count" aria-live="polite">{4000 - draft.length} left</span>}
+        {draft.length > maxLength - 500 && <span className="composer-count" aria-live="polite">{maxLength - draft.length} left</span>}
         {busy ? <button className="send-button" aria-label="Stop response" onClick={stopResponse}><X size={18} /></button> : <button
           className="send-button"
           aria-label="Send message"

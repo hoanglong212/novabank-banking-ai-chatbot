@@ -91,6 +91,28 @@ def test_proof_expires_and_is_not_valid_for_another_session(client, monkeypatch)
             transfer_stepup.require_stepup(conn, user, transfer)
 
 
+def test_local_demo_creates_pin_once_and_requires_it_for_every_payment(client, monkeypatch):
+    who = login(client)
+    monkeypatch.setenv('ENV', 'demo')
+    monkeypatch.setenv('NOVABANK_LOCAL_PIN_TRANSACTIONS', '1')
+    payload = {'to_account': 'ACC-BOB-001', 'amount_vnd': 10000, 'content': 'Local payment'}
+    first = client.post('/api/transfers', headers=who, json=payload)
+    assert first.status_code == 201, first.text
+    url = '/api/transfers/' + first.json()['id']
+    state = client.get(url + '/step-up', headers=who).json()
+    assert state['new_recipient'] and state['pin_setup_required'] and not state['enrollment_required']
+    assert client.post(url + '/otp', headers=who).json()['detail'] == 'PIN_REQUIRED'
+    assert client.post(url + '/confirm', headers=who, json={'otp': '482916'}).is_error
+    client.post('/api/auth/pin', headers=who, json={'password': 'Alice@2026', 'pin': '482916'}).raise_for_status()
+    assert client.post(url + '/otp', headers=who).json()['otp_method'] == 'pin'
+    assert client.post(url + '/confirm', headers=who, json={'otp': '111111'}).is_error
+    assert client.post(url + '/confirm', headers=who, json={'otp': '482916'}).json()['status'] == 'COMPLETED'
+    second = client.post('/api/transfers', headers=who, json=payload).json()
+    assert second['otp_method'] == 'pin'
+    with get_db().connect() as conn:
+        assert not conn.execute("SELECT 1 FROM dev_outbox WHERE kind='TRANSFER_OTP'").fetchone()
+
+
 def test_first_payment_sets_pin_after_authenticator_and_next_payment_uses_pin(client, monkeypatch):
     who = login(client)
     secret, clock = enable(client, who, monkeypatch)

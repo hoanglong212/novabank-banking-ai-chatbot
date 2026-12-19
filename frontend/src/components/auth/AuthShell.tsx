@@ -1,10 +1,9 @@
 ﻿import type { ReactNode } from 'react';
-import { Play } from 'lucide-react';
 import { AuthArtwork } from './AuthArtwork';
 import { SignInIcon } from './SignInIcon';
 import '../../styles/auth-experience.css';
 
-export function AuthShell({ children, stage, onReplayIntro }: { children: ReactNode; stage: string; onReplayIntro?: () => void }) {
+export function AuthShell({ children, stage }: { children: ReactNode; stage: string; }) {
   return (
     <div className="auth-experience">
       <AuthArtwork />
@@ -12,7 +11,8 @@ export function AuthShell({ children, stage, onReplayIntro }: { children: ReactN
       <div className="auth-frame">
         <header className="auth-masthead">
           <div className="auth-wordmark">
-            <span className="auth-logo" aria-hidden="true"><i /></span><span>Nova<span>Bank</span></span>
+            <img className="auth-logo" src="/novabank.svg" width="40" height="40" alt="" />
+            <span>Nova<span>Bank</span></span>
           </div>
           <span className="auth-demo-tag">Demo environment</span>
         </header>
@@ -23,7 +23,6 @@ export function AuthShell({ children, stage, onReplayIntro }: { children: ReactN
         </main>
         <footer className="auth-page-footer">
           <p><SignInIcon name="shield" /> Use sample details only.</p>
-          {onReplayIntro && <button type="button" className="nova-intro-replay" onClick={onReplayIntro}><Play size={14} aria-hidden="true" /> Replay introduction</button>}
         </footer>
       </div>
     </div>

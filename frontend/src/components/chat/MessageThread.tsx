@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Sparkles } from 'lucide-react';
+import { Activity, Check, Copy, FileText, Sparkles } from 'lucide-react';
 
 import type { ChatMessage } from '../../types';
 
@@ -33,12 +33,14 @@ interface MessageThreadProps {
   messages: ChatMessage[];
   busy: boolean;
   openTransfer: (draftId: string) => void;
+  inspect?: (traceId: string) => void;
 }
 
-export function MessageThread({ messages, busy, openTransfer }: MessageThreadProps) {
+export function MessageThread({ messages, busy, openTransfer, inspect }: MessageThreadProps) {
   return (
     <div className="chat-thread" role="log" aria-label="Conversation messages" aria-live="polite">
       {messages.map((m, i) => {
+        const displayContent = m.document ? m.content.replace(/^\s*Document\s+[0-9a-f-]{36}\s*:\s*/i, '') : m.content;
         const newDay = !Number.isNaN(new Date(m.created_at).valueOf()) && (i === 0 || dayKey(messages[i - 1].created_at) !== dayKey(m.created_at));
         return <div key={m.id}>
           {newDay && <div className="chat-day"><span>{dayName(m.created_at)}</span></div>}
@@ -49,13 +51,15 @@ export function MessageThread({ messages, busy, openTransfer }: MessageThreadPro
                 {m.role === 'assistant' ? 'Nova' : 'You'}
                 <span>{formatTime(m.created_at)}</span>
               </div>
-              <div className="message-content">{safeMessageParts(m.content)}</div>
+              {m.document && <span className="message-document"><FileText size={13} aria-hidden="true" />{m.document.name}</span>}
+              <div className="message-content">{safeMessageParts(displayContent)}</div>
               {m.role === 'assistant' && <div className="message-actions">
                 {draftId(m.content) && (
                   // Nova can only draft; the customer reviews and confirms with the OTP outside the chat.
                   <button className="primary-button draft-button" onClick={() => openTransfer(draftId(m.content)!)}>Review &amp; confirm</button>
                 )}
-                <CopyButton text={m.content} />
+                <CopyButton text={displayContent} />
+                {m.trace_id && inspect && <button className="message-action" aria-label="Trace this reply" onClick={() => inspect(m.trace_id!)}><Activity size={14} aria-hidden="true" /><span>Trace</span></button>}
               </div>}
             </div>
           </div>

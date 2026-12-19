@@ -1,4 +1,4 @@
-import { Bell, House, LogOut, MessageCircle, Compass, ReceiptText, UserRound, ShieldCheck, LifeBuoy, ScanLine } from 'lucide-react';
+import { Bell, Files, House, LogOut, MessageCircle, Compass, ReceiptText, UserRound, ShieldCheck, LifeBuoy, ScanLine } from 'lucide-react';
 
 import type { DemoUser } from '../../types';
 import { initials } from '../../format';
@@ -12,6 +12,7 @@ const ITEMS: { id: Tab; label: string; icon: typeof House; desktopOnly?: boolean
   { id: 'activity', label: 'Activity', icon: ReceiptText },
   { id: 'qr', label: 'QR', icon: ScanLine, center: true },
   { id: 'assistant', label: 'Assistant', icon: MessageCircle },
+  { id: 'documents', label: 'Documents', icon: Files, desktopOnly: true },
   { id: 'explore', label: 'Explore', icon: Compass, desktopOnly: true },
   { id: 'notifications', label: 'Alerts', icon: Bell, desktopOnly: true },
   { id: 'profile', label: 'Profile', icon: UserRound },
@@ -37,15 +38,15 @@ export function NavBar({ tab, setTab, user, logout }: NavBarProps) {
     <nav className="app-nav" aria-label="Main">
       {/* '/' resolves to each role's start page: Home for customers, the console for staff. */}
       <button className="nav-brand" aria-label="NovaBank home" onClick={() => navigate('/')}>
-        <span className="brand-mark" aria-hidden="true">N</span>
-        <span className="brand-word">nova<span>bank</span></span>
+        <img className="brand-mark" src="/novabank.svg" width="38" height="38" alt="" />
+        <span className="brand-word">Nova<span>Bank</span></span>
       </button>
       <ul className="nav-items">
         {items.map(({ id, label, icon: Icon, desktopOnly, center }) => (
           <li key={id} className={desktopOnly ? 'nav-desktop-only' : center ? 'nav-center' : undefined}>
             <button className="nav-item" data-tab={id} aria-label={label} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
               <span className="nav-icon"><Icon size={20} aria-hidden="true" /></span>
-              <span className="nav-label">{label}</span>
+              <span className="nav-label">{label === 'Staff assistant' ? <><span className="staff-prefix">Staff </span>assistant</> : label}</span>
             </button>
           </li>
         ))}

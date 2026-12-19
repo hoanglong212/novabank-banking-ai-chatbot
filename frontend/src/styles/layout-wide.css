@@ -1,6 +1,6 @@
 /* ── Wide screens: a side rail of small real-data cards, two-column profile, roomier sign-in. ── */
 .side-rail { display: none; }
-.rail-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.with-rail > .rail-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
 @media (min-width: 1200px) {
   .page.with-rail { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 24px; max-width: 1240px; }

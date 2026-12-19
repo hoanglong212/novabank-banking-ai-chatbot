@@ -120,7 +120,9 @@ async def retrieve(db, owner, key, question, vault=None):
         scores = matrix @ query / (np.linalg.norm(matrix, axis=1) * np.linalg.norm(query))
         if not np.all(np.isfinite(scores)):
             raise ValueError('Invalid similarity')
-        chosen = sorted(range(len(rows)), key=lambda i: (-float(scores[i]), rows[i]['seq']))[:4]
+        # Retain more surrounding evidence, then restore document order so a
+        # heading/table split across neighboring chunks remains intelligible.
+        chosen = sorted(sorted(range(len(rows)), key=lambda i: (-float(scores[i]), rows[i]['seq']))[:MAX_SUMMARY_PASSAGES])
     except Exception:
         raise HTTPException(503, 'DOCUMENT_RETRIEVAL_UNAVAILABLE') from None
     repo.get(key, ready=True)  # Deletion while awaiting embedding must not release text.

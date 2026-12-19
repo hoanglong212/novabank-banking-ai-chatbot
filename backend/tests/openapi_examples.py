@@ -225,6 +225,7 @@ def exercise(bank_client, agent_client, monkeypatch, directory, operations):
     selectors = {
         **data,
         "conversation_id": data["cid"],
+        "trace_id": data["run_id"],
         "kind": "cards",
         "fmt": "csv",
         "user_id": "alice",

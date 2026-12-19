@@ -35,8 +35,8 @@ async def create_transfer(payload: TransferArgs, user: DemoPrincipal = Depends(c
         draft = await transfers.prepare(db, user, payload.model_dump(exclude_none=True))
         from ... import transfer_stepup
         with db.connect() as conn:
-            needs_stepup = transfer_stepup.status(conn, user, draft)['required']
-        if not needs_stepup:
+            verification = transfer_stepup.status(conn, user, draft)
+        if not verification['required'] and not verification['pin_setup_required']:
             draft, _ = transfers.issue_otp(db, user, draft['id'])
     except transfers.TransferError as exc:
         raise transfer_failed(exc) from exc

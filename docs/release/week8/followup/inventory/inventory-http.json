@@ -1,0 +1,2026 @@
+{
+  "source_commit": "5b15300a7c6d08a9c03478f133c5787209bf2ec3",
+  "verification_script_sha256": "29396de33b37a7774a21f7674f52527d45005c74f6e90fb342101e7de929245b",
+  "operations": {
+    "Agent GET /health": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "no parameters or body",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Agent POST /run": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 text/event-stream"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "text/event-stream",
+          "count": 1
+        }
+      ]
+    },
+    "Bank DELETE /api/auth/sessions/{session_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(session_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank DELETE /api/conversations/{conversation_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(conversation_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank DELETE /api/customer/beneficiaries/{beneficiary_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(beneficiary_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank DELETE /api/documents/{document_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(document_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank DELETE /api/savings-goals/{goal_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(goal_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/admin/accounts": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: customer,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/admin/agent-gateway": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: customer,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/admin/agent-gateway/log": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: customer,support",
+      "GEN05": "PASS identical DB for 5 cases (type:gateway HTTP 422, type:decision HTTP 422, type:offset HTTP 422, type:limit HTTP 422, bound:limit HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/admin/agent-gateway/log.csv": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: customer,support",
+      "GEN05": "PASS identical DB for 1 cases (type:gateway HTTP 422)",
+      "expected": [
+        "HTTP 200 text/csv"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "text/csv",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/admin/audit": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: customer,support",
+      "GEN05": "PASS identical DB for 3 cases (type:offset HTTP 422, type:limit HTTP 422, bound:limit HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/admin/overview": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: customer,support",
+      "GEN05": "PASS identical DB for 2 cases (type:days HTTP 422, bound:days HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/admin/settings": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: customer,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/admin/transactions": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: customer,support",
+      "GEN05": "PASS identical DB for 10 cases (bound:q HTTP 422, bound:recipient HTTP 422, bound:account_id HTTP 422, type:direction HTTP 422, type:status HTTP 422, type:from_date HTTP 422, type:to_date HTTP 422, type:limit HTTP 422, bound:limit HTTP 422, type:offset HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/admin/transfers/{transfer_id}/audit": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: customer,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(transfer_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/admin/users": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: customer,support",
+      "GEN05": "PASS identical DB for 3 cases (type:offset HTTP 422, type:limit HTTP 422, bound:limit HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/agent/approvals": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,operations",
+      "GEN05": "PASS identical DB for 2 cases (missing:conversation_id HTTP 422, bound:conversation_id HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "query(conversation_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/agent/approvals/{approval_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,operations",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(approval_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/agent/context": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/agent/quarantine": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/agent/runs": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 2 cases (missing:conversation_id HTTP 422, bound:conversation_id HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "query(conversation_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/agent/runs/{run_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(run_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/announcements": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/auth/login-history": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (type:limit HTTP 422, bound:limit HTTP 422, type:offset HTTP 422, bound:offset HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/auth/mfa": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/auth/sessions": {
+      "GEN01": "PASS 2 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 2
+        }
+      ]
+    },
+    "Bank GET /api/conversations": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/conversations/{conversation_id}/messages": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(conversation_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/conversations/{conversation_id}/tool-events": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(conversation_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/customer/accounts": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/customer/beneficiaries": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 1 cases (bound:q HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/customer/notification-preferences": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/customer/profile": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/dev/outbox": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/dev/outbox/{message_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(message_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/documents": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/documents/{document_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(document_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/health": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "no parameters or body",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/insights": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 2 cases (missing:month HTTP 422, type:month HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "query(month), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/knowledge": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/knowledge/search": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 2 cases (missing:q HTTP 422, bound:q HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "query(q), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/knowledge/{document_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(document_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/me": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/notifications": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 6 cases (type:limit HTTP 422, bound:limit HTTP 422, type:offset HTTP 422, type:category HTTP 422, bound:q HTTP 422, type:unread HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/products/{kind}": {
+      "GEN01": "PASS 2 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 1 cases (type:path:kind HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(kind), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 2
+        }
+      ]
+    },
+    "Bank GET /api/ready": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "no parameters or body",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/research/runs": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/research/runs/{run_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(run_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/research/runs/{run_id}/cases": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "PASS identical DB for 3 cases (type:offset HTTP 422, type:limit HTTP 422, bound:limit HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(run_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/research/runs/{run_id}/export/{filename}": {
+      "GEN01": "PASS 2 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "PASS identical DB for 1 cases (type:path:filename HTTP 422)",
+      "expected": [
+        "HTTP 200 text/csv",
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(filename, run_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        },
+        {
+          "input": "path(filename, run_id), header(authorization)",
+          "status": 200,
+          "media": "text/csv",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/savings-goals": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/statements.{fmt}": {
+      "GEN01": "PASS 2 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 5 cases (missing:from_date HTTP 422, type:from_date HTTP 422, missing:to_date HTTP 422, type:to_date HTTP 422, type:path:fmt HTTP 422)",
+      "expected": [
+        "HTTP 200 application/pdf",
+        "HTTP 200 text/csv"
+      ],
+      "observed": [
+        {
+          "input": "path(fmt), query(from_date, to_date), header(authorization)",
+          "status": 200,
+          "media": "application/pdf",
+          "count": 1
+        },
+        {
+          "input": "path(fmt), query(from_date, to_date), header(authorization)",
+          "status": 200,
+          "media": "text/csv",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/support/attachments/{attachment_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/octet-stream"
+      ],
+      "observed": [
+        {
+          "input": "path(attachment_id), header(authorization)",
+          "status": 200,
+          "media": "application/octet-stream",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/support/tickets": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: operations",
+      "GEN05": "PASS identical DB for 4 cases (type:offset HTTP 422, type:limit HTTP 422, bound:limit HTTP 422, type:status HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/support/tickets/{ticket_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(ticket_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/transactions": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 10 cases (bound:q HTTP 422, bound:recipient HTTP 422, bound:account_id HTTP 422, type:direction HTTP 422, type:status HTTP 422, type:from_date HTTP 422, type:to_date HTTP 422, type:limit HTTP 422, bound:limit HTTP 422, type:offset HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/transactions/{transaction_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(transaction_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/transactions/{transaction_id}/receipt.pdf": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/pdf"
+      ],
+      "observed": [
+        {
+          "input": "path(transaction_id), header(authorization)",
+          "status": 200,
+          "media": "application/pdf",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/transfers/{transfer_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(transfer_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/transfers/{transfer_id}/step-up": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(transfer_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank GET /api/vietqr/banks": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PATCH /api/admin/accounts/{account_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "PASS identical DB for 3 cases (missing-body HTTP 422, missing:status HTTP 422, type:status HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(account_id), header(authorization), JSON(status)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PATCH /api/admin/settings": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "PASS identical DB for 8 cases (missing-body HTTP 422, type:transfer_fee_vnd HTTP 422, bound:transfer_fee_vnd HTTP 422, type:transfer_limit_vnd HTTP 422, bound:transfer_limit_vnd HTTP 422, type:daily_limit_vnd HTTP 422, bound:daily_limit_vnd HTTP 422, type:agent_enabled HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(transfer_fee_vnd)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PATCH /api/admin/users/{user_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "PASS identical DB for 3 cases (missing-body HTTP 422, type:status HTTP 422, type:kyc_status HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(user_id), header(authorization), JSON(kyc_status)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PATCH /api/bills/{bill_id}/saved": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 2 cases (missing:saved HTTP 422, type:saved HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(bill_id), query(saved), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PATCH /api/customer/accounts/{account_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:nickname HTTP 422, type:nickname HTTP 422, bound:nickname HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(account_id), header(authorization), JSON(nickname)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PATCH /api/customer/beneficiaries/{beneficiary_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:nickname HTTP 422, type:nickname HTTP 422, bound:nickname HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(beneficiary_id), header(authorization), JSON(nickname)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PATCH /api/notifications/{notification_id}/read": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(notification_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PATCH /api/support/tickets/{ticket_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations",
+      "GEN05": "PASS identical DB for 5 cases (missing-body HTTP 422, missing:status HTTP 422, type:status HTTP 422, type:assigned_to HTTP 422, bound:assigned_to HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(ticket_id), header(authorization), JSON(assigned_to, status)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PATCH /api/transactions/{transaction_id}/category": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 2 cases (missing:category HTTP 422, bound:category HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(transaction_id), query(category), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/actions/confirm": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 9 cases (missing-body HTTP 422, missing:challenge_id HTTP 422, type:challenge_id HTTP 422, bound:challenge_id HTTP 422, missing:code HTTP 422, type:code HTTP 422, bound:code HTTP 422, type:header:idempotency-key HTTP 422, bound:header:idempotency-key HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization, idempotency-key), JSON(challenge_id, code)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/admin/knowledge": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "PASS identical DB for 12 cases (missing-body HTTP 422, missing:title HTTP 422, type:title HTTP 422, bound:title HTTP 422, missing:content HTTP 422, type:content HTTP 422, bound:content HTTP 422, missing:source HTTP 422, type:source HTTP 422, bound:source HTTP 422, type:trust_level HTTP 422, type:status HTTP 422)",
+      "expected": [
+        "HTTP 201 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(content, source, status, title, trust_level)",
+          "status": 201,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/admin/knowledge-index": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/admin/reconcile": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/agent/approvals/{approval_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,operations",
+      "GEN05": "PASS identical DB for 3 cases (missing-body HTTP 422, missing:approve HTTP 422, type:approve HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(approval_id), header(authorization), JSON(approve)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/agent/finish": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 13 cases (missing-body HTTP 422, missing:answer HTTP 422, type:answer HTTP 422, bound:answer HTTP 422, type:input_tokens HTTP 422, bound:input_tokens HTTP 422, type:output_tokens HTTP 422, bound:output_tokens HTTP 422, missing:latency_ms HTTP 422, type:latency_ms HTTP 422, bound:latency_ms HTTP 422, type:status HTTP 422, type:termination_reason HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(answer, latency_ms)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/agent/preview": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:answer HTTP 422, type:answer HTTP 422, bound:answer HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(answer)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/agent/quarantine/{source_id}/release": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:reason HTTP 422, type:reason HTTP 422, bound:reason HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(source_id), header(authorization), JSON(reason)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/agent/runs": {
+      "GEN01": "PASS 5 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 8 cases (missing-body HTTP 422, missing:conversation_id HTTP 422, type:conversation_id HTTP 422, bound:conversation_id HTTP 422, missing:content HTTP 422, type:content HTTP 422, bound:content HTTP 422, type:profile HTTP 422)",
+      "expected": [
+        "HTTP 201 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(content, conversation_id)",
+          "status": 201,
+          "media": "application/json",
+          "count": 3
+        },
+        {
+          "input": "header(authorization), JSON(content, conversation_id, profile)",
+          "status": 201,
+          "media": "application/json",
+          "count": 2
+        }
+      ]
+    },
+    "Bank POST /api/agent/runs/{run_id}/cancel": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(run_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/agent/tools": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 5 cases (missing-body HTTP 422, missing:name HTTP 422, type:name HTTP 422, bound:name HTTP 422, type:arguments HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(arguments, name)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/activity": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/forgot-password": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:email HTTP 422, type:email HTTP 422, bound:email HTTP 422)",
+      "expected": [
+        "HTTP 202 application/json"
+      ],
+      "observed": [
+        {
+          "input": "JSON(email)",
+          "status": 202,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/login": {
+      "GEN01": "PASS 7 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 9 cases (missing-body HTTP 422, missing:username HTTP 422, type:username HTTP 422, bound:username HTTP 422, missing:password HTTP 422, type:password HTTP 422, bound:password HTTP 422, type:device_token HTTP 422, bound:device_token HTTP 422)",
+      "expected": [
+        "HTTP 202 application/json"
+      ],
+      "observed": [
+        {
+          "input": "JSON(password, username)",
+          "status": 202,
+          "media": "application/json",
+          "count": 7
+        }
+      ]
+    },
+    "Bank POST /api/auth/logout": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/mfa/disable": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 7 cases (missing-body HTTP 422, missing:code HTTP 422, type:code HTTP 422, bound:code HTTP 422, missing:challenge_id HTTP 422, type:challenge_id HTTP 422, bound:challenge_id HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(challenge_id, code)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/mfa/disable-request": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:password HTTP 422, type:password HTTP 422, bound:password HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(password)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/mfa/email": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:challenge_id HTTP 422, type:challenge_id HTTP 422, bound:challenge_id HTTP 422)",
+      "expected": [
+        "HTTP 202 application/json"
+      ],
+      "observed": [
+        {
+          "input": "JSON(challenge_id)",
+          "status": 202,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/mfa/enable": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:code HTTP 422, type:code HTTP 422, bound:code HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(code)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/mfa/setup": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:password HTTP 422, type:password HTTP 422, bound:password HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(password)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/mfa/verify": {
+      "GEN01": "PASS 7 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 7 cases (missing-body HTTP 422, missing:code HTTP 422, type:code HTTP 422, bound:code HTTP 422, missing:challenge_id HTTP 422, type:challenge_id HTTP 422, bound:challenge_id HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "JSON(challenge_id, code)",
+          "status": 200,
+          "media": "application/json",
+          "count": 7
+        }
+      ]
+    },
+    "Bank POST /api/auth/pin": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 7 cases (missing-body HTTP 422, missing:password HTTP 422, type:password HTTP 422, bound:password HTTP 422, missing:pin HTTP 422, type:pin HTTP 422, bound:pin HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(password, pin)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/refresh": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:refresh_token HTTP 422, type:refresh_token HTTP 422, bound:refresh_token HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "JSON(refresh_token)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/register": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 13 cases (missing-body HTTP 422, missing:password HTTP 422, type:password HTTP 422, bound:password HTTP 422, missing:email HTTP 422, type:email HTTP 422, bound:email HTTP 422, missing:username HTTP 422, type:username HTTP 422, bound:username HTTP 422, missing:name HTTP 422, type:name HTTP 422, bound:name HTTP 422)",
+      "expected": [
+        "HTTP 202 application/json"
+      ],
+      "observed": [
+        {
+          "input": "JSON(email, name, password, username)",
+          "status": 202,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/resend-verification": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:email HTTP 422, type:email HTTP 422, bound:email HTTP 422)",
+      "expected": [
+        "HTTP 202 application/json"
+      ],
+      "observed": [
+        {
+          "input": "JSON(email)",
+          "status": 202,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/reset-password": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 7 cases (missing-body HTTP 422, missing:password HTTP 422, type:password HTTP 422, bound:password HTTP 422, missing:token HTTP 422, type:token HTTP 422, bound:token HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "JSON(password, token)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/auth/verify-email": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:token HTTP 422, type:token HTTP 422, bound:token HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "JSON(token)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/conversations": {
+      "GEN01": "PASS 3 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 3 cases (missing-body HTTP 422, type:title HTTP 422, bound:title HTTP 422)",
+      "expected": [
+        "HTTP 201 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(title)",
+          "status": 201,
+          "media": "application/json",
+          "count": 3
+        }
+      ]
+    },
+    "Bank POST /api/conversations/{conversation_id}/demo/tool-check": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 5 cases (missing-body HTTP 422, missing:tool_name HTTP 422, type:tool_name HTTP 422, bound:tool_name HTTP 422, type:arguments HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(conversation_id), header(authorization), JSON(arguments, tool_name)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/conversations/{conversation_id}/messages": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:content HTTP 422, type:content HTTP 422, bound:content HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(conversation_id), header(authorization), JSON(content)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/conversations/{conversation_id}/stream": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 5 cases (missing-body HTTP 422, missing:content HTTP 422, type:content HTTP 422, bound:content HTTP 422, type:profile HTTP 422)",
+      "expected": [
+        "HTTP 200 text/event-stream"
+      ],
+      "observed": [
+        {
+          "input": "path(conversation_id), header(authorization), JSON(content)",
+          "status": 200,
+          "media": "text/event-stream",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/customer/beneficiaries": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 10 cases (missing-body HTTP 422, missing:nickname HTTP 422, type:nickname HTTP 422, bound:nickname HTTP 422, missing:account_id HTTP 422, type:account_id HTTP 422, bound:account_id HTTP 422, missing:bank HTTP 422, type:bank HTTP 422, bound:bank HTTP 422)",
+      "expected": [
+        "HTTP 201 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(account_id, bank, nickname)",
+          "status": 201,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/customer/beneficiaries/lookup": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 7 cases (missing-body HTTP 422, missing:account_id HTTP 422, type:account_id HTTP 422, bound:account_id HTTP 422, missing:bank HTTP 422, type:bank HTTP 422, bound:bank HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(account_id, bank)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/customer/profile/change": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 9 cases (missing-body HTTP 422, missing:field HTTP 422, type:field HTTP 422, missing:value HTTP 422, type:value HTTP 422, bound:value HTTP 422, missing:password HTTP 422, type:password HTTP 422, bound:password HTTP 422)",
+      "expected": [
+        "HTTP 202 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(field, password, value)",
+          "status": 202,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/dev/outbox/challenge": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:challenge_id HTTP 422, type:challenge_id HTTP 422, bound:challenge_id HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "JSON(challenge_id)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/documents": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing:file HTTP 422, type:file HTTP 422, bound:file-bytes HTTP 422, bound:multipart-stream HTTP 422)",
+      "expected": [
+        "HTTP 201 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), multipart(file)",
+          "status": 201,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/notifications/read-all": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 1 cases (type:category HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/products/actions": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 13 cases (missing-body HTTP 422, missing:kind HTTP 422, type:kind HTTP 422, type:resource_id HTTP 422, bound:resource_id HTTP 422, type:account_id HTTP 422, bound:account_id HTTP 422, type:amount_vnd HTTP 422, bound:amount_vnd HTTP 422, type:term_months HTTP 422, bound:term_months HTTP 422, type:label HTTP 422, bound:label HTTP 422)",
+      "expected": [
+        "HTTP 202 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(kind, resource_id)",
+          "status": 202,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/qr/decode": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 5 cases (missing-body HTTP 422, type:payload HTTP 422, bound:payload HTTP 422, type:image_base64 HTTP 422, bound:image_base64 HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(payload)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/research/runs": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "PASS identical DB for 8 cases (missing-body HTTP 422, missing:models HTTP 422, type:models HTTP 422, bound:models HTTP 422, type:repetitions HTTP 422, bound:repetitions HTTP 422, type:ablations HTTP 422, type:smoke_test HTTP 422)",
+      "expected": [
+        "HTTP 202 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(models, repetitions)",
+          "status": 202,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/savings-goals": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 11 cases (missing-body HTTP 422, missing:label HTTP 422, type:label HTTP 422, bound:label HTTP 422, missing:target_vnd HTTP 422, type:target_vnd HTTP 422, bound:target_vnd HTTP 422, missing:target_date HTTP 422, type:target_date HTTP 422, type:savings_id HTTP 422, bound:savings_id HTTP 422)",
+      "expected": [
+        "HTTP 201 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(label, target_date, target_vnd)",
+          "status": 201,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/support/tickets": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 8 cases (missing-body HTTP 422, missing:subject HTTP 422, type:subject HTTP 422, bound:subject HTTP 422, missing:description HTTP 422, type:description HTTP 422, bound:description HTTP 422, type:category HTTP 422)",
+      "expected": [
+        "HTTP 201 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(description, subject)",
+          "status": 201,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/support/tickets/{ticket_id}/attachments": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 7 cases (missing-body HTTP 422, missing:name HTTP 422, type:name HTTP 422, bound:name HTTP 422, missing:content_base64 HTTP 422, type:content_base64 HTTP 422, bound:content_base64 HTTP 422)",
+      "expected": [
+        "HTTP 201 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(ticket_id), header(authorization), JSON(content_base64, name)",
+          "status": 201,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/support/tickets/{ticket_id}/messages": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:body HTTP 422, type:body HTTP 422, bound:body HTTP 422)",
+      "expected": [
+        "HTTP 201 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(ticket_id), header(authorization), JSON(body)",
+          "status": 201,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/transfers": {
+      "GEN01": "PASS 2 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 15 cases (missing-body HTTP 422, type:from_account HTTP 422, bound:from_account HTTP 422, type:to_bank HTTP 422, bound:to_bank HTTP 422, missing:to_account HTTP 422, type:to_account HTTP 422, missing:amount_vnd HTTP 422, type:amount_vnd HTTP 422, bound:amount_vnd HTTP 422, type:content HTTP 422, bound:content HTTP 422, type:to_name HTTP 422, bound:to_name HTTP 422, type:source_origin HTTP 422)",
+      "expected": [
+        "HTTP 201 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(amount_vnd, content, to_account)",
+          "status": 201,
+          "media": "application/json",
+          "count": 2
+        }
+      ]
+    },
+    "Bank POST /api/transfers/{transfer_id}/confirm": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 7 cases (missing-body HTTP 422, missing:otp HTTP 422, type:otp HTTP 422, type:confirm_token HTTP 422, bound:confirm_token HTTP 422, type:header:idempotency-key HTTP 422, bound:header:idempotency-key HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(transfer_id), header(authorization, idempotency-key), JSON(confirm_token, otp)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/transfers/{transfer_id}/otp": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "N/A no declared invalid business parameter or body variant",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(transfer_id), header(authorization)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/transfers/{transfer_id}/step-up": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 4 cases (missing-body HTTP 422, missing:code HTTP 422, type:code HTTP 422, bound:code HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(transfer_id), header(authorization), JSON(code)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank POST /api/vietqr": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 12 cases (missing-body HTTP 422, missing:bank HTTP 422, type:bank HTTP 422, bound:bank HTTP 422, missing:account_no HTTP 422, type:account_no HTTP 422, type:amount_vnd HTTP 422, bound:amount_vnd HTTP 422, type:add_info HTTP 422, bound:add_info HTTP 422, type:account_name HTTP 422, bound:account_name HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(account_no, amount_vnd, bank)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PUT /api/admin/agent-gateway": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "PASS identical DB for 7 cases (missing-body HTTP 422, type:enabled HTTP 422, type:config HTTP 422, type:users HTTP 422, bound:users HTTP 422, type:minutes HTTP 422, bound:minutes HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(config)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PUT /api/admin/knowledge/{document_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: auditor,customer,operations,support",
+      "GEN05": "PASS identical DB for 12 cases (missing-body HTTP 422, missing:title HTTP 422, type:title HTTP 422, bound:title HTTP 422, missing:content HTTP 422, type:content HTTP 422, bound:content HTTP 422, missing:source HTTP 422, type:source HTTP 422, bound:source HTTP 422, type:trust_level HTTP 422, type:status HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(document_id), header(authorization), JSON(content, source, status, title, trust_level)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PUT /api/customer/notification-preferences": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "N/A public, all session roles, or separate delegation credential",
+      "GEN05": "PASS identical DB for 5 cases (missing-body HTTP 422, missing:bill_reminders HTTP 422, type:bill_reminders HTTP 422, missing:budget_alerts HTTP 422, type:budget_alerts HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(bill_reminders, budget_alerts)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PUT /api/insights/budgets": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 9 cases (missing-body HTTP 422, missing:month HTTP 422, type:month HTTP 422, missing:category HTTP 422, type:category HTTP 422, bound:category HTTP 422, missing:amount_vnd HTTP 422, type:amount_vnd HTTP 422, bound:amount_vnd HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "header(authorization), JSON(amount_vnd, category, month)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    },
+    "Bank PUT /api/savings-goals/{goal_id}": {
+      "GEN01": "PASS 1 successful HTTP responses validated",
+      "GEN04": "PASS forbidden HTTP 403: admin,auditor,operations,support",
+      "GEN05": "PASS identical DB for 11 cases (missing-body HTTP 422, missing:label HTTP 422, type:label HTTP 422, bound:label HTTP 422, missing:target_vnd HTTP 422, type:target_vnd HTTP 422, bound:target_vnd HTTP 422, missing:target_date HTTP 422, type:target_date HTTP 422, type:savings_id HTTP 422, bound:savings_id HTTP 422)",
+      "expected": [
+        "HTTP 200 application/json"
+      ],
+      "observed": [
+        {
+          "input": "path(goal_id), header(authorization), JSON(label, target_date, target_vnd)",
+          "status": 200,
+          "media": "application/json",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

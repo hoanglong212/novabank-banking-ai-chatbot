@@ -7,7 +7,7 @@ import uuid
 from fastapi import HTTPException
 from . import auth, session_security as security
 from .identity import digest, quota, transaction
-from .mfa_settings import PIN_MARK, TOTP_MARK, setup_required, transaction_factor, verify_factor
+from .mfa_settings import PIN_MARK, TOTP_MARK, has_pin, setup_required, transaction_factor, verify_factor
 
 
 def otp_hash(challenge, code):
@@ -43,6 +43,7 @@ def create(conn, user, kind, payload, recipient=None):
     safe = {k: v for k, v in payload.items() if k not in ('password_hash',)}
     if factor in ('totp', 'pin'):
         return {'challenge_id': raw, 'kind': kind, 'summary': safe, 'expires_in': 120, 'method': factor,
+                'pin_setup_required': factor == 'pin' and not has_pin(conn, user.id),
                 'delivery': 'authenticator' if factor == 'totp' else 'pin',
                 'message': 'Enter the code from your authenticator app to confirm.' if factor == 'totp' else 'Enter your 6-digit transaction PIN to confirm.'}
     destination = recipient or conn.execute('SELECT email FROM users WHERE id=?', (user.id,)).fetchone()[0]

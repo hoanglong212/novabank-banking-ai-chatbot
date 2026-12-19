@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { AnimationItem } from 'lottie-web';
-import { ArrowRight } from 'lucide-react';
+import { IntroSky } from './IntroSky';
 import '../../styles/intro.css';
 
 const SEEN_KEY = 'novabank-intro-seen';
@@ -14,13 +14,14 @@ function alreadySeen() {
 
 /** Resolution-independent vector Lottie; recovery links and signed-in sessions bypass it. */
 export function IntroGate({ children, bypass = false }: {
-  children: (replay?: () => void) => ReactNode; bypass?: boolean;
+  children: ReactNode; bypass?: boolean;
 }) {
   const [playing, setPlaying] = useState(() => !alreadySeen());
-  const [loading, setLoading] = useState(false);
+  const [ready, setReady] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const finish = useCallback(() => {
     try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* Private storage may be unavailable. */ }
+    setReady(false);
     setPlaying(false);
   }, []);
 
@@ -32,9 +33,8 @@ export function IntroGate({ children, bypass = false }: {
     const resize = new ResizeObserver(() => animation?.resize());
     resize.observe(target);
     let cancelled = false;
-    let announcedLoading = false;
-    const timeout = setTimeout(finish, 15000);
-    setLoading(false);
+    // Keep sign-in reachable even if loading or playback stalls.
+    const timeout = setTimeout(finish, 4000);
     void (async () => {
       const [module, response] = await Promise.all([
         import('lottie-web/build/player/lottie_light'),
@@ -50,14 +50,8 @@ export function IntroGate({ children, bypass = false }: {
       });
       animation.addEventListener('DOMLoaded', () => {
         if (cancelled) return;
-        clearTimeout(timeout);
+        setReady(true);
         animation?.play();
-      });
-      animation.addEventListener('enterFrame', event => {
-        if (!announcedLoading && event.currentTime >= 30) {
-          announcedLoading = true;
-          setLoading(true);
-        }
       });
       animation.addEventListener('complete', finish);
       animation.addEventListener('data_failed', finish);
@@ -82,13 +76,14 @@ export function IntroGate({ children, bypass = false }: {
     return () => { window.removeEventListener('keydown', escape); motion.removeEventListener('change', reduce); };
   }, [bypass, playing, finish]);
 
-  if (bypass || !playing) return children(bypass ? undefined : () => {
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true);
-  });
+  if (bypass || !playing) return children;
 
   return <section className="nova-intro" aria-label="NovaBank introduction">
-    <div ref={container} className="nova-intro-player" aria-hidden="true" />
-    <p className="nova-intro-status" role="status">{loading ? 'Opening NovaBank…' : 'NovaBank introduction'}</p>
-    <button className="nova-intro-skip" type="button" onClick={finish}>Skip introduction <ArrowRight size={16} aria-hidden="true" /></button>
+    <IntroSky />
+    <div className={ready ? 'intro-stage is-playing' : 'intro-stage'} aria-hidden="true">
+      <div ref={container} className="nova-intro-player" />
+      <div className="intro-name">Nova<span>Bank</span></div>
+    </div>
+    <p className="nova-intro-status" role="status">Opening NovaBank…</p>
   </section>;
 }

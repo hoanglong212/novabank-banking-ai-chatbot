@@ -8,15 +8,19 @@ MAX_SUMMARY_PASSAGES = 6
 
 
 def summary_requested(text):
+    normalized = fold(text).strip().rstrip('.!?')
     return bool(re.fullmatch(
         r'(?:please\s+)?(?:summari[sz]e|(?:give me|provide|write)\s+(?:a\s+)?summary of)'
-        r'\s+(?:(?:this|the|my|that)\s+)?(?:uploaded\s+)?(?:document|file|pdf)[.!?]*',
-        fold(text).strip()))
+        r'(?:\s+(?:(?:this|the|my|that)\s+)?(?:uploaded\s+)?(?:document|file|pdf))?'
+        r'(?:\s+(?:in detail|briefly|please))?', normalized)
+        or re.fullmatch(r'(?:summary(?: please)?|what is (?:this|this document|this file)(?: about)?)', normalized)
+        or re.fullmatch(r'(?:(?:hay|vui long) )?tom tat(?: (?:noi dung )?(?:tai lieu|tep|file|pdf)(?: nay)?)?(?: giup toi)?', normalized))
 
 
 def requested(text):
-    return summary_requested(text) or bool(re.search(
-        r'\b(?:document|documents|uploaded|invoice|contract|tai lieu|hop dong|hoa don|sao ke)\b', fold(text)))
+    normalized = fold(text).strip().rstrip('.!?')
+    return (summary_requested(text) and normalized != 'what is this') or bool(re.search(
+        r'\b(?:document|documents|file|pdf|uploaded|invoice|contract|tai lieu|hop dong|hoa don|sao ke)\b', normalized))
 
 
 def arguments(text):

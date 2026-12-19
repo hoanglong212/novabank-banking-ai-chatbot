@@ -45,7 +45,7 @@ export function useOperation() {
 export function Feedback({ state }: { state: { error: string; message: string } }) {
   return <>{state.error && <p role="alert" className="form-error">{state.error}</p>}{state.message && <p role="status" className="success-note">{state.message}</p>}</>;
 }
-export interface ActionDraft { challenge_id: string; kind: string; summary: Record<string, string | number>; expires_in: number; message: string; method?: 'totp' | 'pin' | 'email' }
+export interface ActionDraft { pin_setup_required?: boolean; challenge_id: string; kind: string; summary: Record<string, string | number>; expires_in: number; message: string; method?: 'totp' | 'pin' | 'email' }
 export interface ActionResult { message: string; kind?: string; transaction_id?: string | null; sign_in_required?: boolean }
 export function ConfirmAction({ user, draft, close, done }: { user: DemoUser; draft: ActionDraft | null; close: () => void; done: (result: ActionResult) => void }) {
   return <Sheet open={!!draft} title="Review and confirm" onClose={close}>{draft && <ConfirmForm key={draft.challenge_id} user={user} draft={draft} done={done} />}</Sheet>;
@@ -53,7 +53,7 @@ export function ConfirmAction({ user, draft, close, done }: { user: DemoUser; dr
 function ConfirmForm({ user, draft, done }: { user: DemoUser; draft: ActionDraft; done: (result: ActionResult) => void }) {
   const [code, setCode] = useState(''); const [key] = useState(newKey); const op = useOperation();
   // Email and phone changes prove the new address with a code sent there; everything else uses the PIN.
-  const [method, setMethod] = useState(draft.method ?? 'email');
+  const [method, setMethod] = useState(draft.pin_setup_required ? 'setup' : draft.method ?? 'email');
   const contact = draft.kind === 'PROFILE_EMAIL' || draft.kind === 'PROFILE_PHONE';
   const labels: Record<string, string> = { account_id: 'Payment account', amount_vnd: 'Amount', resource_id: 'Reference', label: 'Description', term_months: 'Term (months)', value: 'New value', early_withdrawal_interest_vnd: 'Interest if withdrawn early', category: 'Category' };
   const titles: Record<string, string> = { FREEZE_CARD: 'Freeze your card', UNFREEZE_CARD: 'Unfreeze your card', CARD_PURCHASE: 'Review your purchase', REPAY_CARD: 'Repay your credit balance', PAY_BILL: 'Pay your bill', OPEN_SAVINGS: 'Open your savings deposit', WITHDRAW_SAVINGS: 'Withdraw your savings deposit' };
@@ -61,7 +61,7 @@ function ConfirmForm({ user, draft, done }: { user: DemoUser; draft: ActionDraft
   return <div className="qr-form service-dialog">
     <h3>{titles[draft.kind] ?? draft.kind.replaceAll('_', ' ')}</h3>
     <dl className="detail-list">{Object.entries(draft.summary).map(([k, value]) => <div key={k}><dt>{labels[k] ?? k}</dt><dd>{k.endsWith('_vnd') ? vnd(Number(value)) : String(value)}</dd></div>)}</dl>
-    {method === 'email' && !contact
+    {(method === 'setup' || method === 'email') && !contact
       ? <div className="pin-first"><p className="otp-hint"><KeyRound size={18} aria-hidden="true" /><span><strong>Create your transaction PIN.</strong> These 6 digits confirm this and every future payment.</span></p>
         <PinForm user={user} submitLabel="Save PIN and continue" done={() => setMethod('pin')} /></div>
       : <form className="qr-form" onSubmit={e => { e.preventDefault(); void op.run(async () => {

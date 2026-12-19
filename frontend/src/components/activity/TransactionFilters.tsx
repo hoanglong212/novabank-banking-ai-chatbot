@@ -77,7 +77,7 @@ export function TransactionFilters({ apply, busy }: { apply: (filters: Filters) 
     <div className="history-bar">
       <label className="alerts-search">
         <Search size={18} aria-hidden="true" /><span className="sr-only">Search</span>
-        <input type="search" placeholder="Reference, account or description" maxLength={100} value={q} onChange={e => setQ(e.target.value)} />
+        <input type="search" placeholder="Find payment" title="Search by reference, account or description" maxLength={100} value={q} onChange={e => setQ(e.target.value)} />
         {q && <button type="button" className="icon-button" aria-label="Clear search" onClick={() => setQ('')}><X size={16} /></button>}
       </label>
       <button type="button" className="filter-chip" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(v => !v)}>

@@ -98,12 +98,15 @@ console.log('PASS: navigation marks the current tab and offers sign out');
 
 const profile = { id: 'alice', name: 'Alice', accounts: [{ id: 'ACC-ALICE-001', balance_vnd: 12500000, currency: 'VND' }],
   transactions: [{ id: 'TX-1004', amount_vnd: 15000000, status: 'COMPLETED', description: 'Salary credit', direction: 'in' as const, date: '2026-10-20' }] };
-const home = renderToStaticMarkup(<Home user={user} profile={profile} navigate={noop} ask={noop} />);
+const home = renderToStaticMarkup(<Home user={user} profile={profile} navigate={noop} ask={noop} transfer={noop} openTransaction={noop} />);
 assert.ok(!home.includes('12,500,000'), 'balance is hidden until the customer reveals it');
 assert.ok(home.includes('aria-label="Show balance"') && home.includes('ACC-ALICE-001'));
-// Recent transactions live on Activity now; Home is balance, actions and services.
+assert.ok(nav.includes('aria-label="Documents"'));
+assert.ok(home.includes('Recent activity') && home.includes('20 Oct'));
+assert.ok(!home.includes('15,000,000'), 'recent payments follow the balance visibility setting');
+assert.ok(!home.includes('Verified'), 'Home must not assume a verified identity');
 assert.ok(!home.includes('Salary credit') && home.includes('All services') && home.includes('Search services or ask Nova'));
-const loading = renderToStaticMarkup(<Home user={user} profile={null} navigate={noop} ask={noop} />);
+const loading = renderToStaticMarkup(<Home user={user} profile={null} navigate={noop} ask={noop} transfer={noop} openTransaction={noop} />);
 assert.ok(loading.includes('skeleton-balance'));
 const activityPage = renderToStaticMarkup(<Activity user={user} profile={profile} openTransaction={noop} />);
 assert.ok(activityPage.includes('Money in') && activityPage.includes('+15,000,000 VND') && activityPage.includes('20 October'));

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowLeftRight, Bell, Check, Copy, CreditCard, Eye, EyeOff, FileText, History, Landmark, LayoutGrid, LifeBuoy,
-  PiggyBank, QrCode, ReceiptText, Search, ShieldCheck, Sparkles, Target, TrendingUp, UserRound,
+  PiggyBank, QrCode, ReceiptText, Search, ArrowDownLeft, ArrowUpRight, Sparkles, Target, TrendingUp, UserRound,
 } from 'lucide-react';
 
 import type { DemoUser, Profile } from '../../types';
@@ -20,6 +20,7 @@ interface HomeProps {
   navigate: (tab: Tab) => void;
   ask: (text: string) => void;
   transfer: () => void;
+  openTransaction: (id: string) => void;
 }
 
 interface Summary { savings_principal_vnd: number; credit_debt_vnd: number; unpaid_bills: number }
@@ -36,7 +37,7 @@ const SERVICES = [
   { label: 'All services', icon: LayoutGrid, section: '' },
 ];
 
-export function Home({ user, profile, profileError, revision = 0, navigate, ask, transfer }: HomeProps) {
+export function Home({ user, profile, profileError, revision = 0, navigate, ask, transfer, openTransaction }: HomeProps) {
   // Hidden by default, as in banking apps: shoulder-surfing protection until the customer asks.
   const visibilityKey = `novabank-balance-visible:${user.id}`;
   const [shown, setShown] = useState(() => {
@@ -81,6 +82,7 @@ export function Home({ user, profile, profileError, revision = 0, navigate, ask,
   const services = SERVICES.map(s => ({ ...s, run: () => go(s.section ? '/explore/' + s.section : '/explore') }));
   // Search matches feature names; anything else becomes a question for Nova.
   const searchable = [...quick, ...services,
+    { label: 'Documents', icon: FileText, run: () => navigate('documents') },
     { label: 'Notifications', icon: Bell, run: () => navigate('notifications') },
     { label: 'Profile & security', icon: UserRound, run: () => navigate('profile') }];
   const q = query.trim();
@@ -91,8 +93,8 @@ export function Home({ user, profile, profileError, revision = 0, navigate, ask,
       <div className="rail-main">
       <header className="home-top">
         <button className="home-profile" onClick={() => navigate('profile')} aria-label={`Open profile for ${name}`}>
-          <span className="avatar home-avatar" aria-hidden="true">{initials(name)}<span className="home-verified"><ShieldCheck size={12} /></span></span>
-          <span className="home-hello"><small>{greeting()}</small><strong>{name}</strong><small>@{user.id} · Verified</small></span>
+          <span className="avatar home-avatar" aria-hidden="true">{initials(name)}</span>
+          <span className="home-hello"><small>{greeting()}</small><strong>{name}</strong><small>@{user.id}</small></span>
         </button>
         <button className="home-round" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onClick={() => navigate('notifications')}>
           <Bell size={20} aria-hidden="true" />
@@ -100,12 +102,14 @@ export function Home({ user, profile, profileError, revision = 0, navigate, ask,
         </button>
       </header>
 
-      <form className="home-search" role="search" onSubmit={e => { e.preventDefault(); if (results[0]) results[0].run(); else if (q) ask(q); }}>
+      <form className="home-search" role="search"
+        onKeyDown={event => { if (event.key === 'Escape') setQuery(''); }}
+        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setQuery(''); }} onSubmit={e => { e.preventDefault(); if (results[0]) results[0].run(); else if (q) ask(q); }}>
         <Search size={18} aria-hidden="true" />
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search services or ask Nova"
           aria-label="Search services or ask Nova" autoComplete="off" />
         {q && (
-          <ul className="search-results">
+          <ul className="search-results" onMouseDown={event => event.preventDefault()}>
             {results.map(({ label, icon: Icon, run }) => (
               <li key={label}><button type="button" onClick={run}><Icon size={18} aria-hidden="true" />{label}</button></li>
             ))}
@@ -168,6 +172,30 @@ export function Home({ user, profile, profileError, revision = 0, navigate, ask,
             ))}
           </ul>
         </section>
+        {!!profile?.transactions.length && (
+          <section className="card recent-activity" aria-labelledby="recent-heading">
+            <header className="rail-head">
+              <h2 id="recent-heading">Recent activity</h2>
+              <button className="link-button" onClick={() => navigate('activity')}>View all</button>
+            </header>
+            <ul className="tx-list">
+              {profile.transactions.slice(0, 3).map(t => (
+                <li key={t.id}>
+                  <button className="tx" onClick={() => openTransaction(t.id)}>
+                    <span className={`tx-icon ${t.direction}`} aria-hidden="true">
+                      {t.direction === 'in' ? <ArrowDownLeft size={18} /> : <ArrowUpRight size={18} />}
+                    </span>
+                    <span className="tx-main">
+                      <strong>{shown ? t.description : t.direction === 'in' ? 'Money in' : 'Money out'}</strong>
+                      <small>{new Date(t.date).toLocaleDateString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: 'numeric', month: 'short' })} &middot; {t.status.toLowerCase()}</small>
+                    </span>
+                    <span className={`tx-amount ${t.direction}`}>{shown ? (t.direction === 'in' ? '+' : '-') + vnd(t.amount_vnd) : hidden}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
       <aside className="side-rail" aria-label="At a glance">
