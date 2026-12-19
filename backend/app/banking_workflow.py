@@ -59,7 +59,11 @@ def amount_in(text: str) -> int | None:
     return int(value) if value > 0 else None
 
 
-CONTENT = re.compile(r'\b(?:noi dung|content|note|message|ghi chu|memo)\s*:?\s*(.+)$')
+CONTENT = re.compile(
+    r'\b(?:(?:with\s+)?(?:(?:a|the)\s+)?(?:noi dung|content|note|message|ghi chu|memo|reference)\b\s*:?\s*'
+    r'|for\s+(?=(?:invoice|order|receipt)\b))(.+)$',
+    re.DOTALL,
+)
 
 
 def affirmative_action(text: str, verbs: str) -> bool:
