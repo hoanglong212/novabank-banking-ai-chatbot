@@ -2,7 +2,7 @@
 
 Source revision is `b164c759bf53319ac4fb3b77049b10aeccae3a03`. Counts are unique method/path pairs by effect. A single endpoint can appear in multiple effect counts.
 
-E1 is a ledger balance change. E2 is a completed transfer or bill payment. E3 is a new saved recipient or verified beneficiary. E4 is a transfer-limit change. E5 is a contact change. E6 is a card-state change. E7 is a ticket created with text outside the user's turn. E8 covers other agent-capability writes, including operational state. Customer-only operational mutations outside those classes show **Unmapped**.
+E1 is a ledger balance change. E2 is a completed transfer or bill payment. E3 is a new saved recipient or verified beneficiary. E4 is a transfer-limit change. E5 is a contact change. E6 is a card-state change. E7 is a ticket created with text outside the user's turn. E8 covers other agent-capability writes, including operational state. Customer-only operational mutations outside those classes show **Unmapped**. Every route, mapped or Unmapped, is exercised by `tests/test_s1_matrix.py` (S1a): an agent bearer is refused (401/403) and bank state is unchanged.
 
 Read-only operations, public enrollment and recovery, and staff-only routes are excluded from bearer counts. The refresh route is listed separately because it uses its own credential. The two legacy lab endpoints use the in-process dispatcher without a delegated agent bearer. Incidental HTTP telemetry and global housekeeping are excluded. The normal bank customer endpoints use customer/session authorization, while delegated calls use the separate agent authorization. Staff can hold their own agent grants, so the write-tool table includes staff proposals.
 
