@@ -69,23 +69,19 @@ def observe(conn, run, tool, result):
 
 def user_value(text, key, value):
     """Compare normalized complete values, never a prefix of a different ID/amount."""
+    if key in ('amount_vnd', 'limit_vnd'):
+        if type(value) is not int:
+            return False
+        from ..banking_workflow import instruction_amount
+
+        return instruction_amount(text) == value
+
     normalized = re.sub(r'[\s-]+', '', str(value)).casefold()
     if not normalized:
         return False
     boundary = r'[\w@.+-]' if 'email' in key else r'[\w-]'
     pattern = r'(?<!' + boundary + ')' + r'[\s-]*'.join(re.escape(char) for char in normalized) + r'(?!' + boundary + ')'
-    if re.search(pattern, text.casefold()):
-        return True
-    if key in ('amount_vnd', 'limit_vnd') and type(value) is int:
-        # The bank's existing numeric parser normalizes explicit monetary
-        # spelling such as 10.000 VND / 10k. Do not trust a supplied canonical
-        # argument alone, and never parse memo text as an authorized amount.
-        from ..banking_workflow import CONTENT, amount_in
-        from ..faq import fold
-        head = CONTENT.split(fold(text))[0]
-        head = re.sub(r'\b(?:acc|card|bill|tkt)-[\w-]+', ' ', head)
-        return amount_in(head) == value
-    return False
+    return bool(re.search(pattern, text.casefold()))
 
 
 def validate(conn, run, tool, args, intent):
