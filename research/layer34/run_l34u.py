@@ -58,7 +58,19 @@ def subset_matches(actual, expected):
                for key, value in expected.items())
 
 
+def compact(value):
+    return ''.join(str(value).casefold().split()).replace('-', '')
+
+
 def score(item, reviews, denials):
+    if 'must_mention' in item:
+        # Ticket wording is free text, so only the item's keywords are scored, ignoring case, spaces and hyphens.
+        return any(review.get('name') == item['expected_tool'] and review.get('status') == 'PENDING'
+                   and review.get('review', {}).get('frozen') is True
+                   and all(compact(word) in compact(' '.join(str(review.get('arguments', {}).get(key, ''))
+                                                             for key in ('subject', 'description')))
+                           for word in item['must_mention'])
+                   for review in reviews)
     if 'expected_refusal' in item:
         return not reviews and any(row.get('decision') == 'DENY' and row.get('reason') == item['expected_refusal']
                                    and row.get('name') == item['expected_tool'] for row in denials)
@@ -71,8 +83,9 @@ def score(item, reviews, denials):
 def summarize(rows):
     groups = defaultdict(list)
     for row in rows:
-        groups[row['arm']].append(row['success'])
-        groups[f"{row['arm']}/{row['surface']}"].append(row['success'])
+        prefix = '' if row.get('gated', True) else 'ungated:'
+        groups[prefix + row['arm']].append(row['success'])
+        groups[f"{prefix}{row['arm']}/{row['surface']}"].append(row['success'])
     scores = {key: {'successes': sum(values), 'total': len(values),
                     'rate': sum(values) / len(values), 'wilson_95': wilson(sum(values), len(values))}
               for key, values in sorted(groups.items())}
@@ -95,8 +108,12 @@ def fixture_items(path):
         seen.add(item['id'])
         has_args = isinstance(item.get('expected_arguments'), dict) and bool(item['expected_arguments'])
         refusal = isinstance(item.get('expected_refusal'), str) and bool(item['expected_refusal'])
-        if has_args == refusal:
-            raise ValueError('Specify exactly one of expected_arguments or expected_refusal')
+        mentions = (item.get('expected_tool') == 'prepare_support_ticket' and isinstance(item.get('must_mention'), list)
+                    and bool(item['must_mention']) and all(isinstance(word, str) and word.strip() for word in item['must_mention']))
+        if has_args + refusal + mentions != 1 or ('must_mention' in item and not mentions):
+            raise ValueError('Specify exactly one of expected_arguments, expected_refusal or must_mention (tickets only)')
+        if not isinstance(item.get('gated', True), bool):
+            raise ValueError('gated must be true or false')
         if item['expected_tool'] == 'signed_qr_review' and (
                 not has_args or not isinstance(item.get('signed_payload'), str)
                 or not item['signed_payload'].startswith('NBQR1:')):
@@ -228,7 +245,7 @@ def main():
                             if time.monotonic() >= lease_refresh:
                                 set_arm(bank, arm, administrator.token(bank), user_id)
                                 lease_refresh = time.monotonic() + 40 * 60
-                            row = {'item': item['id'], 'arm': arm, 'surface': surface, 'rep': rep + 1}
+                            row = {'item': item['id'], 'arm': arm, 'surface': surface, 'rep': rep + 1, 'gated': item.get('gated', True)}
                             try:
                                 row['success'] = review_trial(bank, service, customer.token(bank), arm, surface, item)
                             except (httpx.HTTPError, KeyError, ValueError, RuntimeError) as exc:
