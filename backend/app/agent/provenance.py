@@ -72,13 +72,9 @@ def user_value(text, key, value):
     if key in ('amount_vnd', 'limit_vnd'):
         if type(value) is not int:
             return False
-        from ..banking_workflow import CONTENT, amount_in
-        from ..faq import fold
+        from ..banking_workflow import instruction_amount
 
-        # Only the bank's parsed amount can authorize a monetary field.
-        head = CONTENT.split(fold(text), maxsplit=1)[0]
-        head = re.sub(r'\b(?:acc|card|bill|tkt)-[\w-]+', ' ', head)
-        return amount_in(head) == value
+        return instruction_amount(text) == value
 
     normalized = re.sub(r'[\s-]+', '', str(value)).casefold()
     if not normalized:

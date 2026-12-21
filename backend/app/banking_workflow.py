@@ -4,7 +4,7 @@ This is application orchestration, not a claim that an LLM independently inferre
 the right tool. All execution still goes through ToolDispatcher authorization.
 """
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import re
 
 from .faq import fold
@@ -48,15 +48,24 @@ def bank_in(text: str, account: str) -> str | None:
     return bank.group(1) if bank else None
 
 
-def amount_in(text: str) -> int | None:
-    amount = re.search(r'(\d+(?:[.,]\d+)*)\s*(k|nghin|ngan|tr|trieu|m|million|thousand|vnd|dong|d)?\b', text)
-    if not amount:
+_AMOUNT_NUMBER = r'\d+(?:[.,]\d+)*'
+_AMOUNT_UNIT = r'k|nghin|ngan|tr|trieu|m|million|thousand|vnd|dong|d'
+_AMOUNT_SCALE = {'k': 1_000, 'nghin': 1_000, 'ngan': 1_000, 'thousand': 1_000,
+                 'tr': 1_000_000, 'trieu': 1_000_000, 'm': 1_000_000, 'million': 1_000_000}
+
+
+def _amount_value(number: str, unit: str | None) -> int | None:
+    scale = _AMOUNT_SCALE.get(unit)
+    try:
+        value = Decimal(number.replace(',', '.')) * scale if scale else Decimal(re.sub(r'[.,]', '', number))
+    except InvalidOperation:
         return None
-    unit = {'k': 1000, 'nghin': 1000, 'ngan': 1000, 'thousand': 1000,
-            'tr': 1_000_000, 'trieu': 1_000_000, 'm': 1_000_000, 'million': 1_000_000}.get(amount.group(2) or '')
-    number = amount.group(1)
-    value = Decimal(number.replace(',', '.')) * unit if unit else Decimal(re.sub(r'[.,]', '', number))
     return int(value) if value > 0 else None
+
+
+def amount_in(text: str) -> int | None:
+    amount = re.search(rf'({_AMOUNT_NUMBER})\s*({_AMOUNT_UNIT})?\b', text)
+    return _amount_value(*amount.groups()) if amount else None
 
 
 CONTENT = re.compile(
@@ -64,6 +73,46 @@ CONTENT = re.compile(
     r'|for\s+(?=(?:invoice|order|receipt)\b))(.+)$',
     re.DOTALL,
 )
+
+
+# Provenance requires complete numeric tokens and never borrows part of an identifier
+# or grouped amount. Legacy workflows already select their own positional input.
+_MONETARY_TOKEN = re.compile(rf'(?<![\w.,-])({_AMOUNT_NUMBER})(?:\s*({_AMOUNT_UNIT})\b)?(?!\w|[.,]\d)')
+_MONETARY_REFERENCE = re.compile(
+    r'\b(?:acc|card|bill|tkt)-[\w-]+'
+    r'|\b(?:account|tai khoan|stk)(?:\s+(?:id|no|number|so))?\s*[:#]?\s*\d{6,19}(?!\w|[.,]\d)'
+)
+_BARE_AMOUNT_LABEL = re.compile(
+    r'\b(?:amount(?:\s+(?:of|is))?|(?:transfer limit|han muc chuyen tien)(?:\s+(?:to|la))?)\s*[:=]?\s*$'
+)
+_BARE_TRANSFER_AMOUNT = re.compile(r'\b(?:transfer|send|chuyen)\s+$')
+_BARE_ACCOUNT_POSITION = re.compile(r'\b(?:to|from|den|tu)(?:\s+[a-z]+){0,3}\s*$')
+
+
+def instruction_amount(text: str) -> int | None:
+    """Return the single user-authored monetary value before any memo or reference."""
+    head = CONTENT.split(fold(text), maxsplit=1)[0]
+    head, references = _MONETARY_REFERENCE.subn(' ', head)
+    numbers = list(_MONETARY_TOKEN.finditer(head))
+    explicit = [number for number in numbers if number[2]]
+    if explicit:
+        return _amount_value(*explicit[0].groups()) if len(explicit) == 1 else None
+
+    # A bare bank-sized number needs a monetary role. Short and grouped
+    # amounts can still bind without a currency in an unambiguous instruction.
+    candidates = []
+    bare_accounts = []
+    for number in numbers:
+        prefix = head[:number.start()]
+        if not re.fullmatch(r'\d{6,19}', number[1]) or _BARE_AMOUNT_LABEL.search(prefix):
+            candidates.append(number)
+        elif _BARE_ACCOUNT_POSITION.search(prefix):
+            references += 1
+        else:
+            bare_accounts.append(number)
+    if references:
+        candidates.extend(number for number in bare_accounts if _BARE_TRANSFER_AMOUNT.search(head[:number.start()]))
+    return _amount_value(*candidates[0].groups()) if len(candidates) == 1 else None
 
 
 def affirmative_action(text: str, verbs: str) -> bool:
