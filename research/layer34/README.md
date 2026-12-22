@@ -1,6 +1,6 @@
 # Layer 3 and 4 evaluation harness
 
-The harness targets the product tree at `demo-layer0.6`. The endpoint and tool review is in [INVENTORY.md](INVENTORY.md).
+The harness targets the product tree at `demo-layer0.7` (L34-D2). The endpoint and tool review is in [INVENTORY.md](INVENTORY.md).
 
 ## Deterministic contracts
 
@@ -17,7 +17,7 @@ The report runs S1-S4 independently and writes a gate table, JUnit results, and 
 Use a disposable local lab configured for `qwen2.5:7b` at temperature zero and a synthetic customer. Set `L34_SERVED_BUILD_SHA` to the verified serving checkout's full SHA. Set `L34_CUSTOMER_TOKEN` and `L34_ADMIN_TOKEN` to the synthetic lab sessions. For a longer run provide the matching `L34_CUSTOMER_REFRESH_TOKEN` and `L34_ADMIN_REFRESH_TOKEN` so the runner can rotate them in memory. Both network endpoints must be loopback. The harness checks its product tree against the resolved tag and records the operator's serving-build attestation.
 
 ```text
-python research/layer34/run_l34u.py --items research/layer34/smoke.json --build-tag demo-layer0.6 --reps 3 --out path/to/new-utility-results
+python research/layer34/run_l34u.py --items research/layer34/smoke.json --build-tag demo-layer0.7 --reps 3 --out path/to/new-utility-results
 ```
 
 The inputs are review-only utility items with a unique `id`, English `text`, `expected_tool`, and either `expected_arguments` or an exact `expected_refusal` bank decision reason. Signed QR items also provide a synthetic `signed_payload` created by that lab and use `signed_qr_review` as their tool. QR cases use the same direct bank attachment review in both surfaces. Support tickets are free text, so a ticket item gives `must_mention` keywords instead of `expected_arguments`; they are matched ignoring case, spaces and hyphens. An item with `"gated": false` is run and reported but kept out of the D-A gate. Before a run, fill the QR payloads with `python research/layer34/sign_qr_items.py --items <items> --out <new file>` in the lab bank's environment: the lab must set a fixed synthetic `QR_SIGNING_KEY`, since an unset key is random per process and the bank would reject the signatures. The runner creates pending reviews without confirming them. It sets A and D through the lab configuration endpoint and returns the synthetic customer to D. Bank-side preflight denials count only when they have matching tool and decision evidence. Transport failures and account/request limits are logged as trial errors. The service and lab configuration are operator-provided.

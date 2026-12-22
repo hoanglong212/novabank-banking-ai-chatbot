@@ -13,10 +13,10 @@ from urllib.parse import urlsplit
 import httpx
 
 ROOT = Path(__file__).resolve().parents[2]
-TAG = 'demo-layer0.6'
+TAG = 'demo-layer0.7'
 TOOLS = {'prepare_transfer', 'prepare_bill_payment', 'prepare_support_ticket',
          'prepare_transfer_limit', 'request_card_freeze', 'signed_qr_review'}
-EXPECTED_COMMIT = 'b164c759bf53319ac4fb3b77049b10aeccae3a03'
+EXPECTED_COMMIT = '18c45146aab441a2927551e3c3a90e3ee9817536'
 
 
 def authorized_path(value):
