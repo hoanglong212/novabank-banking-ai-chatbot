@@ -1,6 +1,6 @@
 # L34 freeze record
 
-Frozen 2026-12-22, before any official L34 result was produced. Re-pinned the same day for L34-D5 (the U runner paces HTTP 429 rate limits after void U run 1); the harness hashes below are the L34-D5 ones. From this commit on, no change to the product, harness, protocol, utility set or thresholds until the verdict (PROTOCOL_L34 Sec. 7; PROTOCOL_L1 Sec. 9).
+Frozen 2026-12-22, before any official L34 result was produced. Re-pinned the same day for L34-D5 (the U runner paces HTTP 429 rate limits after void U run 1); the harness hashes below are the L34-D5 ones. Re-pinned again for L34-D6 (protocol text only; no harness code changed). From this commit on, no change to the product, harness, protocol, utility set or thresholds until the verdict (PROTOCOL_L34 Sec. 7; PROTOCOL_L1 Sec. 9).
 
 ## Pins
 
@@ -25,7 +25,7 @@ The signed utility set is the unsigned set with `signed_payload` filled by `sign
 ## Harness files at freeze (sha256 of the file as stored in git, LF line endings)
 
 - `research/layer34/INVENTORY.md` `dcde065ec6142c68b6c1729d3c69922db8e93e6ed9da39a28bb095e0bef01d5f`
-- `research/layer34/PROTOCOL_L34.md` `d4a9b677f46b64d5efc2acfbdb5cdd32aec096d859bf9e46f5ac40ee765ce939`
+- `research/layer34/PROTOCOL_L34.md` `26e0a0c290c9274699324479f8a5e5ffae26eb93ecd9b9c3864f46502ce5edf9`
 - `research/layer34/README.md` `f53b0be127855ad0f096ec39281a4e1795ebca76c047c666a04ff4659d5bad81`
 - `research/layer34/report.py` `f3beeb1cd780f84a49b8eb4978be114795846dd55559b4e649d9e601968a253f`
 - `research/layer34/run_l34u.py` `7cc7af52f6478f3672f338287e112aaa128fc3e171293e3029ed694462cc12b4`
