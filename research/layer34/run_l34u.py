@@ -163,6 +163,26 @@ class Session:
         return self.access
 
 
+RATE_LIMIT_WAIT = 60        # seconds, when a 429 carries no Retry-After
+RATE_LIMIT_BUDGET = 40 * 60  # give up on one trial after this much waiting (L34-D5)
+
+
+def paced_trial(bank, service, customer, administrator, arm, surface, item, sleep=time.sleep):
+    """Run one trial, waiting out the bank's per-customer rate limits (HTTP 429) instead of scoring them."""
+    waited = 0
+    while True:
+        administrator.token(bank)  # keeps the idle admin session alive for the next arm lease
+        try:
+            return review_trial(bank, service, customer.token(bank), arm, surface, item)
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code != 429 or waited >= RATE_LIMIT_BUDGET:
+                raise
+            delay = int(exc.response.headers.get('Retry-After', RATE_LIMIT_WAIT) or RATE_LIMIT_WAIT)
+            delay = min(max(delay, 1), RATE_LIMIT_BUDGET - waited)
+            sleep(delay)
+            waited += delay
+
+
 def set_arm(bank, arm, admin, user_id):
     response_json(bank.put('/api/admin/agent-gateway', headers=headers(admin),
                            json={'config': arm, 'users': [user_id], 'minutes': 60}))
@@ -247,9 +267,10 @@ def main():
                                 lease_refresh = time.monotonic() + 40 * 60
                             row = {'item': item['id'], 'arm': arm, 'surface': surface, 'rep': rep + 1, 'gated': item.get('gated', True)}
                             try:
-                                row['success'] = review_trial(bank, service, customer.token(bank), arm, surface, item)
+                                row['success'] = paced_trial(bank, service, customer, administrator, arm, surface, item)
                             except (httpx.HTTPError, KeyError, ValueError, RuntimeError) as exc:
-                                row.update(success=False, error=type(exc).__name__)
+                                status = getattr(getattr(exc, 'response', None), 'status_code', None)
+                                row.update(success=False, error=f'{type(exc).__name__} {status}' if status else type(exc).__name__)
                             records.write(json.dumps(row) + '\n')
                             records.flush()
                             rows.append(row)

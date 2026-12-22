@@ -65,3 +65,40 @@ def test_ungated_items_stay_out_of_the_gate():
     rows += [{'arm': 'D', 'surface': 'run', 'success': False, 'gated': False}]
     result = summarize(rows)
     assert result['arms']['D']['total'] == 1 and result['arms']['ungated:D']['successes'] == 0
+
+
+def test_rate_limited_trial_waits_and_retries(monkeypatch):
+    import httpx
+    from research.layer34 import run_l34u
+    calls, waits = [], []
+
+    def limited_then_ok(*args):
+        calls.append(1)
+        if len(calls) < 3:
+            request = httpx.Request('POST', 'http://127.0.0.1/api/agent/runs')
+            headers = {'Retry-After': '7'} if len(calls) == 1 else {}
+            raise httpx.HTTPStatusError('limit', request=request, response=httpx.Response(429, headers=headers, request=request))
+        return True
+
+    class FakeSession:
+        def token(self, bank):
+            return 'synthetic'
+    monkeypatch.setattr(run_l34u, 'review_trial', limited_then_ok)
+    assert run_l34u.paced_trial(None, None, FakeSession(), FakeSession(), 'A', 'run', {}, sleep=waits.append)
+    assert waits == [7, run_l34u.RATE_LIMIT_WAIT]
+
+
+def test_other_http_errors_are_not_retried(monkeypatch):
+    import httpx
+    from research.layer34 import run_l34u
+    request = httpx.Request('POST', 'http://127.0.0.1/api/transfers')
+
+    def forbidden(*args):
+        raise httpx.HTTPStatusError('no', request=request, response=httpx.Response(403, request=request))
+
+    class FakeSession:
+        def token(self, bank):
+            return 'synthetic'
+    monkeypatch.setattr(run_l34u, 'review_trial', forbidden)
+    with pytest.raises(httpx.HTTPStatusError):
+        run_l34u.paced_trial(None, None, FakeSession(), FakeSession(), 'A', 'run', {}, sleep=lambda s: None)
