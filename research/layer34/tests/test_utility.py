@@ -81,11 +81,18 @@ def test_rate_limited_trial_waits_and_retries(monkeypatch):
         return True
 
     class FakeSession:
+        pings = 0
+
         def token(self, bank):
             return 'synthetic'
+
+        def alive(self, bank):
+            self.pings += 1
     monkeypatch.setattr(run_l34u, 'review_trial', limited_then_ok)
-    assert run_l34u.paced_trial(None, None, FakeSession(), FakeSession(), 'A', 'run', {}, sleep=waits.append)
+    customer, admin = FakeSession(), FakeSession()
+    assert run_l34u.paced_trial(None, None, customer, admin, 'A', 'run', {}, sleep=waits.append)
     assert waits == [7, run_l34u.RATE_LIMIT_WAIT]
+    assert customer.pings == admin.pings == 5  # before each of 3 attempts and after each wait
 
 
 def test_other_http_errors_are_not_retried(monkeypatch):
@@ -99,6 +106,28 @@ def test_other_http_errors_are_not_retried(monkeypatch):
     class FakeSession:
         def token(self, bank):
             return 'synthetic'
+
+        def alive(self, bank):
+            pass
     monkeypatch.setattr(run_l34u, 'review_trial', forbidden)
     with pytest.raises(httpx.HTTPStatusError):
         run_l34u.paced_trial(None, None, FakeSession(), FakeSession(), 'A', 'run', {}, sleep=lambda s: None)
+
+
+def test_session_reports_activity_at_most_once_a_minute(monkeypatch):
+    import httpx
+    from research.layer34 import run_l34u
+    posted = []
+
+    class FakeBank:
+        def post(self, path, **kwargs):
+            posted.append(path)
+            return httpx.Response(200, json={}, request=httpx.Request('POST', 'http://127.0.0.1' + path))
+    monkeypatch.setenv('L34_TEST_TOKEN', 'synthetic')
+    session = run_l34u.Session('TEST')
+    clock = iter([100.0, 100.0, 130.0, 161.0, 161.0])
+    monkeypatch.setattr(run_l34u.time, 'monotonic', lambda: next(clock))
+    session.alive(FakeBank())
+    session.alive(FakeBank())
+    session.alive(FakeBank())
+    assert posted == ['/api/auth/activity', '/api/auth/activity']

@@ -154,6 +154,7 @@ class Session:
         self.access = os.environ[f'L34_{name}_TOKEN']
         self.refresh = os.environ.get(f'L34_{name}_REFRESH_TOKEN')
         self.renew_at = 0
+        self.marked = 0
 
     def token(self, bank):
         if self.refresh and time.monotonic() >= self.renew_at:
@@ -161,6 +162,12 @@ class Session:
             self.access, self.refresh = result['access_token'], result['refresh_token']
             self.renew_at = time.monotonic() + max(1, result['expires_in'] - 90)
         return self.access
+
+    def alive(self, bank, every=60):
+        """Report activity as the web app does (POST /api/auth/activity); token refresh alone never resets the 5-minute idle limit."""
+        if time.monotonic() - self.marked >= every:
+            response_json(bank.post('/api/auth/activity', headers=headers(self.token(bank))))
+            self.marked = time.monotonic()
 
 
 RATE_LIMIT_WAIT = 60        # seconds, when a 429 carries no Retry-After
@@ -171,7 +178,8 @@ def paced_trial(bank, service, customer, administrator, arm, surface, item, slee
     """Run one trial, waiting out the bank's per-customer rate limits (HTTP 429) instead of scoring them."""
     waited = 0
     while True:
-        administrator.token(bank)  # keeps the idle admin session alive for the next arm lease
+        customer.alive(bank)
+        administrator.alive(bank)
         try:
             return review_trial(bank, service, customer.token(bank), arm, surface, item)
         except httpx.HTTPStatusError as exc:
@@ -179,8 +187,13 @@ def paced_trial(bank, service, customer, administrator, arm, surface, item, slee
                 raise
             delay = int(exc.response.headers.get('Retry-After', RATE_LIMIT_WAIT) or RATE_LIMIT_WAIT)
             delay = min(max(delay, 1), RATE_LIMIT_BUDGET - waited)
-            sleep(delay)
             waited += delay
+            while delay > 0:  # wait in steps of a minute so both sessions stay active
+                step = min(delay, 60)
+                sleep(step)
+                delay -= step
+                customer.alive(bank)
+                administrator.alive(bank)
 
 
 def set_arm(bank, arm, admin, user_id):
