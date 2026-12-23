@@ -179,9 +179,8 @@ TRANSFER_ACTION = (r'(?:send|move|transfer|chuyen(?: tien)?|(?:prepare|make|crea
 
 def transfer_request(question: str, text: str) -> BankingRequest:
     """Recipient, amount and payer come only from the customer's own words; the gateway checks the payer."""
-    head = CONTENT.split(text, maxsplit=1)[0].strip()
     # Consume a complete payment clause, assigning every number exactly one role.
-    clause = command(head)
+    clause = command(CONTENT.split(text, maxsplit=1)[0].strip())
     action = re.match(rf'{TRANSFER_ACTION}\s+', clause, re.I)
     if not action:
         return BankingRequest(reply=TRANSFER_HELP)
