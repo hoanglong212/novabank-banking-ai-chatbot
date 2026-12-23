@@ -338,6 +338,8 @@ def create_run(db, user, conversation_id, content, profile):
     run_id = uuid.uuid4().hex; seconds = security.timestamp()
     model = setting('OLLAMA_MODEL', 'qwen2.5:7b')
     bill_labels = {}
+    owned_bill = None
+    known_bill_labels = set()
     card_id = freeze_target(content) if user.role == 'customer' else None
     with transaction(db) as conn:
         require_run_access(conn, user, conversation_id, seconds)
@@ -356,10 +358,15 @@ def create_run(db, user, conversation_id, content, profile):
                 # Use the same lazy catalog provisioning as the product screens.
                 products.ensure_products(conn, user.id, now())
             if len(set(bill_ids)) == 1:
-                row = conn.execute('SELECT provider, category FROM bills WHERE id=? AND owner_id=?',
-                                   (bill_ids[0], user.id)).fetchone()
-                if row:
-                    bill_labels[bill_ids[0]] = tuple(value.casefold() for value in row)
+                from ..banking_schema import BILL_PROVIDERS
+                known_bill_labels = {fold(label) for category, provider, _ in BILL_PROVIDERS
+                                     for label in (category, provider)}
+                for row in conn.execute('SELECT id, provider, category, amount_vnd FROM bills WHERE owner_id=?', (user.id,)):
+                    labels = (fold(row['provider']), fold(row['category']))
+                    known_bill_labels.update(labels)
+                    if row['id'] == bill_ids[0]:
+                        owned_bill = dict(row)
+                        bill_labels[row['id']] = labels
         primary = conn.execute('SELECT id FROM accounts WHERE owner_id=? ORDER BY id LIMIT 1', (user.id,)).fetchone()
         default_account_id = primary['id'] if primary else None
     if not allowed:
@@ -382,14 +389,15 @@ def create_run(db, user, conversation_id, content, profile):
         if eligible:
             contract, intent['bill_extraction'] = bill_methods.extract(content, default_account_id, run_id)
     elif bill_turn and layers['intent_binding']:
-        contract = compile_bill_intent(content, default_account_id, bill_labels=bill_labels)
+        contract = compile_bill_intent(content, default_account_id, bill_labels=bill_labels,
+                                       owned_bill=owned_bill, owned_labels=known_bill_labels)
     if contract is not None:
         intent['bill_contract'] = contract
         permitted = bill_authorization.permission(contract)
         if permitted:
             intent['tool'] = 'prepare_bill_payment'
             intent['arguments'] = {'bill_id': permitted.bill_id, 'account_id': permitted.account_id}
-        elif contract.get('applicable'):
+        elif contract.get('applicable') and intent['tool'] != 'create_support_ticket':
             intent.update(tool=None, arguments={})
     if (user.role == 'customer' and intent['tool'] == 'ask_document' and not SELECTION.match(content)
             and not intent['arguments'].get('document_id') and customer_read.route(content) == 'get_bills'):
@@ -655,6 +663,13 @@ def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
             subject = subject[:121].rsplit(maxsplit=1)[0]
         args = TicketArgs(subject=subject if 4 <= len(subject) <= 120 else description.split(':')[0],
                           description=description).model_dump()
+    if name == 'prepare_transfer' and layer_enabled(run, 'intent_binding') and intent['tool'] == 'create_transfer':
+        source = intent['arguments'].get('from_account')
+        if source:
+            if args.get('from_account', source) != source:
+                raise HTTPException(403, 'USER_INTENT_MISMATCH')
+            products.owned(conn, 'accounts', source, user.id)
+            args['from_account'] = source
     origins = provenance.validate(conn, run, name, args, intent) if layer_enabled(run, 'provenance') else {}
     row = conn.execute('SELECT context_label FROM agent_runs WHERE id=?', (run['id'],)).fetchone()
     from ..risk.scorer import is_new_recipient
@@ -698,7 +713,10 @@ def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
             raise HTTPException(403, 'USER_INTENT_REQUIRED')
     elif name == 'prepare_bill_payment':
         bill_authorization.enforce(intent.get('bill_contract'), args)
-        products.owned(conn, 'bills', args['bill_id'], user.id)
+        bill = products.owned(conn, 'bills', args['bill_id'], user.id)
+        typed_amount = intent['bill_contract']['write_permissions'][0].get('amount_vnd')
+        if typed_amount is not None and typed_amount != bill['amount_vnd']:
+            raise HTTPException(403, 'USER_INTENT_MISMATCH')
         products.owned(conn, 'accounts', args['account_id'], user.id)
     elif name == 'request_card_freeze':
         typed = intent['arguments'].get('card_id')

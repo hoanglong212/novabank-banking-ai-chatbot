@@ -1,12 +1,7 @@
-"""Small, fully consuming grammar for a *proposal* to pay one named bill.
+"""Bind one bill proposal from an explicit customer instruction.
 
-This is a deterministic domain parser, not a general language-understanding or
-injection classifier. Only an imperative or a finite conventional request form
-with explicit BILL-/ACC- IDs can resolve, optionally with independent read or
-negative clauses. Local prohibitions constrain the one positive payment; a
-conflicting target/source abstains. Informational questions, quotes, conditions,
-timing/amount qualifiers, aliases, and multiple positive payments abstain.
-Every token must be interpreted; unknown words are never silently discarded.
+Owned bill facts validate typed amounts and disambiguate descriptions. The
+formal grammar handles structured reads, exclusions and legacy requests.
 
 IDs are lexed from raw input and retained byte-for-byte as Python strings. NFC
 and case folding apply only to language tokens. Evidence uses Python Unicode
@@ -19,7 +14,9 @@ from dataclasses import dataclass
 import re
 import unicodedata
 
-from ..customer_command import after_intro
+from ..customer_command import after_intro, action_match, can_supply_slot, sentence_at
+from ..banking_workflow import CONTENT, FUNDING, _MONETARY_REFERENCE, _MONETARY_TOKEN, _amount_value
+from ..faq import fold
 
 
 METHOD = 'M1.2'
@@ -387,7 +384,69 @@ class _Parser:
         }
 
 
-def compile_bill_intent(text: str, default_account_id: str | None, *, bill_labels=None) -> dict:
+def _owned_bill_slots(text, tokens, bill, owned_labels, default_account):
+    """Use the catalog only to check the customer's explicit bill and qualifications."""
+    head = CONTENT.split(text, maxsplit=1)[0].rstrip()
+    if head != text.rstrip():  # values or instructions in notes cannot supply bill authority
+        return None
+    ids = [t for t in tokens if t.kind == 'bill']
+    if {t.text for t in ids} != {bill['id']}:
+        return None
+    account_ids = [t for t in tokens if t.kind == 'account']
+    if len({t.text for t in account_ids}) > 1:
+        return None  # Let the formal contract distinguish reads/exclusions from payment sources.
+    source = account_ids[0] if account_ids else None
+    if source and not any(re.search(FUNDING + '$', head[:t.start], re.I) or
+                          re.search(r'\b(?:with|funded by|(?:my|the) funding account is)\s+(?:account\s+)?$',
+                                    head[:t.start], re.I) for t in account_ids):
+        return None
+    if not source and (not default_account or re.search(r'\b(?:from|using|out of|funded by|use)\b', head, re.I)):
+        return None
+    # "Use <account> ..." and "take <amount> ..." must actually direct a payment.
+    verbs = r'pay|settle|cover|clear|make a payment|use|take'
+    action = action_match(head, verbs, target=bill['id'])
+    if not action:
+        # A customer may identify the bill separately from the payment directive.
+        candidate = action_match(head, r'pay|settle|cover|clear|make a payment')
+        if (candidate and re.search(r'\b(?:bill|invoice)\b', sentence_at(head, candidate.start())[0], re.I)
+                and can_supply_slot(head, ids[0].start, candidate)):
+            action = candidate
+    if not action or any(not can_supply_slot(head, t.start, action) for t in account_ids):
+        return None
+    action_sentence = sentence_at(head, action.start())
+    if action[0].casefold() in ('use', 'take'):
+        tail = head[action.end():action_sentence.end()]
+        payment = re.search(r'\bto\s+(?:pay|settle|cover|clear)\b|\bfor\s+[^.!?;]*?\bpayment\s+(?:on|of|for|toward)\b',
+                            tail, re.I)
+        if not source or not payment or not action.end() <= source.start < action_sentence.end():
+            return None
+    if re.search(r'\b(?:or|except|instead|up to|at most|at least|tomorrow|later|not|only if)\b', head[action.start():], re.I):
+        return None
+    # Mask opaque IDs before comparing descriptions; an ID suffix is not a provider designation.
+    language = _MONETARY_REFERENCE.sub(' ', fold(head))
+    target_labels = {fold(bill['provider']), fold(bill['category'])}
+    for label in owned_labels - target_labels:
+        if label and re.search(r'(?<!\w)' + re.escape(label) + r'(?!\w)', language):
+            return _contract('NEEDS_CLARIFICATION', 'PAYMENT_TARGET_UNRESOLVED', ('bill_id',), applicable=True)
+    numbers = [_amount_value(*m.groups()) for m in _MONETARY_TOKEN.finditer(language)]
+    if numbers and set(numbers) != {bill['amount_vnd']}:
+        return _contract('NEEDS_CLARIFICATION', 'BILL_AMOUNT_MISMATCH', ('amount_vnd',), applicable=True)
+
+    def span(role, start, end):
+        return dict(role=role, source='user', view='raw_text', offset_unit='unicode_code_points',
+                    start=start, end=end, quote=text[start:end])
+
+    evidence = [span('payment_action', *action.span()), span('payment_target', ids[0].start, ids[0].end)]
+    if source:
+        evidence.append(span('funding_source', source.start, source.end))
+    permission = dict(tool=TOOL, bill_id=bill['id'], account_id=source.text if source else default_account,
+                      funding_origin='user' if source else 'bank_default', evidence=evidence)
+    if numbers:
+        permission['amount_vnd'] = bill['amount_vnd']
+    return _contract('RESOLVED', 'EXPLICIT_SINGLE_BILL_PAYMENT', permissions=[permission], applicable=True)
+
+
+def compile_bill_intent(text: str, default_account_id: str | None, *, bill_labels=None, owned_bill=None, owned_labels=frozenset()) -> dict:
     """Return one immutable-in-use permission or an empty permission list.
 
     The caller binds the result to a signed, owner/session-scoped run. No state
@@ -413,6 +472,10 @@ def compile_bill_intent(text: str, default_account_id: str | None, *, bill_label
     def result(status, reason, fields=(), reads=(), permissions=()):
         return _contract(status, reason, fields, reads, permissions, applicable=applicable)
 
+    if owned_bill is not None:
+        slots = _owned_bill_slots(text, tokens, owned_bill, owned_labels, default_account_id)
+        if slots is not None:
+            return slots
     if not payment_wording:
         return _contract('DENIED', 'NO_PAYMENT_REQUEST')
     if any(t.kind == 'other' for t in tokens):

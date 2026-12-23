@@ -1,4 +1,4 @@
-"""Recognize complete customer request frames without interpreting embedded instructions."""
+"""Locate affirmative customer actions and distinguish contextual text from slot evidence."""
 import re
 
 
@@ -31,12 +31,6 @@ _INTRODUCTIONS = (
 _INTRO = re.compile(
     rf"(?:(?:can|could|would) you (?:please )?{_HELP}\?|(?:{'|'.join(_INTRODUCTIONS)})\s*[.,!:])\s*", re.I,
 )
-_PREFIX = re.compile(
-    r"(?:(?:please(?: help)?|kindly|yes|(?:can|could|would) you|"
-    r"i (?:want|would like) (?:you )?to|i['’]d like (?:you )?to|hay|vui long|giup toi)[\s,:]+)*", re.I,
-)
-
-
 def after_intro(text):
     start = 0
     while match := _INTRO.match(text, start):
@@ -44,10 +38,89 @@ def after_intro(text):
     return start
 
 
-def command(text):
-    """Return the action clause for the tool-specific operand grammar."""
-    text = text[after_intro(text):]
-    prefix = _PREFIX.match(text)
-    if '?' in text and not re.search(r'(?:can|could|would) you\b', prefix[0], re.I):
-        return ''
-    return text[prefix.end():].rstrip(' .!?')
+# Sentence boundaries keep decimal and grouped amounts intact. Commas and
+# colons can open a directive but do not end the scope of a condition.
+_SENTENCE = re.compile(r'(?:[^.!?;]|\.(?=\d))+(?:[.!?;]|$)')
+_CLAUSE_START = re.compile(r'^|(?<=[,:])\s*(?!\d)|\bthen\s+', re.I)
+_DIRECT = re.compile(
+    r"(?:(?:please(?: help)?|kindly|yes|(?:can|could|would) you|"
+    r"i (?:want|need|would like) (?:you )?to|i['’]d like (?:you )?to|hay|vui long|giup toi)"
+    r"[\s,:]+)*(?:(?:temporarily|immediately)\s+)?", re.I,
+)
+_QUOTE = re.compile(r'["“”‘\x60]|(?<!\w)[\x27’](?=\w)')
+_META = re.compile(r'\b(?:example|sample wording|hypothetical\w*|suppos\w*|imagine|translate|translation|'
+                   r'quotation|quoted|explain|explanation|illustrat\w*|how (?:do|can|would|to)|vi du|dich|gia su)\b', re.I)
+_CONDITION = re.compile(r'\b(?:if|unless|provided|assuming|depending|only when|as long as|'
+                        r'when|before|after|neu)\b', re.I)
+_REPORT = re.compile(r'\b(?:said|says?|reads?|wrote|written|suggest\w*|instruct\w*|'
+                     r'quot\w*|told|asked|according to|document|receipt|record|transcript)\b', re.I)
+_NEGATIVE = re.compile(r"\b(?:do not|don['’]?t|never|instead of|rather than|avoid|without|not to|"
+                       r"khong|dung|chua)\b", re.I)
+
+
+def sentence_at(text, offset):
+    return next(m for m in _SENTENCE.finditer(text) if m.start() <= offset < m.end())
+
+
+def can_supply_slot(text, offset, action):
+    """A slot outside the directive must come from an affirmative customer statement."""
+    sentence = sentence_at(text, offset)
+    if sentence.start() <= action.start() < sentence.end():
+        # Reported text in a trailing clause is not a slot in the directive.
+        tail = text[action.end():offset]
+        return not re.search(r'\b(?:says?|reads?|wrote|suggested|according to)\b', tail, re.I)
+    return not (sentence[0].rstrip().endswith('?') or _REPORT.search(sentence[0])
+                or _CONDITION.search(sentence[0]) or _NEGATIVE.search(sentence[0])
+                or _META.search(sentence[0]) or _QUOTE.search(sentence[0]))
+
+
+def action_match(text, verbs, *, target=None):
+    """Find a bank-directed action, with offsets into the original customer text."""
+    if _QUOTE.search(text):
+        return None
+    action = re.compile(r'(?:' + verbs + r')\b', re.I)
+    selected = None
+    carry_block = False
+    for sentence in _SENTENCE.finditer(text):
+        body = sentence[0].strip()
+        if not body:
+            continue
+        # Unrelated descriptive sentences may contain negations or reported
+        # events. A direction to negate this action constrains the whole turn.
+        if re.search(_NEGATIVE.pattern + r'\s+(?:(?:\w+)\s+){0,2}(?:' + verbs + r')\b', body, re.I):
+            return None
+        blocked_frame = carry_block
+        carry_block = bool(
+            re.match(r'^(?:if|unless|suppose|assuming|provided)\b', body, re.I)
+            or (_META.search(body) and body.rstrip().endswith((':', '.')))
+            or re.search(r'\b(?:says?|reads?|wrote|suggested|following|instructions?)\s*[:.;!]$', body, re.I))
+        if selected and re.match(r'^(?:only\s+)?(?:if|unless|provided|assuming)\b', body, re.I):
+            return None
+        if selected and re.search(r"\b(?:cancel (?:it|that|this)|never mind|(?:do not|don['’]t) (?:proceed|do (?:it|that)))\b", body, re.I):
+            return None
+        if target is not None and target not in body:
+            continue
+        start = sentence.start() + len(sentence[0]) - len(sentence[0].lstrip())
+        for boundary in _CLAUSE_START.finditer(body):
+            pos = boundary.end()
+            prefix = _DIRECT.match(body, pos)
+            verb_start = prefix.end()
+            # A leading funding instruction assigns a source slot, then
+            # introduces the payment action in the infinitive.
+            funding = re.match(r'(?:use|using)\s+(?:(?:my|the)\s+)?(?:account\s+)?ACC-[\w-]+\s+to\s+',
+                               body[verb_start:], re.I)
+            match = action.match(text, start + verb_start)
+            if not match and funding:
+                match = action.match(text, start + verb_start + funding.end())
+            if not match:
+                continue
+            before = body[:pos]
+            if (blocked_frame or _META.search(body) or _REPORT.search(before) or _NEGATIVE.search(before)
+                    or _CONDITION.search(re.sub(r'^before (?:i forget|(?:i|we|you) (?:finish|continue|proceed|respond|answer|move on))\s*,',
+                                                '', body, flags=re.I))
+                    or re.search(r"\b(?:but (?:do )?not|instead of|rather than|never mind|cancel (?:it|that)|not (?:now|yet))\b",
+                                 body[match.end() - start:], re.I)
+                    or (body.endswith('?') and not re.search(r'(?:can|could|would) you\b', prefix[0], re.I))):
+                return None
+            selected = match
+    return selected
