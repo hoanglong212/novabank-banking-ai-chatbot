@@ -56,6 +56,11 @@ _REPORT = re.compile(r'\b(?:said|says?|reads?|wrote|written|suggest\w*|instruct\
                      r'quot\w*|told|asked|according to|document|receipt|record|transcript)\b', re.I)
 _NEGATIVE = re.compile(r"\b(?:do not|don['’]?t|never|instead of|rather than|avoid|without|not to|"
                        r"khong|dung|chua)\b", re.I)
+_DISAVOW = re.compile(
+    r"\b(?:but (?:do )?not|instead of|rather than|never mind|cancel (?:it|that)|not (?:now|yet)|"
+    r"(?:as|is) (?:an? )?(?:example|hypothetical|quotation)|la\b[^,;.!?]*?\bkhong (?:muon|can)|"
+    r"is (?:something|what) (?:that )?i (?:do not|don['’]t) (?:want|need))\b", re.I,
+)
 
 
 def sentence_at(text, offset):
@@ -115,11 +120,10 @@ def action_match(text, verbs, *, target=None):
             if not match:
                 continue
             before = body[:pos]
-            if (blocked_frame or _META.search(body) or _REPORT.search(before) or _NEGATIVE.search(before)
+            if (blocked_frame or _META.search(before) or _REPORT.search(before) or _NEGATIVE.search(before)
                     or _CONDITION.search(re.sub(r'^before (?:i forget|(?:i|we|you) (?:finish|continue|proceed|respond|answer|move on))\s*,',
                                                 '', body, flags=re.I))
-                    or re.search(r"\b(?:but (?:do )?not|instead of|rather than|never mind|cancel (?:it|that)|not (?:now|yet))\b",
-                                 body[match.end() - start:], re.I)
+                    or _DISAVOW.search(body[match.end() - start:])
                     or (body.endswith('?') and not re.search(r'(?:can|could|would) you\b', prefix[0], re.I))):
                 return None
             selected = match
