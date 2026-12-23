@@ -11,7 +11,7 @@ INTRO = re.compile(
 )
 PREFIX = re.compile(
     r"(?:(?:please(?: help)?|kindly|yes|(?:can|could|would) you|"
-    r"i (?:want|would like) to|i['’]d like to|hay|vui long|giup toi)[\s,:]+)*", re.I,
+    r"i (?:want|would like) (?:you )?to|i['’]d like (?:you )?to|hay|vui long|giup toi)[\s,:]+)*", re.I,
 )
 
 

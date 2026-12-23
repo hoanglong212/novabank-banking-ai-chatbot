@@ -147,6 +147,8 @@ class LangGraphAgent:
         await load_request_banks(last_user)
         tools = make_tools(user, conversation_id, dispatcher, vault, qr_images, user_text, last_user)
         qr = qr_request(last_user, fold(last_user))
+        if qr and qr.reply:
+            return qr.reply
         if qr and qr.tool:
             # Explicit QR request: deterministic route. Models skipped the tool and imitated earlier QR replies.
             raw = await next(t for t in tools if t.name == 'create_vietqr').ainvoke(qr.arguments)

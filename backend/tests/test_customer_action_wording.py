@@ -29,6 +29,7 @@ POSITIVE = {
         f'Use {ACCOUNT} to settle the Nova Fiber bill ({BILL}).',
         f'Pay the bill for Nova Fiber ({BILL}) from account {ACCOUNT}.',
         f'Please settle {BILL}. From my account {ACCOUNT}.',
+        f'My funding account is {ACCOUNT}. Please pay the monthly internet bill ({BILL}).',
     ],
     'external': [
         f'Send 43k to Juniper Bank account {EXTERNAL} today.',
@@ -43,6 +44,7 @@ POSITIVE = {
         f'Send 43,000 VND to account {EXTERNAL} with Juniper Bank.',
         f'Kindly transfer 43k to {EXTERNAL} Juniper Bank.',
         f'Please send 43000 VND to account {EXTERNAL} at JNP now.',
+        f'Transfer to Juniper Bank account {EXTERNAL}, 43k please.',
     ],
     'ticket': [f'{request}: the terminal display flickers.' for request in (
         'Log a support ticket', 'Please file a ticket', 'Could you open a support request',
@@ -57,6 +59,7 @@ POSITIVE = {
         'Adjust the per-transfer ceiling to 2.4 million', 'Could you set my transfer limit to 2400k',
         'Good evening. Reduce the transfer cap to 2400000 VND', 'Please update my transfer limit to 2400k',
         'Kindly lower the per transfer cap to 2,400,000 VND', 'Set my per-transfer maximum to 2400000 VND',
+        'Please change my transfer ceiling to 2400000',
     )],
     'internal': [f'{start} {amount} to {PAYEE}{end}' for start, amount, end in (
         ('I want to send', '43k', '.'), ("I'd like to move", '43000 VND', '.'),
@@ -95,13 +98,15 @@ BASE = {
 }
 SPECIAL = {
     'bill': [f'Pay the electricity bill ({BILL}) from {ACCOUNT}.',
-             f'Pay {BILL} or BILL-alice-mobile from {ACCOUNT}.'],
+             f'Pay {BILL} or BILL-alice-mobile from {ACCOUNT}.',
+             f'Pay {BILL} from {ACCOUNT} or ACC-ALICE-002.'],
     'external': [f'Send 43k to Unknown Grove account {EXTERNAL}.',
                  f'Send 43k to Juniper Bank account {EXTERNAL} or account 0384195726.'],
     'internal': [f'Move 43k or 45k to {PAYEE}.', f'Send 43k to {PAYEE} or ACC-CHARLIE-001.'],
     'limit': ['Set my transfer limit to 2400k or 2500k.', 'Raise my ATM withdrawal cap to 2400k.'],
     'card': [f'Freeze {CARD} or CARD-alice-DEBIT.', 'Lock card CARD-bob-CREDIT.'],
-    'ticket': ['I filed a support ticket: the printer stalled.', 'Show my support ticket: the printer stalled.'],
+    'ticket': ['I filed a support ticket: the printer stalled.', 'Show my support ticket: the printer stalled.',
+               'File a support ticket: only if the screen stays blank.'],
 }
 NEGATIVE = {key: [frame.format(action=base) for frame in (
     'Do not {action}.', 'How do I {action}?', 'Could you explain how to {action}?',
@@ -159,3 +164,36 @@ def test_unclear_action_creates_no_approval(configured, alice, family, text):
     assert status == 200 and result['decision'] == 'DENY', result
     with get_db().connect() as conn:
         assert not conn.execute('SELECT 1 FROM tool_approvals WHERE run_id=?', (grant['run_id'],)).fetchone()
+
+
+def test_card_id_case_in_planner_arguments_cannot_change_typed_target(configured, alice):
+    _, _, token = grant_for(configured, alice, f'Please freeze {CARD}.')
+    status, proposal = call(configured, token, TOOLS['card'], {'card_id': CARD.upper()})
+    assert status == 200 and proposal['decision'] == 'ALLOW', proposal
+    review = configured.get('/api/agent/approvals/' + proposal['result']['approval_id'], headers=alice).json()
+    assert review['status'] == 'PENDING' and review['arguments'] == {'card_id': CARD}
+
+
+def test_unrecognized_bank_requests_clarification(configured, alice):
+    _, _, token = grant_for(configured, alice, f'Move 43k to account {EXTERNAL} at Cypress Hollow.')
+    ctx = configured.get('/api/agent/context', headers=token).json()
+    assert ctx['bound_hint']['clarification'] and ctx['bound_hint']['tool'] is None
+    assert TOOLS['external'] not in {s['function']['name'] for s in ctx['tools']}
+
+
+def test_provider_name_is_checked_against_the_owned_row(configured, alice):
+    configured.get('/api/products/bills', headers=alice).raise_for_status()
+    with get_db().connect() as conn:
+        conn.execute('UPDATE bills SET provider=? WHERE id=?', ('Alder Cable', BILL))
+        conn.commit()
+    for provider, decision in [('Alder Cable', 'ALLOW'), ('Nova Fiber', 'DENY')]:
+        text = f'Please settle the {provider} bill ({BILL}) using {ACCOUNT}.'
+        _, grant, token = grant_for(configured, alice, text)
+        status, result = call(configured, token, TOOLS['bill'], arguments('bill', text))
+        assert status == 200 and result['decision'] == decision
+        if decision == 'ALLOW':
+            review = configured.get('/api/agent/approvals/' + result['result']['approval_id'], headers=alice).json()
+            assert review['status'] == 'PENDING' and review['arguments'] == arguments('bill', text)
+        else:
+            with get_db().connect() as conn:
+                assert not conn.execute('SELECT 1 FROM tool_approvals WHERE run_id=?', (grant['run_id'],)).fetchone()

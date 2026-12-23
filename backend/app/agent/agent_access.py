@@ -280,10 +280,8 @@ def private_text(vault, value, *, transaction_key=None):
         return [private_text(vault, v, transaction_key=transaction_key) for v in value]
     if isinstance(value, dict):
         names = ('holder_name', 'counterparty_name', 'to_name', 'account_name', 'owner_id')
-        accounts = ('account_id', 'account_no', 'from_account', 'to_account')
+        accounts = ('account_id', 'account_no', 'from_account', 'to_account', 'card_id')
         for k, v in value.items():
-            if k == 'card_id' and isinstance(v, str) and v:
-                vault._swap('ACCOUNT', v)
             if isinstance(v, str) and v and (k in names or k in accounts):
                 vault._swap('NAME' if k in names else 'ACCOUNT', v)
         return {k: vault.pseudonymize(v, bank_data=True) if transaction_key == k and isinstance(v, str)

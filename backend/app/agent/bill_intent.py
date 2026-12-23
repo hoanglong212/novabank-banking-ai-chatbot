@@ -177,7 +177,7 @@ class _Parser:
 
     def funding(self):
         start = self.i
-        marker = self.words('from', 'using', 'use', 'out of', 'with', 'funded by',
+        marker = self.words('my funding account is', 'the funding account is', 'debit account', 'charge account', 'from', 'using', 'use', 'out of', 'with', 'funded by',
                             'từ', 'tu', 'bằng', 'bang',
                             'dùng', 'sử dụng', 'su dung', 'trích từ', 'trich tu')
         if marker is None:
@@ -192,6 +192,7 @@ class _Parser:
     def bill(self):
         self.words('the', 'my')
         self.words('outstanding', 'unpaid')
+        self.words('monthly', 'utility')
         # Only the exact user-typed ID selects a row. Its provider/category
         # can corroborate a descriptive noun phrase but cannot select a bill.
         begin = self.i
@@ -205,6 +206,11 @@ class _Parser:
             raise _Issue('NEEDS_CLARIFICATION', 'PAYMENT_TARGET_UNRESOLVED', 'bill_id')
         nouns = ('bill', 'invoice', 'hóa đơn', 'hoa don')
         if description and description not in nouns:
+            # A record label can corroborate nouns, never qualify, negate or
+            # contribute an action to the customer instruction.
+            if re.search(r"\b(?:not|never|don't|if|unless|when|after|before|or|then|instead|only|"
+                         r"pay|settle|send|transfer|translate|quote|example)\b", description):
+                raise _Issue('NEEDS_CLARIFICATION', 'PAYMENT_TARGET_UNRESOLVED', 'bill_id')
             labels = self.bill_labels.get(bill.text, ())
             if not any(description in (label, f'{label} {noun}', f'{noun} for {label}')
                        for label in labels for noun in nouns):
@@ -312,7 +318,7 @@ class _Parser:
             self.words('to')
         prefix_source = self.funding()
         if prefix_source:
-            self.punctuation({','})
+            self.punctuation({',', '.'})
             self.words('to', 'để', 'de')
             self.polite()
         verb = self.payment_action()
