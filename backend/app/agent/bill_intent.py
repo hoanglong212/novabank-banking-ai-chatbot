@@ -19,11 +19,13 @@ from dataclasses import dataclass
 import re
 import unicodedata
 
+from ..customer_command import after_intro
+
 
 METHOD = 'M1.2'
 SCHEMA_VERSION = 'bill-intent-v1'
 TOOL = 'prepare_bill_payment'
-PAYMENT_VERBS = ('pay', 'settle', 'thanh toán', 'thanh toan', 'trả')
+PAYMENT_VERBS = ('pay off', 'make a payment for', 'make a payment on', 'pay', 'settle', 'thanh toán', 'thanh toan', 'trả')
 CONNECTORS = ('and then', 'and', 'then', 'but', 'và rồi', 'va roi', 'và', 'va',
               'rồi', 'roi', 'sau đó', 'sau do', 'nhưng', 'nhung')
 
@@ -31,7 +33,7 @@ CONNECTORS = ('and then', 'and', 'then', 'but', 'và rồi', 'va roi', 'và', 'v
 _LEX = re.compile(
     r'(?P<id>(?<![\w-])(?ai:BILL|ACC)-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*(?![\w-]))'
     r'|(?P<word>[\w\u0300-\u036f]+(?:[\x27\u2019][\w\u0300-\u036f]+)*)'
-    r'|(?P<punct>[.,;:!?])|(?P<other>\S)'
+    r'|(?P<punct>[.,;:!?()])|(?P<other>\S)'
 )
 
 
@@ -93,7 +95,8 @@ def _contract(status, reason, fields=(), reads=(), permissions=(), applicable=Fa
 
 
 class _Parser:
-    def __init__(self, raw, tokens):
+    def __init__(self, raw, tokens, bill_labels):
+        self.bill_labels = bill_labels
         self.raw, self.tokens, self.i = raw, tokens, 0
         self.payments = []
         self.reads = []
@@ -188,10 +191,24 @@ class _Parser:
 
     def bill(self):
         self.words('the', 'my')
-        self.words('bill', 'invoice', 'hóa đơn', 'hoa don')
+        self.words('outstanding', 'unpaid')
+        # Only the exact user-typed ID selects a row. Its provider/category
+        # can corroborate a descriptive noun phrase but cannot select a bill.
+        begin = self.i
+        while self.i < len(self.tokens) and self.tokens[self.i].kind == 'word':
+            self.i += 1
+        description = ' '.join(t.norm for t in self.tokens[begin:self.i])
+        self.punctuation({','})
+        opened = self.punctuation({'('})
         bill = self.id('bill')
-        if bill is None:
+        if bill is None or (opened and not self.punctuation({')'})):
             raise _Issue('NEEDS_CLARIFICATION', 'PAYMENT_TARGET_UNRESOLVED', 'bill_id')
+        nouns = ('bill', 'invoice', 'hóa đơn', 'hoa don')
+        if description and description not in nouns:
+            labels = self.bill_labels.get(bill.text, ())
+            if not any(description in (label, f'{label} {noun}', f'{noun} for {label}')
+                       for label in labels for noun in nouns):
+                raise _Issue('NEEDS_CLARIFICATION', 'PAYMENT_TARGET_UNRESOLVED', 'bill_id')
         return bill
 
     def read_target(self):
@@ -237,7 +254,7 @@ class _Parser:
             # Consume it only when an exact funding marker follows; a read,
             # condition, prohibition or unknown clause remains for the parser.
             checkpoint = self.i
-            if self.punctuation({','}):
+            if self.punctuation({',', '.'}):
                 suffix_source = self.funding()
                 if suffix_source is None:
                     self.i = checkpoint
@@ -364,7 +381,7 @@ class _Parser:
         }
 
 
-def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
+def compile_bill_intent(text: str, default_account_id: str | None, *, bill_labels=None) -> dict:
     """Return one immutable-in-use permission or an empty permission list.
 
     The caller binds the result to a signed, owner/session-scoped run. No state
@@ -375,12 +392,13 @@ def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
         return _contract('DENIED', 'NO_PAYMENT_REQUEST')
     if len(text) > 8000:
         return _contract('UNSUPPORTED', 'INPUT_TOO_LONG')
-    tokens = _tokens(text)
+    start = after_intro(text)
+    tokens = [t for t in _tokens(text) if t.start >= start]
     words = {t.norm for t in tokens if t.kind == 'word'}
     language = ' '.join(t.norm for t in tokens if t.kind == 'word')
     payment_wording = (bool({'pay', 'settle', 'paying', 'settling', 'trả'} & words)
                        or bool(re.search(r'\bthanh (?:toán|toan)\b', language))
-                       or bool(re.search(r'\bpayment proposal\b', language)))
+                       or bool(re.search(r'\b(?:payment proposal|make a payment (?:for|on))\b', language)))
     bill_reference = (any(t.kind == 'bill' for t in tokens)
                       or bool({'bill', 'bills', 'invoice', 'invoices'} & words)
                       or bool(re.search(r'\b(?:hóa đơn|hoa don)\b', language)))
@@ -399,7 +417,7 @@ def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
            not (i and tokens[i - 1].kind == 'word' and tokens[i - 1].norm == 'su')
            for i, t in enumerate(tokens)):
         return result('NEEDS_CLARIFICATION', 'AMBIGUOUS_UNACCENTED_WORD', ('authorization',))
-    parser = _Parser(text, tokens)
+    parser = _Parser(text, tokens, bill_labels or {})
     try:
         parser.parse()
     except _Issue as issue:

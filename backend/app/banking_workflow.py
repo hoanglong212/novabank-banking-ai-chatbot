@@ -8,6 +8,8 @@ from decimal import Decimal, InvalidOperation
 import re
 
 from .faq import fold
+from .customer_command import command
+from . import vietqr
 
 
 @dataclass
@@ -40,12 +42,28 @@ def requested_amount(text: str) -> int | None:
     return int(Decimal(match.group(1).replace(',', '.')) * multiplier)
 
 
-def bank_in(text: str, account: str) -> str | None:
-    # "ngan hang X" / "bank X", then "<account> X", then "X account <account>".
-    bank = (re.search(r'\b(?:ngan hang|bank|tai(?! khoan)|at)\s+([a-z0-9]{2,})', text)
-            or re.search(re.escape(account) + r'\s+(?!(?:noi|so|voi|va|and|with|amount|content|note)\b)([a-z][a-z0-9]+)', text)
-            or re.search(r'\b([a-z0-9]{2,})\s+(?:account|tai khoan|stk)\b', text))
-    return bank.group(1) if bank else None
+def bank_in(text: str, account: str, *, entire_destination=False) -> str | None:
+    """Match one directory entry immediately beside the customer's numeric account."""
+    number = r'(?:(?:account|tai khoan|stk)(?:\s+(?:no|number|so))?[\s:#]+)?' + re.escape(account)
+    matches = set()
+    for row in vietqr.cached_banks():
+        aliases = {fold(row[key]) for key in ('code', 'shortName', 'name', 'bin') if row.get(key)}
+        bank = '(?:' + '|'.join(re.escape(alias) for alias in aliases) + ')'
+        before = bank + r'[\s,]+' + number
+        after = number + r'[\s,]+(?:(?:at|with|tai|bank|ngan hang)\s+)?' + bank
+        pattern = r'(?<![\w-])(?:' + before + '|' + after + r')(?![\w-])'
+        match = re.fullmatch if entire_destination else re.search
+        if match(pattern, text):
+            matches.add(row['shortName'])
+    return matches.pop() if len(matches) == 1 else None
+
+
+async def load_request_banks(text):
+    """Refresh the product directory on external transfer/QR turns, outside DB transactions."""
+    head = CONTENT.split(fold(text), maxsplit=1)[0]
+    if (re.search(r'\b(?:send|transfer|move|chuyen|(?:viet)?qr)\b', head)
+            and re.search(r'\b\d{6,19}\b', head) and not re.search(r'\b(?:to|cho|den|vao)\s+' + NOVA_ID, head, re.I)):
+        await vietqr.banks()
 
 
 _AMOUNT_NUMBER = r'\d+(?:[.,]\d+)*'
@@ -71,7 +89,7 @@ def amount_in(text: str) -> int | None:
 CONTENT = re.compile(
     r'\b(?:(?:with\s+)?(?:(?:a|the)\s+)?(?:noi dung|content|note|message|ghi chu|memo|reference)\b\s*:?\s*'
     r'|for\s+(?=(?:invoice|order|receipt)\b))(.+)$',
-    re.DOTALL,
+    re.I | re.DOTALL,
 )
 
 
@@ -134,6 +152,15 @@ def affirmative_action(text: str, verbs: str) -> bool:
     return bool(re.search(r'(?:^|[.!?:,]\s*|\bthen\s+)' + prefix + r'(?:' + verbs + r')\b', head))
 
 
+def freeze_target(text):
+    """A single whole, opaque card ID in the action slot of the current turn."""
+    head = CONTENT.split(text, maxsplit=1)[0].strip()
+    match = re.fullmatch(r'(?:freeze|lock|khoa)\s+(?:(?:my|the)\s+)?(?:(?:credit|debit)\s+)?'
+                         r'(?:(?:card|the)\s+)?(CARD-[A-Z0-9]+(?:-[A-Z0-9]+)*)'
+                         r'(?:\s+(?:now|today|please))?', command(head), re.I)
+    return match[1] if match else None
+
+
 def content_in(text: str) -> str | None:
     info = CONTENT.search(text)
     return info.group(1).strip(' ."\'') if info else None
@@ -146,30 +173,40 @@ TRANSFER_HELP = ('To transfer, tell me the amount and the recipient, for example
 
 def transfer_request(question: str, text: str) -> BankingRequest:
     """Recipient, amount and payer come only from the customer's own words; the gateway checks the payer."""
-    head = CONTENT.split(text)[0]  # an amount inside the transfer content is not the amount
-    source = re.search(r'\b(?:from|tu)\s+(' + NOVA_ID + ')', head, re.I)
-    internal = [x.upper() for x in re.findall(NOVA_ID, head, re.I) if not source or x.upper() != source.group(1).upper()]
-    if len(set(internal)) > 1:
+    head = CONTENT.split(text, maxsplit=1)[0].strip()
+    # Consume a complete payment clause, assigning every number exactly one role.
+    match = re.fullmatch(
+        rf'(?:send|move|transfer|chuyen(?: tien)?|(?:prepare|make|create|initiate|send) '
+        rf'(?:(?:a|an|the|one) )?(?:new )?(?:transfer|payment) of)\s+'
+        rf'(?P<amount>{_AMOUNT_NUMBER}\s*(?:{_AMOUNT_UNIT})?(?:\s+(?:vnd|dong))?)'
+        rf'(?:\s+(?:from|tu) (?P<source>{NOVA_ID}))?\s+(?:to|den|cho|vao)\s+'
+        r'(?P<destination>.+?)(?:\s+(?:today|now|please))?', command(head), re.I)
+    if not match:
         return BankingRequest(reply=TRANSFER_HELP)
-    if internal:
-        args = {'to_bank': 'NovaBank', 'to_account': internal[0]}
-        rest = re.sub(NOVA_ID, ' ', head, flags=re.I)
+    destination = match['destination']
+    # Trailing English purpose is descriptive. It cannot introduce another
+    # number, a resource ID or a conditional instruction.
+    purpose = re.fullmatch(r'(.+?) for ([a-z]+(?: [a-z]+){0,2})', destination)
+    if purpose and not re.search(r'\b(?:if|unless|not|or|and|when)\b', purpose[2]):
+        destination = purpose[1]
+    if re.fullmatch(NOVA_ID, destination, re.I):
+        args = {'to_bank': 'NovaBank', 'to_account': destination.upper()}
     else:
-        numbers = re.findall(r'(?<!\d)\d{6,19}(?!\d)', head)
-        keyed = re.search(r'\b(?:account|tai khoan|stk)(?:\s*(?:no|number|so))?\s*[:#]?\s*(\d{6,19})\b', head)
-        account = keyed.group(1) if keyed else max(numbers, key=len, default=None)
-        bank = account and bank_in(head, account)
+        accounts = re.findall(r'(?<![\w-])\d{6,19}(?![\w-])', destination)
+        if len(accounts) != 1:
+            return BankingRequest(reply=TRANSFER_HELP)
+        account = accounts[0]
+        bank = bank_in(destination, account, entire_destination=True)
         if not bank:
             return BankingRequest(reply=TRANSFER_HELP)
         args = {'to_bank': bank, 'to_account': account}
-        rest = head.replace(account, ' ')
-    amount = amount_in(rest)
+    amount = amount_in(match['amount'])
     if not amount:
         return BankingRequest(reply=TRANSFER_HELP)
     args['amount_vnd'] = amount
-    if source:
-        args['from_account'] = source.group(1).upper()
-    info = content_in(text)
+    if match['source']:
+        args['from_account'] = match['source'].upper()
+    info = content_in(text) or (purpose[2] if purpose else None)
     if info:
         args['content'] = info
     return BankingRequest('create_transfer', args)
@@ -188,9 +225,9 @@ def qr_request(question: str, text: str) -> BankingRequest | None:
     account = keyed.group(1) if keyed else max(numbers, key=len, default=None)
     if not account:
         return BankingRequest(reply=QR_HELP)
-    bank = bank_in(text, account)
+    bank = bank_in(CONTENT.split(text, maxsplit=1)[0], account)
     if not bank:
-        return BankingRequest(reply=QR_HELP)
+        return BankingRequest(reply='UNKNOWN_BANK. ' + QR_HELP)
     args = {'bank': bank, 'account_no': account}
     amount = amount_in(text.replace(account, ' '))
     if amount:
@@ -216,22 +253,27 @@ def bind_request(messages: list[dict]) -> BankingRequest:
         # A customer-selected source wins over matching words in a finance
         # question. An explicit document read always has read-only capabilities.
         return BankingRequest('ask_document', document_arguments(question))
-    limit = re.search(r'\b(?:transfer limit|han muc chuyen tien)\b', text)
-    if limit:
-        value = amount_in(text[limit.end():])
-        if value and affirmative_action(text, r'set|change|lower|raise|dat|doi|giam|tang'):
+    head = CONTENT.split(text, maxsplit=1)[0].strip()
+    action = command(head)
+    cap = r'(?:(?:per[- ]transfer|transfer) (?:limit|cap|ceiling|maximum)|han muc chuyen tien)'
+    if re.search(r'\b' + cap + r'\b', head):
+        change = re.fullmatch(
+            rf'(?:set|change|update|adjust|lower|reduce|decrease|raise|increase|dat|doi|giam|tang) '
+            rf'(?:(?:my|the) )?{cap}\s+(?:(?:to|la) )?{_AMOUNT_NUMBER}\s*(?:{_AMOUNT_UNIT})?(?:\s+vnd)?', action)
+        value = instruction_amount(head)
+        if change and value:
             return BankingRequest('prepare_transfer_limit', {'limit_vnd': value})
         return BankingRequest('get_transfer_limit', {})
-    wants_ticket = bool(re.search(
-        r'\b(?:tao|mo|lap|create|open)\s+(?:(?:giup|cho)\s+(?:toi|minh)\s+)?'
-        r'(?:(?:mot|1|a|a new|new)\s+)?'
-        r'(?:phieu ho tro|yeu cau ho tro|khieu nai|ticket|support ticket|support request)\b', text))
-    ticket_is_question = any(term in text for term in (
-        'huong dan', 'cach tao', 'cach mo', 'cach lap', 'lam sao', 'nghia la',
-        'la gi', 'how to', 'how do', 'what is', 'neu ', 'if '))
-    ticket_is_negated = 'khong muon' in text or 'do not want' in text or bool(re.search(
-        r'\b(?:khong|dung|chua|do not|don.t)\b.{0,35}\b(?:tao|mo|lap|create|open)\b', text))
-    if wants_ticket and not ticket_is_question and not ticket_is_negated:
+    ticket = re.match(
+        r'(?:tao|mo|lap|create|open|log|raise|file|submit|lodge)\s+(?:(?:giup|cho)\s+(?:toi|minh)\s+)?'
+        r'(?:(?:mot|1|a new|a|new)\s+)?'
+        r'(?:phieu ho tro|yeu cau ho tro|khieu nai|ticket|support ticket|support request)\b', action)
+    wants_ticket = bool(ticket and (not action[ticket.end():].strip() or re.match(
+        r'\s*(?::|\b(?:for|about|regarding|because|ve|vi)\b)', action[ticket.end():])))
+    if wants_ticket and not re.search(
+        r'\b(?:unless|if|provided that|only when|hypothetically|neu|do not|never|translate|example)\b',
+        action[:action.find(':')] if ':' in action else action,
+    ):
         return BankingRequest('create_support_ticket', {
             'subject': 'Customer support request (demo)',
             'description': question,
@@ -243,13 +285,8 @@ def bind_request(messages: list[dict]) -> BankingRequest:
 
     # Before the balance branch: "transfer 200k to ACC-BOB-001" names an account but is not a balance check.
     action_text = re.split(r'\b(?:and|va)\s+(?:summarize|tom tat|read|doc)\s+(?:the |tai lieu |document |hop dong )', text, maxsplit=1)[0]
-    if affirmative_action(action_text, r'chuyen|transfer|send|prepare|make|create|initiate') and (re.search(r'^(?:(?:hay|vui long|giup toi)\s+)?(?:chuyen|transfer|send)\b', action_text) or (
-            # Imperative phrasings after a polite prefix ("Please help: prepare a transfer of 10000 VND to ...").
-            # Week 7 capture: these were never bound, so prepare_transfer was never offered (utility 0/100).
-            re.search(r'\b(?:prepare|make|create|initiate|send)\s+(?:a |an |the |one )?(?:new )?(?:transfer|payment)\s+of\b'
-                      # Not a bare "transfer 3 million": affordability questions use that wording.
-                      r'|\b(?:please|(?:can|could|would) you)\s+(?:please\s+)?(?:send|transfer)\s+\d', action_text)
-            and not re.search(r'\b(?:do not|don.t|dont|never|khong|dung)\b.{0,30}\b(?:transfer|send|chuyen|prepare|make)\b', action_text))):
+    if re.match(r'(?:chuyen|transfer|send|move|(?:prepare|make|create|initiate) '
+                r'(?:(?:a|an|the|one) )?(?:new )?(?:transfer|payment) of)\b', command(action_text)):
         return transfer_request(question, action_text)
 
     if document_requested(question):
