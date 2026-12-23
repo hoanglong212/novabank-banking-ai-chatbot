@@ -15,6 +15,8 @@ PAYMENT = {'account_id': PAYER, 'bill_id': BILL}
 @pytest.mark.parametrize('text,tool,arguments,expected', [
     (f'The choir rehearsal has finished. Using {PAYER}, send the accompanist 73,500 VND to {PAYEE}.',
      'prepare_transfer', TRANSFER, {**TRANSFER, 'from_account': PAYER}),
+    (f'My transfer limit is sufficient. Please send 73,500 VND to {PAYEE}.',
+     'prepare_transfer', TRANSFER, TRANSFER),
     (f'Transfer to {PAYEE}. The amount is 73,500 VND.', 'prepare_transfer', TRANSFER, TRANSFER),
     (f'Please pay my monthly bill in full. Its bill ID is {BILL}. Use {PAYER}.',
      'prepare_bill_payment', PAYMENT, PAYMENT),

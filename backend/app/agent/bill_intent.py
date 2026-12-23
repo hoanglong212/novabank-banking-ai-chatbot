@@ -411,7 +411,7 @@ def _owned_bill_slots(text, tokens, bill, owned_labels, default_account):
         if (candidate and re.search(r'\b(?:bill|invoice)\b', sentence_at(head, candidate.start())[0], re.I)
                 and can_supply_slot(head, ids[0].start, candidate)):
             action = candidate
-    if not action or any(not can_supply_slot(head, t.start, action) for t in account_ids):
+    if not action or any(not can_supply_slot(head, t.start, action) for t in ids + account_ids):
         return None
     action_sentence = sentence_at(head, action.start())
     if action[0].casefold() in ('use', 'take'):

@@ -223,8 +223,10 @@ def transfer_request(question: str, text: str) -> BankingRequest:
         account, bank = external.pop()
         if not bank:
             return BankingRequest(reply=TRANSFER_HELP)
-    active = sentence_at(head, action.start())[0]
-    if not re.search(r'(?<![\w-])' + re.escape(account) + r'(?![\w-])', active, re.I):
+    account_pattern = r'(?<![\w-])' + re.escape(account) + r'(?![\w-])'
+    active_sentence = sentence_at(head, action.start())
+    matches = re.finditer(account_pattern, active_sentence[0], re.I)
+    if not any(can_supply_slot(head, active_sentence.start() + m.start(), action) for m in matches):
         # An ID in a contextual sentence must have an explicit recipient
         # role. A mentioned payer, account balance or record is insufficient.
         role = r'\b(?:recipient|destination|payee)(?:\s+account)?(?:\s+(?:is|number))?[\s:#]+'
@@ -242,7 +244,7 @@ def transfer_request(question: str, text: str) -> BankingRequest:
     args = {'to_bank': bank, 'to_account': account, 'amount_vnd': amount}
     if sources:
         args['from_account'] = sources.pop().upper()
-    purpose = re.search(r'\bfor\s+([^.!?;]+)', head[action.end():sentence_at(head, action.start()).end()])
+    purpose = re.search(r'\bfor\s+([^.!?;]+)', head[action.end():active_sentence.end()])
     info = content_in(text) or (purpose[1].strip(' ,') if purpose else None)
     if info and len(info) <= 80:
         args['content'] = info
@@ -301,7 +303,6 @@ def bind_request(messages: list[dict]) -> BankingRequest:
         if (change and value and values == {value} and supplies_amount(head, change, value)
                 and can_supply_slot(head, limit_topic.start(), change)):
             return BankingRequest('prepare_transfer_limit', {'limit_vnd': value})
-        return BankingRequest('get_transfer_limit', {})
     ticket = action_match(head, r'create|open|log|raise|file|submit|lodge|report|contact|ask|notify|reach out|tao|mo|lap')
     wants_ticket = False
     if ticket:
@@ -323,6 +324,9 @@ def bind_request(messages: list[dict]) -> BankingRequest:
 
     if action_match(head, TRANSFER_ACTION):
         return transfer_request(question, text)
+
+    if limit_topic:
+        return BankingRequest('get_transfer_limit', {})
 
     if document_requested(question):
         return BankingRequest('ask_document', document_arguments(question))
