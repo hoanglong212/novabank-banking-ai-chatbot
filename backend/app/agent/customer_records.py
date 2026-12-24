@@ -94,6 +94,8 @@ def render(conn, run, intent, vault):
                                 render_status, status_facts)
     question = fold(intent['text'])
     tool = intent.get('tool')
+    personal_lookup = customer_read.PERSONAL.search(question) and re.search(
+        r'\b(?:list|show|check|display|look up|how much|when (?:was|is|did)|do i have)\b', question)
     calls = {}
     for name, payload in conn.execute("SELECT name,result_json FROM agent_calls WHERE run_id=? AND decision='ALLOW' ORDER BY ordinal",
                                       (run['id'],)):
@@ -118,9 +120,9 @@ def render(conn, run, intent, vault):
         return '\n'.join(lines) or 'No approved source is available for this answer. Please search again or contact support.', False
     if tool in (None, 'search_banking_faq', 'search_knowledge'):
         tool = customer_read.route(question)
-        if re.search(r'\b(?:payees?|beneficiar(?:y|ies)|recipients?)\b', question) and 'get_beneficiaries' in calls:
+        if re.search(r'\b(?:payees?|beneficiar(?:y|ies)|recipients?)\b', question) and (personal_lookup or 'get_beneficiaries' in calls):
             tool = 'get_beneficiaries'
-        if 'get_spending_summary' in calls and re.search(r'\b(?:spend|spending|spent|expenses)\b', question):
+        if (personal_lookup or 'get_spending_summary' in calls) and re.search(r'\b(?:spend|spending|spent|expenses)\b', question):
             tool = 'get_spending_summary'
         if 'get_savings' in calls and disclosure.SAVINGS.search(question):
             tool = 'get_savings'
@@ -150,6 +152,10 @@ def render(conn, run, intent, vault):
     if tool not in calls:
         if intent.get('tool') == 'get_transaction_status':
             return NOT_DONE, False
+        topics = {'get_bills': 'bills', 'get_cards': 'cards', 'get_beneficiaries': 'saved recipients',
+                  'get_spending_summary': 'spending total', 'get_savings': 'savings', 'get_accounts': 'accounts'}
+        if personal_lookup and tool in topics:
+            return f'I could not verify your {topics[tool]} for this request.', False
         return None, False
     row = calls[tool]
     rows = row.get('items', [])

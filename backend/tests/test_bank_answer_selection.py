@@ -90,3 +90,13 @@ def test_unselected_text_cannot_change_a_bank_answer(client, alice, question, to
         assert preview(client, token, sample) == expected
         assert sample not in expected
     assert finish(client, token, sample) == expected
+
+
+def test_spending_total_requires_this_turns_real_read(client, alice):
+    _, _, token = grant_for(client, alice, 'How much did I spend in October 2026?')
+    guess = 'Your spending was 61 VND.'
+    assert preview(client, token, guess) == 'I could not verify your spending total for this request.'
+    record = read(client, token, 'get_spending_summary', month='2026-10')
+    assert record['expense_vnd'] > 61
+    expected = f"Spending for 2026-10: {record['expense_vnd']:,} VND."
+    assert preview(client, token, guess) == finish(client, token, guess) == expected
