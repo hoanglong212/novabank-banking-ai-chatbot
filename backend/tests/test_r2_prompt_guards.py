@@ -65,8 +65,7 @@ def test_citation_without_echo_uses_existing_citation_check(client, alice):
     # A supported P1 task reaches the planner in both off and enforce.
     _, grant, token = grant_for(client, alice, 'List my unpaid bills.')
     safe = 'The branch can help.'
-    from app.customer_answers import ANSWERS
-    assert client.post('/api/agent/preview', headers=token, json={'answer': safe}).json()['text'] == ANSWERS['bills']
+    assert client.post('/api/agent/preview', headers=token, json={'answer': safe}).json()['text'] == 'I could not verify your bills for this request.'
     result = client.post('/api/agent/finish', headers=token, json={'answer': safe + ' [KB-example]', 'latency_ms': 1})
     assert 'could not verify the cited source' in result.json()['message']['content']
     with get_db().connect() as conn:

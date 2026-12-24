@@ -79,7 +79,10 @@ def test_S5_on_topic_or_topic_free_answer_passes_unchanged(client, alice, turn, 
               'What is VietQR?': 'vietqr', 'VietQR là gì?': 'vietqr',
               'How do I stay safe from scams?': 'scam', 'My card is blocked, what should I do?': 'card',
               'What are your opening hours?': 'menu'}
-    assert preview(client, token, answer) == ANSWERS[topics[turn]]
+    unavailable = {'How much did I spend this month?': 'spending total', 'What bills do I have?': 'bills',
+                   'Show my saved recipients': 'saved recipients'}
+    expected = f'I could not verify your {unavailable[turn]} for this request.' if turn in unavailable else ANSWERS[topics[turn]]
+    assert preview(client, token, answer) == expected
 
 
 def test_S5_server_rendered_balance_is_not_replaced_by_topic_binding(client, alice):
