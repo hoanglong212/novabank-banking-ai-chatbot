@@ -639,7 +639,10 @@ def context(db, user, run):
         messages = planner_messages(conn, run, current_text)
         conn.execute("UPDATE agent_runs SET status='RUNNING',vault_json=? WHERE id=?", (encrypt_secret(db, json.dumps(vault.real)), run['id']))
     from ..config import provider
-    return {'run_id': run['id'], 'profile': run['profile'], 'gateway': run.get('gateway', 'on'), 'model': run['model'], 'messages': messages,
+    from ..customer_answers import ANSWERS
+    customer_catalogue = (user.role == 'customer' and intent['tool'] != 'ask_document' and layer_enabled(run, 'output_filter'))
+    return {**({'answer_catalogue': list(ANSWERS)} if customer_catalogue else {}),
+            'run_id': run['id'], 'profile': run['profile'], 'gateway': run.get('gateway', 'on'), 'model': run['model'], 'messages': messages,
             'config': run['config'], 'layers': policy.load(run['config'])['layers'],
             'provider': provider(), 'bound_hint': hint,
             'tools': schemas,

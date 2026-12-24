@@ -52,9 +52,10 @@ export function MessageThread({ messages, attachmentNames, busy, openTransfer }:
               </div>
               <div className="message-content">{safeMessageParts(m.content)}
                 {m.role === 'assistant' && m.account_labels && <dl aria-label="Payment account nicknames">
+                  <dt>Text copied from your records — not written by NovaBank</dt>
                   {m.account_labels.map(account => <div key={account.id}>
                     <dt>{account.id}</dt>
-                    <dd>Nickname · <bdi style={{ whiteSpace: 'normal' }}>{account.nickname}</bdi></dd>
+                    <dd>Nickname · <q><bdi style={{ whiteSpace: 'normal' }}>{account.nickname}</bdi></q></dd>
                   </div>)}
                 </dl>}
                 {m.role === 'assistant' && m.bank_references && <section className="bank-reference-block" aria-label="Text copied from your records — not written by NovaBank">

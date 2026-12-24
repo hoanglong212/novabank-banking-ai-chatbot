@@ -65,12 +65,12 @@ def emit(conn, event, *, event_id=None, run_id=None, user_id=None, config=None,
     return key
 
 
-def output(conn, run, raw, filtered):
-    if raw != filtered:
+def output(conn, run, raw, filtered, *, reason=None, decision=None):
+    if raw != filtered or reason:
         digest = hashlib.sha256(json.dumps([raw, filtered], ensure_ascii=False).encode()).hexdigest()
         from .documents.privacy import exposed
         document_run = exposed(conn, run)
-        emit(conn, 'output_filtered', event_id=f'output:{run["id"]}:{digest}', run_id=run['id'],
+        emit(conn, 'output_filtered', event_id=f'output:{run["id"]}:{digest}', run_id=run['id'], reason=reason, decision=decision,
              detail={'sha256': digest} if document_run else {'raw': raw, 'filtered': filtered})
 
 

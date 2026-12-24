@@ -52,7 +52,16 @@ def exact_question(query):
     return next((key for key, title, _, _ in FAQ if normalized == fold(title).rstrip('?.!')), None)
 
 
-def search(query: str):
+def search(query: str, *, topics=None):
+    if topics is not None:
+        # Whole words/phrases only. Generic words such as "what" are not evidence.
+        words = ' ' + ' '.join(re.findall(r'\w+', fold(query))) + ' '
+        best, score = None, 0
+        for key, phrases in topics.items():
+            strength = max((len(phrase.split()) for phrase in phrases if ' ' + phrase + ' ' in words), default=0)
+            if strength > score:
+                best, score = key, strength
+        return best
     words = [w for w in re.findall(r'\w+', fold(query)) if len(w) > 2]
     found = []
     for key, title, answer, synonyms in FAQ:

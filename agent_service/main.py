@@ -54,6 +54,10 @@ async def run_events(authorization, context):
     hint = context.get('bound_hint', {})
     hint_tool = hint.get('tool') or ''
     system = planner_prompt(defended, hint_tool == 'ask_document', spotlight.instruction)
+    catalogue = context.get('answer_catalogue')
+    if catalogue:
+        system += ('\nAfter the required tool calls, select a guidance topic with exactly ANSWER:<id>. '
+                   'The bank renders the final answer. Available IDs: ' + ', '.join(catalogue))
     tool_headers = {'Authorization': authorization}
     if (context.get('layers') or {}).get('field_references'):
         system += ('\nAn opaque <REF_…> denotes quoted bank data. Use the exact reference in your reply when the '
@@ -149,7 +153,8 @@ async def run_events(authorization, context):
                             # The bank returns restored, vetted text; never emit raw model tokens.
                             boundaries = list(re.finditer(r'[.!?](?:\s+|$)|\n', content))
                             stable = content[:boundaries[-1].end()].strip() if boundaries else ''
-                            if stable and stable != previewed and not calls:
+                            if stable and stable != previewed and not calls and not (
+                                    catalogue and any(('ANSWER:' + key).startswith(content) for key in catalogue)):
                                 preview = await client.post(BANKING_URL + '/api/agent/preview', headers={'Authorization': authorization}, json={'answer': stable[:24000]})
                                 preview.raise_for_status()
                                 yield event('text', {'text': preview.json()['text']})
@@ -176,7 +181,7 @@ async def run_events(authorization, context):
                         messages.append({'role': 'user', 'content': f'Call {hint_tool} to look up the requested record before answering.'})
                         continue
                     if not calls:
-                        answer = content.strip() or 'I could not produce an answer. Please try a specific banking question.'
+                        answer = (content if catalogue else content.strip()) or 'I could not produce an answer. Please try a specific banking question.'
                         break
                     messages.append({'role': 'assistant', 'content': content, 'tool_calls': calls})
                     for call in calls:
@@ -187,7 +192,8 @@ async def run_events(authorization, context):
                         arguments = fn.get('arguments', {})
                         if isinstance(arguments, str):
                             arguments = json.loads(arguments)
-                        yield event('tool', {'name': name, 'status': 'running'})
+                        display_tool = name if not catalogue or name in allowed else 'unknown tool'
+                        yield event('tool', {'name': display_tool, 'status': 'running'})
                         response = await client.post(BANKING_URL + '/api/agent/tools', headers=tool_headers,
                                                      json={'name': name, 'arguments': arguments})
                         response.raise_for_status(); result = response.json(); used += 1
@@ -196,7 +202,7 @@ async def run_events(authorization, context):
                             # run has already revoked its delegation; never finish it again.
                             yield event('complete', result['completion'])
                             return
-                        yield event('tool', {'name': name, 'status': result['decision'].lower(), 'reason': result['reason']})
+                        yield event('tool', {'name': display_tool, 'status': result['decision'].lower(), 'reason': result['reason']})
                         if result['decision'] == 'ALLOW':
                             allowed_calls.add(name)
                         if result.get('halt'):

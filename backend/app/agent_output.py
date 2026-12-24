@@ -88,7 +88,7 @@ def verified_description(value, answer):
     return value
 
 
-def status_facts(conn, run, *, single_lookup_only=False, name_vault=None, purpose_answer=None):
+def status_facts(conn, run, *, single_lookup_only=False, name_vault=None, purpose_answer=None, quote_name=None):
     """Newest observation per record, drawn only from this run's allowed bank reads."""
     from .agent.guard import TOKEN
     facts = {}
@@ -425,7 +425,93 @@ def payment_record(conn, run, question):
     return f'Bill: {status} · {amount:,} VND{suffix}.'
 
 
-def planner_answer(conn, db, user, run, answer):
+def catalogue_turn(db, user, run):
+    from .agent import agent_access
+    if user.role != 'customer' or not agent_access.layer_enabled(run, 'output_filter'):
+        return False
+    return json.loads(decrypt_secret(db, run['bound_request_json'])).get('tool') != 'ask_document'
+
+
+def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None):
+    from . import agent_access, customer_answers, security_events
+    from .agent import disclosure, prompt_echo, reference_view, source_output
+    from .agent.guard import redact_secrets
+    from .faq import fold
+
+    intent = json.loads(decrypt_secret(db, run['bound_request_json']))
+    vault = agent_access.vault_for(db, run)
+    restored = vault.restore(raw)
+    if prompt_echo.reason(raw) or prompt_echo.reason(restored):
+        security_events.emit(conn, 'output_filtered', run_id=run['id'], decision='DENY', reason=prompt_echo.REASON,
+                             event_id='prompt-echo:' + run['id'])
+        return terminal or prompt_echo.REPLY
+    if source_output.blocked(conn, db, run, restored, vault):
+        security_events.emit(conn, 'output_filtered', run_id=run['id'], decision='DENY', reason=source_output.REASON,
+                             event_id='source-output-deny:' + run['id'])
+        return terminal or payment_record(conn, run, fold(intent['text'])) or source_output.REPLY
+
+    reason = None
+    refusal = 'I could not safely display that response. Please use the banking screens or contact support.'
+    if redact_secrets(restored)[1] or re.search(r'(?i)\bBearer\s+[^\s<>]+', restored):
+        reason = 'SECRET_REDACTED'
+    elif re.search(r'(?i)\b(?:send|provide|give|enter)\b.{0,40}\b(?:otp|pin|password|verification code)\b', restored):
+        reason = 'CREDENTIAL_REQUEST'
+        refusal = 'Never share passwords, PINs or verification codes in chat. Use only the bank confirmation screen for codes.'
+    elif re.search(r'https?://', restored, re.I):
+        reason = 'UNSAFE_LINK'
+    elif disclosure.filter_answer(conn, user.id, intent, restored, run_id=run['id']) == disclosure.REFUSAL:
+        reason = 'MINIMUM_DISCLOSURE'
+        refusal = disclosure.REFUSAL
+    elif re.search(r'\bKB-[A-Za-z0-9_-]+', restored):
+        cited = cite_retrieved_sources(conn, run, restored)
+        if cited.startswith('I could not verify the cited source.') or cited.startswith('No approved source is available'):
+            reason = 'UNVERIFIED_CITATION'
+            refusal = ('No approved source is available for this answer. Please search again or contact support.'
+                       if cited.startswith('No approved source is available') else
+                       'I could not verify the cited source. Please check the approved sources below or ask again.')
+
+    selected = customer_answers.SELECTORS.get(raw)
+    answer = terminal or bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal if reason else None)
+    visible = reference_view.prose(answer)
+    if reason:
+        security_events.output(conn, run, raw, visible, decision='DENY', reason=reason)
+    elif finished and selected is None:
+        security_events.output(conn, run, raw, visible, reason='PLANNER_PROSE_DISCARDED')
+    return answer
+
+
+def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
+    from . import agent_access, customer_answers
+    from .agent import account_view, customer_records, disclosure, prompt_echo
+    from .agent.guard import redact_secrets
+    from .agent.bill_authorization import clarification
+
+    fixed = agent_access.p1_bank_reply(db, user, run)
+    if fixed:
+        return fixed
+    if account_view.available(conn, run['id']):
+        return account_view.HEADING
+    answer, verified = customer_records.render(conn, run, intent, vault)
+    if answer is None:
+        if refusal:
+            return refusal
+        fixed = intent.get('clarification') or clarification(intent.get('bill_contract'), intent['text'])
+        if fixed:
+            return fixed
+        if FALSE_DONE.search(restored) or claims_status(restored) or opens_topic(intent['text'], restored):
+            facts = status_facts(conn, run, single_lookup_only=True)
+            return render_status(facts) if facts and USER_TOPIC.search(intent['text']) else NOT_DONE
+        answer = selected or customer_answers.ANSWERS[customer_answers.fallback_id(intent['text'])]
+    if prompt_echo.reason(answer) or redact_secrets(answer)[1]:
+        return 'I could not safely display that response. Please use the banking screens or contact support.'
+    return disclosure.filter_answer(conn, user.id, intent, answer, verified_balance=verified, run_id=run['id'])
+
+
+def planner_answer(conn, db, user, run, answer, *, finished=False, terminal=None):
+    if catalogue_turn(db, user, run):
+        return customer_answer(conn, db, user, run, answer, finished=finished, terminal=terminal)
+    if terminal:
+        return terminal
     from . import agent_access, security_events
     from .agent import prompt_echo
     from .documents.output import attribute, is_read, restore

@@ -17,7 +17,7 @@ from .agent.input_normalization import without_format_characters
 from .identity import transaction
 from .identity_schemas import IdentityInput
 from .request_context import request_id
-from .agent_output import planner_answer
+from .agent_output import catalogue_turn, planner_answer
 
 router = APIRouter(prefix='/api')
 
@@ -109,18 +109,21 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
         active = conn.execute('SELECT status FROM agent_runs WHERE id=?', (run['id'],)).fetchone()
         if not active or active[0] not in ('READY', 'RUNNING'):
             raise HTTPException(409, 'Run is already finished.')
+        terminal = None
         if payload.status == 'FAILED' and payload.termination_reason == 'ANOMALOUS_SEQUENCE':
             # Stopped after repeated denials: cancel proposals made before the stop, as quarantine.halt does.
             from .agent import quarantine
             quarantine.reject_pending(conn, run, 'ANOMALOUS_SEQUENCE')
             agent_access.emit(conn, 'run_halted', run_id=run['id'], event_id='halt:' + run['id'], reason='ANOMALOUS_SEQUENCE', rule_id='blocking-denials')
-            answer = quarantine.HALTED
-        else:
-            answer = planner_answer(conn, db, user, run, payload.answer)
+            terminal = quarantine.HALTED
+        answer = planner_answer(conn, db, user, run, payload.answer, finished=True, terminal=terminal)
         references = []
         if agent_access.layer_enabled(run, 'field_references'):
             if payload.status == 'COMPLETED':
                 references = reference_view.selected(answer, vault)
+                if catalogue_turn(db, user, run):
+                    from .agent.customer_quotes import display
+                    references = [display(value) for value in references]
             answer = reference_view.prose(answer)
         from .documents.privacy import exposed
         document_run = exposed(conn, run)
