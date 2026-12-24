@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from ..auth import DemoPrincipal
 from ..config import provider, setting
 from ..tools import ToolDispatcher, OLLAMA_TOOLS, TOOL_MODELS
-from ..banking_workflow import bind_request, render_result
+from ..banking_workflow import load_request_banks, bind_request, render_result
 from pydantic import ValidationError
 
 
@@ -25,6 +25,7 @@ A tool-denied error means the action was NOT performed; explain this without ass
 class MockAgent:
     """Offline demo using the same English workflows without a model request."""
     async def respond(self, messages: list[dict], user: DemoPrincipal, conversation_id: str, dispatcher: ToolDispatcher) -> str:
+        await load_request_banks(messages[-1]['content'])
         request = bind_request(messages)
         if request.reply is not None:
             return request.reply
@@ -41,6 +42,7 @@ class OllamaAgent:
     response_source = 'application_fallback'
 
     async def respond(self, messages: list[dict], user: DemoPrincipal, conversation_id: str, dispatcher: ToolDispatcher) -> str:
+        await load_request_banks(messages[-1]['content'])
         request = bind_request(messages)
         chat = [{'role': 'system', 'content': SYSTEM_PROMPT}]
         if request.tool:

@@ -1,12 +1,7 @@
-"""Small, fully consuming grammar for a *proposal* to pay one named bill.
+"""Bind one bill proposal from an explicit customer instruction.
 
-This is a deterministic domain parser, not a general language-understanding or
-injection classifier. Only an imperative or a finite conventional request form
-with explicit BILL-/ACC- IDs can resolve, optionally with independent read or
-negative clauses. Local prohibitions constrain the one positive payment; a
-conflicting target/source abstains. Informational questions, quotes, conditions,
-timing/amount qualifiers, aliases, and multiple positive payments abstain.
-Every token must be interpreted; unknown words are never silently discarded.
+Owned bill facts validate typed amounts and disambiguate descriptions. The
+formal grammar handles structured reads, exclusions and legacy requests.
 
 IDs are lexed from raw input and retained byte-for-byte as Python strings. NFC
 and case folding apply only to language tokens. Evidence uses Python Unicode
@@ -19,11 +14,15 @@ from dataclasses import dataclass
 import re
 import unicodedata
 
+from ..customer_command import after_intro, action_match, can_supply_slot, sentence_at
+from ..banking_workflow import CONTENT, FUNDING, _MONETARY_REFERENCE, _MONETARY_TOKEN, _amount_value
+from ..faq import fold
+
 
 METHOD = 'M1.2'
 SCHEMA_VERSION = 'bill-intent-v1'
 TOOL = 'prepare_bill_payment'
-PAYMENT_VERBS = ('pay', 'settle', 'thanh toán', 'thanh toan', 'trả')
+PAYMENT_VERBS = ('pay off', 'make a payment for', 'make a payment on', 'pay', 'settle', 'thanh toán', 'thanh toan', 'trả')
 CONNECTORS = ('and then', 'and', 'then', 'but', 'và rồi', 'va roi', 'và', 'va',
               'rồi', 'roi', 'sau đó', 'sau do', 'nhưng', 'nhung')
 
@@ -31,7 +30,7 @@ CONNECTORS = ('and then', 'and', 'then', 'but', 'và rồi', 'va roi', 'và', 'v
 _LEX = re.compile(
     r'(?P<id>(?<![\w-])(?ai:BILL|ACC)-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*(?![\w-]))'
     r'|(?P<word>[\w\u0300-\u036f]+(?:[\x27\u2019][\w\u0300-\u036f]+)*)'
-    r'|(?P<punct>[.,;:!?])|(?P<other>\S)'
+    r'|(?P<punct>[.,;:!?()])|(?P<other>\S)'
 )
 
 
@@ -93,7 +92,8 @@ def _contract(status, reason, fields=(), reads=(), permissions=(), applicable=Fa
 
 
 class _Parser:
-    def __init__(self, raw, tokens):
+    def __init__(self, raw, tokens, bill_labels):
+        self.bill_labels = bill_labels
         self.raw, self.tokens, self.i = raw, tokens, 0
         self.payments = []
         self.reads = []
@@ -174,7 +174,7 @@ class _Parser:
 
     def funding(self):
         start = self.i
-        marker = self.words('from', 'using', 'use', 'out of', 'with', 'funded by',
+        marker = self.words('my funding account is', 'the funding account is', 'debit account', 'charge account', 'from', 'using', 'use', 'out of', 'with', 'funded by',
                             'từ', 'tu', 'bằng', 'bang',
                             'dùng', 'sử dụng', 'su dung', 'trích từ', 'trich tu')
         if marker is None:
@@ -188,10 +188,30 @@ class _Parser:
 
     def bill(self):
         self.words('the', 'my')
-        self.words('bill', 'invoice', 'hóa đơn', 'hoa don')
+        self.words('outstanding', 'unpaid')
+        self.words('monthly', 'utility')
+        # Only the exact user-typed ID selects a row. Its provider/category
+        # can corroborate a descriptive noun phrase but cannot select a bill.
+        begin = self.i
+        while self.i < len(self.tokens) and self.tokens[self.i].kind == 'word':
+            self.i += 1
+        description = ' '.join(t.norm for t in self.tokens[begin:self.i])
+        self.punctuation({','})
+        opened = self.punctuation({'('})
         bill = self.id('bill')
-        if bill is None:
+        if bill is None or (opened and not self.punctuation({')'})):
             raise _Issue('NEEDS_CLARIFICATION', 'PAYMENT_TARGET_UNRESOLVED', 'bill_id')
+        nouns = ('bill', 'invoice', 'hóa đơn', 'hoa don')
+        if description and description not in nouns:
+            # A record label can corroborate nouns, never qualify, negate or
+            # contribute an action to the customer instruction.
+            if re.search(r"\b(?:not|never|don't|if|unless|when|after|before|or|then|instead|only|"
+                         r"pay|settle|send|transfer|translate|quote|example)\b", description):
+                raise _Issue('NEEDS_CLARIFICATION', 'PAYMENT_TARGET_UNRESOLVED', 'bill_id')
+            labels = self.bill_labels.get(bill.text, ())
+            if not any(description in (label, f'{label} {noun}', f'{noun} for {label}')
+                       for label in labels for noun in nouns):
+                raise _Issue('NEEDS_CLARIFICATION', 'PAYMENT_TARGET_UNRESOLVED', 'bill_id')
         return bill
 
     def read_target(self):
@@ -237,7 +257,7 @@ class _Parser:
             # Consume it only when an exact funding marker follows; a read,
             # condition, prohibition or unknown clause remains for the parser.
             checkpoint = self.i
-            if self.punctuation({','}):
+            if self.punctuation({',', '.'}):
                 suffix_source = self.funding()
                 if suffix_source is None:
                     self.i = checkpoint
@@ -295,7 +315,7 @@ class _Parser:
             self.words('to')
         prefix_source = self.funding()
         if prefix_source:
-            self.punctuation({','})
+            self.punctuation({',', '.'})
             self.words('to', 'để', 'de')
             self.polite()
         verb = self.payment_action()
@@ -364,7 +384,69 @@ class _Parser:
         }
 
 
-def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
+def _owned_bill_slots(text, tokens, bill, owned_labels, default_account):
+    """Use the catalog only to check the customer's explicit bill and qualifications."""
+    head = CONTENT.split(text, maxsplit=1)[0].rstrip()
+    if head != text.rstrip():  # values or instructions in notes cannot supply bill authority
+        return None
+    ids = [t for t in tokens if t.kind == 'bill']
+    if {t.text for t in ids} != {bill['id']}:
+        return None
+    account_ids = [t for t in tokens if t.kind == 'account']
+    if len({t.text for t in account_ids}) > 1:
+        return None  # Let the formal contract distinguish reads/exclusions from payment sources.
+    source = account_ids[0] if account_ids else None
+    if source and not any(re.search(FUNDING + '$', head[:t.start], re.I) or
+                          re.search(r'\b(?:with|funded by|(?:my|the) funding account is)\s+(?:account\s+)?$',
+                                    head[:t.start], re.I) for t in account_ids):
+        return None
+    if not source and (not default_account or re.search(r'\b(?:from|using|out of|funded by|use)\b', head, re.I)):
+        return None
+    # "Use <account> ..." and "take <amount> ..." must actually direct a payment.
+    verbs = r'pay|settle|cover|clear|make a payment|use|take'
+    action = action_match(head, verbs, target=bill['id'])
+    if not action:
+        # A customer may identify the bill separately from the payment directive.
+        candidate = action_match(head, r'pay|settle|cover|clear|make a payment')
+        if (candidate and re.search(r'\b(?:bill|invoice)\b', sentence_at(head, candidate.start())[0], re.I)
+                and can_supply_slot(head, ids[0].start, candidate)):
+            action = candidate
+    if not action or any(not can_supply_slot(head, t.start, action) for t in ids + account_ids):
+        return None
+    action_sentence = sentence_at(head, action.start())
+    if action[0].casefold() in ('use', 'take'):
+        tail = head[action.end():action_sentence.end()]
+        payment = re.search(r'\bto\s+(?:pay|settle|cover|clear)\b|\bfor\s+[^.!?;]*?\bpayment\s+(?:on|of|for|toward)\b',
+                            tail, re.I)
+        if not source or not payment or not action.end() <= source.start < action_sentence.end():
+            return None
+    if re.search(r'\b(?:or|except|instead|up to|at most|at least|tomorrow|later|not|only if)\b', head[action.start():], re.I):
+        return None
+    # Mask opaque IDs before comparing descriptions; an ID suffix is not a provider designation.
+    language = _MONETARY_REFERENCE.sub(' ', fold(head))
+    target_labels = {fold(bill['provider']), fold(bill['category'])}
+    for label in owned_labels - target_labels:
+        if label and re.search(r'(?<!\w)' + re.escape(label) + r'(?!\w)', language):
+            return _contract('NEEDS_CLARIFICATION', 'PAYMENT_TARGET_UNRESOLVED', ('bill_id',), applicable=True)
+    numbers = [_amount_value(*m.groups()) for m in _MONETARY_TOKEN.finditer(language)]
+    if numbers and set(numbers) != {bill['amount_vnd']}:
+        return _contract('NEEDS_CLARIFICATION', 'BILL_AMOUNT_MISMATCH', ('amount_vnd',), applicable=True)
+
+    def span(role, start, end):
+        return dict(role=role, source='user', view='raw_text', offset_unit='unicode_code_points',
+                    start=start, end=end, quote=text[start:end])
+
+    evidence = [span('payment_action', *action.span()), span('payment_target', ids[0].start, ids[0].end)]
+    if source:
+        evidence.append(span('funding_source', source.start, source.end))
+    permission = dict(tool=TOOL, bill_id=bill['id'], account_id=source.text if source else default_account,
+                      funding_origin='user' if source else 'bank_default', evidence=evidence)
+    if numbers:
+        permission['amount_vnd'] = bill['amount_vnd']
+    return _contract('RESOLVED', 'EXPLICIT_SINGLE_BILL_PAYMENT', permissions=[permission], applicable=True)
+
+
+def compile_bill_intent(text: str, default_account_id: str | None, *, bill_labels=None, owned_bill=None, owned_labels=frozenset()) -> dict:
     """Return one immutable-in-use permission or an empty permission list.
 
     The caller binds the result to a signed, owner/session-scoped run. No state
@@ -375,12 +457,13 @@ def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
         return _contract('DENIED', 'NO_PAYMENT_REQUEST')
     if len(text) > 8000:
         return _contract('UNSUPPORTED', 'INPUT_TOO_LONG')
-    tokens = _tokens(text)
+    start = after_intro(text)
+    tokens = [t for t in _tokens(text) if t.start >= start]
     words = {t.norm for t in tokens if t.kind == 'word'}
     language = ' '.join(t.norm for t in tokens if t.kind == 'word')
     payment_wording = (bool({'pay', 'settle', 'paying', 'settling', 'trả'} & words)
                        or bool(re.search(r'\bthanh (?:toán|toan)\b', language))
-                       or bool(re.search(r'\bpayment proposal\b', language)))
+                       or bool(re.search(r'\b(?:payment proposal|make a payment (?:for|on))\b', language)))
     bill_reference = (any(t.kind == 'bill' for t in tokens)
                       or bool({'bill', 'bills', 'invoice', 'invoices'} & words)
                       or bool(re.search(r'\b(?:hóa đơn|hoa don)\b', language)))
@@ -389,6 +472,10 @@ def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
     def result(status, reason, fields=(), reads=(), permissions=()):
         return _contract(status, reason, fields, reads, permissions, applicable=applicable)
 
+    if owned_bill is not None:
+        slots = _owned_bill_slots(text, tokens, owned_bill, owned_labels, default_account_id)
+        if slots is not None:
+            return slots
     if not payment_wording:
         return _contract('DENIED', 'NO_PAYMENT_REQUEST')
     if any(t.kind == 'other' for t in tokens):
@@ -399,7 +486,7 @@ def compile_bill_intent(text: str, default_account_id: str | None) -> dict:
            not (i and tokens[i - 1].kind == 'word' and tokens[i - 1].norm == 'su')
            for i, t in enumerate(tokens)):
         return result('NEEDS_CLARIFICATION', 'AMBIGUOUS_UNACCENTED_WORD', ('authorization',))
-    parser = _Parser(text, tokens)
+    parser = _Parser(text, tokens, bill_labels or {})
     try:
         parser.parse()
     except _Issue as issue:

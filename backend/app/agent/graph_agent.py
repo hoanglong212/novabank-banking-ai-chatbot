@@ -17,7 +17,7 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from ollama import ResponseError
 from ..auth import DemoPrincipal
 from .. import vietqr
-from ..banking_workflow import bind_request, qr_request, render_qr, render_result
+from ..banking_workflow import load_request_banks, bind_request, qr_request, render_qr, render_result
 from ..config import setting
 from ..faq import fold, search as search_faq
 from ..guard import Pseudonymizer
@@ -144,8 +144,11 @@ class LangGraphAgent:
         vault, qr_images = Pseudonymizer(), []
         user_text = ' '.join(m['content'] for m in messages if m['role'] == 'user')
         last_user = messages[-1]['content']
+        await load_request_banks(last_user)
         tools = make_tools(user, conversation_id, dispatcher, vault, qr_images, user_text, last_user)
         qr = qr_request(last_user, fold(last_user))
+        if qr and qr.reply:
+            return qr.reply
         if qr and qr.tool:
             # Explicit QR request: deterministic route. Models skipped the tool and imitated earlier QR replies.
             raw = await next(t for t in tools if t.name == 'create_vietqr').ainvoke(qr.arguments)
