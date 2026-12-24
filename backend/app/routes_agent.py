@@ -76,9 +76,15 @@ def cancel(run_id: str, user=Depends(assistant_user), db=Depends(get_db)):
     return agent_access.cancel_run(db, user, run_id)
 
 
+async def issue_run(db, user, conversation_id, text, profile):
+    from .banking_workflow import load_request_banks
+    await load_request_banks(text)
+    return await run_in_threadpool(agent_access.create_run, db, user, conversation_id, text, profile)
+
+
 @router.post('/agent/runs', status_code=201)
-def create(payload: RunInput, user=Depends(assistant_user), db=Depends(get_db)):
-    return agent_access.create_run(db, user, payload.conversation_id, without_format_characters(payload.content), payload.profile)
+async def create(payload: RunInput, user=Depends(assistant_user), db=Depends(get_db)):
+    return await issue_run(db, user, payload.conversation_id, without_format_characters(payload.content), payload.profile)
 
 
 @router.get('/agent/context')
@@ -250,7 +256,7 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
             yield sse('complete', {'message': answer, 'response_source': source,
                                    'tool_events': db.list_events(conversation_id)[-12:]})
         return StreamingResponse(verified_answer(), media_type='text/event-stream', headers={'Cache-Control': 'no-store'})
-    grant = await run_in_threadpool(agent_access.create_run, db, user, conversation_id, verdict.text, payload.profile)
+    grant = await issue_run(db, user, conversation_id, verdict.text, payload.profile)
     db.append_message(conversation_id, 'user', verdict.text)
     async def events():
         yield sse('run', {'run_id': grant['run_id'], 'status': 'RUNNING', 'profile': grant['profile']})

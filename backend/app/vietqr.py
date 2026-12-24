@@ -66,6 +66,10 @@ def _merge(items):
     return [*DEMO_BANKS, *[b for b in items if not any(x['bin'] == b.get('bin') for x in DEMO_BANKS)]]
 
 
+def cached_banks():
+    return _merge(_banks or _remote_banks)
+
+
 def offline_bank_name(bin_code: str) -> str | None:
     return next((bank['shortName'] for bank in _merge(_banks) if bank['bin'] == bin_code), None)
 

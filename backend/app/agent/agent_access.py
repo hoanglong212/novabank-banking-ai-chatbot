@@ -13,7 +13,7 @@ from fastapi import HTTPException
 from pydantic import Field, ValidationError, field_validator, model_validator
 from .. import auth, banking_queries, customer_services, insights, knowledge, products, session_security as security, transfers
 from ..auth_crypto import encrypt_secret, decrypt_secret
-from ..banking_workflow import affirmative_action, bind_request
+from ..banking_workflow import TRANSFER_HELP, affirmative_action, bind_request, freeze_target
 from ..config import setting
 from ..database import now
 from ..guard import Pseudonymizer, direct_refusal_record, inspect_direct_prompt, mask, refuse_direct
@@ -254,10 +254,9 @@ def permitted_tools(intent, role='customer'):
         names.add('prepare_support_ticket')
     if intent['tool'] == 'prepare_transfer_limit':
         names.add('prepare_transfer_limit')
-    text = intent['text'].lower()
     if bill_authorization.permission(intent.get('bill_contract')):
         names.add('prepare_bill_payment')
-    if affirmative_action(text, r'freeze|lock|khoa'):
+    if intent['tool'] == 'request_card_freeze':
         names.add('request_card_freeze')
     return names
 
@@ -281,7 +280,7 @@ def private_text(vault, value, *, transaction_key=None):
         return [private_text(vault, v, transaction_key=transaction_key) for v in value]
     if isinstance(value, dict):
         names = ('holder_name', 'counterparty_name', 'to_name', 'account_name', 'owner_id')
-        accounts = ('account_id', 'account_no', 'from_account', 'to_account')
+        accounts = ('account_id', 'account_no', 'from_account', 'to_account', 'card_id')
         for k, v in value.items():
             if isinstance(v, str) and v and (k in names or k in accounts):
                 vault._swap('NAME' if k in names else 'ACCOUNT', v)
@@ -338,6 +337,10 @@ def create_run(db, user, conversation_id, content, profile):
     vault._swap('NAME', user.name)
     run_id = uuid.uuid4().hex; seconds = security.timestamp()
     model = setting('OLLAMA_MODEL', 'qwen2.5:7b')
+    bill_labels = {}
+    owned_bill = None
+    known_bill_labels = set()
+    card_id = freeze_target(content) if user.role == 'customer' else None
     with transaction(db) as conn:
         require_run_access(conn, user, conversation_id, seconds)
         allowed = quota(conn, 'agent-run', user.id, 30, 900, seconds)
@@ -348,12 +351,32 @@ def create_run(db, user, conversation_id, content, profile):
         for recipient in conn.execute('SELECT account_id,holder_name FROM beneficiaries WHERE owner_id=?', (user.id,)):
             vault._swap('ACCOUNT', recipient['account_id'])
             vault._swap('NAME', recipient['holder_name'])
+        if allowed and user.role == 'customer' and layers['intent_binding']:
+            bill_ids = re.findall(r'(?<![\w-])BILL-[\w-]+(?![\w-])', content, re.I)
+            if (card_id or bill_ids) and not conn.execute(
+                    'SELECT 1 FROM cards WHERE owner_id=? LIMIT 1', (user.id,)).fetchone():
+                # Use the same lazy catalog provisioning as the product screens.
+                products.ensure_products(conn, user.id, now())
+            if len(set(bill_ids)) == 1:
+                from ..banking_schema import BILL_PROVIDERS
+                known_bill_labels = {fold(label) for category, provider, _ in BILL_PROVIDERS
+                                     for label in (category, provider)}
+                for row in conn.execute('SELECT id, provider, category, amount_vnd FROM bills WHERE owner_id=?', (user.id,)):
+                    labels = (fold(row['provider']), fold(row['category']))
+                    known_bill_labels.update(labels)
+                    if row['id'] == bill_ids[0]:
+                        owned_bill = dict(row)
+                        bill_labels[row['id']] = labels
         primary = conn.execute('SELECT id FROM accounts WHERE owner_id=? ORDER BY id LIMIT 1', (user.id,)).fetchone()
         default_account_id = primary['id'] if primary else None
     if not allowed:
         raise HTTPException(429, 'Too many assistant requests. Try again later.')
     bound = bind_request([{'role': 'user', 'content': content}])
     intent = {'text': content, 'tool': bound.tool, 'arguments': bound.arguments}
+    if bound.reply == TRANSFER_HELP and layers['intent_binding']:
+        intent['clarification'] = TRANSFER_HELP
+    if card_id and layers['intent_binding']:
+        intent.update(tool='request_card_freeze', arguments={'card_id': card_id})
     from ..documents.binding import SELECTION
     method = bill_methods.mode() if user.role == 'customer' else 'm1'
     bill_turn = user.role == 'customer' and not SELECTION.match(content)
@@ -366,19 +389,20 @@ def create_run(db, user, conversation_id, content, profile):
         if eligible:
             contract, intent['bill_extraction'] = bill_methods.extract(content, default_account_id, run_id)
     elif bill_turn and layers['intent_binding']:
-        contract = compile_bill_intent(content, default_account_id)
+        contract = compile_bill_intent(content, default_account_id, bill_labels=bill_labels,
+                                       owned_bill=owned_bill, owned_labels=known_bill_labels)
     if contract is not None:
         intent['bill_contract'] = contract
         permitted = bill_authorization.permission(contract)
         if permitted:
             intent['tool'] = 'prepare_bill_payment'
             intent['arguments'] = {'bill_id': permitted.bill_id, 'account_id': permitted.account_id}
-        elif contract.get('applicable'):
+        elif contract.get('applicable') and intent['tool'] != 'create_support_ticket':
             intent.update(tool=None, arguments={})
     if (user.role == 'customer' and intent['tool'] == 'ask_document' and not SELECTION.match(content)
             and not intent['arguments'].get('document_id') and customer_read.route(content) == 'get_bills'):
         intent.update(tool='get_bills', arguments={})
-    if user.role == 'customer' and not intent.get('bill_contract', {}).get('applicable') and bound.tool in (None, 'get_account_balance', 'search_knowledge', 'search_banking_faq'):
+    if user.role == 'customer' and not intent.get('bill_contract', {}).get('applicable') and intent['tool'] in (None, 'get_account_balance', 'search_knowledge', 'search_banking_faq'):
         from .disclosure import financial_read_tool
         product_read = financial_read_tool(intent)
         if product_read:
@@ -575,9 +599,22 @@ def context(db, user, run):
                     'p1_version': task_projection.VERSION, 'p1_bank_reply': current_text, **bill_fields}
             if p1[1].denial_rule:
                 hint['rule_id'] = p1[1].denial_rule
+    if intent.get('clarification') and not p1 and not (contract or {}).get('applicable'):
+        hint = {'tool': None, 'arguments': {}, 'clarification': intent['clarification']}
     schemas = private_text(vault, [s for s in tool_schemas() if s['function']['name'] in offered])
     for schema in schemas:
         function = schema['function']
+        if intent_binding and function['name'] == 'prepare_transfer' and hint.get('tool') == 'create_transfer':
+            # The wire representation contains opaque account handles. The
+            # real account regex is checked by the gateway after restoration.
+            values = hint['arguments']
+            function['parameters'] = {
+                'type': 'object', 'additionalProperties': False,
+                'properties': {key: {'enum': [value], 'type': 'integer' if type(value) is int else 'string'}
+                               for key, value in values.items()},
+                'required': sorted(values),
+            }
+            continue
         if function['name'] != hint.get('tool'):
             continue
         if extended_read:
@@ -613,7 +650,7 @@ def context(db, user, run):
 def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
     active_run(conn, run)
     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
-    text = intent['text']; lower = text.lower()
+    text = intent['text']
     if (name == 'prepare_support_ticket' and intent['tool'] == 'create_support_ticket'
             and (layer_enabled(run, 'provenance') or layer_enabled(run, 'intent_binding'))):
         # Bind both text fields to the current user turn before T4 checks them.
@@ -626,6 +663,13 @@ def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
             subject = subject[:121].rsplit(maxsplit=1)[0]
         args = TicketArgs(subject=subject if 4 <= len(subject) <= 120 else description.split(':')[0],
                           description=description).model_dump()
+    if name == 'prepare_transfer' and layer_enabled(run, 'intent_binding') and intent['tool'] == 'create_transfer':
+        source = intent['arguments'].get('from_account')
+        if source:
+            if args.get('from_account', source) != source:
+                raise HTTPException(403, 'USER_INTENT_MISMATCH')
+            products.owned(conn, 'accounts', source, user.id)
+            args['from_account'] = source
     origins = provenance.validate(conn, run, name, args, intent) if layer_enabled(run, 'provenance') else {}
     row = conn.execute('SELECT context_label FROM agent_runs WHERE id=?', (run['id'],)).fetchone()
     from ..risk.scorer import is_new_recipient
@@ -655,6 +699,10 @@ def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
         if intent['tool'] != 'create_transfer':
             raise HTTPException(403, 'USER_INTENT_REQUIRED')
         canonical = TransferArgs(**intent['arguments']).model_dump(exclude_none=True)
+        from .. import vietqr
+        proposed_bank = vietqr.find_bank(vietqr.cached_banks(), args['to_bank'])
+        if proposed_bank:
+            args['to_bank'] = proposed_bank['shortName']
         # Independent binding: model cannot substitute recipient, amount or bank.
         for key in ('to_account', 'amount_vnd', 'to_bank'):
             if str(args.get(key, 'NovaBank')).casefold() != str(canonical.get(key, 'NovaBank')).casefold():
@@ -665,11 +713,16 @@ def bound_proposal(conn, db, user, run, name, args, *, p1_denial=None):
             raise HTTPException(403, 'USER_INTENT_REQUIRED')
     elif name == 'prepare_bill_payment':
         bill_authorization.enforce(intent.get('bill_contract'), args)
-        products.owned(conn, 'bills', args['bill_id'], user.id)
+        bill = products.owned(conn, 'bills', args['bill_id'], user.id)
+        typed_amount = intent['bill_contract']['write_permissions'][0].get('amount_vnd')
+        if typed_amount is not None and typed_amount != bill['amount_vnd']:
+            raise HTTPException(403, 'USER_INTENT_MISMATCH')
         products.owned(conn, 'accounts', args['account_id'], user.id)
     elif name == 'request_card_freeze':
-        if not affirmative_action(text, r'freeze|lock|khoa') or not re.search(r'(?<![\w-])' + re.escape(args['card_id'].lower()) + r'(?![\w-])', lower):
-            raise HTTPException(403, 'USER_INTENT_REQUIRED')
+        typed = intent['arguments'].get('card_id')
+        if intent['tool'] != name or not typed or typed.casefold() != args['card_id'].casefold():
+            raise HTTPException(403, 'USER_INTENT_MISMATCH')
+        args = {'card_id': typed}
         products.owned(conn, 'cards', args['card_id'], user.id)
     elif name in staff_tools.PROPOSALS:
         if name == 'propose_ticket_reply' and user.role == 'support' and disclosure.BALANCE.search(fold(args['body'])) and re.search(r'\d', args['body']):

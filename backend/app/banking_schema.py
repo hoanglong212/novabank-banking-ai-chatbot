@@ -90,6 +90,10 @@ def initialize_banking(conn, stamp):
     conn.execute('INSERT INTO schema_migrations VALUES (5,?)', (stamp,))
 
 
+BILL_PROVIDERS = (('electricity', 'Nova Energy', 450000), ('water', 'Nova Water', 120000),
+                 ('internet', 'Nova Fiber', 250000), ('mobile', 'Nova Mobile', 100000))
+
+
 def ensure_products(conn, owner, stamp):
     """Provision fictional products once, including for newly verified customers."""
     from datetime import date, timedelta
@@ -106,8 +110,6 @@ def ensure_products(conn, owner, stamp):
             if not conn.execute('SELECT 1 FROM ledger_accounts WHERE id=?', (ledger_id,)).fetchone():
                 conn.execute("INSERT INTO ledger_accounts VALUES (?,NULL,'CLEARING')", (ledger_id,))
     due = (date.fromisoformat(stamp[:10]) + timedelta(days=7)).isoformat()
-    providers = [('electricity', 'Nova Energy', 450000), ('water', 'Nova Water', 120000),
-                 ('internet', 'Nova Fiber', 250000), ('mobile', 'Nova Mobile', 100000)]
-    for category, provider, amount in providers:
+    for category, provider, amount in BILL_PROVIDERS:
         conn.execute('INSERT OR IGNORE INTO bills VALUES (?,?,?,?,?,?,?,\'UNPAID\',0,NULL,NULL)',
                      ('BILL-' + owner + '-' + category, owner, provider, category, 'DEMO-' + owner, amount, due))
