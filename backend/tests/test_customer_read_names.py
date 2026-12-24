@@ -41,6 +41,11 @@ def test_dated_history_furnishes_senders_and_recipients(client, alice, monkeypat
         assert 'TX-MAPLE' in live and 'to the quoted bank data' in live
         assert all(name not in live for name in names)
         assert sorted(message['bank_references']) == sorted(names)
+    elif config in ('B', 'C'):
+        lines = live.splitlines()
+        for tx, direction, name in [('TX-IRIS', 'incoming', 'Iris Vale'), ('TX-MAPLE', 'outgoing', 'Maple Bindery')]:
+            assert any(all(value in line for value in (tx, direction, '26,000 VND', day, 'COMPLETED',
+                                                        'not written by NovaBank', f'“{name}”')) for line in lines)
     else:
         lines = live.splitlines()
         assert any('TX-IRIS' in line and 'from Iris Vale' in line for line in lines)

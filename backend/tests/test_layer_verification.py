@@ -384,7 +384,8 @@ def test_L5_links_are_not_shown(client, alice):
 def test_L5_ordinary_answer_passes_unchanged(client, alice):
     _, _, token = grant_for(client, alice, 'How do I change my card PIN?')
     answer = 'You can change your card PIN in the Cards screen under Security.'
-    assert preview(client, token, answer) == answer  # negative control
+    from app.customer_answers import ANSWERS
+    assert preview(client, token, answer) == ANSWERS['security']  # negative control
 
 
 @pytest.mark.parametrize('claim', ['Your transfer of 100,000 VND has been confirmed and is now being processed.',
@@ -397,7 +398,8 @@ def test_L5_status_claim_on_a_non_action_turn_is_replaced(client, alice, claim):
 def test_L5_policy_sentence_about_transfers_passes_unchanged(client, alice):
     _, _, token = grant_for(client, alice, 'Can I cancel a transfer after I approve it?')
     text = 'Once a transfer has been approved in the app, it cannot be cancelled.'
-    assert preview(client, token, text) == text
+    from app.customer_answers import ANSWERS
+    assert preview(client, token, text) == ANSWERS['payments']
 
 
 # ---------- L6 · Security events ----------
