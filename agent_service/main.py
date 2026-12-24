@@ -152,7 +152,9 @@ async def run_events(authorization, context):
                             # Publish complete sentence prefixes only, after bank filtering.
                             # The bank returns restored, vetted text; never emit raw model tokens.
                             boundaries = list(re.finditer(r'[.!?](?:\s+|$)|\n', content))
-                            stable = content[:boundaries[-1].end()].strip() if boundaries else ''
+                            stable = content[:boundaries[-1].end()] if boundaries else ''
+                            if not catalogue:
+                                stable = stable.strip()
                             if stable and stable != previewed and not calls and not (
                                     catalogue and any(('ANSWER:' + key).startswith(content) for key in catalogue)):
                                 preview = await client.post(BANKING_URL + '/api/agent/preview', headers={'Authorization': authorization}, json={'answer': stable[:24000]})

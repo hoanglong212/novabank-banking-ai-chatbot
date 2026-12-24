@@ -133,6 +133,16 @@ def render(conn, run, intent, vault):
         return 'I have not verified your current balance. Please check the dashboard or ask me to check again.', False
     if tool in ('get_cards', 'get_savings') and disclosure.financial_classes(intent):
         return product_financial_answer(conn, run, {**intent, 'tool': tool})
+    if tool not in calls and re.search(r'\b(?:receive[ds]?|arrive[ds]?|go through|went through)\b', question):
+        from ..transfer_chat import APPROVED_DRAFT
+        prior = conn.execute('SELECT t.transaction_id ' + APPROVED_DRAFT +
+                             ' AND r.conversation_id=? AND t.transaction_id IS NOT NULL ORDER BY t.rowid DESC LIMIT 1',
+                             (run['owner_id'], run['conversation_id'])).fetchone()
+        facts = status_facts(conn, run, single_lookup_only=True)
+        if prior and facts and 'get_transaction_status' in calls:
+            from .agent_access import trace_safe
+            if trace_safe(prior[0], vault) == calls['get_transaction_status'].get('id'):
+                return render_status(facts), False
     if tool not in calls:
         if intent.get('tool') == 'get_transaction_status':
             return NOT_DONE, False

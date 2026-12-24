@@ -436,7 +436,7 @@ def catalogue_turn(db, user, run):
 
 def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None):
     from . import agent_access, customer_answers, security_events
-    from .agent import disclosure, prompt_echo, reference_view, source_output
+    from .agent import account_view, disclosure, prompt_echo, reference_view, source_output
     from .agent.guard import redact_secrets
     from .faq import fold
 
@@ -450,7 +450,11 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None):
     if source_output.blocked(conn, db, run, restored, vault):
         security_events.emit(conn, 'output_filtered', run_id=run['id'], decision='DENY', reason=source_output.REASON,
                              event_id='source-output-deny:' + run['id'])
-        return terminal or payment_record(conn, run, fold(intent['text'])) or source_output.REPLY
+        if terminal:
+            return terminal
+        if account_view.available(conn, run['id']):
+            return account_view.HEADING
+        return payment_record(conn, run, fold(intent['text'])) or source_output.REPLY
 
     reason = None
     refusal = 'I could not safely display that response. Please use the banking screens or contact support.'
