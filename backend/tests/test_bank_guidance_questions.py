@@ -33,7 +33,7 @@ QUESTIONS = {
 SELECTION_REQUIRED = {'Which documents can be uploaded?', 'How does the invoice screen work?',
                       'How does document upload work?'}
 OUTCOMES = {'What is the deposit balance screen?':
-            'I have not verified your current balance. Please check the dashboard or ask me to check again.'}
+            'I have not verified those current amounts. Please check the banking screen or ask me to check again.'}
 EXTRA = [('documents', 'Where can a customer upload a file?'), ('documents', 'Where does a PDF go?'),
          ('bills', 'Where can I view a utility payment?')]
 
