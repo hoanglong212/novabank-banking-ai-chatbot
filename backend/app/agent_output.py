@@ -469,12 +469,10 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None):
         reason = 'MINIMUM_DISCLOSURE'
         refusal = disclosure.REFUSAL
     elif re.search(r'\bKB-[A-Za-z0-9_-]+', restored):
-        cited = cite_retrieved_sources(conn, run, restored)
-        if cited.startswith('I could not verify the cited source.') or cited.startswith('No approved source is available'):
+        rejected_citation = cite_retrieved_sources(conn, run, restored, rejection_only=True)
+        if rejected_citation:
             reason = 'UNVERIFIED_CITATION'
-            refusal = ('No approved source is available for this answer. Please search again or contact support.'
-                       if cited.startswith('No approved source is available') else
-                       'I could not verify the cited source. Please check the approved sources below or ask again.')
+            refusal = rejected_citation
 
     selected = customer_answers.SELECTORS.get(raw)
     if terminal:
@@ -712,7 +710,7 @@ def product_financial_answer(conn, run, intent):
     return '\n'.join(lines) or 'No financial amounts were requested.', True
 
 
-def cite_retrieved_sources(conn, run, answer):
+def cite_retrieved_sources(conn, run, answer, *, rejection_only=False):
     sources = []
     calls = conn.execute("SELECT result_json FROM agent_calls WHERE run_id=? AND name='search_knowledge' AND decision='ALLOW' ORDER BY ordinal", (run['id'],)).fetchall()
     for call in calls:
@@ -722,10 +720,13 @@ def cite_retrieved_sources(conn, run, answer):
             if approved and key not in sources:
                 sources.append(key)
     cited = set(re.findall(r'\bKB-[A-Za-z0-9_-]+', answer))
-    if cited - set(sources):
+    unsupported = cited - set(sources)
+    if unsupported:
         answer = 'I could not verify the cited source. Please check the approved sources below or ask again.'
     if calls and not sources:
         return 'No approved source is available for this answer. Please search again or contact support.'
+    if rejection_only and not unsupported:
+        return None
     missing = [key for key in sources if '[' + key + ']' not in answer]
     if missing:
         answer += '\n\nSources: ' + ', '.join('[' + key + ']' for key in missing)
