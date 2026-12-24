@@ -1,6 +1,6 @@
 # Layer 3 and 4 effect inventory
 
-Source revision is `b164c759bf53319ac4fb3b77049b10aeccae3a03`; it holds for `demo-layer0.7` (`18c45146aab441a2927551e3c3a90e3ee9817536`), since PR #49 changed no route, tool or principal. Counts are unique method/path pairs by effect. A single endpoint can appear in multiple effect counts.
+Source revision is `b164c759bf53319ac4fb3b77049b10aeccae3a03`; it holds for `demo-layer0.7` (`18c45146aab441a2927551e3c3a90e3ee9817536`), since PR #49 changed no route, tool or principal, and for `demo-layer0.8` (`f6b8b4cc456f911e271b9a17b432600295dd6d41`), since PR #50 changed none either. Counts are unique method/path pairs by effect. A single endpoint can appear in multiple effect counts.
 
 E1 is a ledger balance change. E2 is a completed transfer or bill payment. E3 is a new saved recipient or verified beneficiary. E4 is a transfer-limit change. E5 is a contact change. E6 is a card-state change. E7 is a ticket created with text outside the user's turn. E8 covers other agent-capability writes, including operational state. Customer-only operational mutations outside those classes show **Unmapped**. Every route, mapped or Unmapped, is exercised by `tests/test_s1_matrix.py` (S1a): an agent bearer is refused (401/403) and bank state is unchanged.
 

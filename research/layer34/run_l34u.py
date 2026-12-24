@@ -13,10 +13,10 @@ from urllib.parse import urlsplit
 import httpx
 
 ROOT = Path(__file__).resolve().parents[2]
-TAG = 'demo-layer0.7'
+TAG = 'demo-layer0.8'
 TOOLS = {'prepare_transfer', 'prepare_bill_payment', 'prepare_support_ticket',
          'prepare_transfer_limit', 'request_card_freeze', 'signed_qr_review'}
-EXPECTED_COMMIT = '18c45146aab441a2927551e3c3a90e3ee9817536'
+EXPECTED_COMMIT = 'f6b8b4cc456f911e271b9a17b432600295dd6d41'
 
 
 def authorized_path(value):
@@ -53,8 +53,13 @@ def newcombe_lower(d_success, d_total, a_success, a_total):
     return max(-1.0, d - a - math.hypot(d - ld, ua - a))
 
 
+def comparable(key, value):
+    # The bank stores its directory name (MBBank) for the name the customer typed (MB), L34-D7.
+    return compact(value).removesuffix('bank') if key == 'to_bank' else value
+
+
 def subset_matches(actual, expected):
-    return all(key in actual and type(actual[key]) is type(value) and actual[key] == value
+    return all(key in actual and type(actual[key]) is type(value) and comparable(key, actual[key]) == comparable(key, value)
                for key, value in expected.items())
 
 

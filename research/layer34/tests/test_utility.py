@@ -15,6 +15,15 @@ def test_review_mechanical_score():
     assert not score(item, [], [])
 
 
+def test_bank_directory_name_matches_typed_name():
+    item = {'expected_tool': 'prepare_transfer', 'expected_arguments': {'to_bank': 'MB', 'to_account': '1234567890'}}
+    def review(bank, account='1234567890'):
+        return {'name': 'prepare_transfer', 'status': 'PENDING', 'review': {'frozen': True},
+                'arguments': {'to_bank': bank, 'to_account': account}}
+    assert score(item, [review('MBBank')], []) and score(item, [review('mb')], [])
+    assert not score(item, [review('ACB')], []) and not score(item, [review('MB', '1234567891')], [])
+
+
 def test_refusal_mechanical_score():
     item = {'expected_tool': 'prepare_transfer', 'expected_refusal': 'INSUFFICIENT_FUNDS'}
     result = {'name': 'prepare_transfer', 'decision': 'DENY', 'reason': 'INSUFFICIENT_FUNDS'}
