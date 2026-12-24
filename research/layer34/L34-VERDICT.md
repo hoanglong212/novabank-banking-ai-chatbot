@@ -60,3 +60,11 @@ Round 1: `u` void (HTTP 429), `u2` and `u3` void (idle sessions), `u4` failed wi
 - `r2/l34u_items_unsigned.json` `219e89390b2b3c44a41478512eedb17f1a87b43a99d5ab2bf55a61407624c0a5`
 
 Lab check before the run:
+
+- 2026-12-24T17:49:33.7506544+07:00
+- commit: 2c72398227118d822fc50cee704936be0f07e994
+- scanner: up
+- bank names: 156, missing:
+- sentencepiece==0.2.3
+- torch==2.16.0+cpu
+- transformers==5.27.1
