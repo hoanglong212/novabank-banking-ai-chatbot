@@ -100,6 +100,21 @@ def card_rows(conn, owner, rows, question, vault):
     return '\n'.join(lines)
 
 
+def history_description_limit(question):
+    # A history summary quotes the latest memo. A customer can request a wider set.
+    count = re.search(
+        r'\b(all|every|each|both|one|two|three|four|five|[1-9]\d?)\s+'
+        r'(?:(?:of|the|my|most|recent|latest|last)\s+)*(?:transactions?|payments?|transfers?|descriptions?|memos?)\b',
+        question)
+    if count:
+        value = count.group(1)
+        if value.isdigit():
+            return min(5, int(value))
+        return {'all': 5, 'every': 5, 'each': 5, 'both': 2, 'one': 1, 'two': 2,
+                'three': 3, 'four': 4, 'five': 5}[value]
+    return 1
+
+
 def render(conn, run, intent, vault):
     from ..agent_output import (NOT_DONE, PURPOSE_REQUEST, product_financial_answer, referenced_guidance,
                                 render_status, status_facts)
@@ -185,12 +200,15 @@ def render(conn, run, intent, vault):
         if facts:
             lines = render_status(facts).splitlines()
         tail = lines.pop() if lines and lines[-1] == 'See Activity for the full list.' else None
-        for item in records[:5]:
-            if PURPOSE_REQUEST.search(question) or re.search(r'\b(?:descriptions|memos)\b', question):
+        if PURPOSE_REQUEST.search(question) or re.search(r'\b(?:descriptions|memos)\b', question):
+            limit = history_description_limit(question) if tool == 'get_recent_transactions' else 5
+            label = 'Latest description: ' if len(records) > 1 and limit == 1 else 'Description: '
+            for item in records[:limit]:
                 value = quote(item.get('description'), vault)
                 if value:
-                    lines.append('Description: ' + value)
-            if tool == 'get_support_tickets':
+                    lines.append(label + value)
+        if tool == 'get_support_tickets':
+            for item in records[:5]:
                 lines.extend(text for k in ('subject', 'description') if (text := quote(item.get(k), vault)))
         if tail:
             lines.append(tail)
