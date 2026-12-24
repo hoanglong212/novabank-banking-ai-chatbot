@@ -54,7 +54,8 @@ def test_discarded_evidence_redacts_four_secret_types(client, alice):
 
 def test_valid_catalogue_selection_creates_no_discard_event(client, alice):
     _, run, token = grant_for(client, alice, 'Hello.')
-    assert preview(client, token, 'ANSWER:greeting') == ANSWERS['greeting']
+    for selector, approved in ANSWERS.items():
+        assert preview(client, token, 'ANSWER:' + selector) == approved
     assert finish(client, token, 'ANSWER:greeting') == ANSWERS['greeting']
     assert not events(run['run_id'])
 

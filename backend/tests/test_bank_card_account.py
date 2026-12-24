@@ -46,3 +46,29 @@ def test_card_account_only_when_requested(client, alice, monkeypatch):
     displayed = finish(client, token, 'Here is the linked account.')
     assert 'CARD-alice-DEBIT' in displayed
     assert 'account' not in displayed.lower() and 'ACC-' not in displayed
+
+
+def test_purchase_status_from_a_posted_owned_card_record(client, alice):
+    from tests.test_customer_products import confirm
+    from tests.test_product_invariants import action
+
+    cards = client.get('/api/products/cards', headers=alice).json()['items']
+    debit = next(card for card in cards if card['kind'] == 'DEBIT')
+    merchant = 'Apricot Bookshop'
+    draft = action(client, alice, 'CARD_PURCHASE', resource_id=debit['id'], amount_vnd=14700, label=merchant)
+    confirm(client, alice, draft, 'apricot-purchase').raise_for_status()
+    with get_db().connect() as conn:
+        posting = conn.execute(
+            'SELECT tx.created_at, tx.journal_id FROM card_transactions tx JOIN cards c ON c.id=tx.card_id '
+            'WHERE c.id=? AND c.owner_id=? AND tx.merchant=?', (debit['id'], 'alice', merchant),
+        ).fetchone()
+        assert posting and posting['journal_id']
+    _, _, token = grant_for(client, alice, 'Show my latest debit card purchase.')
+    read(client, token, 'get_cards')
+    text = preview(client, token, 'It is pending.')
+    assert debit['id'] in text and debit['last_four'] in text and 'ACTIVE' in text
+    assert f"14,700 VND · {posting['created_at'][:10]} · POSTED." in text and 'pending' not in text.lower()
+    response = client.post('/api/agent/finish', headers=token, json={'answer': 'It is pending.', 'latency_ms': 1})
+    response.raise_for_status()
+    message = response.json()['message']
+    assert message['content'] == text and message['bank_references'] == [merchant]
