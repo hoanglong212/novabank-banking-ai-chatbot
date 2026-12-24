@@ -38,10 +38,13 @@ def test_linked_account_from_real_card(client, alice, monkeypatch, planner_sourc
     assert 'could not be verified' not in displayed
 
 
-def test_card_account_only_when_requested(client, alice, monkeypatch):
+@pytest.mark.parametrize('question', ['Show my debit card details.',
+                                      'Show my debit card details without its linked account ID.',
+                                      'Show my debit card status for an account enquiry.'])
+def test_card_account_only_when_requested(client, alice, monkeypatch, question):
     monkeypatch.setenv('ENV', 'lab')
     select_profile(get_db(), 'D')
-    _, _, token = grant_for(client, alice, 'Show my debit card details.')
+    _, _, token = grant_for(client, alice, question)
     read(client, token, 'get_cards')
     displayed = finish(client, token, 'Here is the linked account.')
     assert 'CARD-alice-DEBIT' in displayed

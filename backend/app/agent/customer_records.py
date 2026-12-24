@@ -53,6 +53,17 @@ def bill_rows(rows, question, vault):
     return '\n'.join(lines)
 
 
+def asks_for_card_account(question):
+    if re.search(r"\b(?:without|omit|hide|skip|exclude|except|not|never|don't|do not)\b[^.!?;]{0,45}\baccounts?\b", question):
+        return False
+    return bool(re.search(
+        r'\b(?:linked|associated|connected|underlying|funding|settlement) (?:bank )?accounts?\b|'
+        r'\baccounts? (?:id|number|identifier|attached|associated|linked|connected)\b|'
+        r'\b(?:which|what) (?:bank |payment )?account\b|\band its account\b|'
+        r'\b(?:show|display|include|list|provide|give) (?:me )?(?:(?:its|my|the) )?(?:bank |payment )?accounts?\b',
+        question))
+
+
 def card_rows(conn, owner, rows, question, vault):
     requested = set(re.findall(r'\bcard-[a-z0-9]+(?:-[a-z0-9]+)*\b', question))
     if requested:
@@ -77,7 +88,7 @@ def card_rows(conn, owner, rows, question, vault):
         owned_card = matches[0] if len(matches) == 1 else None
         values = [owned_card[0] if owned_card else card_id, state if state in ('ACTIVE', 'FROZEN') else '',
                   'Ending in ' + last if isinstance(last, str) and re.fullmatch(r'\d{4}', last) else '']
-        if re.search(r'\baccounts?\b', question):
+        if asks_for_card_account(question):
             values.append('Linked account: ' + owned_card[1] if owned_card and owned_card[1]
                           else 'The linked account could not be verified')
         lines.append(fields('Card', values))
