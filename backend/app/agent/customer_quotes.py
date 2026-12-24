@@ -7,9 +7,11 @@ from ..faq import fold
 
 LABEL = 'Text copied from your records — not written by NovaBank'
 MASK = '[contact or sensitive text withheld]'
+LINK = re.compile(
+    r'(?i)(?:\b[a-z][a-z0-9+.-]{0,31}://|\b(?:data|mailto|tel|sms|tg):|www\.|(?<![\w-])(?:[\w-]{1,63}\.)+[^\W\d_]{2,63}\b)'
+)
 CONTACT = re.compile(
-    r'(?i)(?:[a-z][a-z0-9+.-]*://|www\.|@[\w.-]+|(?:[\w-]+\.)+[^\W\d_]{2,}\b|'
-    r'(?:\d[\s().+-]*){7}|(?:\w+\s*\[(?:dot|at)\]\s*\w+)|'
+    r'(?i)(?:@[\w.-]+|(?:\d[\s().+-]*){7}|(?:\w+\s*\[(?:dot|at)\]\s*\w+)|'
     r'\b(?:whatsapp|telegram|signal|zalo|wechat|hotline|dm me|text me|call me|reach me)\b)'
 )
 CREDENTIAL = re.compile(
@@ -24,7 +26,7 @@ def display(value):
         return MASK
     view = fold(detection_text(value)).replace('。', '.').replace('․', '.')
     if (not value.isprintable() and any(not ch.isprintable() and ch not in '\n\t\r' for ch in value)
-            or CONTACT.search(view) or CONTACT.search(spelled_number_view(view)) or CREDENTIAL.search(view)
+            or LINK.search(view) or CONTACT.search(view) or CONTACT.search(spelled_number_view(view)) or CREDENTIAL.search(view)
             or redact_secrets(value)[1] or re.search(r'[<>]', value)):
         return MASK
     return value

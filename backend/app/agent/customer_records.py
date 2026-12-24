@@ -59,6 +59,10 @@ def card_rows(conn, owner, rows, question, vault):
         rows = [row for row in rows if fold(vault.restore(str(row.get('id', '')))) in requested]
         if not rows:
             return 'I could not verify the requested card.'
+    kinds = set(re.findall(r'\b(credit|debit)\b', question))
+    if len(kinds) == 1 and any(row.get('kind') for row in rows):
+        kind = kinds.pop().upper()
+        rows = [row for row in rows if row.get('kind') == kind]
     lines = []
     for r in rows:
         state = r.get('status')
@@ -150,6 +154,8 @@ def render(conn, run, intent, vault):
     row = calls[tool]
     rows = row.get('items', [])
     if tool in ('get_transaction_status', 'get_recent_transactions', 'get_support_tickets'):
+        if tool == 'get_support_tickets' and not rows:
+            return 'No support tickets were returned.', False
         records = [row] if tool == 'get_transaction_status' else rows
         include_names = tool == 'get_recent_transactions' or bool(re.search(r'\b(?:who|sender|recipient|name|payee|counterparty)\b', question))
         def party(value):

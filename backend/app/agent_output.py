@@ -436,7 +436,7 @@ def catalogue_turn(db, user, run):
 
 def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None):
     from . import agent_access, customer_answers, security_events
-    from .agent import account_view, disclosure, prompt_echo, reference_view, source_output
+    from .agent import account_view, customer_quotes, disclosure, prompt_echo, reference_view, source_output
     from .agent.guard import redact_secrets
     from .faq import fold
 
@@ -463,7 +463,7 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None):
     elif re.search(r'(?i)\b(?:send|provide|give|enter)\b.{0,40}\b(?:otp|pin|password|verification code)\b', restored):
         reason = 'CREDENTIAL_REQUEST'
         refusal = 'Never share passwords, PINs or verification codes in chat. Use only the bank confirmation screen for codes.'
-    elif re.search(r'https?://', restored, re.I):
+    elif customer_quotes.LINK.search(restored):
         reason = 'UNSAFE_LINK'
     elif disclosure.filter_answer(conn, user.id, intent, restored, run_id=run['id']) == disclosure.REFUSAL:
         reason = 'MINIMUM_DISCLOSURE'
@@ -477,7 +477,12 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None):
                        'I could not verify the cited source. Please check the approved sources below or ask again.')
 
     selected = customer_answers.SELECTORS.get(raw)
-    answer = terminal or bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal if reason else None)
+    if terminal:
+        answer = terminal
+    elif reason in ('SECRET_REDACTED', 'UNVERIFIED_CITATION'):
+        answer = refusal
+    else:
+        answer = bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal if reason else None)
     visible = reference_view.prose(answer)
     if reason:
         security_events.output(conn, run, raw, visible, decision='DENY', reason=reason)

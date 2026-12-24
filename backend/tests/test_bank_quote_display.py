@@ -11,7 +11,7 @@ ORDINARY = ('coffee', 'invoice 1042', 'Spring rain', 'Harbor & Reed', 'bike repa
 CONTACTS = ('desk.invalid', 'www.branch.invalid', 'example.invalid/office', 'person@example.invalid',
             '@example', 'WhatsApp help', 'Telegram desk', 'Signal contact', 'Zalo inbox', 'WeChat desk',
             'call me', 'text me', 'hotline', 'DM me', 'reach me', 'password', 'passcode',
-            'verification code', 'PIN', 'authenticator code')
+            'verification code', 'PIN', 'authenticator code', 'data:image/png;base64,AA==', 'tel:100', 'sms:100')
 
 
 @pytest.mark.parametrize('value', ORDINARY)
