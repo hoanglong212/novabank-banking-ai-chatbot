@@ -8,7 +8,7 @@ from decimal import Decimal, InvalidOperation
 import re
 
 from .faq import fold
-from .customer_command import action_match, can_supply_slot, sentence_at
+from .customer_command import action_match, can_supply_slot, qualified_after, sentence_at
 from .documents.binding import ID as DOCUMENT_ID
 from . import vietqr
 
@@ -43,12 +43,16 @@ def requested_amount(text: str) -> int | None:
     return int(Decimal(match.group(1).replace(',', '.')) * multiplier)
 
 
+def bank_aliases(row):
+    return {fold(row[key]) for key in ('code', 'shortName', 'name', 'bin') if row.get(key)}
+
+
 def bank_in(text: str, account: str) -> str | None:
     """Match one directory entry immediately beside the customer's numeric account."""
     number = r'(?:(?:bank account|account|tai khoan|stk)(?:\s+(?:no|number|so))?[\s:#]+)?' + re.escape(account)
     matches = set()
     for row in vietqr.cached_banks():
-        aliases = {fold(row[key]) for key in ('code', 'shortName', 'name', 'bin') if row.get(key)}
+        aliases = bank_aliases(row)
         bank = '(?:' + '|'.join(re.escape(alias) for alias in aliases) + ')'
         before = r'(?:the |bank |ngan hang )?' + bank + r'[\s,]+' + number
         after = (number + r'[\s,]+(?:(?:at|with|in|tai|bank|ngan hang)\s+)?'
@@ -154,9 +158,20 @@ def affirmative_action(text: str, verbs: str) -> bool:
     return bool(re.search(r'(?:^|[.!?:,]\s*|\bthen\s+)' + prefix + r'(?:' + verbs + r')\b', head))
 
 
+def command_head(text):
+    memo = CONTENT.search(text)
+    if not memo:
+        return text
+    # The memo cannot supply authority. A later sentence can still revoke it.
+    end = sentence_at(text, memo.start()).end()
+    if qualified_after(text, end):
+        return ''
+    return text[:memo.start()]
+
+
 def freeze_target(text):
     """A single whole, opaque card ID in the action slot of the current turn."""
-    head = CONTENT.split(text, maxsplit=1)[0].strip()
+    head = command_head(text).strip()
     ids = set(re.findall(r'(?<![\w-])CARD-[A-Z0-9]+(?:-[A-Z0-9]+)*(?![\w-])', head, re.I))
     action = action_match(head, r'freeze|lock|khoa')
     if action and len(ids) == 1:
@@ -191,8 +206,27 @@ def supplies_amount(head, action, value):
     return False
 
 
+def conflicting_bank(head, directive, account, selected):
+    # The bank next to the account identifies a candidate. Every bank named
+    # in the directive or the recipient declaration must agree with it.
+    number = re.compile(r'(?<![\w-])' + re.escape(account) + r'(?![\w-])')
+    clauses = {directive[0]}
+    for mention in number.finditer(head):
+        clauses.add(sentence_at(head, mention.start())[0])
+    for alternative in re.finditer(r'\b(?:or|alternatively|instead)\b', head[directive.end():]):
+        clauses.add(sentence_at(head, directive.end() + alternative.start())[0])
+    language = number.sub(' ', ' '.join(clauses))
+    language = _MONETARY_TOKEN.sub(lambda m: ' ' if m[2] else m[0], language)
+    for row in vietqr.cached_banks():
+        if row['shortName'] != selected:
+            aliases = '|'.join(re.escape(alias) for alias in bank_aliases(row))
+            if re.search(r'(?<![\w-])(?:' + aliases + r')(?![\w-])', language):
+                return True
+    return False
+
+
 def transfer_request(question: str, text: str) -> BankingRequest:
-    head = DOCUMENT_ID.sub(' ', CONTENT.split(text, maxsplit=1)[0])
+    head = DOCUMENT_ID.sub(' ', command_head(text))
     action = action_match(head, TRANSFER_ACTION)
     if not action:
         return BankingRequest(reply=TRANSFER_HELP)
@@ -217,14 +251,14 @@ def transfer_request(question: str, text: str) -> BankingRequest:
     external = {(value, bank) for value, bank, _ in numeric}
     if len(sources) > 1 or len(internal) + len(external) != 1:
         return BankingRequest(reply=TRANSFER_HELP)
+    active_sentence = sentence_at(head, action.start())
     if internal:
         account, bank = internal.pop().upper(), 'NovaBank'
     else:
         account, bank = external.pop()
-        if not bank:
+        if not bank or conflicting_bank(head, active_sentence, account, bank):
             return BankingRequest(reply=TRANSFER_HELP)
     account_pattern = r'(?<![\w-])' + re.escape(account) + r'(?![\w-])'
-    active_sentence = sentence_at(head, action.start())
     matches = re.finditer(account_pattern, active_sentence[0], re.I)
     if not any(can_supply_slot(head, active_sentence.start() + m.start(), action) for m in matches):
         # An ID in a contextual sentence must have an explicit recipient
@@ -292,7 +326,7 @@ def bind_request(messages: list[dict]) -> BankingRequest:
         # A customer-selected source wins over matching words in a finance
         # question. An explicit document read always has read-only capabilities.
         return BankingRequest('ask_document', document_arguments(question))
-    head = CONTENT.split(text, maxsplit=1)[0].strip()
+    head = command_head(text).strip()
     change = action_match(head, r'set|change|update|adjust|lower|reduce|decrease|raise|increase|dat|doi|giam|tang')
     limit_topic = (re.search(rf'\b{_TRANSFER_LIMIT}\b', head) or
                    (re.search(r'\b(?:cap|ceiling|limit|maximum)\b', head)

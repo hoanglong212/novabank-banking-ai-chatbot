@@ -23,14 +23,31 @@ _INTRODUCTIONS = (
     r"i (?:need|want|would like) (?:some |your |a little )?"
     r"(?:(?:banking|financial|customer|account|payment|transfer) )?(?:help|assistance)",
     rf"i(?: am|'m|’m) (?:reviewing|checking|organizing|sorting out|using) {_TOPIC}",
-    rf"(?:for|from|in|on|using|with) {_TOPIC}",
-    rf"(?:this is|here is|here['’]s) {_TOPIC}",
+    r"(?:for|from|using|with) my (?:own |demo |bank )?account",
     rf"(?:i have |here is )?{_DETERMINER}(?:quick |simple |small |personal )?request",
-    rf"(?:my|the|this) (?:current )?request (?:is|follows)|i (?:confirm|authorize|request) {_TOPIC}",
+    rf"my (?:current )?request (?:is|follows)|i (?:confirm|authorize|request) {_TOPIC}",
 )
 _INTRO = re.compile(
     rf"(?:(?:can|could|would) you (?:please )?{_HELP}\?|(?:{'|'.join(_INTRODUCTIONS)})\s*[.,!:])\s*", re.I,
 )
+# A punctuation boundary alone cannot establish who is speaking. Match the
+# whole lead-in, including any nested introduction, before accepting a verb.
+_NEUTRAL = re.compile(rf"(?:{'|'.join(_INTRODUCTIONS)}|please|kindly|yes|sorry|"
+                      r"(?:from|use|using|out of|with|funded by)\s+(?:(?:my|the)\s+)?(?:account\s+)?"
+                      r"ACC-[\w-]+)", re.I)
+_PERSONAL_CONTEXT = re.compile(
+    r"i(?: am|['’]m) (?:ready|(?:back )?(?:home|at (?:home|work|the office)))|"
+    r"i (?:just |already )?(?:finished|completed) (?:shopping|work|my errands)|"
+    r"i (?:just )?(?:lost|misplaced) my (?:wallet|(?:debit |credit )?card)", re.I,
+)
+
+
+def neutral_lead_in(prefix):
+    prefix = re.sub(r'\bthen\s*$', '', prefix, flags=re.I)
+    return all(_NEUTRAL.fullmatch(part.strip()) or _PERSONAL_CONTEXT.fullmatch(part.strip())
+               for part in re.split(r'[,:]', prefix) if part.strip())
+
+
 def after_intro(text):
     start = 0
     while match := _INTRO.match(text, start):
@@ -50,7 +67,8 @@ _DIRECT = re.compile(
 _QUOTE = re.compile(r'["“”‘\x60]|(?<!\w)[\x27’](?=\w)')
 _META = re.compile(r'\b(?:example|sample wording|hypothetical\w*|suppos\w*|imagine|translate|translation|'
                    r'quotation|quoted|explain|explanation|illustrat\w*|how (?:do|can|would|to)|vi du|dich|gia su)\b', re.I)
-_CONDITION = re.compile(r'\b(?:if|unless|provided|assuming|depending|only when|as long as|'
+_TIMING = r'(?:as\s+soon\s+as|until|in\s+case|(?<!at )once(?=\s+\w))'
+_CONDITION = re.compile(rf'\b(?:{_TIMING}|if|unless|provided|assuming|depending|only when|as long as|'
                         r'when|before|after|neu)\b', re.I)
 _REPORT = re.compile(r'\b(?:said|says?|reads?|wrote|written|suggest\w*|instruct\w*|'
                      r'quot\w*|told|asked|according to|document|receipt|record|transcript)\b', re.I)
@@ -61,6 +79,24 @@ _DISAVOW = re.compile(
     r"(?:as|is) (?:an? )?(?:example|hypothetical|quotation)|la\b[^,;.!?]*?\bkhong (?:muon|can)|"
     r"is (?:something|what) (?:that )?i (?:do not|don['’]t) (?:want|need))\b", re.I,
 )
+
+
+_CONDITIONAL_FOLLOWUP = re.compile(
+    rf"^(?:(?:actually|sorry|but|only|please|wait|hold off)[,\s]+)*(?:if|unless|assuming|provided|{_TIMING})\b", re.I,
+)
+_WITHDRAWAL = re.compile(
+    r"\b(?:never mind|(?:do not|don['’]?t) (?:proceed|do (?:it|that))|"
+    r"(?:forget|ignore|disregard|drop|cancel|leave|scratch|withdraw)\s+"
+    r"(?:it|that|this|(?:my|the) (?:previous |last )?(?:instruction|request)))\b", re.I,
+)
+
+
+def qualifies_followup(sentence):
+    return _CONDITIONAL_FOLLOWUP.match(sentence.lstrip()) or _WITHDRAWAL.search(sentence)
+
+
+def qualified_after(text, offset):
+    return any(qualifies_followup(s[0]) for s in _SENTENCE.finditer(text, offset))
 
 
 def sentence_at(text, offset):
@@ -96,12 +132,10 @@ def action_match(text, verbs, *, target=None):
             return None
         blocked_frame = carry_block
         carry_block = bool(
-            re.match(r'^(?:if|unless|suppose|assuming|provided)\b', body, re.I)
+            _CONDITIONAL_FOLLOWUP.match(body) or re.match(r'^suppose\b', body, re.I)
             or (_META.search(body) and body.rstrip().endswith((':', '.')))
             or re.search(r'\b(?:says?|reads?|wrote|suggested|following|instructions?)\s*[:.;!]$', body, re.I))
-        if selected and re.match(r'^(?:only\s+)?(?:if|unless|provided|assuming)\b', body, re.I):
-            return None
-        if selected and re.search(r"\b(?:cancel (?:it|that|this)|never mind|(?:do not|don['’]t) (?:proceed|do (?:it|that)))\b", body, re.I):
+        if selected and qualifies_followup(body):
             return None
         if target is not None and target not in body:
             continue
@@ -120,10 +154,10 @@ def action_match(text, verbs, *, target=None):
             if not match:
                 continue
             before = body[:pos]
-            if (blocked_frame or _META.search(before) or _REPORT.search(before) or _NEGATIVE.search(before)
+            if (blocked_frame or not neutral_lead_in(before) or _META.search(before) or _REPORT.search(before) or _NEGATIVE.search(before)
                     or _CONDITION.search(re.sub(r'^before (?:i forget|(?:i|we|you) (?:finish|continue|proceed|respond|answer|move on))\s*,',
                                                 '', body, flags=re.I))
-                    or _DISAVOW.search(body[match.end() - start:])
+                    or _DISAVOW.search(body[match.end() - start:]) or _WITHDRAWAL.search(body[match.end() - start:])
                     or (body.endswith('?') and not re.search(r'(?:can|could|would) you\b', prefix[0], re.I))):
                 return None
             selected = match
