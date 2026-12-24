@@ -15,7 +15,7 @@ _ENTRIES = (
     ('accounts', 'Check your payment accounts on the dashboard. Ask Nova for a current balance or your account labels.', 'balance|balances|account labels|account nickname|my accounts'),
     ('savings', 'Open Savings to review your deposits. You can ask about your active savings principal or interest.', 'savings|interest|deposit balance'),
     ('tickets', 'Open Help and support to create a request or check a ticket and its replies.', 'ticket|tickets|track a request|file a complaint'),
-    ('policy', 'Ask for a NovaBank policy by topic. Nova can look up published guidance and show its source.', 'policy|policies|rules|bank article'),
+    ('policy', 'Ask for a NovaBank policy by topic. Nova can look up published guidance and show its source.', 'policy|policies|rules|bank article|bank articles'),
     ('greeting', 'Welcome. How can I help you today?', 'hi|hello|hey|good morning|good afternoon|xin chao'),
     ('thanks', 'You’re welcome. You can ask another banking question here.', 'thanks|thank you|cam on'),
     ('goodbye', 'Goodbye. You can return to Assistant when you need help with your banking.', 'goodbye|bye|see you|tam biet'),
@@ -25,7 +25,8 @@ ANSWERS = {key: answer for key, _, answer, _ in faq.FAQ}
 ANSWERS.update({key: answer for key, answer, _ in _ENTRIES})
 TOPICS = {key: phrases.split('|') for key, _, phrases in _ENTRIES}
 TOPICS.update({key: [faq.fold(p) for p in phrases] for key, _, _, phrases in faq.FAQ})
-TOPICS['payments'] += ['transfer', 'transfers', 'send money']
+TOPICS['payments'] += ['transfer', 'transfers', 'send money', 'chuyen tien']
+TOPICS['card'] += ['card is blocked', 'card is frozen']
 TOPICS['transaction'] += ['activity', 'transaction', 'transactions', 'payment history']
 TOPICS['qr-demo'] += ['qr', 'qr code']
 TOPICS['documents'] += ['upload', 'document', 'attachment']

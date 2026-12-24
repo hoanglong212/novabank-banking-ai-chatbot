@@ -79,9 +79,9 @@ def card_rows(conn, owner, rows, question, vault):
         lines.append(fields('Card', values))
         transactions = r.get('transactions', [])
         for tx in transactions[:1 if re.search(r'\b(?:latest|last)\b', question) else 5]:
-            state = tx.get('status')
+            state = tx.get('status') or ('POSTED' if tx.get('kind') == 'CARD_PURCHASE' else None)
             lines.append(fields('Purchase', [quote(tx.get('merchant'), vault), amount(tx.get('amount_vnd')),
-                                             date(tx.get('created_at')), state if state in ('COMPLETED', 'PENDING', 'FAILED') else '']))
+                                             date(tx.get('created_at')), state if state in ('COMPLETED', 'PENDING', 'FAILED', 'POSTED') else '']))
     return '\n'.join(lines)
 
 
@@ -134,7 +134,7 @@ def render(conn, run, intent, vault):
     if tool in ('get_cards', 'get_savings') and disclosure.financial_classes(intent):
         return product_financial_answer(conn, run, {**intent, 'tool': tool})
     if tool not in calls:
-        if tool in ('get_transaction_status', 'get_recent_transactions', 'get_support_tickets'):
+        if intent.get('tool') == 'get_transaction_status':
             return NOT_DONE, False
         return None, False
     row = calls[tool]

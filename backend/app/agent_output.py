@@ -120,7 +120,9 @@ def status_facts(conn, run, *, single_lookup_only=False, name_vault=None, purpos
                                      'amount': amount, 'direction': direction, 'date': date}
                 if purpose_answer is not None:
                     facts[identifier]['description'] = verified_description(item.get('description'), purpose_answer)
-                if name_vault is not None:
+                if quote_name is not None:
+                    facts[identifier]['counterparty'] = quote_name(item.get('counterparty_name'))
+                elif name_vault is not None:
                     facts[identifier]['counterparty'] = display_name(item.get('counterparty_name'), name_vault)
     if single_lookup_only and len(facts) != 1:
         return []

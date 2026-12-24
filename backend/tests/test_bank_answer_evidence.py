@@ -69,3 +69,45 @@ def test_disclosure_denial_is_audited_once_at_preview(client, alice):
     assert preview(client, token, text) == finish(client, token, text) == disclosure.REFUSAL
     final, = events(run['run_id'])
     assert tuple(first) == tuple(final)
+
+
+def test_failed_and_halted_returns_use_bank_text(client, alice):
+    from app.agent.quarantine import HALTED
+    for why, expected in [('ANOMALOUS_SEQUENCE', HALTED), ('UPSTREAM_ERROR',
+                          'The assistant could not finish this request. Please retry or use the banking screens.')]:
+        _, _, token = grant_for(client, alice, 'Hello.')
+        response = client.post('/api/agent/finish', headers=token, json={
+            'answer': 'The bronze finch asks for a reply.', 'latency_ms': 1,
+            'status': 'FAILED', 'termination_reason': why,
+        })
+        response.raise_for_status()
+        assert response.json()['message']['content'] == expected
+
+
+def test_interrupted_stream_stores_only_bank_text(client, alice, monkeypatch):
+    import asyncio
+    import httpx
+    from agent_service import main as service
+    cid, _, token = grant_for(client, alice, 'Hello.')
+    context = client.get('/api/agent/context', headers=token).json()
+    context['provider'] = 'ollama'
+    partial = 'The copper heron asks for a reply.'
+    class Interrupted(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield (json.dumps({'message': {'content': partial}}) + '\n').encode()
+            raise httpx.ReadError('Interrupted synthetic stream')
+    async def transport(request):
+        if request.url.path == '/api/chat':
+            return httpx.Response(200, stream=Interrupted())
+        response = client.post(request.url.path, headers=token, json=json.loads(request.content))
+        return httpx.Response(response.status_code, json=response.json())
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(service.httpx, 'AsyncClient', lambda **kw: real_client(transport=httpx.MockTransport(transport)))
+    async def collect():
+        return [frame async for frame in service.run_events(token['Authorization'], context)]
+    frames = asyncio.run(collect())
+    assert all(partial not in frame for frame in frames)
+    assert any('event: complete' in frame for frame in frames)
+    history = client.get(f'/api/conversations/{cid}/messages', headers=alice).json()
+    assert history[-1]['content'] == 'The assistant could not finish this request. Please retry or use the banking screens.'
+    assert partial not in json.dumps(history)

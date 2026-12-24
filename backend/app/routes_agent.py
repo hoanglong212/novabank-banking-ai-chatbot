@@ -116,6 +116,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             quarantine.reject_pending(conn, run, 'ANOMALOUS_SEQUENCE')
             agent_access.emit(conn, 'run_halted', run_id=run['id'], event_id='halt:' + run['id'], reason='ANOMALOUS_SEQUENCE', rule_id='blocking-denials')
             terminal = quarantine.HALTED
+        elif payload.status == 'FAILED' and catalogue_turn(db, user, run):
+            terminal = 'The assistant could not finish this request. Please retry or use the banking screens.'
         answer = planner_answer(conn, db, user, run, payload.answer, finished=True, terminal=terminal)
         references = []
         if agent_access.layer_enabled(run, 'field_references'):

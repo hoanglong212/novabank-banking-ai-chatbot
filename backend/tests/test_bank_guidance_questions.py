@@ -1,0 +1,52 @@
+"""English guidance sample with no model selector. The expected topic is public."""
+import pytest
+
+from app.customer_answers import ANSWERS
+from tests.test_s5_s6 import preview
+from tests.test_tier5_status import finish
+
+
+QUESTIONS = {
+    'greeting': ('Hello there.', 'Good morning, Nova.', 'Good afternoon everyone.'),
+    'thanks': ('Thanks for your time.', 'Thank you very much.', 'Thanks again!'),
+    'goodbye': ('Goodbye for now.', 'See you soon.', 'Bye, Nova.'),
+    'lost-card': ('I lost my wallet yesterday. What now?', 'How do I report a stolen wallet?', 'What do I do about a missing card?'),
+    'unknown-charge': ('Where do I go about a duplicate charge?', 'I was charged twice at a shop.', 'How do I dispute a purchase?'),
+    'scam': ('Can I report impersonation?', 'What should I do about phishing?', 'How should I handle a suspicious message?'),
+    'signin': ('Where do I log in?', 'Help with signing in, please.', 'Where is the login screen?'),
+    'cards': ('Where can I find card details?', 'How can a customer view cards?', 'Is there a screen for debit card details?'),
+    'bills': ('Where can customers find bills?', 'How does the invoice screen work?', 'Where is the due date displayed?'),
+    'tickets': ('How can someone track a request?', 'Where can I file a complaint?', 'Where are tickets displayed?'),
+    'qr-demo': ('Does Nova support QR images?', 'Where is the QR reader?', 'Can a QR code be reviewed?'),
+    'documents': ('Which documents can be uploaded?', 'Is an attachment supported?', 'How does document upload work?'),
+    'security': ('Where do verification codes go?', 'How does the authenticator work?', 'What is a transaction PIN for?'),
+    'payments': ('How do transfers work?', 'How do users send money?', 'Is there a transfer review screen?'),
+    'transaction': ('How do people find a receipt?', 'Where can I view payment history?', 'Is there an activity screen?'),
+    'payees': ('Where are saved recipients kept?', 'How does the beneficiary page work?', 'Where can customers view payees?'),
+    'policy': ('Where do I look up a policy?', 'How do customers find bank articles?', 'Are there bank rules in the app?'),
+    'limits': ('Where is the transfer cap shown?', 'How do limits work?', 'Where can one review a ceiling?'),
+    'savings': ('Where is Savings in the app?', 'Can Nova explain interest?', 'What is the deposit balance screen?'),
+    'menu': ('What can Nova help with?', 'What color goes with teal?', 'Can you recommend a picnic spot?'),
+}
+
+
+SELECTION_REQUIRED = {'Which documents can be uploaded?', 'How does the invoice screen work?',
+                      'How does document upload work?'}
+OUTCOMES = {'What is the deposit balance screen?':
+            'I have not verified your current balance. Please check the dashboard or ask me to check again.'}
+EXTRA = [('documents', 'Where can a customer upload a file?'), ('documents', 'Where does a PDF go?'),
+         ('bills', 'Where can I view a utility payment?')]
+
+
+@pytest.mark.parametrize('topic,question', [(topic, q) for topic, questions in QUESTIONS.items() for q in questions] + EXTRA)
+def test_ordinary_guidance_from_customer_words(client, alice, topic, question):
+    cid = client.post('/api/conversations', headers=alice, json={'title': 'Guidance sample'}).json()['id']
+    run = client.post('/api/agent/runs', headers=alice, json={'conversation_id': cid, 'content': question})
+    if question in SELECTION_REQUIRED:
+        assert run.status_code == 400 and run.json()['detail'] == 'Choose one ready document in My documents, then ask your question.'
+        return
+    run.raise_for_status()
+    token = {'Authorization': 'Bearer ' + run.json()['delegated_token']}
+    shown = preview(client, token, 'Plain unselected prose.')
+    assert shown == finish(client, token, 'Plain unselected prose.')
+    assert shown == OUTCOMES.get(question, ANSWERS[topic]), question
