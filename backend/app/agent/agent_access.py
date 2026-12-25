@@ -1041,6 +1041,11 @@ async def execute_tool(db, user, run, name, arguments):
                        'message': 'Narrow the request or use the banking screen for the full result.'}
     with transaction(db) as conn:
         active_run(conn, run)
+        if (name == 'get_support_tickets' and user.role == 'customer' and decision == 'ALLOW'
+                and layer_enabled(run, 'output_filter') and safe_result.get('items')
+                and len(safe_result['items']) == len(result['items'])):
+            from . import reference_view
+            reference_view.save_ticket_ids(conn, call_id, user.id, result['items'])
         if name == 'get_accounts':
             conn.execute('DELETE FROM account_label_views WHERE run_id=?', (run['id'],))
             if labels:

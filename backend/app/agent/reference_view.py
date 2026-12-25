@@ -85,6 +85,18 @@ def initialize(conn):
         message_id TEXT PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE,
         ciphertext TEXT NOT NULL)""")
 
+    conn.execute("""CREATE TABLE IF NOT EXISTS customer_ticket_read_items (
+        call_id TEXT NOT NULL REFERENCES agent_calls(id) ON DELETE CASCADE,
+        item_index INTEGER NOT NULL, ticket_id TEXT NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+        PRIMARY KEY(call_id,item_index))""")
+
+
+def save_ticket_ids(conn, call_id, owner, rows):
+    # Record only the bank-owned keys, in the order of this screened tool result.
+    conn.executemany("""INSERT INTO customer_ticket_read_items(call_id,item_index,ticket_id)
+        SELECT ?,?,id FROM support_tickets WHERE owner_id=? AND id=?""",
+        ((call_id, index, owner, row['id']) for index, row in enumerate(rows)))
+
 
 def save(conn, db, message, values):
     conn.execute('INSERT INTO agent_reference_views VALUES (?,?)',

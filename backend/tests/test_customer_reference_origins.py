@@ -148,3 +148,27 @@ def test_merchant_domain_is_plain_text_only_in_its_purchase_field(client, alice)
     _, _, token = grant_for(client, alice, f"What is the memo for transaction {transaction['id']}?")
     read(client, token, 'get_transaction_status', transaction_id=transaction['id'])
     assert completed(client, token, 'Here is the requested memo.')['bank_references'] == [MASK]
+
+
+def test_only_observed_owner_ticket_ids_are_displayed_even_when_the_trace_masks_them(client, alice, monkeypatch):
+    monkeypatch.setenv('LAYER0_P1_MODE', 'enforce')
+    tickets = [('TKT-73485126', 'alice', 'OPEN'), ('TKT-29865126', 'alice', 'CLOSED'),
+               ('TKT-48265126', 'bob', 'OPEN')]
+    with get_db().connect() as conn:
+        conn.executemany('INSERT INTO support_tickets VALUES (?,?,?,?,?,?)',
+                         [(key, owner, 'Statement copy', 'Monthly statement.', state, '2026-04-16')
+                          for key, owner, state in tickets])
+    _, run, token = grant_for(client, alice, 'Show my support tickets.')
+    read(client, token, 'get_support_tickets')
+    unobserved = 'TKT-36045126'
+    with get_db().connect() as conn:
+        conn.execute('INSERT INTO support_tickets VALUES (?,?,?,?,?,?)',
+                     (unobserved, 'alice', 'Statement copy', 'Monthly statement.', 'OPEN', '2026-04-17'))
+        trace = conn.execute('SELECT result_json FROM agent_calls WHERE run_id=?', (run['run_id'],)).fetchone()[0]
+        assert '****5126' in trace and all(key not in trace for key, _, _ in tickets)
+    raw = 'Please review your tickets.'
+    shown = preview(client, token, raw)
+    assert completed(client, token, raw)['content'] == shown
+    for key, _, state in tickets[:2]:
+        assert f'Ticket {key}: {state}.' in shown
+    assert tickets[2][0] not in shown and unobserved not in shown and '****' not in shown

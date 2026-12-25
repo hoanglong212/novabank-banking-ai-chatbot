@@ -88,20 +88,23 @@ def verified_description(value, answer):
     return value
 
 
-def status_facts(conn, run, *, single_lookup_only=False, name_vault=None, purpose_answer=None, quote_name=None):
+def status_facts(conn, run, *, single_lookup_only=False, name_vault=None, purpose_answer=None, quote_name=None,
+                 owner_ticket_ids=None):
     """Newest observation per record, drawn only from this run's allowed bank reads."""
     from .agent.guard import TOKEN
     facts = {}
     calls = conn.execute(
-        """SELECT name,result_json FROM agent_calls WHERE run_id=? AND decision='ALLOW'
+        """SELECT id,name,result_json FROM agent_calls WHERE run_id=? AND decision='ALLOW'
            AND name IN (?,?,?) ORDER BY ordinal DESC""", (run['id'], *STATUS_READS))
-    for tool, payload in calls:
+    for call_id, tool, payload in calls:
         if single_lookup_only and tool != 'get_transaction_status':
             continue
         result = json.loads(payload)
         items = [result] if tool == 'get_transaction_status' else result.get('items', [])
-        for item in items:
+        for index, item in enumerate(items):
             identifier, status = item.get('id'), item.get('status')
+            if tool == 'get_support_tickets' and owner_ticket_ids:
+                identifier = owner_ticket_ids.get((call_id, index), identifier)
             if not isinstance(identifier, str) or identifier in facts:
                 continue
             # A random bank ID can contain a digit run already replaced by a privacy alias.

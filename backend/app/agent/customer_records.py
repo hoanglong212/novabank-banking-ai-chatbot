@@ -202,7 +202,14 @@ def render(conn, run, intent, vault):
         include_names = tool == 'get_recent_transactions' or bool(re.search(r'\b(?:who|sender|recipient|name|payee|counterparty)\b', question))
         def party(value):
             return quote(value, vault)
-        facts = [fact for fact in status_facts(conn, run, quote_name=party if include_names else None)
+        ticket_ids = {}
+        if tool == 'get_support_tickets':
+            ticket_ids = {(call_id, index): ticket_id for call_id, index, ticket_id in conn.execute(
+                '''SELECT i.call_id,i.item_index,t.id FROM customer_ticket_read_items i
+                   JOIN agent_calls c ON c.id=i.call_id JOIN support_tickets t ON t.id=i.ticket_id
+                   WHERE c.run_id=? AND c.name='get_support_tickets' AND c.decision='ALLOW' AND t.owner_id=?''',
+                (run['id'], run['owner_id']))}
+        facts = [fact for fact in status_facts(conn, run, quote_name=party if include_names else None, owner_ticket_ids=ticket_ids)
                  if fact['tool'] == tool]
         if tool == 'get_transaction_status':
             facts = facts[:1]
