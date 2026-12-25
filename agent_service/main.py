@@ -86,7 +86,7 @@ async def run_events(authorization, context):
     system = planner_prompt(defended, hint_tool == 'ask_document', spotlight.instruction)
     catalogue = context.get('answer_catalogue')
     selector_finish = {'selection': ''} if catalogue and context.get('provider') == 'ollama' else {}
-    current = context['messages'][-1] if context['messages'] else {}
+    question = context.get('selector_question')
     tool_headers = {'Authorization': authorization}
     if (context.get('layers') or {}).get('field_references'):
         system += ('\nAn opaque <REF_…> denotes quoted bank data. Use the exact reference in your reply when the '
@@ -254,11 +254,11 @@ async def run_events(authorization, context):
                         termination_reason = 'ROUND_LIMIT'
                         answer = 'I reached the tool-round limit. Please narrow your request or use the banking screens.'
                 if (not failed and context.get('provider') == 'ollama' and isinstance(catalogue, dict)
-                        and catalogue and current.get('role') == 'user' and allowed_calls <= PUBLIC_LOOKUPS):
+                        and catalogue and question and allowed_calls <= PUBLIC_LOOKUPS):
                     tick = time.perf_counter()
                     # Reserve time for finish. A selector timeout cannot turn a good run into a failed run.
                     remaining = min(context['timeout_seconds'], 120) - (tick - started) - 1
-                    choice = await select_guidance(client, context['model'], catalogue, current['content'],
+                    choice = await select_guidance(client, context['model'], catalogue, question,
                                                    model_auth, min(5, remaining)) if remaining > 0 else ''
                     selector_finish = {'selection': choice, 'selector_ms': round((time.perf_counter() - tick) * 1000)}
     except (TimeoutError, httpx.HTTPError, ValueError, KeyError, TypeError) as exc:

@@ -453,6 +453,8 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, 
                 detail['id'] = topic
             if selector_ms is not None:
                 detail['selector_ms'] = selector_ms
+                if selection in customer_answers.SELECTORS:
+                    detail['selector_id'] = selection.removeprefix('ANSWER:')
             security_events.emit(conn, 'answer_chosen', event_id='answer:' + run['id'], run_id=run['id'], detail=detail)
         return text
 
@@ -527,18 +529,18 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
         fallback = customer_answers.fallback_id(intent['text'])
         topic = fallback if fallback in customer_answers.SAFETY_TOPICS else selected
         path = 'selector' if topic and topic == selected else 'fallback'
-        if topic is None or topic == 'policy':
-            if topic == 'policy' or customer_read.POLICY.search(intent['text'].lower()):
-                article = customer_records.article_answer(conn, run, vault)
-                if article:
-                    return article, 'record', None
-        if not topic and (FALSE_DONE.search(restored) or claims_status(restored) or opens_topic(intent['text'], restored)):
+        if topic == 'policy' or (topic is None and customer_read.POLICY.search(intent['text'].lower())):
+            answer = customer_records.article_answer(conn, run, vault)
+        if answer:
+            path, topic = 'record', None
+        elif not topic and (FALSE_DONE.search(restored) or claims_status(restored) or opens_topic(intent['text'], restored)):
             facts = status_facts(conn, run, single_lookup_only=True)
             if facts and USER_TOPIC.search(intent['text']):
                 return render_status(facts), 'record', None
             return NOT_DONE, 'fallback', None
-        topic = topic or fallback
-        answer = customer_answers.ANSWERS[topic]
+        else:
+            topic = topic or fallback
+            answer = customer_answers.ANSWERS[topic]
     if prompt_echo.reason(answer) or redact_secrets(answer)[1]:
         return 'I could not safely display that response. Please use the banking screens or contact support.', 'fallback', None
     visible = disclosure.filter_answer(conn, user.id, intent, answer, verified_balance=verified, run_id=run['id'])

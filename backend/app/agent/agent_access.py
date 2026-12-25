@@ -644,7 +644,10 @@ def context(db, user, run):
     if (customer_catalogue and not p1 and not offered.intersection(PROPOSAL_TOOLS)
             and guidance_only(intent['text'])):
         hint = {**hint, 'general_guidance': True, 'read_route': False}
-    return {**({'answer_catalogue': DESCRIPTIONS} if customer_catalogue else {}),
+    # P1 can replace the current message with a restricted projection. Preserve that boundary:
+    # neither the unprojected text nor a planner instruction belongs in a separate selector call.
+    selector_question = current_text if customer_catalogue and not p1 else None
+    return {**({'answer_catalogue': DESCRIPTIONS, 'selector_question': selector_question} if customer_catalogue else {}),
             'run_id': run['id'], 'profile': run['profile'], 'gateway': run.get('gateway', 'on'), 'model': run['model'], 'messages': messages,
             'config': run['config'], 'layers': policy.load(run['config'])['layers'],
             'provider': provider(), 'bound_hint': hint,

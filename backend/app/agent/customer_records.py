@@ -124,7 +124,8 @@ def article_answer(conn, run, vault):
                          "AND decision='ALLOW' ORDER BY ordinal", (run['id'],)).fetchall()
     if calls:
         lines = []
-        for src in (src for (payload,) in calls for src in json.loads(payload).get('sources', [])):
+        sources = [src for (payload,) in calls for src in json.loads(payload).get('sources', [])]
+        for src in sources:
             key = identifier(src.get('document_id'), 'KB')
             if key and conn.execute("SELECT 1 FROM knowledge_documents WHERE id=? AND status='PUBLISHED' AND trust_level='approved'", (key,)).fetchone():
                 value = src.get('text') or src.get('excerpt')
@@ -133,7 +134,7 @@ def article_answer(conn, run, vault):
                     lines.append(f'[{key}] From NovaBank guidance: “{restored}”')
                 else:
                     lines.append(f'[{key}] ' + quote(value, vault))
-        return '\n'.join(lines) or 'No approved source is available for this answer. Please search again or contact support.'
+        return '\n'.join(lines) or None
 
 
 def render(conn, run, intent, vault):
@@ -173,6 +174,11 @@ def render(conn, run, intent, vault):
             if trace_safe(prior[0], vault) == calls['get_transaction_status'].get('id'):
                 return render_status(facts), False
     if followup:
+        return UNVERIFIED_STATUS, False
+    # A list of recent postings cannot establish the fate of one unidentified payment.
+    if (not re.search(r'\btx-[\w-]+\b', question)
+            and re.search(r'\b(?:my|the|that|this) (?:payment|transfer|money)\b', question)
+            and re.search(r'\b(?:still pending|still processing|never (?:received|got)|hasn.t arrived)\b', question)):
         return UNVERIFIED_STATUS, False
     if tool in (None, 'search_banking_faq', 'search_knowledge'):
         tool = customer_read.route(question)

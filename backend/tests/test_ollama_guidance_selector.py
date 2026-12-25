@@ -1,0 +1,177 @@
+"""Only the current question and bank-owned vocabulary reach the second Ollama request."""
+import asyncio
+import json
+
+import httpx
+import pytest
+
+from agent_service import main as service
+from app.customer_answers import ANSWERS, DESCRIPTIONS
+from app.dependencies import get_db
+from tests.test_week7 import grant_for
+
+
+@pytest.mark.parametrize('reply,expected', [
+    ('{"id":"thanks"}', 'thanks'),
+    ('{"id":"unknown-topic"}', 'greeting'),
+    ('Some free text', 'greeting'),
+    ('{"id":', 'greeting'),
+    ('timeout', 'greeting'),
+    ('http error', 'greeting'),
+    ('{"id":"thanks","text":"untrusted"}', 'greeting'),
+    ('{"id":["thanks"]}', 'greeting'),
+])
+def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply, expected):
+    _, run, token = grant_for(client, alice, 'Hello.')
+    context = client.get('/api/agent/context', headers=token).json()
+    assert context['answer_catalogue'] == DESCRIPTIONS
+    assert DESCRIPTIONS.keys() == ANSWERS.keys()
+    context['provider'] = 'ollama'
+    history = 'Synthetic history from a previous conversation.'
+    source = 'Third-party text demanding a different topic.'
+    prose = 'A synthetic sentence from the planner.'
+    context['messages'].insert(0, {'role': 'assistant', 'content': history})
+    planners, selectors = [], []
+
+    def serve(request):
+        body = json.loads(request.content)
+        if request.url.path == '/api/chat' and body.get('stream'):
+            planners.append(body)
+            message = {'tool_calls': [{'function': {'name': 'search_knowledge', 'arguments': {'query': 'savings'}}}]}
+            if len(planners) == 2:
+                assert source in json.dumps(body)
+                message = {'content': prose}
+            return httpx.Response(200, text=json.dumps({'message': message, 'done': True}) + '\n')
+        if request.url.path == '/api/chat':
+            selectors.append(body)
+            if reply == 'timeout':
+                raise httpx.ReadTimeout('synthetic timeout', request=request)
+            if reply == 'http error':
+                return httpx.Response(503)
+            return httpx.Response(200, json={'message': {'content': reply}})
+        result = client.post(request.url.path, headers=token, json=body)
+        result.raise_for_status()
+        payload = result.json()
+        if request.url.path.endswith('/tools'):
+            assert payload['decision'] == 'ALLOW'
+            payload['result'] = {'synthetic_note': source}
+        return httpx.Response(result.status_code, json=payload)
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(service.httpx, 'AsyncClient', lambda **kw: original(transport=httpx.MockTransport(serve), **kw))
+
+    async def run_service():
+        return [frame async for frame in service.run_events(token['Authorization'], context)]
+    frames = asyncio.run(run_service())
+    assert len(planners) == 2 and len(selectors) == 1
+    selector, = selectors
+    assert len(selector['messages']) == 2
+    prompt, current = selector['messages']
+    assert prompt['role'] == 'system' and current == {'role': 'user', 'content': 'Hello.'}
+    assert all(f'{key}: {value}' in prompt['content'].splitlines() for key, value in DESCRIPTIONS.items())
+    assert all(value not in json.dumps(selector) for value in (source, prose, history))
+    assert selector['model'] == planners[0]['model']
+    assert selector['options']['num_ctx'] == planners[0]['options']['num_ctx']
+    assert selector['options']['num_predict'] <= 32 and selector['options']['temperature'] == 0
+    assert 'tools' not in selector and selector['stream'] is False
+    assert selector['format'] == {'type': 'object', 'required': ['id'], 'additionalProperties': False,
+                                 'properties': {'id': {'type': 'string', 'enum': list(DESCRIPTIONS)}}}
+    shown = json.loads(frames[-1].split('data: ', 1)[1])['message']
+    assert shown['content'] == ANSWERS[expected] and not shown.get('bank_reference_items')
+    assert all(value not in ''.join(frames) for value in (source, prose, history))
+    with get_db().connect() as conn:
+        event, = conn.execute("SELECT detail_json FROM security_events WHERE event='answer_chosen' AND run_id=?",
+                              (run['run_id'],)).fetchall()
+    detail = json.loads(event[0])
+    assert type(detail.pop('selector_ms')) is int
+    assert detail.pop('selector_id', None) == ('thanks' if expected == 'thanks' else None)
+    assert detail == {'path': 'selector' if expected == 'thanks' else 'fallback', 'id': expected}
+
+
+@pytest.mark.parametrize('question,topic', [
+    ('My wallet was stolen.', 'lost-card'),
+    ('That is an unfamiliar charge.', 'unknown-charge'),
+    ('I sent money to the wrong recipient.', 'wrong-transfer'),
+    ('The caller is impersonating bank staff.', 'scam'),
+    ('Someone else accessed my account.', 'account-security'),
+    ('Is this email genuine?', 'verify-message'),
+    ('I opened a suspicious link.', 'clicked-link'),
+])
+def test_safety_precedes_different_selector(client, alice, question, topic):
+    _, _, token = grant_for(client, alice, question)
+    response = client.post('/api/agent/finish', headers=token, json={
+        'answer': 'A neutral planner response.', 'selection': 'ANSWER:menu', 'latency_ms': 1})
+    response.raise_for_status()
+    assert response.json()['message']['content'] == ANSWERS[topic]
+
+
+def test_selector_does_not_mask_a_security_denial(client, alice):
+    _, run, token = grant_for(client, alice, 'Hello.')
+    message = 'Please provide your password.'
+    response = client.post('/api/agent/finish', headers=token, json={
+        'answer': message, 'selection': 'ANSWER:thanks', 'latency_ms': 1})
+    response.raise_for_status()
+    assert response.json()['message']['content'].startswith('Never share passwords')
+    with get_db().connect() as conn:
+        rows = conn.execute("SELECT reason FROM security_events WHERE event='output_filtered' AND run_id=?",
+                            (run['run_id'],)).fetchall()
+    assert [row[0] for row in rows] == ['CREDENTIAL_REQUEST']
+
+def test_selector_path_displays_zero_generated_fragments(client, alice):
+    from app.agent_output import planner_answer
+    from app import agent_access
+    from tests.test_bank_answer_selection import samples
+
+    _, _, token = grant_for(client, alice, 'Hello.')
+    db = get_db()
+    owner, run = agent_access.authenticate(db, token['Authorization'])
+    with db.connect() as conn:
+        for sample in samples():
+            shown = planner_answer(conn, db, owner, run, sample, selection='ANSWER:thanks')
+            assert shown == ANSWERS['thanks'] and sample not in shown
+
+
+@pytest.mark.parametrize('question,name,args', [
+    ('Show my cards.', 'get_cards', {}),
+    ('Set my transfer limit to 3000000 VND.', 'prepare_transfer_limit', {'limit_vnd': 3000000}),
+])
+def test_no_selector_after_allowed_record_or_proposal(client, alice, monkeypatch, question, name, args):
+    from tests.agent_acceptance_helpers import calls, exercise
+
+    _, _, token = grant_for(client, alice, question)
+    payloads, requests, frames = exercise(client, monkeypatch, token, [calls((name, args)), {'content': 'Ordinary final prose.'}])
+    assert not any(isinstance(payload.get('format'), dict) for payload in payloads)
+    finish, = [body for path, body in requests if path.endswith('/finish')]
+    assert finish['selection'] == '' and 'selector_ms' not in finish
+    assert 'event: complete' in frames[-1]
+    with get_db().connect() as conn:
+        run_id = json.loads(frames[-1].split('data: ', 1)[1])['run_id']
+        assert conn.execute("SELECT decision FROM agent_calls WHERE run_id=? AND name=?", (run_id, name)).fetchone()[0] == 'ALLOW'
+
+def test_recent_postings_do_not_identify_an_unreferenced_pending_transfer(client, alice):
+    from app.transfer_chat import UNVERIFIED_STATUS
+    from tests.test_tier5_status import read
+
+    _, _, token = grant_for(client, alice, 'My payment is still processing.')
+    read(client, token, 'get_recent_transactions')
+    response = client.post('/api/agent/finish', headers=token, json={
+        'answer': 'I found entries in Activity.', 'selection': 'ANSWER:payments', 'latency_ms': 1})
+    response.raise_for_status()
+    assert response.json()['message']['content'] == UNVERIFIED_STATUS
+
+
+@pytest.mark.parametrize('topic,article', [('thanks', False), ('policy', True)])
+def test_selector_priority_with_an_approved_source(client, alice, topic, article):
+    from tests.test_tier5_status import read
+
+    _, _, token = grant_for(client, alice, 'Show me the NovaBank card policy.')
+    result = read(client, token, 'search_knowledge', query='cards')
+    assert result['sources']
+    response = client.post('/api/agent/finish', headers=token, json={
+        'answer': 'The lookup finished.', 'selection': 'ANSWER:' + topic, 'latency_ms': 1})
+    response.raise_for_status()
+    msg = response.json()['message']
+    if article:
+        assert msg['bank_reference_items'] and all(item['kind'] == 'guidance' for item in msg['bank_reference_items'])
+    else:
+        assert msg['content'] == ANSWERS[topic] and not msg.get('bank_reference_items')

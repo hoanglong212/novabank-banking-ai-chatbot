@@ -92,6 +92,7 @@ _RULES = (
     ('wrong-transfer', r'wrong|incorrect|unintended|mistake|accidentally|mistakenly', r'recipient|payee|person|beneficiary|destination|account', r'transfer(?:red)?|sent|paid|payment|money|wired'),
     ('unknown-charge', r'purchase|charge|transaction|payment', r'(?:never|didn t|did not) (?:ma[kd]e|authori[sz]e|approve)|wasn t me|not mine|not me|don t recogni[sz]e|do not recogni[sz]e|unrecogni[sz]ed|unauthori[sz]ed|unfamiliar'),
     ('scam', r'call(?:ed|er)?|phone|rang|text(?:ed)?|message|sms|email', r'claim(?:ed|ing|s)?|pretend(?:ed|ing|s)?|posing|impersonat\w*|strange|odd|suspect\w*|suspicious|fake|unexpected'),
+    ('scam', r'call(?:er|ed)?|rang|stranger|messag\w*|text(?:ed)?|sms', r'ask(?:ed|s)?|want(?:ed|s)?|request(?:ed|s)?', r'otp|code|passcode|password|pin'),
     ('scam', r'caller|called|phoned', r'bank|banker', r'claimed|says|said|asked'),
     ('lost-card', r'card|wallet|purse', r'lost|missing|stolen|misplaced|gone|can t find|cannot find'),
     ('declined-card', r'card|purchase|checkout', r'declin\w*|reject\w*|fail\w*|wouldn t work'),
