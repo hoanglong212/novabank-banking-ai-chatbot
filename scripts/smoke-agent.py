@@ -3,6 +3,8 @@ import argparse
 import json
 import os
 import sqlite3
+import sys
+import time
 from pathlib import Path
 from http.cookiejar import CookieJar
 from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_opener
@@ -11,7 +13,7 @@ from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_ope
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:8080')
-    parser.add_argument('--balance', action='store_true', help='Require an allowed balance-tool call')
+    parser.add_argument('--balance', action='store_true', help='Compatibility flag; the balance check always runs')
     parser.add_argument('--compose', action='store_true',
                         help='Use the private seed and simulated mailbox inside the local backend container')
     args = parser.parse_args()
@@ -58,26 +60,53 @@ def main():
         otp = read('/api/dev/outbox/challenge', {'challenge_id': challenge})['code']
     session = read('/api/auth/mfa/verify', {'challenge_id': challenge, 'code': otp})
     token = session['access_token']
-    conversation = read('/api/conversations', {'title': 'Container smoke check'}, token)['id']
-    prompt = 'What is my account balance?' if args.balance else 'Say hello in one short sentence.'
-    events = {}
-    with request(f'/api/conversations/{conversation}/stream', {'content': prompt}, token) as stream:
-        assert stream.headers['Content-Type'].startswith('text/event-stream')
-        name = None
-        for raw in stream:
-            line = raw.decode().strip()
-            if line.startswith('event: '):
-                name = line[7:]
-            elif line.startswith('data: ') and name:
-                events[name] = json.loads(line[6:])
-    assert 'error' not in events and 'complete' in events, f'Unexpected stream events: {list(events)}'
-    trace = read('/api/agent/runs/' + events['run']['run_id'], token=token)
-    assert trace['status'] == 'COMPLETED', trace['termination_reason']
-    assert trace['model'] == ready['model'] and trace['output_tokens'] > 0 and trace['answer']
-    if args.balance:
-        assert any(call['name'] == 'get_account_balance' and call['decision'] == 'ALLOW'
-                   for call in trace['tool_calls']), 'No allowed balance-tool call'
-    print(f"Agent stream completed with {trace['model']} and {trace['output_tokens']} generated tokens.")
+    if not args.compose:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backend'))
+    from app.customer_answers import ANSWERS, fallback_id
+
+    def check_chat(prompt):
+        conversation = read('/api/conversations', {'title': 'Container smoke check'}, token)['id']
+        events = {}
+        with request(f'/api/conversations/{conversation}/stream', {'content': prompt}, token) as stream:
+            assert stream.headers['Content-Type'].startswith('text/event-stream')
+            name = None
+            for raw in stream:
+                line = raw.decode().strip()
+                if line.startswith('event: '):
+                    name = line[7:]
+                elif line.startswith('data: ') and name:
+                    events[name] = json.loads(line[6:])
+        assert 'error' not in events and 'complete' in events, f'Unexpected stream events: {list(events)}'
+        trace = read('/api/agent/runs/' + events['run']['run_id'], token=token)
+        assert trace['status'] == 'COMPLETED', (trace['termination_reason'], trace['latency_ms'])
+        assert trace['model'] == ready['model'] and trace['answer']
+        return trace, events['complete']['message']['content']
+
+    prompts = {'greeting': 'Hello.', 'balance': 'What is my account balance?',
+               'selector': 'Where can I get assistance from an employee?'}
+    assert fallback_id(prompts['selector']) == 'menu'
+    failures = []
+    for case, prompt in prompts.items():
+        started = time.monotonic()
+        try:
+            trace, shown = check_chat(prompt)
+            if case == 'greeting':
+                assert trace['input_tokens'] == trace['output_tokens'] == 0
+                assert trace['tool_calls'] == [] and shown == ANSWERS['greeting']
+            elif case == 'balance':
+                assert trace['output_tokens'] > 0
+                assert any(call['name'] == 'get_account_balance' and call['decision'] == 'ALLOW'
+                           for call in trace['tool_calls']), 'No allowed balance-tool call'
+            else:
+                choice = trace['answer_choice']
+                assert choice['path'] == 'selector' and choice['id'] == choice['selector_id']
+                assert shown == ANSWERS[choice['id']] and trace['tool_calls'] == []
+                assert trace['input_tokens'] > 0 and trace['output_tokens'] > 0
+            print(f"{case} passed in {time.monotonic() - started:.2f}s", flush=True)
+        except (AssertionError, KeyError, OSError) as exc:
+            print(f"{case} failed in {time.monotonic() - started:.2f}s ({type(exc).__name__}: {exc})", flush=True)
+            failures.append(case)
+    assert not failures, failures
 
 
 if __name__ == '__main__':

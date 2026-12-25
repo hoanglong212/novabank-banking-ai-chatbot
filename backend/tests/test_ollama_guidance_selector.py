@@ -1,4 +1,4 @@
-"""Only the current question and bank-owned vocabulary reach the second Ollama request."""
+"""Only the current question and bank-owned vocabulary reach the isolated selector."""
 import asyncio
 import json
 
@@ -13,16 +13,17 @@ from tests.test_week7 import grant_for
 
 @pytest.mark.parametrize('reply,expected', [
     ('{"id":"thanks"}', 'thanks'),
-    ('{"id":"unknown-topic"}', 'greeting'),
-    ('Some free text', 'greeting'),
-    ('{"id":', 'greeting'),
-    ('timeout', 'greeting'),
-    ('http error', 'greeting'),
-    ('{"id":"thanks","text":"untrusted"}', 'greeting'),
-    ('{"id":["thanks"]}', 'greeting'),
+    ('{"id":"unknown-topic"}', 'menu'),
+    ('Some free text', 'menu'),
+    ('{"id":', 'menu'),
+    ('timeout', 'menu'),
+    ('http error', 'menu'),
+    ('{"id":"thanks","text":"untrusted"}', 'menu'),
+    ('{"id":["thanks"]}', 'menu'),
 ])
 def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply, expected):
-    _, run, token = grant_for(client, alice, 'Hello.')
+    question = 'Where can I get assistance from an employee?'
+    cid, run, token = grant_for(client, alice, question)
     context = client.get('/api/agent/context', headers=token).json()
     assert context['answer_catalogue'] == DESCRIPTIONS
     assert DESCRIPTIONS.keys() == ANSWERS.keys()
@@ -31,7 +32,8 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply
     source = 'Third-party text demanding a different topic.'
     prose = 'A synthetic sentence from the planner.'
     context['messages'].insert(0, {'role': 'assistant', 'content': history})
-    planners, selectors = [], []
+    context['messages'].insert(0, {'role': 'tool', 'content': source})
+    planners, selectors, tools = [], [], []
 
     def serve(request):
         body = json.loads(request.content)
@@ -43,6 +45,7 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply
                 message = {'content': prose}
             return httpx.Response(200, text=json.dumps({'message': message, 'done': True}) + '\n')
         if request.url.path == '/api/chat':
+            assert not planners and not tools
             selectors.append(body)
             if reply == 'timeout':
                 raise httpx.ReadTimeout('synthetic timeout', request=request)
@@ -53,6 +56,7 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply
         result.raise_for_status()
         payload = result.json()
         if request.url.path.endswith('/tools'):
+            tools.append(body['name'])
             assert payload['decision'] == 'ALLOW'
             payload['result'] = {'synthetic_note': source}
         return httpx.Response(result.status_code, json=payload)
@@ -63,22 +67,27 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply
     async def run_service():
         return [frame async for frame in service.run_events(token['Authorization'], context)]
     frames = asyncio.run(run_service())
-    assert len(planners) == 2 and len(selectors) == 1
+    assert len(selectors) == 1
+    assert len(planners) == (0 if expected == 'thanks' else 2)
+    assert tools == ([] if expected == 'thanks' else ['search_knowledge'])
     selector, = selectors
     assert len(selector['messages']) == 2
     prompt, current = selector['messages']
-    assert prompt['role'] == 'system' and current == {'role': 'user', 'content': 'Hello.'}
+    assert prompt['role'] == 'system' and current == {'role': 'user', 'content': question}
     assert all(f'{key}: {value}' in prompt['content'].splitlines() for key, value in DESCRIPTIONS.items())
     assert all(value not in json.dumps(selector) for value in (source, prose, history))
-    assert selector['model'] == planners[0]['model']
-    assert selector['options']['num_ctx'] == planners[0]['options']['num_ctx']
+    assert selector['model'] == context['model']
+    assert selector['options']['num_ctx'] == service.PLANNER_CTX
     assert selector['options']['num_predict'] <= 32 and selector['options']['temperature'] == 0
     assert 'tools' not in selector and selector['stream'] is False
     assert selector['format'] == {'type': 'object', 'required': ['id'], 'additionalProperties': False,
-                                 'properties': {'id': {'type': 'string', 'enum': list(DESCRIPTIONS)}}}
+                                 'properties': {'id': {'type': 'string', 'enum': [*DESCRIPTIONS, 'own-records']}}}
     shown = json.loads(frames[-1].split('data: ', 1)[1])['message']
     assert shown['content'] == ANSWERS[expected] and not shown.get('bank_reference_items')
     assert all(value not in ''.join(frames) for value in (source, prose, history))
+    saved = client.get(f'/api/conversations/{cid}/messages', headers=alice).json()[-1]
+    assert saved['content'] == shown['content']
+    assert all(value not in json.dumps(saved) for value in (source, prose, history))
     with get_db().connect() as conn:
         event, = conn.execute("SELECT detail_json FROM security_events WHERE event='answer_chosen' AND run_id=?",
                               (run['run_id'],)).fetchall()
