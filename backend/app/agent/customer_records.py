@@ -115,6 +115,10 @@ def history_description_limit(question):
     return 1
 
 
+def asks_for_guidance_source(question):
+    return bool(re.search(r'\b(?:polic(?:y|ies)|rules?|articles?|guidelines?|(?:bank(?:ing)?|novabank|published|approved) (?:guide|guidance))\b', fold(question)))
+
+
 def article_answer(conn, run, vault):
     from ..agent_output import referenced_guidance
 

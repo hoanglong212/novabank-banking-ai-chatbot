@@ -509,7 +509,7 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, 
 
 def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
     from . import agent_access, customer_answers
-    from .agent import account_view, customer_read, customer_records, disclosure, prompt_echo
+    from .agent import account_view, customer_records, disclosure, prompt_echo
     from .agent.guard import redact_secrets
     from .agent.bill_authorization import clarification
 
@@ -529,11 +529,11 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
         fallback = customer_answers.fallback_id(intent['text'])
         topic = fallback if fallback in customer_answers.SAFETY_TOPICS else selected
         path = 'selector' if topic and topic == selected else 'fallback'
-        if topic == 'policy' or (topic is None and customer_read.POLICY.search(intent['text'].lower())):
+        if topic == 'policy' or (topic is None and customer_records.asks_for_guidance_source(intent['text'])):
             answer = customer_records.article_answer(conn, run, vault)
         if answer:
             path, topic = 'record', None
-        elif not topic and (FALSE_DONE.search(restored) or claims_status(restored) or opens_topic(intent['text'], restored)):
+        elif FALSE_DONE.search(restored) or claims_status(restored) or opens_topic(intent['text'], restored):
             facts = status_facts(conn, run, single_lookup_only=True)
             if facts and USER_TOPIC.search(intent['text']):
                 return render_status(facts), 'record', None

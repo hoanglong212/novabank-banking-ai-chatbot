@@ -175,3 +175,28 @@ def test_selector_priority_with_an_approved_source(client, alice, topic, article
         assert msg['bank_reference_items'] and all(item['kind'] == 'guidance' for item in msg['bank_reference_items'])
     else:
         assert msg['content'] == ANSWERS[topic] and not msg.get('bank_reference_items')
+
+def test_unverified_completion_cannot_be_overridden_by_a_separate_valid_selector(client, alice):
+    from app.agent_output import NOT_DONE
+
+    _, _, token = grant_for(client, alice, 'Hello.')
+    response = client.post('/api/agent/finish', headers=token, json={
+        'answer': 'I have sent the payment.', 'selection': 'ANSWER:greeting', 'latency_ms': 1})
+    response.raise_for_status()
+    assert response.json()['message']['content'] == NOT_DONE
+
+
+def test_unsolicited_article_requires_a_policy_question_or_policy_selection(client, alice):
+    from tests.test_tier5_status import read
+    from app.customer_answers import fallback_id
+
+    question = 'Could you recommend a nearby bakery?'
+    _, _, token = grant_for(client, alice, question)
+    sources = read(client, token, 'search_knowledge', query='savings')
+    assert sources['sources']
+    response = client.post('/api/agent/finish', headers=token, json={
+        'answer': 'Ordinary planner response.', 'selection': '', 'latency_ms': 1})
+    response.raise_for_status()
+    message = response.json()['message']
+    assert message['content'] == ANSWERS[fallback_id(question)]
+    assert not message.get('bank_references')
