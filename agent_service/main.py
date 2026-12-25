@@ -52,6 +52,10 @@ RECORD_DESCRIPTION = ("The customer wants to see their own actual balance, trans
                       "savings, limit or tickets, or wants the bank to prepare an action.")
 
 
+def selector_budget(remaining):
+    return min(int(os.environ.get('SELECTOR_TIMEOUT_SECONDS', '15')), remaining)
+
+
 async def select_guidance(client, model, catalogue, question, auth, budget):
     """The selector sees two messages. Both are built independently of the planner loop."""
     topics = {**catalogue, RECORD_ROUTE: RECORD_DESCRIPTION}
@@ -118,12 +122,12 @@ async def run_events(authorization, context):
         async with asyncio.timeout(min(context['timeout_seconds'], 120)):
             async with httpx.AsyncClient(timeout=httpx.Timeout(100, connect=5)) as client:
                 allowed = {tool['function']['name'] for tool in context['tools']}
-                if hint.get('p1_bank_reply'):
+                if hint.get('p1_bank_reply') or hint.get('safety_guidance'):
                     # A bank-owned explanation or clarification. No planner
                     # request, tool call, or raw customer text is necessary.
                     response = await client.post(BANKING_URL + '/api/agent/finish',
                         headers={'Authorization': authorization},
-                        json={'answer': hint['p1_bank_reply'], 'latency_ms': int((time.perf_counter() - started) * 1000)})
+                        json={'answer': hint.get('p1_bank_reply', ''), 'latency_ms': int((time.perf_counter() - started) * 1000)})
                     response.raise_for_status()
                     yield event('complete', response.json())
                     return
@@ -179,7 +183,7 @@ async def run_events(authorization, context):
                         tick = time.perf_counter()
                         remaining = min(context['timeout_seconds'], 120) - (tick - started) - 1
                         choice, input_tokens, output_tokens = await select_guidance(
-                            client, context['model'], catalogue, question, model_auth, min(5, remaining))
+                            client, context['model'], catalogue, question, model_auth, selector_budget(remaining))
                         selector_finish = {'selection': 'ANSWER:' + choice if choice else '',
                                            'selector_ms': round((time.perf_counter() - tick) * 1000)}
                         topic = choice or (route['fallback'] if route['fallback'] != 'menu' else None)

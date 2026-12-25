@@ -124,6 +124,8 @@ def fallback_id(question):
         return 'support'
     for topic, concepts in _RULES:
         if all(concept.search(words) for concept in concepts):
+            if topic == 'missing-code' and faq.search(question, topics={'scam': TOPICS['scam']}):
+                return 'scam'
             return topic
     return faq.search(question, topics=TOPICS) or 'menu'
 
@@ -138,10 +140,22 @@ def immediate_id(question, fallback):
     return None
 
 
-def guidance_only(question):
+# A record noun in a report is insufficient. Require a request addressed to the bank
+# with a record as its object.
+_RECORD = (r'(?:accounts?|balances?|transactions?|transfers?|purchases?|charges?|payments?|activity|history|'
+           r'records?|bills?|cards?|payees?|recipients?|deposits?|spending|savings|limits?|tickets?|status)\b')
+# Modifiers such as a date or a count can precede the record. An embedded
+# how-to or purpose clause is not the direct object of the lookup.
+_RECORD_OBJECT = r'(?:me\s+)?(?:(?!(?:how|why|what|if|whether|to|for|about|with|should)\b)\w+\s+){0,6}' + _RECORD
+_LOOKUP = re.compile(r'(?:^|[.!?,;:]|\band\b)\s*(?:(?:can|could|would|will) you\s+)?(?:please\s+)?'
+                     r'(?:(?:show|list|display|look up|pull up|check|review|i want to see|what (?:is|are)|which)\s+'
+                     + _RECORD_OBJECT + r'|(?:how much|when (?:was|is|did))\b[^.!?,;:]*?\b' + _RECORD + r')')
+
+
+def guidance_only(question, topic=None):
+    if (topic or fallback_id(question)) in SAFETY_TOPICS:
+        return not _LOOKUP.search(faq.fold(question))
     words = ' '.join(re.findall(r'\w+', faq.fold(question)))
-    if fallback_id(question) in SAFETY_TOPICS:
-        return not re.search(r'\b(?:show|list|look up|how much|when was)\b', words)
     return bool(re.match(r'(?:(?:please )?(?:how (?:can|do|would) (?:i|we)|can (?:i|we)) '
                          r'(?:freeze|unfreeze|lock|unlock|update|change|save|pay|download|raise|lower|close|use|contact|check|give|undo|schedule)\b'
                          r'|(?:does (?:the bank|novabank)|do you) (?:offer|support|provide|sell)\b)', words))

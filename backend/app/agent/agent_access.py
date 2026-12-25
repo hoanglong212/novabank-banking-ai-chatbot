@@ -528,6 +528,15 @@ def general_transfer_policy(text):
             and not re.search(r'\b(?:my|mine|cua toi|accounts?|tai khoan)\b', question))
 
 
+def safety_guidance(intent, permitted):
+    from ..customer_answers import SAFETY_TOPICS, fallback_id, guidance_only
+
+    if intent['tool'] in ('ask_document', 'create_vietqr') or permitted.intersection(PROPOSAL_TOOLS):
+        return None
+    topic = fallback_id(intent['text'])
+    return topic if topic in SAFETY_TOPICS and guidance_only(intent['text'], topic) else None
+
+
 def context(db, user, run):
     vault = vault_for(db, run)
     intent = json.loads(decrypt_secret(db, run['bound_request_json']))
@@ -539,7 +548,10 @@ def context(db, user, run):
              **({'p1_bank_reply': p1[1].bank_reply} if p1[1].bank_reply else {})}
             if p1 else {'tool': intent['tool'], 'arguments': private_text(vault, intent['arguments'])})
     contract = intent.get('bill_contract')
-    read_tool = customer_read.route(intent['text']) if not p1 and user.role == 'customer' else None
+    customer_catalogue = (user.role == 'customer' and intent['tool'] != 'ask_document' and layer_enabled(run, 'output_filter'))
+    permitted = permitted_tools(intent, user.role)
+    safety = safety_guidance(intent, permitted) if customer_catalogue and not p1 else None
+    read_tool = customer_read.route(intent['text']) if not safety and not p1 and user.role == 'customer' else None
     # The payment parser can flag a question that contains "pay" without
     # establishing a payment instruction. Let explicit field lookups proceed.
     # The signed contract still has no authority to prepare a payment.
@@ -560,11 +572,14 @@ def context(db, user, run):
     current_text = p1[1].planner_text if p1 else vault.pseudonymize(intent['text'][:4000])
     intent_binding = layer_enabled(run, 'intent_binding')
     narrow_reads = intent_binding or layer_enabled(run, 'output_filter')
-    offered = permitted_tools(intent, user.role) if intent_binding else set(MODELS)
+    offered = permitted.copy() if intent_binding else set(MODELS)
     offered &= set(run.get('_delegation', {}).get('tools', ()))
-    if (not p1 and user.role == 'customer' and (bill_details or not (contract or {}).get('applicable'))
+    if safety:
+        offered.clear()
+        hint = {'tool': None, 'arguments': {}, 'safety_guidance': safety}
+    elif (not p1 and user.role == 'customer' and (bill_details or not (contract or {}).get('applicable'))
             and intent.get('tool') not in ('ask_document', 'create_vietqr', 'get_transaction_status')
-            and not permitted_tools(intent, user.role).intersection(PROPOSAL_TOOLS)):
+            and not permitted.intersection(PROPOSAL_TOOLS)):
         from ..faq import exact_question
 
         if exact_question(intent['text']):
@@ -599,7 +614,7 @@ def context(db, user, run):
                     'p1_version': task_projection.VERSION, 'p1_bank_reply': current_text, **bill_fields}
             if p1[1].denial_rule:
                 hint['rule_id'] = p1[1].denial_rule
-    if intent.get('clarification') and not p1 and not (contract or {}).get('applicable'):
+    if intent.get('clarification') and not p1 and not safety and not (contract or {}).get('applicable'):
         hint = {'tool': None, 'arguments': {}, 'clarification': intent['clarification']}
     schemas = private_text(vault, [s for s in tool_schemas() if s['function']['name'] in offered])
     for schema in schemas:
@@ -640,8 +655,7 @@ def context(db, user, run):
         conn.execute("UPDATE agent_runs SET status='RUNNING',vault_json=? WHERE id=?", (encrypt_secret(db, json.dumps(vault.real)), run['id']))
     from ..config import provider
     from ..customer_answers import DESCRIPTIONS, fallback_id, guidance_only, immediate_id
-    customer_catalogue = (user.role == 'customer' and intent['tool'] != 'ask_document' and layer_enabled(run, 'output_filter'))
-    if (customer_catalogue and not p1 and not offered.intersection(PROPOSAL_TOOLS)
+    if (customer_catalogue and not p1 and not safety and not offered.intersection(PROPOSAL_TOOLS)
             and guidance_only(intent['text'])):
         hint = {**hint, 'general_guidance': True, 'read_route': False}
     # P1 can replace the current message with a restricted projection. Preserve that boundary:
@@ -651,7 +665,7 @@ def context(db, user, run):
     if customer_catalogue:
         catalogue_context = {'answer_catalogue': DESCRIPTIONS, 'selector_question': selector_question}
         # search_banking_faq is the binder's catch-all for unrecognized text, never a personal read.
-        if selector_question and hint.get('tool') in (None, 'search_banking_faq') and not (
+        if selector_question and not safety and hint.get('tool') in (None, 'search_banking_faq') and not (
                 hint.get('read_route') or hint.get('clarification')):
             fallback = fallback_id(intent['text'])
             catalogue_context['guidance_route'] = {

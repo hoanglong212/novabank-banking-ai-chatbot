@@ -538,7 +538,7 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
         if refusal:
             return refusal, 'fallback', None
         fixed = intent.get('clarification') or clarification(intent.get('bill_contract'), intent['text'])
-        if fixed:
+        if fixed and not agent_access.safety_guidance(intent, agent_access.permitted_tools(intent, user.role)):
             return fixed, 'fallback', None
         fallback = customer_answers.fallback_id(intent['text'])
         topic = fallback if fallback in customer_answers.SAFETY_TOPICS else selected

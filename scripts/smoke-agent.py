@@ -10,10 +10,16 @@ from http.cookiejar import CookieJar
 from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_opener
 
 
+def smoke_prompts(balance):
+    if balance:
+        return {'balance': 'What is my account balance?'}
+    return {'greeting': 'Hello.', 'selector': 'Where can I get assistance from an employee?'}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:8080')
-    parser.add_argument('--balance', action='store_true', help='Compatibility flag; the balance check always runs')
+    parser.add_argument('--balance', action='store_true', help='Run the balance-tool check instead of the greeting and selector checks')
     parser.add_argument('--compose', action='store_true',
                         help='Use the private seed and simulated mailbox inside the local backend container')
     args = parser.parse_args()
@@ -82,9 +88,9 @@ def main():
         assert trace['model'] == ready['model'] and trace['answer']
         return trace, events['complete']['message']['content']
 
-    prompts = {'greeting': 'Hello.', 'balance': 'What is my account balance?',
-               'selector': 'Where can I get assistance from an employee?'}
-    assert fallback_id(prompts['selector']) == 'menu'
+    prompts = smoke_prompts(args.balance)
+    if 'selector' in prompts:
+        assert fallback_id(prompts['selector']) == 'menu'
     failures = []
     for case, prompt in prompts.items():
         started = time.monotonic()
