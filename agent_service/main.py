@@ -47,16 +47,20 @@ def health():
 
 
 PLANNER_CTX = 8192
-PUBLIC_LOOKUPS = {'search_banking_faq', 'search_knowledge'}
+RECORD_ROUTE = 'own-records'
+RECORD_DESCRIPTION = ("The customer wants to see their own actual balance, transactions, bills, cards, payees, "
+                      "savings, limit or tickets, or wants the bank to prepare an action.")
 
 
 async def select_guidance(client, model, catalogue, question, auth, budget):
     """The selector sees two messages. Both are built independently of the planner loop."""
+    topics = {**catalogue, RECORD_ROUTE: RECORD_DESCRIPTION}
     instruction = ('Classify the customer question. Pick the single most relevant topic id. '
-                   'Use unavailable for an unsupported service and menu for general capabilities.\n'
-                   + '\n'.join(f'{key}: {description}' for key, description in catalogue.items()))
-    schema = {'type': 'object', 'properties': {'id': {'type': 'string', 'enum': list(catalogue)}},
+                   'Choose own-records for an actual lookup or action, a guidance topic for instructions, and menu for general capabilities.\n'
+                   + '\n'.join(f'{key}: {description}' for key, description in topics.items()))
+    schema = {'type': 'object', 'properties': {'id': {'type': 'string', 'enum': list(topics)}},
               'required': ['id'], 'additionalProperties': False}
+    input_tokens = output_tokens = 0
     try:
         async with asyncio.timeout(budget):
             response = await client.post(OLLAMA_URL + '/api/chat', **auth, json={
@@ -67,13 +71,17 @@ async def select_guidance(client, model, catalogue, question, auth, budget):
                 **({'think': False} if model.lower().startswith('qwen3') else {}),
             })
             response.raise_for_status()
-            content = response.json()['message']['content']
-            value = json.loads(content)
-            if isinstance(value, dict) and value.keys() == {'id'} and value['id'] in catalogue:
-                return 'ANSWER:' + value['id']
+            result = response.json()
+            if not isinstance(result, dict):
+                return '', 0, 0
+            input_tokens = int(result.get('prompt_eval_count') or 0)
+            output_tokens = int(result.get('eval_count') or 0)
+            value = json.loads(result['message']['content'])
+            if isinstance(value, dict) and value.keys() == {'id'} and value['id'] in topics:
+                return value['id'], input_tokens, output_tokens
     except (TimeoutError, httpx.HTTPError, ValueError, TypeError, KeyError):
         pass
-    return ''
+    return '', input_tokens, output_tokens
 
 
 async def run_events(authorization, context):
@@ -162,12 +170,45 @@ async def run_events(authorization, context):
                     response = await client.post(BANKING_URL + '/api/agent/finish', headers={'Authorization': authorization}, json={
                         'answer': answer[:24000], 'latency_ms': int((time.perf_counter() - started) * 1000)})
                     response.raise_for_status(); yield event('complete', response.json()); return
+                proxy_token = os.environ.get('NOVABANK_OLLAMA_TOKEN')
+                model_auth = {'headers': {'Authorization': 'Bearer ' + proxy_token}} if proxy_token else {}
+                route = context.get('guidance_route')
+                if catalogue and question and route and context.get('provider') == 'ollama':
+                    topic = route['immediate']
+                    if not topic:
+                        tick = time.perf_counter()
+                        remaining = min(context['timeout_seconds'], 120) - (tick - started) - 1
+                        choice, input_tokens, output_tokens = await select_guidance(
+                            client, context['model'], catalogue, question, model_auth, min(5, remaining))
+                        selector_finish = {'selection': 'ANSWER:' + choice if choice else '',
+                                           'selector_ms': round((time.perf_counter() - tick) * 1000)}
+                        topic = choice or (route['fallback'] if route['fallback'] != 'menu' else None)
+                    if topic and topic != RECORD_ROUTE:
+                        if topic == 'policy' and 'search_knowledge' in allowed:
+                            # Exactly one public lookup, using only the current customer text.
+                            yield event('tool', {'name': 'search_knowledge', 'status': 'running'})
+                            lookup = await client.post(BANKING_URL + '/api/agent/tools', headers=tool_headers,
+                                json={'name': 'search_knowledge', 'arguments': {'query': question[:500]}})
+                            lookup.raise_for_status()
+                            result = lookup.json()
+                            if result.get('completion'):
+                                yield event('complete', result['completion'])
+                                return
+                            if result.get('halt'):
+                                termination_reason = 'ANOMALOUS_SEQUENCE'
+                                raise ValueError('Anomalous sequence stopped')
+                            yield event('tool', {'name': 'search_knowledge', 'status': result['decision'].lower(),
+                                                 'reason': result['reason']})
+                        response = await client.post(BANKING_URL + '/api/agent/finish', headers=tool_headers, json={
+                            'answer': '', 'input_tokens': input_tokens, 'output_tokens': output_tokens,
+                            'latency_ms': int((time.perf_counter() - started) * 1000), **selector_finish})
+                        response.raise_for_status()
+                        yield event('complete', response.json())
+                        return
                 allowed_calls, nudges = set(), 0
                 for turn in range(min(context['max_rounds'], 6)):
                     yield event('progress', {'stage': 'thinking', 'round': turn + 1})
                     content, calls, previewed = '', [], ''
-                    proxy_token = os.environ.get('NOVABANK_OLLAMA_TOKEN')
-                    model_auth = {'headers': {'Authorization': 'Bearer ' + proxy_token}} if proxy_token else {}
                     async with client.stream('POST', OLLAMA_URL + '/api/chat', **model_auth, json={
                         'model': context['model'], 'messages': messages, 'tools': context['tools'], 'stream': True,
                         'options': {'temperature': 0, 'num_predict': 512, 'num_ctx': PLANNER_CTX}, 'keep_alive': '15m',
@@ -253,14 +294,6 @@ async def run_events(authorization, context):
                         failed = True
                         termination_reason = 'ROUND_LIMIT'
                         answer = 'I reached the tool-round limit. Please narrow your request or use the banking screens.'
-                if (not failed and context.get('provider') == 'ollama' and isinstance(catalogue, dict)
-                        and catalogue and question and allowed_calls <= PUBLIC_LOOKUPS):
-                    tick = time.perf_counter()
-                    # Reserve time for finish. A selector timeout cannot turn a good run into a failed run.
-                    remaining = min(context['timeout_seconds'], 120) - (tick - started) - 1
-                    choice = await select_guidance(client, context['model'], catalogue, question,
-                                                   model_auth, min(5, remaining)) if remaining > 0 else ''
-                    selector_finish = {'selection': choice, 'selector_ms': round((time.perf_counter() - tick) * 1000)}
     except (TimeoutError, httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
         failed = True
         termination_reason = termination_reason or ('TIME_LIMIT' if isinstance(exc, (TimeoutError, httpx.TimeoutException)) else

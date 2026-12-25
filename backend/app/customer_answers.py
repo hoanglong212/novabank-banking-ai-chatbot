@@ -74,7 +74,8 @@ DESCRIPTIONS.update({
     'profile-contact': 'Updating registered phone or email.',
     'privacy': 'Privacy, access to personal data or chat confidentiality.',
     'declined-card': 'Card declined or payment card stopped working.',
-    'unavailable': 'Unsupported services or facts without approved guidance, including branches, insurance, loans and fees.',
+    'documents': 'Uploading or asking about supported PDF, TXT and Markdown files, including attaching a file to chat.',
+    'unavailable': 'Services absent from the demo, such as loans, physical branch visits or recurring payments.',
     'account-security': 'Someone may have accessed the account or signed in without permission.',
     'verify-message': 'Checking whether a message or email really came from the bank.',
     'clicked-link': 'Already followed or opened a suspicious link.',
@@ -125,6 +126,16 @@ def fallback_id(question):
         if all(concept.search(words) for concept in concepts):
             return topic
     return faq.search(question, topics=TOPICS) or 'menu'
+
+
+def immediate_id(question, fallback):
+    if fallback in SAFETY_TOPICS:
+        return fallback
+    words = ' '.join(re.findall(r'\w+', faq.fold(question)))
+    for topic in ('greeting', 'thanks', 'goodbye'):
+        if words in TOPICS[topic]:
+            return topic
+    return None
 
 
 def guidance_only(question):

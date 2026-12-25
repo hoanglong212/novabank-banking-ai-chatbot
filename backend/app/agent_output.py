@@ -437,7 +437,7 @@ def catalogue_turn(db, user, run):
     return json.loads(decrypt_secret(db, run['bound_request_json'])).get('tool') != 'ask_document'
 
 
-def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, selection=None, selector_ms=None):
+def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, selection=None, selector_ms=None, failed=False):
     from . import agent_access, customer_answers, security_events
     from .agent import account_view, customer_quotes, disclosure, prompt_echo, reference_view, source_output
     from .agent.guard import redact_secrets
@@ -453,7 +453,7 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, 
                 detail['id'] = topic
             if selector_ms is not None:
                 detail['selector_ms'] = selector_ms
-                if selection in customer_answers.SELECTORS:
+                if selection in customer_answers.SELECTORS or selection == 'ANSWER:own-records':
                     detail['selector_id'] = selection.removeprefix('ANSWER:')
             security_events.emit(conn, 'answer_chosen', event_id='answer:' + run['id'], run_id=run['id'], detail=detail)
         return text
@@ -495,14 +495,28 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, 
     path, topic = 'fallback', None
     if terminal:
         answer = terminal
-    elif reason in ('SECRET_REDACTED', 'UNVERIFIED_CITATION'):
+    elif reason and (failed or reason in ('SECRET_REDACTED', 'UNVERIFIED_CITATION')):
         answer = refusal
+    elif failed:
+        from .agent import customer_read
+        tool = intent.get('tool')
+        if tool in (None, 'search_banking_faq'):
+            tool = customer_read.route(intent['text'])
+        has_record = conn.execute("SELECT 1 FROM agent_calls WHERE run_id=? AND decision='ALLOW' "
+                                  "AND name NOT IN ('search_knowledge','search_banking_faq') LIMIT 1", (run['id'],)).fetchone()
+        if has_record:
+            answer = 'The assistant could not finish this request. Please retry or use the banking screens.'
+        elif selection == 'ANSWER:own-records' or (tool and tool not in ('search_banking_faq', 'search_knowledge')):
+            answer = 'I could not check your records right now. Please retry or use the banking screens.'
+        else:
+            topic = customer_answers.fallback_id(intent['text'])
+            answer = customer_answers.ANSWERS[topic]
     else:
         answer, path, topic = bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal if reason else None)
     visible = reference_view.prose(answer)
     if reason:
         security_events.output(conn, run, raw, visible, decision='DENY', reason=reason)
-    elif finished and raw not in customer_answers.SELECTORS:
+    elif finished and raw and raw not in customer_answers.SELECTORS:
         security_events.output(conn, run, raw, visible, reason='PLANNER_PROSE_DISCARDED')
     return chosen(answer, path, topic)
 
@@ -547,10 +561,10 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
     return (visible, path, topic) if visible == answer else (visible, 'fallback', None)
 
 
-def planner_answer(conn, db, user, run, answer, *, finished=False, terminal=None, selection=None, selector_ms=None):
+def planner_answer(conn, db, user, run, answer, *, finished=False, terminal=None, selection=None, selector_ms=None, failed=False):
     if catalogue_turn(db, user, run):
         return customer_answer(conn, db, user, run, answer, finished=finished, terminal=terminal,
-                               selection=selection, selector_ms=selector_ms)
+                               selection=selection, selector_ms=selector_ms, failed=failed)
     if terminal:
         return terminal
     from . import agent_access, security_events

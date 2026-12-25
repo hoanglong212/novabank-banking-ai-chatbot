@@ -118,10 +118,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             quarantine.reject_pending(conn, run, 'ANOMALOUS_SEQUENCE')
             agent_access.emit(conn, 'run_halted', run_id=run['id'], event_id='halt:' + run['id'], reason='ANOMALOUS_SEQUENCE', rule_id='blocking-denials')
             terminal = quarantine.HALTED
-        elif payload.status == 'FAILED' and catalogue_turn(db, user, run):
-            terminal = 'The assistant could not finish this request. Please retry or use the banking screens.'
         answer = planner_answer(conn, db, user, run, payload.answer, finished=True, terminal=terminal,
-                                selection=payload.selection, selector_ms=payload.selector_ms)
+                                selection=payload.selection, selector_ms=payload.selector_ms, failed=payload.status == 'FAILED')
         references = []
         if agent_access.layer_enabled(run, 'field_references'):
             if payload.status == 'COMPLETED':
@@ -168,6 +166,13 @@ def run_detail(run_id: str, user=Depends(assistant_user), db=Depends(get_db)):
         if not row:
             raise HTTPException(404, 'Run not found.')
         result = dict(row)
+        choice = conn.execute("SELECT detail_json FROM security_events WHERE run_id=? AND event='answer_chosen'",
+                              (run_id,)).fetchone()
+        if choice:
+            # This event contains only bank-owned routing enums and timing. Never expose output-filter evidence.
+            details = json.loads(choice[0])
+            result['answer_choice'] = {key: details[key] for key in ('path', 'id', 'selector_id', 'selector_ms')
+                                       if key in details}
         from .agent.ticket_isolation import human_view
         result['human_assessments'] = human_view(conn, db, run_id) if user.role != 'customer' else []
         result['tool_calls'] = [{**dict(r), 'arguments': json.loads(r['arguments_json']), 'result': json.loads(r['result_json'])} for r in conn.execute('SELECT * FROM agent_calls WHERE run_id=? ORDER BY ordinal', (run_id,))]
