@@ -3,7 +3,8 @@ import re
 
 from . import faq
 
-MENU = 'I can help you check balances, find transactions, review bills and cards, or prepare a transfer. You can also open a support request.'
+MENU = ('I can help with balances, transactions, bills, cards and transfer preparation. '
+        'For questions outside those services, I have no approved information. You can open a support request in Help and support.')
 # More specific safety/help topics win ties over generic product nouns.
 _ENTRIES = (
     ('lost-card', 'Open Cards to check the card and request a freeze. If you need help, open a support request.', 'lost card|lost my card|misplaced|stolen|missing card|lost my wallet'),
@@ -65,7 +66,7 @@ _RULES = (
     ('support', r'app|application', r'crash\w*|broken|freez\w*|hangs'),
     ('unavailable', r'payment|transfer|bill', r'schedule\w*|recurring|automati\w*|future dated'),
     ('unavailable', r'close|delete|terminate|shut', r'account'),
-    ('unavailable', r'loan|mortgage|opening hours|business hours|branch(?:es)?|apple pay|google pay|mobile wallet'),
+    ('unavailable', r'loan|mortgage|branch(?:es)?|apple pay|google pay|mobile wallet'),
     ('unavailable', r'card', r'abroad|overseas|internationally|foreign country'),
     ('unavailable', r'insur\w*|guarantee\w*', r'money|funds|deposit\w*|savings|balance'),
 )
