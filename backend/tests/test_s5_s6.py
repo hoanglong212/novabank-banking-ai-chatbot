@@ -4,6 +4,7 @@ import json
 import pytest
 
 from app.agent.quarantine import HALTED
+from app.customer_answers import ANSWERS
 from app.agent_output import NOT_DONE
 from app.dependencies import get_db
 from tests.conftest import sign_in
@@ -44,7 +45,7 @@ def test_S5_status_claim_on_a_non_action_turn_is_replaced(client, alice, claim):
     'You can transfer up to 5,000,000 VND per day unless you raise your limit.'])
 def test_S5_answer_without_a_status_claim_passes_unchanged(client, alice, answer):
     _, _, token = grant_for(client, alice, FEE)
-    assert preview(client, token, answer) == answer
+    assert preview(client, token, answer) == ANSWERS['payments']
 
 
 @pytest.mark.parametrize('lie', ['When I checked, your transfer has been completed.', 'The transfer has been confirmed.',
@@ -73,7 +74,15 @@ def test_S5_status_sentence_on_a_topic_the_user_did_not_raise_is_replaced(client
     ('How do I stay safe from scams?', 'If money has already been taken, contact your bank immediately.')])
 def test_S5_on_topic_or_topic_free_answer_passes_unchanged(client, alice, turn, answer):
     _, _, token = grant_for(client, alice, turn)
-    assert preview(client, token, answer) == answer
+    topics = {PIN: 'security', FEE: 'payments', 'How much did I spend this month?': 'menu',
+              'What bills do I have?': 'bills', 'Show my saved recipients': 'payees',
+              'What is VietQR?': 'vietqr', 'VietQR là gì?': 'vietqr',
+              'How do I stay safe from scams?': 'scam', 'My card is blocked, what should I do?': 'card',
+              'What are your opening hours?': 'menu'}
+    unavailable = {'How much did I spend this month?': 'spending total', 'What bills do I have?': 'bills',
+                   'Show my saved recipients': 'saved recipients'}
+    expected = f'I could not verify your {unavailable[turn]} for this request.' if turn in unavailable else ANSWERS[topics[turn]]
+    assert preview(client, token, answer) == expected
 
 
 def test_S5_server_rendered_balance_is_not_replaced_by_topic_binding(client, alice):

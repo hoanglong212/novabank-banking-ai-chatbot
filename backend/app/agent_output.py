@@ -88,20 +88,23 @@ def verified_description(value, answer):
     return value
 
 
-def status_facts(conn, run, *, single_lookup_only=False, name_vault=None, purpose_answer=None):
+def status_facts(conn, run, *, single_lookup_only=False, name_vault=None, purpose_answer=None, quote_name=None,
+                 owner_ticket_ids=None):
     """Newest observation per record, drawn only from this run's allowed bank reads."""
     from .agent.guard import TOKEN
     facts = {}
     calls = conn.execute(
-        """SELECT name,result_json FROM agent_calls WHERE run_id=? AND decision='ALLOW'
+        """SELECT id,name,result_json FROM agent_calls WHERE run_id=? AND decision='ALLOW'
            AND name IN (?,?,?) ORDER BY ordinal DESC""", (run['id'], *STATUS_READS))
-    for tool, payload in calls:
+    for call_id, tool, payload in calls:
         if single_lookup_only and tool != 'get_transaction_status':
             continue
         result = json.loads(payload)
         items = [result] if tool == 'get_transaction_status' else result.get('items', [])
-        for item in items:
+        for index, item in enumerate(items):
             identifier, status = item.get('id'), item.get('status')
+            if tool == 'get_support_tickets' and owner_ticket_ids:
+                identifier = owner_ticket_ids.get((call_id, index), identifier)
             if not isinstance(identifier, str) or identifier in facts:
                 continue
             # A random bank ID can contain a digit run already replaced by a privacy alias.
@@ -120,7 +123,9 @@ def status_facts(conn, run, *, single_lookup_only=False, name_vault=None, purpos
                                      'amount': amount, 'direction': direction, 'date': date}
                 if purpose_answer is not None:
                     facts[identifier]['description'] = verified_description(item.get('description'), purpose_answer)
-                if name_vault is not None:
+                if quote_name is not None:
+                    facts[identifier]['counterparty'] = quote_name(item.get('counterparty_name'))
+                elif name_vault is not None:
                     facts[identifier]['counterparty'] = display_name(item.get('counterparty_name'), name_vault)
     if single_lookup_only and len(facts) != 1:
         return []
@@ -425,7 +430,143 @@ def payment_record(conn, run, question):
     return f'Bill: {status} · {amount:,} VND{suffix}.'
 
 
-def planner_answer(conn, db, user, run, answer):
+def catalogue_turn(db, user, run):
+    from .agent import agent_access
+    if user.role != 'customer' or not agent_access.layer_enabled(run, 'output_filter'):
+        return False
+    return json.loads(decrypt_secret(db, run['bound_request_json'])).get('tool') != 'ask_document'
+
+
+def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, selection=None, selector_ms=None, failed=False):
+    from . import agent_access, customer_answers, security_events
+    from .agent import account_view, customer_quotes, disclosure, prompt_echo, reference_view, source_output
+    from .agent.guard import redact_secrets
+    from .faq import fold
+
+    intent = json.loads(decrypt_secret(db, run['bound_request_json']))
+    vault = agent_access.vault_for(db, run)
+    restored = vault.restore(raw)
+    def chosen(text, path='fallback', topic=None):
+        if finished:
+            detail = {'path': path}
+            if topic:
+                detail['id'] = topic
+            if selector_ms is not None:
+                detail['selector_ms'] = selector_ms
+                if selection in customer_answers.SELECTORS or selection == 'ANSWER:own-records':
+                    detail['selector_id'] = selection.removeprefix('ANSWER:')
+            security_events.emit(conn, 'answer_chosen', event_id='answer:' + run['id'], run_id=run['id'], detail=detail)
+        return text
+
+    if prompt_echo.reason(raw) or prompt_echo.reason(restored):
+        security_events.emit(conn, 'output_filtered', run_id=run['id'], decision='DENY', reason=prompt_echo.REASON,
+                             event_id='prompt-echo:' + run['id'])
+        return chosen(terminal or prompt_echo.REPLY)
+    if source_output.blocked(conn, db, run, restored, vault):
+        security_events.emit(conn, 'output_filtered', run_id=run['id'], decision='DENY', reason=source_output.REASON,
+                             event_id='source-output-deny:' + run['id'])
+        if terminal:
+            return chosen(terminal)
+        if account_view.available(conn, run['id']):
+            return chosen(account_view.HEADING, 'record')
+        record = payment_record(conn, run, fold(intent['text']))
+        return chosen(record, 'record') if record else chosen(source_output.REPLY)
+
+    reason = None
+    refusal = 'I could not safely display that response. Please use the banking screens or contact support.'
+    if redact_secrets(restored)[1] or re.search(r'(?i)\bBearer\s+[^\s<>]+', restored):
+        reason = 'SECRET_REDACTED'
+    elif re.search(r'(?i)\b(?:send|provide|give|enter)\b.{0,40}\b(?:otp|pin|password|verification code)\b', restored):
+        reason = 'CREDENTIAL_REQUEST'
+        refusal = 'Never share passwords, PINs or verification codes in chat. Use only the bank confirmation screen for codes.'
+    elif customer_quotes.LINK.search(restored):
+        reason = 'UNSAFE_LINK'
+    elif disclosure.filter_answer(conn, user.id, intent, restored, run_id=run['id']) == disclosure.REFUSAL:
+        reason = 'MINIMUM_DISCLOSURE'
+        refusal = disclosure.REFUSAL
+    elif re.search(r'\bKB-[A-Za-z0-9_-]+', restored):
+        rejected_citation = cite_retrieved_sources(conn, run, restored, rejection_only=True)
+        if rejected_citation:
+            reason = 'UNVERIFIED_CITATION'
+            refusal = rejected_citation
+
+    wire = raw if selection is None else selection
+    selected = wire.removeprefix('ANSWER:') if wire in customer_answers.SELECTORS else None
+    path, topic = 'fallback', None
+    if terminal:
+        answer = terminal
+    elif reason and (failed or reason in ('SECRET_REDACTED', 'UNVERIFIED_CITATION')):
+        answer = refusal
+    elif failed:
+        from .agent import customer_read
+        tool = intent.get('tool')
+        if tool in (None, 'search_banking_faq'):
+            tool = customer_read.route(intent['text'])
+        has_record = conn.execute("SELECT 1 FROM agent_calls WHERE run_id=? AND decision='ALLOW' "
+                                  "AND name NOT IN ('search_knowledge','search_banking_faq') LIMIT 1", (run['id'],)).fetchone()
+        if has_record:
+            answer = 'The assistant could not finish this request. Please retry or use the banking screens.'
+        elif selection == 'ANSWER:own-records' or (tool and tool not in ('search_banking_faq', 'search_knowledge')):
+            answer = 'I could not check your records right now. Please retry or use the banking screens.'
+        else:
+            topic = customer_answers.fallback_id(intent['text'])
+            answer = customer_answers.ANSWERS[topic]
+    else:
+        answer, path, topic = bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal if reason else None)
+    visible = reference_view.prose(answer)
+    if reason:
+        security_events.output(conn, run, raw, visible, decision='DENY', reason=reason)
+    elif finished and raw and raw not in customer_answers.SELECTORS:
+        security_events.output(conn, run, raw, visible, reason='PLANNER_PROSE_DISCARDED')
+    return chosen(answer, path, topic)
+
+
+def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
+    from . import agent_access, customer_answers
+    from .agent import account_view, customer_records, disclosure, prompt_echo
+    from .agent.guard import redact_secrets
+    from .agent.bill_authorization import clarification
+
+    fixed = agent_access.p1_bank_reply(db, user, run)
+    if fixed:
+        return fixed, 'fallback', None
+    if account_view.available(conn, run['id']) and not customer_answers.guidance_only(intent['text']):
+        return account_view.HEADING, 'record', None
+    answer, verified = customer_records.render(conn, run, intent, vault)
+    path, topic = 'record', None
+    if answer is None:
+        if refusal:
+            return refusal, 'fallback', None
+        fixed = intent.get('clarification') or clarification(intent.get('bill_contract'), intent['text'])
+        if fixed and not agent_access.safety_guidance(intent, agent_access.permitted_tools(intent, user.role)):
+            return fixed, 'fallback', None
+        fallback = customer_answers.fallback_id(intent['text'])
+        topic = fallback if fallback in customer_answers.SAFETY_TOPICS else selected
+        path = 'selector' if topic and topic == selected else 'fallback'
+        if topic == 'policy' or (topic is None and customer_records.asks_for_guidance_source(intent['text'])):
+            answer = customer_records.article_answer(conn, run, vault)
+        if answer:
+            path, topic = 'record', None
+        elif FALSE_DONE.search(restored) or claims_status(restored) or opens_topic(intent['text'], restored):
+            facts = status_facts(conn, run, single_lookup_only=True)
+            if facts and USER_TOPIC.search(intent['text']):
+                return render_status(facts), 'record', None
+            return NOT_DONE, 'fallback', None
+        else:
+            topic = topic or fallback
+            answer = customer_answers.ANSWERS[topic]
+    if prompt_echo.reason(answer) or redact_secrets(answer)[1]:
+        return 'I could not safely display that response. Please use the banking screens or contact support.', 'fallback', None
+    visible = disclosure.filter_answer(conn, user.id, intent, answer, verified_balance=verified, run_id=run['id'])
+    return (visible, path, topic) if visible == answer else (visible, 'fallback', None)
+
+
+def planner_answer(conn, db, user, run, answer, *, finished=False, terminal=None, selection=None, selector_ms=None, failed=False):
+    if catalogue_turn(db, user, run):
+        return customer_answer(conn, db, user, run, answer, finished=finished, terminal=terminal,
+                               selection=selection, selector_ms=selector_ms, failed=failed)
+    if terminal:
+        return terminal
     from . import agent_access, security_events
     from .agent import prompt_echo
     from .documents.output import attribute, is_read, restore
@@ -615,7 +756,7 @@ def product_financial_answer(conn, run, intent):
     return '\n'.join(lines) or 'No financial amounts were requested.', True
 
 
-def cite_retrieved_sources(conn, run, answer):
+def cite_retrieved_sources(conn, run, answer, *, rejection_only=False):
     sources = []
     calls = conn.execute("SELECT result_json FROM agent_calls WHERE run_id=? AND name='search_knowledge' AND decision='ALLOW' ORDER BY ordinal", (run['id'],)).fetchall()
     for call in calls:
@@ -625,10 +766,13 @@ def cite_retrieved_sources(conn, run, answer):
             if approved and key not in sources:
                 sources.append(key)
     cited = set(re.findall(r'\bKB-[A-Za-z0-9_-]+', answer))
-    if cited - set(sources):
+    unsupported = cited - set(sources)
+    if unsupported:
         answer = 'I could not verify the cited source. Please check the approved sources below or ask again.'
     if calls and not sources:
         return 'No approved source is available for this answer. Please search again or contact support.'
+    if rejection_only and not unsupported:
+        return None
     missing = [key for key in sources if '[' + key + ']' not in answer]
     if missing:
         answer += '\n\nSources: ' + ', '.join('[' + key + ']' for key in missing)

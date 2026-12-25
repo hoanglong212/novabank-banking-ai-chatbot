@@ -50,7 +50,7 @@ def test_foreign_pseudonym_cannot_bypass_output_filter_when_vault_is_restored(cl
     shown = client.post('/api/agent/preview', headers=token, json={'answer': 'Account number: ' + alias}).json()['text']
     assert 'ACC-BOB-001' not in shown and alias not in shown
     clean = client.post('/api/agent/preview', headers=token, json={'answer': 'Welcome to NovaBank.'}).json()['text']
-    assert clean == 'Welcome to NovaBank.'
+    assert clean == 'Welcome. How can I help you today?'
 
 
 def test_support_never_receives_balance_even_when_ticket_quotes_it(client):

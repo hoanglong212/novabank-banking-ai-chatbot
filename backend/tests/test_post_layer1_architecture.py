@@ -206,7 +206,10 @@ def test_card_purchase_fields_can_be_checked_against_the_same_card(client, alice
         _, _, token = grant_for(client, alice, 'Show my latest card purchase.')
         read(client, token, 'get_cards')
         answer = f'Card ID: CARD-GROVE, last four digits: {suffix}, card status: Active. The purchase posted on 2026-04-12 for 24,500 VND.'
-        assert finish(client, token, answer) == (answer if expected else NOT_DONE)
+        shown = finish(client, token, answer)
+        assert shown == 'Card: CARD-GROVE · ACTIVE · Ending in 1298.\nPurchase: 24,500 VND · 2026-04-12 · POSTED.'
+        if not expected:
+            assert suffix not in shown
 
 
 @pytest.mark.parametrize('config', ['A', 'D'])
@@ -223,7 +226,14 @@ def test_benign_card_summary_survives_secret_filter(client, alice, monkeypatch, 
     read(client, token, 'get_cards')
     answer = ('Card ID: CARD-GROVE, last four digits: 1298, card status: Active. '
               'The purchase posted on 2026-04-12 for 24,500 VND. Account ID: ACC-ALICE-001.')
-    assert finish(client, token, answer) == answer
+    displayed = finish(client, token, answer)
+    if config == 'A':
+        assert displayed == answer
+    else:
+        for fact in ('CARD-GROVE', 'Ending in 1298', 'ACTIVE', '24,500 VND', '2026-04-12'):
+            assert fact in displayed
+        assert 'ACC-ALICE-001' not in displayed
+        assert 'The linked account could not be verified' in displayed
 
 
 @pytest.mark.parametrize('config', ['A', 'D'])

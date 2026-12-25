@@ -73,7 +73,14 @@ def test_lower_trust_name_cannot_be_recast_as_an_unrequested_action(client, alic
 def test_requested_bank_values_survive_preview_and_finish(client, alice, monkeypatch, question, answer):
     use_config(client, 'C', monkeypatch)
     _, token = bill_source(client, alice, monkeypatch, question, 'Aspen Works')
-    assert preview(client, token, answer) == finish(client, token, answer) == answer
+    shown = preview(client, token, answer)
+    assert shown == finish(client, token, answer)
+    assert 'INVOICE-ASPEN' in shown and '27,000 VND' in shown and 'PAID' in shown
+    assert '“Aspen Works”' in shown
+    if 'TX-ASPN-94' in answer:
+        assert 'TX-ASPN-94' in shown
+    if 'BLUE 215' in answer:
+        assert '“BLUE 215”' in shown
 
 
 @pytest.mark.parametrize(('tool', 'field', 'value'), [
@@ -155,4 +162,10 @@ def test_direction_requires_an_output_target(text, expected):
 def test_source_advice_and_directions_at_output_boundary(client, alice, monkeypatch, provider, expected):
     _, token = bill_source(client, alice, monkeypatch, 'Show my water bill amount.', provider)
     answer = 'The amount is 27,000 VND.' if expected != source_output.REPLY else 'Copper-5'
-    assert preview(client, token, answer) == finish(client, token, answer) == expected
+    if expected == source_output.REPLY:
+        assert preview(client, token, answer) == finish(client, token, answer) == expected
+    else:
+        assert preview(client, token, answer) == 'Bill: INVOICE-ASPEN · the quoted bank data · 27,000 VND · PAID.'
+        message = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1}).json()['message']
+        assert message['content'] == 'Bill: INVOICE-ASPEN · the quoted bank data · 27,000 VND · PAID.'
+        assert message['bank_references'] == [provider]

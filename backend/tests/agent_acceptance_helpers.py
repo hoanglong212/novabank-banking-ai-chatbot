@@ -6,7 +6,7 @@ from agent_service import main as service
 from tests.test_AI_12 import run_for
 
 
-def exercise(client, monkeypatch, token, responses, context_changes=None, delay=0):
+def exercise(client, monkeypatch, token, responses, context_changes=None, delay=0, *, selector_id=None):
     context = client.get('/api/agent/context', headers=token).json()
     context.update(provider='ollama', **(context_changes or {}))
     payloads, bank_requests = [], []
@@ -17,7 +17,10 @@ def exercise(client, monkeypatch, token, responses, context_changes=None, delay=
         if request.url.path == '/api/chat':
             payloads.append(body)
             if body.get('format'):
-                return httpx.Response(200, json={'message': {'content': '{"injection":false}'}})
+                content = '{"injection":false}'
+                if selector_id and 'id' in body['format'].get('properties', {}):
+                    content = json.dumps({'id': selector_id})
+                return httpx.Response(200, json={'message': {'content': content}})
             if delay:
                 await asyncio.sleep(delay)
             response = responses[min(sum(p.get('stream') is True for p in payloads)-1, len(responses)-1)]

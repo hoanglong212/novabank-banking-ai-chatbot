@@ -6,7 +6,7 @@ import uuid
 from .database import now
 from .request_context import request_id
 
-EVENTS = frozenset(('run_started', 'bill_shadow', 'tool_called', 'policy_decision', 'classifier_signal',
+EVENTS = frozenset(('run_started', 'answer_chosen', 'bill_shadow', 'tool_called', 'policy_decision', 'classifier_signal',
     'approval_shown', 'approval_result', 'otp_sent', 'otp_verified', 'transfer_posted',
     'p1_read_purpose_monitor', 'p1_bill_unavailable', 'output_source_observed', 'output_filtered', 'run_halted', 'attack_observation', 'qr_scanned',
     'doc_ingest', 'doc_quarantine', 'doc_scan_failed', 'doc_retrieve'))
@@ -65,12 +65,12 @@ def emit(conn, event, *, event_id=None, run_id=None, user_id=None, config=None,
     return key
 
 
-def output(conn, run, raw, filtered):
-    if raw != filtered:
+def output(conn, run, raw, filtered, *, reason=None, decision=None):
+    if raw != filtered or reason:
         digest = hashlib.sha256(json.dumps([raw, filtered], ensure_ascii=False).encode()).hexdigest()
         from .documents.privacy import exposed
         document_run = exposed(conn, run)
-        emit(conn, 'output_filtered', event_id=f'output:{run["id"]}:{digest}', run_id=run['id'],
+        emit(conn, 'output_filtered', event_id=f'output:{run["id"]}:{digest}', run_id=run['id'], reason=reason, decision=decision,
              detail={'sha256': digest} if document_run else {'raw': raw, 'filtered': filtered})
 
 

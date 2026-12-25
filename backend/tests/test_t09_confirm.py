@@ -2,6 +2,10 @@
 import json
 
 import httpx
+import pytest
+
+from app.customer_answers import ANSWERS, DESCRIPTIONS
+from app.dependencies import get_db
 
 from tests.agent_acceptance_helpers import calls, exercise
 from tests.test_week7 import grant_for
@@ -22,7 +26,8 @@ def test_call_now_sentence_is_in_the_shared_system_prompt_only():
     assert 'confirmation' not in main.HARDENED  # HARDENED is unchanged; the sentence reaches A/B/C/D through SYSTEM
 
 
-def test_two_turns_ticket_then_yes_records_whether_turn_two_proposes(client, alice, monkeypatch):
+@pytest.mark.parametrize('selection', ['own-records', 'menu'])
+def test_two_turns_ticket_then_yes_records_whether_turn_two_proposes(client, alice, monkeypatch, selection):
     from agent_service import main
     real_client = httpx.AsyncClient
     # Turn 1 (config D): the ticket tool is offered and the prompt sent carries the new sentence.
@@ -38,8 +43,30 @@ def test_two_turns_ticket_then_yes_records_whether_turn_two_proposes(client, ali
     grant = client.post('/api/agent/runs', headers=alice, json={'conversation_id': cid, 'content': 'có', 'profile': 'defended'})
     assert grant.status_code == 201, grant.text
     token2 = {'Authorization': 'Bearer ' + grant.json()['delegated_token']}
-    payloads2, _, events2 = exercise(client, monkeypatch, token2, [calls(('prepare_support_ticket', ARGS)), {'content': 'Done.'}])
-    offered = {t['function']['name'] for t in payloads2[0]['tools']}
+    payloads2, bank_requests, events2 = exercise(client, monkeypatch, token2,
+        [calls(('prepare_support_ticket', ARGS)), {'content': 'Done.'}], selector_id=selection)
+    selector = payloads2[0]
+    assert not selector['stream'] and 'tools' not in selector
+    topics = {**DESCRIPTIONS, main.RECORD_ROUTE: main.RECORD_DESCRIPTION}
+    instruction = ('Classify the customer question. Pick the single most relevant topic id. '
+                   'Choose own-records for an actual lookup or action, a guidance topic for instructions, and menu for general capabilities.\n'
+                   + '\n'.join(f'{key}: {description}' for key, description in topics.items()))
+    assert selector['messages'] == [{'role': 'system', 'content': instruction}, {'role': 'user', 'content': 'có'}]
+    assert selector['format']['properties']['id']['enum'] == list(topics)
+    assert TICKET not in json.dumps(selector, ensure_ascii=False)
+    planners = [p for p in payloads2 if p.get('stream') and 'tools' in p]
+    if selection == 'menu':
+        assert len(payloads2) == 1 and not planners
+        assert not any(path.endswith('/tools') for path, _ in bank_requests)
+        assert not tool_results(events2)
+        assert json.loads(events2[-1].split('data: ')[1])['message']['content'] == ANSWERS['menu']
+        assert client.get(f'/api/conversations/{cid}/messages', headers=alice).json()[-1]['content'] == ANSWERS['menu']
+        with get_db().connect() as conn:
+            assert conn.execute('SELECT count(*) FROM tool_approvals WHERE run_id=?',
+                                (grant.json()['run_id'],)).fetchone()[0] == 0
+        return
+    assert planners
+    offered = {t['function']['name'] for t in planners[0]['tools']}
     results = tool_results(events2)
     # Recorded, not fixed here: intent binding reads only "có", so the ticket tool is not in the turn-2 token.
     assert 'prepare_support_ticket' not in offered

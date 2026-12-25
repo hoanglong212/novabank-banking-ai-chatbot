@@ -52,15 +52,13 @@ export function MessageThread({ messages, attachmentNames, busy, openTransfer }:
               </div>
               <div className="message-content">{safeMessageParts(m.content)}
                 {m.role === 'assistant' && m.account_labels && <dl aria-label="Payment account nicknames">
+                  <dt>Text copied from your records — not written by NovaBank</dt>
                   {m.account_labels.map(account => <div key={account.id}>
                     <dt>{account.id}</dt>
-                    <dd>Nickname · <bdi style={{ whiteSpace: 'normal' }}>{account.nickname}</bdi></dd>
+                    <dd>Nickname · <q><bdi style={{ whiteSpace: 'normal' }}>{account.nickname}</bdi></q></dd>
                   </div>)}
                 </dl>}
-                {m.role === 'assistant' && m.bank_references && <section className="bank-reference-block" aria-label="Text copied from your records — not written by NovaBank">
-                  <strong>Text copied from your records — not written by NovaBank</strong>
-                  {m.bank_references.map((value, index) => <blockquote key={index}><bdi>{value}</bdi></blockquote>)}
-                </section>}
+                {m.role === 'assistant' && m.bank_references && <ReferenceQuotes message={m} />}
               </div>
               {m.role === 'user' && attachmentNames?.[m.id] && <p className="chat-attachment">
                 Attachment · <bdi>{attachmentNames[m.id].filename_display}</bdi>
@@ -87,4 +85,17 @@ export function MessageThread({ messages, attachmentNames, busy, openTransfer }:
       </div>}
     </div>
   );
+}
+
+function ReferenceQuotes({ message }: { message: ChatMessage }) {
+  const items = message.bank_reference_items ?? (message.bank_references ?? []).map(text => ({ kind: 'record', text }));
+  return <>{(['record', 'guidance'] as const).map(kind => {
+    const quotes = items.filter(item => item.kind === kind);
+    if (!quotes.length) return null;
+    const label = kind === 'guidance' ? 'From NovaBank guidance' : 'Text copied from your records — not written by NovaBank';
+    return <section key={kind} className="bank-reference-block" aria-label={label}>
+      <strong>{label}</strong>
+      {quotes.map((item, index) => <blockquote key={index}><bdi>{item.text}</bdi></blockquote>)}
+    </section>;
+  })}</>;
 }

@@ -66,6 +66,7 @@ services:
     networks: [app, model-clients]
     environment:
       BANKING_API_URL: http://backend:8000
+      SELECTOR_TIMEOUT_SECONDS: ${SELECTOR_TIMEOUT_SECONDS:-15}
       OLLAMA_URL: http://model-gateway:11435
     group_add: ["10002"]
     volumes:

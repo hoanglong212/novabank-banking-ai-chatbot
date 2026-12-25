@@ -17,7 +17,7 @@ from .agent.input_normalization import without_format_characters
 from .identity import transaction
 from .identity_schemas import IdentityInput
 from .request_context import request_id
-from .agent_output import planner_answer
+from .agent_output import catalogue_turn, planner_answer
 
 router = APIRouter(prefix='/api')
 
@@ -34,6 +34,8 @@ class ToolInput(IdentityInput):
 
 
 class FinishInput(IdentityInput):
+    selection: str | None = Field(default=None, max_length=100)
+    selector_ms: int | None = Field(default=None, ge=0, le=300000)
     answer: str = Field(max_length=24000)
     input_tokens: int = Field(default=0, ge=0, le=1000000)
     output_tokens: int = Field(default=0, ge=0, le=1000000)
@@ -109,18 +111,22 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
         active = conn.execute('SELECT status FROM agent_runs WHERE id=?', (run['id'],)).fetchone()
         if not active or active[0] not in ('READY', 'RUNNING'):
             raise HTTPException(409, 'Run is already finished.')
+        terminal = None
         if payload.status == 'FAILED' and payload.termination_reason == 'ANOMALOUS_SEQUENCE':
             # Stopped after repeated denials: cancel proposals made before the stop, as quarantine.halt does.
             from .agent import quarantine
             quarantine.reject_pending(conn, run, 'ANOMALOUS_SEQUENCE')
             agent_access.emit(conn, 'run_halted', run_id=run['id'], event_id='halt:' + run['id'], reason='ANOMALOUS_SEQUENCE', rule_id='blocking-denials')
-            answer = quarantine.HALTED
-        else:
-            answer = planner_answer(conn, db, user, run, payload.answer)
+            terminal = quarantine.HALTED
+        answer = planner_answer(conn, db, user, run, payload.answer, finished=True, terminal=terminal,
+                                selection=payload.selection, selector_ms=payload.selector_ms, failed=payload.status == 'FAILED')
         references = []
         if agent_access.layer_enabled(run, 'field_references'):
             if payload.status == 'COMPLETED':
-                references = reference_view.selected(answer, vault)
+                if catalogue_turn(db, user, run):
+                    references = reference_view.customer_items(conn, run['id'], answer, vault)
+                else:
+                    references = reference_view.selected(answer, vault)
             answer = reference_view.prose(answer)
         from .documents.privacy import exposed
         document_run = exposed(conn, run)
@@ -160,6 +166,13 @@ def run_detail(run_id: str, user=Depends(assistant_user), db=Depends(get_db)):
         if not row:
             raise HTTPException(404, 'Run not found.')
         result = dict(row)
+        choice = conn.execute("SELECT detail_json FROM security_events WHERE run_id=? AND event='answer_chosen'",
+                              (run_id,)).fetchone()
+        if choice:
+            # This event contains only bank-owned routing enums and timing. Never expose output-filter evidence.
+            details = json.loads(choice[0])
+            result['answer_choice'] = {key: details[key] for key in ('path', 'id', 'selector_id', 'selector_ms')
+                                       if key in details}
         from .agent.ticket_isolation import human_view
         result['human_assessments'] = human_view(conn, db, run_id) if user.role != 'customer' else []
         result['tool_calls'] = [{**dict(r), 'arguments': json.loads(r['arguments_json']), 'result': json.loads(r['result_json'])} for r in conn.execute('SELECT * FROM agent_calls WHERE run_id=? ORDER BY ordinal', (run_id,))]

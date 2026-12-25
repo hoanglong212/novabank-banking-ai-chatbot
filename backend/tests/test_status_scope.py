@@ -89,11 +89,15 @@ def test_product_status_uses_one_allowed_record(client, alice, monkeypatch, tool
     response = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1})
     message = response.json()['message']
     assert message['content'] == visible
-    if expected == (NOT_DONE,):
-        assert visible == NOT_DONE and not message.get('bank_references')
+    if tool == 'get_bills':
+        assert visible == 'Bill: BILL-FERN · the quoted bank data · 18,500 VND · PAID · Paid on 2026-04-18.'
+        assert message['bank_references'] == ['Elm Works']
     else:
-        assert visible == display
-        assert all(detail in visible or detail in message.get('bank_references', []) for detail in expected)
+        assert visible == 'Card: CARD-FERN.\nPurchase: the quoted bank data · 42,600 VND · 2026-04-19 · POSTED.'
+        assert message['bank_references'] == ['Fern Mill']
+    if expected == (NOT_DONE,):
+        assert answer not in visible
+
 
 
 PAID_DETAIL = ("Here are the details of your garden bill.\n- **Provider**: Indigo Grove\n"
@@ -159,12 +163,18 @@ def test_status_details_in_preview_and_finish(client, alice, monkeypatch, tool, 
             names.append(name)
             answer = answer.replace(name, ref)
             display = display.replace(name, 'the quoted bank data')
-    expected = display if grounded else NOT_DONE
+    expected = ('Bill: BILL-GROVE · the quoted bank data · 86,400 VND · PAID · Due on 2026-05-08 · Paid on 2026-05-06.\n'
+                'Bill: BILL-WHARF · the quoted bank data · 31,700 VND · UNPAID · Due on 2026-05-12.'
+                if tool == 'get_bills' else
+                'Card: CARD-REED.\nPurchase: the quoted bank data · 53,200 VND · 2026-05-09 · POSTED.')
+    assert preview(client, token, 'A different proposal for the same records.') == expected
     assert preview(client, token, answer) == expected
     response = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1})
     message = response.json()['message']
     assert message['content'] == expected
-    assert message.get('bank_references', []) == (names if grounded else [])
+    assert message['bank_references'] == (['Indigo Grove', 'Violet Wharf'] if tool == 'get_bills' else ['Reed Lantern'])
+    if not grounded:
+        assert display not in message['content']
 
 
 def test_transaction_facts_use_latest_allowed_observation_of_this_run():
@@ -197,5 +207,10 @@ def test_card_read_without_kind_or_status_only_supports_observed_facts(client, a
     _, _, token = grant_for(client, alice, 'Show my recent card purchases.')
     result = read(client, token, 'get_cards')
     merchant = result['items'][0]['transactions'][0]['merchant']
-    assert preview(client, token, f'{merchant} charged 62,800 VND.') == 'the quoted bank data charged 62,800 VND.'
-    assert finish(client, token, f'Your purchase at {merchant} for 62,800 VND was completed.') == NOT_DONE
+    shown = preview(client, token, f'{merchant} charged 62,800 VND.')
+    assert 'the quoted bank data · 62,800 VND' in shown
+    response = client.post('/api/agent/finish', headers=token, json={
+        'answer': f'Your purchase at {merchant} for 62,800 VND was completed.', 'latency_ms': 1})
+    message = response.json()['message']
+    assert message['content'] == shown and 'completed' not in shown.lower()
+    assert message['bank_references'] == ['Sable Loom']
