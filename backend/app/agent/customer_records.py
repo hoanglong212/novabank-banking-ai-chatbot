@@ -116,7 +116,11 @@ def history_description_limit(question):
 
 
 def asks_for_guidance_source(question):
-    return bool(re.search(r'\b(?:polic(?:y|ies)|rules?|articles?|guidelines?|(?:bank(?:ing)?|novabank|published|approved) (?:guide|guidance))\b', fold(question)))
+    words = fold(question)
+    if re.search(r'\b(?:polic(?:y|ies)|rules?|articles?|guidelines?|(?:bank(?:ing)?|novabank|published|approved) (?:guide|guidance))\b', words):
+        return True
+    # The published rate for a product is a bank rule even without the word "policy".
+    return bool(re.search(r'\brates?\b', words) and re.search(r'\b(?:interest|savings|deposits?)\b', words))
 
 
 def article_answer(conn, run, vault):

@@ -200,3 +200,14 @@ def test_unsolicited_article_requires_a_policy_question_or_policy_selection(clie
     message = response.json()['message']
     assert message['content'] == ANSWERS[fallback_id(question)]
     assert not message.get('bank_references')
+
+@pytest.mark.parametrize('question', ['Which rate applies to a term deposit?', 'Can you quote the published deposit rates?'])
+def test_implicit_product_rate_policy_uses_approved_article(client, alice, question):
+    from tests.test_tier5_status import read
+
+    _, _, token = grant_for(client, alice, question)
+    read(client, token, 'search_knowledge', query='savings interest')
+    response = client.post('/api/agent/finish', headers=token, json={
+        'answer': 'An ordinary answer.', 'selection': '', 'latency_ms': 1})
+    response.raise_for_status()
+    assert '[KB-savings]' in response.json()['message']['content']
