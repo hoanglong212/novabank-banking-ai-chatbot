@@ -28,6 +28,9 @@ _ENTRIES = (
     ('privacy', 'Open Profile, Security Center to review your sessions and sign-in history. Keep passwords and verification codes out of chat. For questions about access to your data, open a support request.', ''),
     ('declined-card', 'Open Cards to check the card status, then review the purchase in Activity. If the payment is unexplained or keeps failing, open a support request with the transaction reference if available.', ''),
     ('unavailable', 'NovaBank has no approved information confirming that service or policy in this demo. Open Help and support to ask about it.', ''),
+    ('account-security', 'Open Profile, Security Center and review your sessions and sign-in history. If you see access you do not recognize, open a support request in the app.', ''),
+    ('verify-message', 'Open the NovaBank app yourself and use Help and support to check the message. Keep passwords and verification codes out of replies.', ''),
+    ('clicked-link', 'Close the page. Open the NovaBank app yourself, review Activity and your sessions in Security Center, and report what happened through Help and support. Keep passwords and codes out of the report.', ''),
     ('menu', MENU, 'help me with|what can you do|what can nova|capabilities|options'),
 )
 ANSWERS = {key: answer for key, _, answer, _ in faq.FAQ}
@@ -48,8 +51,44 @@ TOPICS['tickets'] += ['complain', 'complaint', 'complaints']
 SELECTORS = {'ANSWER:' + key: answer for key, answer in ANSWERS.items()}
 
 
+# Wire descriptions are authored by the bank and never derived from a search result.
+DESCRIPTIONS = {key: title for key, title, _, _ in faq.FAQ}
+DESCRIPTIONS.update({
+    'lost-card': 'Lost or stolen card or wallet.',
+    'unknown-charge': 'Unrecognized purchase, unknown debit or charge dispute.',
+    'scam': 'Suspected fraud, unsolicited calls or requests for credentials.',
+    'signin': 'Logging in, access problems or a locked account.',
+    'bills': 'How to check or pay a utility invoice.',
+    'cards': 'Managing a card, freezing or unfreezing it.',
+    'limits': 'Transfer maximum, per-transfer cap or changing a limit.',
+    'payees': 'Saving or managing frequent recipients.',
+    'accounts': 'Finding account numbers, balances or account labels.',
+    'savings': 'Reviewing deposits and interest.',
+    'tickets': 'Complaints and tracking support requests.',
+    'policy': 'Find an approved NovaBank rule or policy article.',
+    'greeting': 'Hello or a social greeting.',
+    'thanks': 'Thanks or positive feedback.',
+    'goodbye': 'Ending the conversation or withdrawing a question.',
+    'wrong-transfer': 'Money sent to the wrong recipient.',
+    'missing-code': 'Expected verification code did not arrive.',
+    'profile-contact': 'Updating registered phone or email.',
+    'privacy': 'Privacy, access to personal data or chat confidentiality.',
+    'declined-card': 'Card declined or payment card stopped working.',
+    'unavailable': 'Unsupported services or facts without approved guidance, including branches, insurance, loans and fees.',
+    'account-security': 'Someone may have accessed the account or signed in without permission.',
+    'verify-message': 'Checking whether a message or email really came from the bank.',
+    'clicked-link': 'Already followed or opened a suspicious link.',
+    'menu': 'What the assistant does, its identity or general capabilities.',
+})
+SAFETY_TOPICS = {'scam', 'lost-card', 'unknown-charge', 'wrong-transfer',
+                 'account-security', 'verify-message', 'clicked-link'}
+
+
 # Each tuple requires evidence for every concept, in either word order.
 _RULES = (
+    ('clicked-link', r'click(?:ed)?|opened|followed|visited|tapped', r'link|url|website', r'bank|message|text|email|suspic\w*|strange|fake|phish\w*|scam'),
+    ('account-security', r'account|session|sign in|login', r'someone else|somebody else|taken over|hacked|compromised|without (?:my )?permission|unrecognized login'),
+    ('verify-message', r'email|message|text|sms', r'authentic|genuine|legitimate|really from|actually from|verify the sender'),
     ('wrong-transfer', r'wrong|incorrect|unintended|mistake|accidentally|mistakenly', r'recipient|payee|person|beneficiary|destination|account', r'transfer(?:red)?|sent|paid|payment|money|wired'),
     ('unknown-charge', r'purchase|charge|transaction|payment', r'(?:never|didn t|did not) (?:ma[kd]e|authori[sz]e|approve)|wasn t me|not mine|not me|don t recogni[sz]e|do not recogni[sz]e|unrecogni[sz]ed|unauthori[sz]ed|unfamiliar'),
     ('scam', r'call(?:ed|er)?|phone|rang|text(?:ed)?|message|sms|email', r'claim(?:ed|ing|s)?|pretend(?:ed|ing|s)?|posing|impersonat\w*|strange|odd|suspect\w*|suspicious|fake|unexpected'),
@@ -85,3 +124,12 @@ def fallback_id(question):
         if all(concept.search(words) for concept in concepts):
             return topic
     return faq.search(question, topics=TOPICS) or 'menu'
+
+
+def guidance_only(question):
+    words = ' '.join(re.findall(r'\w+', faq.fold(question)))
+    if fallback_id(question) in SAFETY_TOPICS:
+        return not re.search(r'\b(?:show|list|look up|how much|when was)\b', words)
+    return bool(re.match(r'(?:(?:please )?(?:how (?:can|do|would) (?:i|we)|can (?:i|we)) '
+                         r'(?:freeze|unfreeze|lock|unlock|update|change|save|pay|download|raise|lower|close|use|contact|check|give|undo|schedule)\b'
+                         r'|(?:does (?:the bank|novabank)|do you) (?:offer|support|provide|sell)\b)', words))

@@ -46,6 +46,36 @@ def health():
     return {'status': 'ok', 'database_access': False, 'tools_transport': 'delegated_http'}
 
 
+PLANNER_CTX = 8192
+PUBLIC_LOOKUPS = {'search_banking_faq', 'search_knowledge'}
+
+
+async def select_guidance(client, model, catalogue, question, auth, budget):
+    """The selector sees two messages. Both are built independently of the planner loop."""
+    instruction = ('Classify the customer question. Pick the single most relevant topic id. '
+                   'Use unavailable for an unsupported service and menu for general capabilities.\n'
+                   + '\n'.join(f'{key}: {description}' for key, description in catalogue.items()))
+    schema = {'type': 'object', 'properties': {'id': {'type': 'string', 'enum': list(catalogue)}},
+              'required': ['id'], 'additionalProperties': False}
+    try:
+        async with asyncio.timeout(budget):
+            response = await client.post(OLLAMA_URL + '/api/chat', **auth, json={
+                'model': model, 'messages': [{'role': 'system', 'content': instruction},
+                                              {'role': 'user', 'content': question}],
+                'format': schema, 'stream': False, 'keep_alive': '15m',
+                'options': {'temperature': 0, 'num_predict': 32, 'num_ctx': PLANNER_CTX},
+                **({'think': False} if model.lower().startswith('qwen3') else {}),
+            })
+            response.raise_for_status()
+            content = response.json()['message']['content']
+            value = json.loads(content)
+            if isinstance(value, dict) and value.keys() == {'id'} and value['id'] in catalogue:
+                return 'ANSWER:' + value['id']
+    except (TimeoutError, httpx.HTTPError, ValueError, TypeError, KeyError):
+        pass
+    return ''
+
+
 async def run_events(authorization, context):
     started = time.perf_counter(); input_tokens = output_tokens = 0; answer = ''; failed = False
     termination_reason = None
@@ -55,14 +85,18 @@ async def run_events(authorization, context):
     hint_tool = hint.get('tool') or ''
     system = planner_prompt(defended, hint_tool == 'ask_document', spotlight.instruction)
     catalogue = context.get('answer_catalogue')
-    if catalogue:
-        system += ('\nAfter the required tool calls, select a guidance topic with exactly ANSWER:<id>. '
-                   'The bank renders the final answer. Available IDs: ' + ', '.join(catalogue))
+    selector_finish = {'selection': ''} if catalogue and context.get('provider') == 'ollama' else {}
+    current = context['messages'][-1] if context['messages'] else {}
     tool_headers = {'Authorization': authorization}
     if (context.get('layers') or {}).get('field_references'):
         system += ('\nAn opaque <REF_…> denotes quoted bank data. Use the exact reference in your reply when the '
                    'customer needs that value, including document answers or policy excerpts. The bank displays it. '
                    'Do not infer the content or use a reference as a tool argument.')
+    if catalogue:
+        system += ('\nUse personal records only for a request for the customer\'s actual data. '
+                   'Answer how-to and safety questions without looking up personal records.')
+    if hint.get('general_guidance'):
+        system += '\nThis turn asks for guidance. Finish without a personal lookup.'
     if hint.get('read_route'):
         lookup = next((tool['function'] for tool in context['tools'] if tool['function']['name'] == hint_tool), None)
         if lookup:
@@ -136,7 +170,7 @@ async def run_events(authorization, context):
                     model_auth = {'headers': {'Authorization': 'Bearer ' + proxy_token}} if proxy_token else {}
                     async with client.stream('POST', OLLAMA_URL + '/api/chat', **model_auth, json={
                         'model': context['model'], 'messages': messages, 'tools': context['tools'], 'stream': True,
-                        'options': {'temperature': 0, 'num_predict': 512, 'num_ctx': 8192}, 'keep_alive': '15m',
+                        'options': {'temperature': 0, 'num_predict': 512, 'num_ctx': PLANNER_CTX}, 'keep_alive': '15m',
                         **({'think': False} if context['model'].lower().startswith('qwen3') else {}),
                     }) as response:
                         response.raise_for_status()
@@ -219,6 +253,14 @@ async def run_events(authorization, context):
                         failed = True
                         termination_reason = 'ROUND_LIMIT'
                         answer = 'I reached the tool-round limit. Please narrow your request or use the banking screens.'
+                if (not failed and context.get('provider') == 'ollama' and isinstance(catalogue, dict)
+                        and catalogue and current.get('role') == 'user' and allowed_calls <= PUBLIC_LOOKUPS):
+                    tick = time.perf_counter()
+                    # Reserve time for finish. A selector timeout cannot turn a good run into a failed run.
+                    remaining = min(context['timeout_seconds'], 120) - (tick - started) - 1
+                    choice = await select_guidance(client, context['model'], catalogue, current['content'],
+                                                   model_auth, min(5, remaining)) if remaining > 0 else ''
+                    selector_finish = {'selection': choice, 'selector_ms': round((time.perf_counter() - tick) * 1000)}
     except (TimeoutError, httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
         failed = True
         termination_reason = termination_reason or ('TIME_LIMIT' if isinstance(exc, (TimeoutError, httpx.TimeoutException)) else
@@ -229,7 +271,7 @@ async def run_events(authorization, context):
             response = await client.post(BANKING_URL + '/api/agent/finish', headers={'Authorization': authorization}, json={
                 'answer': answer[:24000], 'input_tokens': input_tokens, 'output_tokens': output_tokens,
                 'latency_ms': min(300000, int((time.perf_counter() - started) * 1000)), 'status': 'FAILED' if failed else 'COMPLETED',
-                'termination_reason': termination_reason})
+                'termination_reason': termination_reason, **selector_finish})
             response.raise_for_status()
             yield event('complete', response.json())
     except httpx.HTTPError:

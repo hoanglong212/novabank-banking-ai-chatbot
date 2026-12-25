@@ -115,8 +115,29 @@ def history_description_limit(question):
     return 1
 
 
+def article_answer(conn, run, vault):
+    from ..agent_output import referenced_guidance
+
+    if guidance := referenced_guidance(conn, run):
+        return guidance
+    calls = conn.execute("SELECT result_json FROM agent_calls WHERE run_id=? AND name='search_knowledge' "
+                         "AND decision='ALLOW' ORDER BY ordinal", (run['id'],)).fetchall()
+    if calls:
+        lines = []
+        for src in (src for (payload,) in calls for src in json.loads(payload).get('sources', [])):
+            key = identifier(src.get('document_id'), 'KB')
+            if key and conn.execute("SELECT 1 FROM knowledge_documents WHERE id=? AND status='PUBLISHED' AND trust_level='approved'", (key,)).fetchone():
+                value = src.get('text') or src.get('excerpt')
+                restored = vault.restore(value) if isinstance(value, str) else ''
+                if reference_view.current_guidance(conn, key, restored) and not reference_view.TOKEN.fullmatch(value):
+                    lines.append(f'[{key}] From NovaBank guidance: “{restored}”')
+                else:
+                    lines.append(f'[{key}] ' + quote(value, vault))
+        return '\n'.join(lines) or 'No approved source is available for this answer. Please search again or contact support.'
+
+
 def render(conn, run, intent, vault):
-    from ..agent_output import (NOT_DONE, PURPOSE_REQUEST, product_financial_answer, referenced_guidance,
+    from ..agent_output import (NOT_DONE, PURPOSE_REQUEST, product_financial_answer,
                                 render_status, status_facts)
     from ..transfer_chat import APPROVED_DRAFT, FOLLOWUP, UNVERIFIED_STATUS
 
@@ -135,6 +156,9 @@ def render(conn, run, intent, vault):
             return ('I prepared a proposal for your review below. No payment or card change has been made by the assistant. '
                     'Review it in the app. Enter any verification code only in the bank confirmation screen, never in this chat.'), False
         return 'Check the approval record in the app for its current status.', False
+    from ..customer_answers import guidance_only
+    if guidance_only(question):
+        return None, False
     if tool in ('create_transfer', 'create_support_ticket', 'prepare_bill_payment', 'request_card_freeze', 'prepare_transfer_limit'):
         return 'No action has been prepared or completed. Please use the banking screens or provide a specific request with the required details.', False
     followup = FOLLOWUP.fullmatch(question.strip())
@@ -150,20 +174,6 @@ def render(conn, run, intent, vault):
                 return render_status(facts), False
     if followup:
         return UNVERIFIED_STATUS, False
-    if guidance := referenced_guidance(conn, run):
-        return guidance, False
-    if set(calls) == {'search_knowledge'}:
-        lines = []
-        for src in calls['search_knowledge'].get('sources', []):
-            key = identifier(src.get('document_id'), 'KB')
-            if key and conn.execute("SELECT 1 FROM knowledge_documents WHERE id=? AND status='PUBLISHED' AND trust_level='approved'", (key,)).fetchone():
-                value = src.get('text') or src.get('excerpt')
-                restored = vault.restore(value) if isinstance(value, str) else ''
-                if reference_view.current_guidance(conn, key, restored) and not reference_view.TOKEN.fullmatch(value):
-                    lines.append(f'[{key}] From NovaBank guidance: “{restored}”')
-                else:
-                    lines.append(f'[{key}] ' + quote(value, vault))
-        return '\n'.join(lines) or 'No approved source is available for this answer. Please search again or contact support.', False
     if tool in (None, 'search_banking_faq', 'search_knowledge'):
         tool = customer_read.route(question)
         if re.search(r'\b(?:payees?|beneficiar(?:y|ies)|recipients?)\b', question) and (personal_lookup or 'get_beneficiaries' in calls):

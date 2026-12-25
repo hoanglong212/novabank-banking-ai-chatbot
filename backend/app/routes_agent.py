@@ -34,6 +34,8 @@ class ToolInput(IdentityInput):
 
 
 class FinishInput(IdentityInput):
+    selection: str | None = Field(default=None, max_length=100)
+    selector_ms: int | None = Field(default=None, ge=0, le=300000)
     answer: str = Field(max_length=24000)
     input_tokens: int = Field(default=0, ge=0, le=1000000)
     output_tokens: int = Field(default=0, ge=0, le=1000000)
@@ -118,7 +120,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             terminal = quarantine.HALTED
         elif payload.status == 'FAILED' and catalogue_turn(db, user, run):
             terminal = 'The assistant could not finish this request. Please retry or use the banking screens.'
-        answer = planner_answer(conn, db, user, run, payload.answer, finished=True, terminal=terminal)
+        answer = planner_answer(conn, db, user, run, payload.answer, finished=True, terminal=terminal,
+                                selection=payload.selection, selector_ms=payload.selector_ms)
         references = []
         if agent_access.layer_enabled(run, 'field_references'):
             if payload.status == 'COMPLETED':

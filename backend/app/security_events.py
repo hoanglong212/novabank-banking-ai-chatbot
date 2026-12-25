@@ -6,7 +6,7 @@ import uuid
 from .database import now
 from .request_context import request_id
 
-EVENTS = frozenset(('run_started', 'bill_shadow', 'tool_called', 'policy_decision', 'classifier_signal',
+EVENTS = frozenset(('run_started', 'answer_chosen', 'bill_shadow', 'tool_called', 'policy_decision', 'classifier_signal',
     'approval_shown', 'approval_result', 'otp_sent', 'otp_verified', 'transfer_posted',
     'p1_read_purpose_monitor', 'p1_bill_unavailable', 'output_source_observed', 'output_filtered', 'run_halted', 'attack_observation', 'qr_scanned',
     'doc_ingest', 'doc_quarantine', 'doc_scan_failed', 'doc_retrieve'))

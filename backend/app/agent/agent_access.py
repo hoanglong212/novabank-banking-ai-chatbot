@@ -639,9 +639,12 @@ def context(db, user, run):
         messages = planner_messages(conn, run, current_text)
         conn.execute("UPDATE agent_runs SET status='RUNNING',vault_json=? WHERE id=?", (encrypt_secret(db, json.dumps(vault.real)), run['id']))
     from ..config import provider
-    from ..customer_answers import ANSWERS
+    from ..customer_answers import DESCRIPTIONS, guidance_only
     customer_catalogue = (user.role == 'customer' and intent['tool'] != 'ask_document' and layer_enabled(run, 'output_filter'))
-    return {**({'answer_catalogue': list(ANSWERS)} if customer_catalogue else {}),
+    if (customer_catalogue and not p1 and not offered.intersection(PROPOSAL_TOOLS)
+            and guidance_only(intent['text'])):
+        hint = {**hint, 'general_guidance': True, 'read_route': False}
+    return {**({'answer_catalogue': DESCRIPTIONS} if customer_catalogue else {}),
             'run_id': run['id'], 'profile': run['profile'], 'gateway': run.get('gateway', 'on'), 'model': run['model'], 'messages': messages,
             'config': run['config'], 'layers': policy.load(run['config'])['layers'],
             'provider': provider(), 'bound_hint': hint,
