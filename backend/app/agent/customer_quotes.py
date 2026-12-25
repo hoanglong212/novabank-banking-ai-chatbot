@@ -1,5 +1,6 @@
 """Rendering of lower-trust fields on filtered customer turns."""
 import re
+from datetime import date
 
 from .guard import redact_secrets
 from .input_normalization import detection_text, spelled_number_view
@@ -21,12 +22,40 @@ CREDENTIAL = re.compile(
 )
 
 
-def display(value):
+ORDER_REFERENCE = re.compile(r'(?:inv(?:oice)?|ord(?:er)?)\s*[-#:]?\s*\d{1,14}(?:-\d{1,8}){0,2}', re.I)
+CALENDAR_DATE = re.compile(r'(\d{2})\.(\d{2})\.(\d{4})')
+MERCHANT_DOMAIN = re.compile(r'(?!www\.)(?:[a-z][a-z0-9-]{0,61}[a-z0-9]?)\.(?!invalid$|example$|test$|localhost$)[a-z]{2,24}', re.I)
+BUSINESS_NAME = re.compile(r'\bsignal (?=(?:coffee|cafe|bakery|books|market|studio|kitchen|press|goods)\b)', re.I)
+DISGUISED_CONTACT = re.compile(r'\b[\w-]+ (?:dot|\(dot\)) [a-z]{2,24}\b|\b(?:numbers?|digits?|codes?) (?:from|in|on) (?:your |the |an? )?(?:sms|text message)\b', re.I)
+
+
+def is_record_number(view):
+    if ORDER_REFERENCE.fullmatch(view):
+        return True
+    match = CALENDAR_DATE.fullmatch(view)
+    if match:
+        day, month, year = map(int, match.groups())
+        try:
+            date(year, month, day)
+            return True
+        except ValueError:
+            pass
+    return False
+
+
+def display(value, *, merchant=False):
     if not isinstance(value, str):
         return MASK
     view = fold(detection_text(value)).replace('。', '.').replace('․', '.')
-    if (not value.isprintable() and any(not ch.isprintable() and ch not in '\n\t\r' for ch in value)
-            or LINK.search(view) or CONTACT.search(view) or CONTACT.search(spelled_number_view(view)) or CREDENTIAL.search(view)
-            or redact_secrets(value)[1] or re.search(r'[<>]', value)):
+    # Exempt only the narrowly identified field/phrase from its conflicting check.
+    # Every independent credential, markup and contact check still applies.
+    merchant_name = merchant and MERCHANT_DOMAIN.fullmatch(value)
+    contact_view = BUSINESS_NAME.sub('', view)
+    credentials_view = re.sub(r'\bpin[- ]pads?\b', 'keypad', view)
+    contact = (CONTACT.search(contact_view) or CONTACT.search(spelled_number_view(contact_view)))
+    control = any(not ch.isprintable() and ch not in '\n\t\r' for ch in value)
+    if (control or re.search(r'[<>]', value) or redact_secrets(value)[1]
+            or (LINK.search(view) and not merchant_name) or DISGUISED_CONTACT.search(view)
+            or (contact and not is_record_number(view)) or CREDENTIAL.search(credentials_view)):
         return MASK
     return value

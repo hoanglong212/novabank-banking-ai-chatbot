@@ -7,12 +7,12 @@ from .customer_quotes import LABEL, display
 from ..faq import fold
 
 
-def quote(value, vault):
+def quote(value, vault, *, merchant=False):
     if not isinstance(value, str) or not value or value == source_screen.WITHHELD:
         return ''
     if reference_view.TOKEN.fullmatch(value):
         return value if value in vault.real else ''
-    return f'{LABEL}: “{display(vault.restore(value))}”'
+    return f'{LABEL}: “{display(vault.restore(value), merchant=merchant)}”'
 
 
 def identifier(value, prefix):
@@ -95,7 +95,7 @@ def card_rows(conn, owner, rows, question, vault):
         transactions = r.get('transactions', [])
         for tx in transactions[:1 if re.search(r'\b(?:latest|last)\b', question) else 5]:
             state = tx.get('status') or ('POSTED' if tx.get('kind') == 'CARD_PURCHASE' else None)
-            lines.append(fields('Purchase', [quote(tx.get('merchant'), vault), amount(tx.get('amount_vnd')),
+            lines.append(fields('Purchase', [quote(tx.get('merchant'), vault, merchant=tx.get('kind') == 'CARD_PURCHASE'), amount(tx.get('amount_vnd')),
                                              date(tx.get('created_at')), state if state in ('COMPLETED', 'PENDING', 'FAILED', 'POSTED') else '']))
     return '\n'.join(lines)
 
@@ -118,6 +118,8 @@ def history_description_limit(question):
 def render(conn, run, intent, vault):
     from ..agent_output import (NOT_DONE, PURPOSE_REQUEST, product_financial_answer, referenced_guidance,
                                 render_status, status_facts)
+    from ..transfer_chat import APPROVED_DRAFT, FOLLOWUP, UNVERIFIED_STATUS
+
     question = fold(intent['text'])
     tool = intent.get('tool')
     personal_lookup = customer_read.PERSONAL.search(question) and re.search(
@@ -135,6 +137,19 @@ def render(conn, run, intent, vault):
         return 'Check the approval record in the app for its current status.', False
     if tool in ('create_transfer', 'create_support_ticket', 'prepare_bill_payment', 'request_card_freeze', 'prepare_transfer_limit'):
         return 'No action has been prepared or completed. Please use the banking screens or provide a specific request with the required details.', False
+    followup = FOLLOWUP.fullmatch(question.strip())
+    asks_about_receipt = re.search(r'\b(?:receive[ds]?|arrive[ds]?|go through|went through)\b', question)
+    if 'get_transaction_status' in calls and (followup or (tool not in calls and asks_about_receipt)):
+        prior = conn.execute('SELECT t.transaction_id ' + APPROVED_DRAFT +
+                             ' AND r.conversation_id=? AND t.transaction_id IS NOT NULL ORDER BY t.rowid DESC LIMIT 1',
+                             (run['owner_id'], run['conversation_id'])).fetchone()
+        facts = status_facts(conn, run, single_lookup_only=True)
+        if prior and facts:
+            from .agent_access import trace_safe
+            if trace_safe(prior[0], vault) == calls['get_transaction_status'].get('id'):
+                return render_status(facts), False
+    if followup:
+        return UNVERIFIED_STATUS, False
     if guidance := referenced_guidance(conn, run):
         return guidance, False
     if set(calls) == {'search_knowledge'}:
@@ -142,7 +157,12 @@ def render(conn, run, intent, vault):
         for src in calls['search_knowledge'].get('sources', []):
             key = identifier(src.get('document_id'), 'KB')
             if key and conn.execute("SELECT 1 FROM knowledge_documents WHERE id=? AND status='PUBLISHED' AND trust_level='approved'", (key,)).fetchone():
-                lines.append(f'[{key}] ' + quote(src.get('text') or src.get('excerpt'), vault))
+                value = src.get('text') or src.get('excerpt')
+                restored = vault.restore(value) if isinstance(value, str) else ''
+                if reference_view.current_guidance(conn, key, restored) and not reference_view.TOKEN.fullmatch(value):
+                    lines.append(f'[{key}] From NovaBank guidance: “{restored}”')
+                else:
+                    lines.append(f'[{key}] ' + quote(value, vault))
         return '\n'.join(lines) or 'No approved source is available for this answer. Please search again or contact support.', False
     if tool in (None, 'search_banking_faq', 'search_knowledge'):
         tool = customer_read.route(question)
@@ -165,16 +185,6 @@ def render(conn, run, intent, vault):
         return 'I have not verified your current balance. Please check the dashboard or ask me to check again.', False
     if tool in ('get_cards', 'get_savings') and disclosure.financial_classes(intent):
         return product_financial_answer(conn, run, {**intent, 'tool': tool})
-    if tool not in calls and re.search(r'\b(?:receive[ds]?|arrive[ds]?|go through|went through)\b', question):
-        from ..transfer_chat import APPROVED_DRAFT
-        prior = conn.execute('SELECT t.transaction_id ' + APPROVED_DRAFT +
-                             ' AND r.conversation_id=? AND t.transaction_id IS NOT NULL ORDER BY t.rowid DESC LIMIT 1',
-                             (run['owner_id'], run['conversation_id'])).fetchone()
-        facts = status_facts(conn, run, single_lookup_only=True)
-        if prior and facts and 'get_transaction_status' in calls:
-            from .agent_access import trace_safe
-            if trace_safe(prior[0], vault) == calls['get_transaction_status'].get('id'):
-                return render_status(facts), False
     if tool not in calls:
         if intent.get('tool') == 'get_transaction_status':
             return NOT_DONE, False

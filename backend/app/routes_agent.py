@@ -122,10 +122,10 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
         references = []
         if agent_access.layer_enabled(run, 'field_references'):
             if payload.status == 'COMPLETED':
-                references = reference_view.selected(answer, vault)
                 if catalogue_turn(db, user, run):
-                    from .agent.customer_quotes import display
-                    references = [display(value) for value in references]
+                    references = reference_view.customer_items(conn, run['id'], answer, vault)
+                else:
+                    references = reference_view.selected(answer, vault)
             answer = reference_view.prose(answer)
         from .documents.privacy import exposed
         document_run = exposed(conn, run)

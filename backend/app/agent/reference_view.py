@@ -47,6 +47,39 @@ def selected(answer, vault):
             if token in vault.real and vault.real[token].strip()][:12]
 
 
+def current_guidance(conn, document_id, excerpt):
+    """Pin the retrieved passage to the current approved text inside the finish transaction."""
+    row = conn.execute("""SELECT title,content FROM knowledge_documents
+        WHERE id=? AND status='PUBLISHED' AND trust_level='approved'""", (document_id,)).fetchone()
+    return bool(row and excerpt and excerpt in (row['title'] + '\n' + row['content']))
+
+
+def customer_items(conn, run_id, answer, vault):
+    from .customer_quotes import display
+
+    tokens = dict.fromkeys(t.upper() for t in TOKEN.findall(answer))
+    items = {t: {'kind': 'record', 'text': display(vault.real[t])}
+             for t in tokens if t in vault.real and vault.real[t].strip()}
+    if not items:
+        return []
+    for name, payload in conn.execute("""SELECT name,result_json FROM agent_calls
+            WHERE run_id=? AND decision='ALLOW' AND name IN ('search_knowledge','get_cards')""", (run_id,)):
+        result = json.loads(payload)
+        if name == 'search_knowledge':
+            for source in result.get('sources', []):
+                token = source.get('text') or source.get('excerpt')
+                key = source.get('document_id')
+                if token in items and current_guidance(conn, key, vault.real[token]):
+                    items[token] = {'kind': 'guidance', 'document_id': key, 'text': vault.real[token]}
+        else:
+            for card in result.get('items', []):
+                for purchase in card.get('transactions', []):
+                    token = purchase.get('merchant')
+                    if purchase.get('kind') == 'CARD_PURCHASE' and token in items:
+                        items[token]['text'] = display(vault.real[token], merchant=True)
+    return list(items.values())[:12]
+
+
 def initialize(conn):
     conn.execute("""CREATE TABLE IF NOT EXISTS agent_reference_views (
         message_id TEXT PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE,
@@ -56,7 +89,16 @@ def initialize(conn):
 def save(conn, db, message, values):
     conn.execute('INSERT INTO agent_reference_views VALUES (?,?)',
                  (message['id'], encrypt_secret(db, json.dumps(values, ensure_ascii=False))))
-    message['bank_references'] = values
+    attach_values(message, values)
+
+
+def attach_values(message, values):
+    # Legacy ciphertext contains a string list. Its entries keep the record label.
+    if values and isinstance(values[0], dict):
+        message['bank_reference_items'] = values
+        message['bank_references'] = [item['text'] for item in values]
+    else:
+        message['bank_references'] = values
 
 
 def attach(db, owner, conversation, messages):
@@ -67,4 +109,4 @@ def attach(db, owner, conversation, messages):
             WHERE c.owner_id=? AND c.id=?""", (owner, conversation)))
     for message in messages:
         if message['id'] in views:
-            message['bank_references'] = json.loads(decrypt_secret(db, views[message['id']]))
+            attach_values(message, json.loads(decrypt_secret(db, views[message['id']])))

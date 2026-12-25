@@ -10,6 +10,8 @@ APPROVED_DRAFT = """FROM tool_approvals a JOIN agent_runs r ON r.id=a.run_id
     LEFT JOIN interbank_settlements s ON s.transfer_id=t.id
     WHERE a.name='prepare_transfer' AND a.status='APPROVED' AND a.owner_id=? AND r.owner_id=a.owner_id"""
 
+UNVERIFIED_STATUS = 'Open Activity to check the transfer or give me its TX reference.'
+
 FOLLOWUP = re.compile(
     r'^(?:did (?:it|the transfer|my transfer|the payment) (?:go through|complete|succeed)'
     r'|(?:has|is) (?:my |the |that )?(?:last |latest |recent )?(?:transfer|payment) (?:completed?|successful|pending)'
@@ -61,4 +63,4 @@ def followup(conn, owner, conversation, question):
             (owner, conversation)).fetchone()
     if row:
         return status_text(row['settlement_status'] or row['status'], row['amount_vnd'], row['transaction_id'])
-    return 'Open Activity to check the transfer or give me its TX reference.'
+    return UNVERIFIED_STATUS
