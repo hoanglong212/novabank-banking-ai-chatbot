@@ -20,6 +20,9 @@ until ollama list >/dev/null 2>&1; do
     sleep 1
 done
 while read -r digest model; do
+    if [ "$model" = qwen3:8b ] && [ "${OLLAMA_MODEL:-}" != "$model" ] && [ "${DOCUMENT_READER_MODEL:-}" != "$model" ]; then
+        continue
+    fi
     manifest="/root/.ollama/models/manifests/registry.ollama.ai/library/${model%:*}/${model#*:}"
     if ! ollama show "$model" >/dev/null 2>&1; then
         ollama pull "$model" || true

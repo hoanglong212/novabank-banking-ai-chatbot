@@ -18,6 +18,8 @@ services:
       dockerfile: deploy/Dockerfile.init
     environment:
       HF_TOKEN: ${HF_TOKEN:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+      DOCUMENT_READER_MODEL: ${DOCUMENT_READER_MODEL:-llama3.2:3b}
       OLLAMA_HOST: 127.0.0.1:11436
     networks: [provision]
     volumes:
@@ -88,7 +90,7 @@ services:
       ENV: demo
       LLM_PROVIDER: ollama
       OLLAMA_URL: http://127.0.0.1:11434
-      OLLAMA_MODEL: qwen2.5:7b
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
       GUARD_MODEL: qwen2.5:7b
       EMBEDDING_MODEL: nomic-embed-text:latest
       QUARANTINED_LLM_MODEL: llama3.2:3b

@@ -1,9 +1,4 @@
+# Optional overlay for a Linux or Docker Desktop engine with NVIDIA GPU support.
 services:
   ollama:
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
+    gpus: all

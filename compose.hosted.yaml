@@ -4,6 +4,7 @@ services:
     extends: {file: compose.agent.yaml, service: bank}
     environment:
       ENV: review
+      QR_SIGNING_KEY: ${QR_SIGNING_KEY:?Set a persistent private QR signing key}
       JWT_SECRET: ${JWT_SECRET:?Set a persistent random JWT_SECRET}
       DB_PATH: /data/novabank_demo.sqlite3
       CORS_ORIGINS: https://${DEMO_DOMAIN:?Set your HTTPS hostname}
