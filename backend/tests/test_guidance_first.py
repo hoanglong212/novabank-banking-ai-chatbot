@@ -89,7 +89,7 @@ def test_immediate_guidance(client, alice, monkeypatch, question, topic):
 def test_own_records_keeps_grant_and_isolates_tool_result(client, alice, monkeypatch):
     order, trace, _ = drive(client, alice, monkeypatch, 'Could you check the figures for me?', 'own-records',
                             ['get_accounts', 'answer'])
-    assert order == ['selector', 'selector', 'planner', 'get_accounts', 'planner']
+    assert order == ['selector', 'selector', 'record classifier', 'planner', 'get_accounts', 'planner']
     assert trace['answer_choice']['selector_id'] == 'own-records'
     assert trace['input_tokens'] == 40 and trace['output_tokens'] == 12
     assert [c['name'] for c in trace['tool_calls']] == ['get_accounts']
