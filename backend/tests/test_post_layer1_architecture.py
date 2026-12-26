@@ -136,7 +136,14 @@ def test_service_receives_reference_instruction_only_when_enabled(client, alice,
             if 'format' in data:
                 assert marker not in json.dumps(data) and 'tools' not in data
                 assert len(data['messages']) == 2 and data['messages'][1]['role'] == 'user'
-                response = {'id': 'own-records'} if 'id' in data['format']['properties'] else {}
+                properties = data['format']['properties']
+                if 'safety' in properties:
+                    response = {'safety': 'none'}
+                elif 'id' in properties:
+                    response = {'id': 'own-records'}
+                else:
+                    assert 'direction' in properties and 'record' not in properties
+                    response = dict.fromkeys(properties)
                 return httpx.Response(200, json={'message': {'content': json.dumps(response)}})
             assert ('opaque <REF_' in data['messages'][0]['content']) == references
             wire = [message['content'] for message in data['messages'] if message['role'] == 'tool']
@@ -153,6 +160,7 @@ def test_service_receives_reference_instruction_only_when_enabled(client, alice,
             tools.append(data['name'])
             assert 'X-Novabank-Field-References' not in request.headers
             assert 'field_references' not in data
+            assert 'record_request' not in data
         result = client.post(path, headers=token, json=data)
         return httpx.Response(result.status_code, json=result.json())
 

@@ -164,3 +164,41 @@ def test_record_type_precedes_flat_filters_and_failed_fill_keeps_record_type(mon
     assert len(calls) == 3 and calls[1] == calls[2]
     assert plan['record'] == 'bills' and unfiltered
     assert all(value is None for key, value in plan.items() if key != 'record')
+
+
+def test_reader_validates_each_part_against_its_own_passage():
+    import pytest
+
+    chunks = [{'id': 'S1', 'text': 'Blue Workshop commissioned North Studio.'},
+              {'id': 'S2', 'text': 'The fee is 18,000 VND.'}]
+    party = {'item': 'Parties', 'answer': 'Blue Workshop commissioned North Studio.',
+             'cited_chunk_ids': ['S1']}
+    fee = {'item': 'Fee', 'answer': '18,000 VND', 'cited_chunk_ids': ['S1']}
+    absent = {'item': 'Completion date', 'answer': '', 'cited_chunk_ids': []}
+    result = {'items': [party, fee, absent]}
+
+    with pytest.raises(reader.UnsupportedClaim, match='Unsupported amount'):
+        reader.validate_response(json.dumps(result), chunks)
+    fee['cited_chunk_ids'] = ['S2']
+    verified = reader.validate_response(json.dumps(result), chunks)
+    assert verified['cited_chunk_ids'] == ['S1', 'S2']
+    assert 'Completion date: Not found in the cited document.' in verified['answer']
+
+
+def test_model_no_answer_is_checked_once_more(monkeypatch):
+    from app.documents import tables
+
+    async def skip(question, chunks):
+        return None
+
+    requests = []
+
+    async def request(question, chunks, correction=None):
+        requests.append(correction)
+        return json.dumps({'found': False, 'answer': '', 'cited_chunk_ids': []})
+
+    monkeypatch.setattr(tables, 'calculate', skip)
+    monkeypatch.setattr(reader, 'request', request)
+    answer, status = asyncio.run(reader.isolate('Who was the contractor?', [{'id':'stored','text':'Notes'}]))
+    assert status == 'document-isolated' and not answer['found']
+    assert len(requests) == 2 and requests[1]
