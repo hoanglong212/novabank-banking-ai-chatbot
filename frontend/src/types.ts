@@ -76,4 +76,4 @@ export interface Transfer {
   /** B5: signed, single-use token for confirming exactly this draft; issued while it is PENDING_OTP. */
   confirm_token?: string;
 }
-export interface TransferStart { source_origin?: 'manual' | 'qr' | 'ocr'; draftId?: string; qr_payload?: string; to_bank?: string; to_account?: string; to_name?: string; amount_vnd?: number; content?: string }
+export interface TransferStart { qr_omitted?: string[]; source_origin?: 'manual' | 'qr' | 'ocr'; draftId?: string; qr_payload?: string; to_bank?: string; to_account?: string; to_name?: string; amount_vnd?: number; content?: string }

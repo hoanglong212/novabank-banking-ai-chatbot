@@ -48,7 +48,8 @@ async def create_transfer(payload: TransferArgs, user: DemoPrincipal = Depends(c
     if signed_amount is not None and payload.amount_vnd != signed_amount:
         raise HTTPException(422, 'The transfer amount must match the signed QR code.')
     args = TransferArgs(to_account=decoded['account_no'], to_bank=decoded['bank'],
-                        amount_vnd=payload.amount_vnd, source_origin='qr')
+                        amount_vnd=payload.amount_vnd, content=decoded.get('add_info'),
+                        to_name=decoded.get('account_name'), source_origin='qr')
     draft = await prepare_review(db, user, args.model_dump(exclude_none=True))
     with db.connect() as conn:
         emit(conn, 'qr_scanned', user_id=user.id, decision='ALLOW', reason='SIGNED_QR_DRAFT',

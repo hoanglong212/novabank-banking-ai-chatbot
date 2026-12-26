@@ -6,7 +6,7 @@ import type { TransferStart } from '../../types';
 import { Topbar } from '../layout/Topbar';
 import { ToolActivity } from '../insights/ToolActivity';
 import { Documents } from '../explore/Documents';
-import { decodeQrImage, toTransfer } from '../qr/QrStudio';
+import { decodeQrImage, slipFromCode, toTransfer } from '../qr/QrStudio';
 import { QrReviewSheet } from '../qr/QrReviewSheet';
 import type { QrDecodeResult } from '../qr/QrSafetyNotice';
 import { Sheet } from '../ui/Sheet';
@@ -55,7 +55,10 @@ export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingCha
     setReadingQr(true);
     chat.setError(null);
     try {
-      setDecodedQr(await decodeQrImage(chat.user, file));
+      const decoded = await decodeQrImage(chat.user, file);
+      const slip = await slipFromCode(chat.user, decoded);
+      if (slip) pay(slip);
+      else setDecodedQr(decoded);
     } catch (err) {
       chat.setError(err instanceof Error ? err.message : 'Could not read the QR image.');
     } finally {

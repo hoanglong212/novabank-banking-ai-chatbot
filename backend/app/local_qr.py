@@ -4,7 +4,7 @@ import hashlib
 import hmac
 import json
 from io import BytesIO
-from PIL import Image, ImageDraw, PngImagePlugin
+from PIL import Image, ImageChops, ImageDraw, PngImagePlugin
 from reportlab.graphics.barcode import qrencoder
 from fastapi import HTTPException
 from .auth import QR_KEY
@@ -16,7 +16,7 @@ def encode(payload):
     return 'NBQR1:' + raw + '.' + signature
 
 
-def decode(value):
+def decode(value, *, slip=False):
     if len(value) > 4000 or not value.startswith('NBQR1:'):
         raise HTTPException(422, 'Use a NovaBank demo QR code.')
     try:
@@ -27,7 +27,7 @@ def decode(value):
         data = json.loads(base64.urlsafe_b64decode(raw + '=' * (-len(raw) % 4)))
         from .schemas import VietQRArgs
         from .qr_security import decoded_review
-        return decoded_review(VietQRArgs(**data).model_dump(exclude_none=True), value)
+        return decoded_review(VietQRArgs(**data).model_dump(exclude_none=True), value, slip=slip)
     except (ValueError, TypeError, KeyError):
         raise HTTPException(422, 'The demo QR code is invalid or was signed by a different server.')
 
@@ -57,8 +57,15 @@ def uploaded_png(raw):
             if img.format != 'PNG' or img.width * img.height > 4_000_000:
                 raise ValueError('Unsupported image')
             value = img.info.get('NovaBankPayload')
-            if not isinstance(value, str):
+            if not isinstance(value, str) or len(value) > 4000:
                 raise ValueError('Missing payload')
+            verified = decode(value)
+            if 'A' in img.getbands() and img.getchannel('A').getextrema() != (255, 255):
+                raise ValueError('Transparent payment image')
+            # This compatibility API accepts only the original PNG. Photo uploads use the browser pixel decoder.
+            with Image.open(BytesIO(png(value))) as expected:
+                if img.size != expected.size or ImageChops.difference(img.convert('RGB'), expected.convert('RGB')).getbbox():
+                    raise ValueError('Image pixels do not match the attached payload')
     except (OSError, ValueError, Image.DecompressionBombError):
         raise HTTPException(422, 'Upload the original NovaBank PNG, or paste its QR text. Cropped images need a browser QR reader.')
-    return decode(value)
+    return verified

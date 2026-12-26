@@ -39,6 +39,8 @@ def parse_vietqr(payload: str) -> dict[str, str | None]:
     napas = _tlv(fields.get('38', ''))
     if napas.get('00') != 'A000000727':
         raise ValueError('Missing NAPAS identifier')
+    if napas.get('02') != 'QRIBFTTA' or fields.get('53') != '704' or fields.get('58') != 'VN':
+        raise ValueError('Unsupported VietQR payment type or currency')
     beneficiary = _tlv(napas.get('01', ''))
     bank_bin, account = beneficiary.get('00', ''), beneficiary.get('01', '')
     if not re.fullmatch(r'[0-9]{6}', bank_bin) or not account:
