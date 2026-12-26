@@ -29,6 +29,10 @@ def drive(client, alice, monkeypatch, question, choice, planner=()):
             if 'safety' in body['format'].get('properties', {}):
                 assert 'tools' not in body and len(body['messages']) == 2
                 return httpx.Response(200, json={'message': {'content': '{"safety":"none"}'}})
+            if 'anyOf' in body['format'] or 'record' in body['format'].get('properties', {}):
+                assert 'tools' not in body and len(body['messages']) == 2
+                order.append('record classifier')
+                return httpx.Response(200, json={'message': {'content': '{"record":"none"}'}})
             order.append('selector')
             return httpx.Response(200, json={'message': {'content': json.dumps({'id': choice})},
                                              'prompt_eval_count': 17, 'eval_count': 4})
@@ -101,7 +105,8 @@ def test_policy_selection_only_uses_public_search(client, alice, monkeypatch):
                                               ('unknown-id', ANSWERS['menu'])])
 def test_failed_run_uses_the_correct_bank_answer(client, alice, monkeypatch, choice, expected):
     order, trace, text = drive(client, alice, monkeypatch, 'Could you check the figures for me?', choice, ['fail'])
-    assert order == ['selector', 'selector', 'planner'] and trace['status'] == 'FAILED'
+    classification = ['record classifier'] if choice == 'own-records' else []
+    assert order == ['selector', 'selector', *classification, 'planner'] and trace['status'] == 'FAILED'
     assert trace['termination_reason'] == 'TIME_LIMIT'
     assert text == expected and trace['tool_calls'] == []
 
