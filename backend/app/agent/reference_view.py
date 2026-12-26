@@ -39,7 +39,7 @@ def project(tool, payload, vault, owner_accounts, originals=None):
 
 
 def prose(answer):
-    return TOKEN.sub('the quoted bank data', answer)
+    return re.sub(r' · +· ', ' · ', TOKEN.sub('', answer)).strip()
 
 
 def selected(answer, vault):
@@ -105,6 +105,12 @@ def save(conn, db, message, values):
 
 
 def attach_values(message, values):
+    if values and isinstance(values[0], dict):
+        file_answers = [v['text'] for v in values if v['kind'] == 'file-answer']
+        if file_answers:
+            message['content'] = 'From your file — not written by NovaBank\n' + '\n'.join(file_answers)
+            values = [v for v in values if v['kind'] != 'file-answer']
+    message['content'] = message.get('content', '').replace('the quoted bank data', '').replace(' ·  · ', ' · ')
     # Legacy ciphertext contains a string list. Its entries keep the record label.
     if values and isinstance(values[0], dict):
         message['bank_reference_items'] = values

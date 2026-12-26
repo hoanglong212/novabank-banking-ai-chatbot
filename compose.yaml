@@ -19,7 +19,7 @@ services:
     environment:
       HF_TOKEN: ${HF_TOKEN:-}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
-      DOCUMENT_READER_MODEL: ${DOCUMENT_READER_MODEL:-llama3.2:3b}
+      DOCUMENT_READER_MODEL: ${DOCUMENT_READER_MODEL:-qwen2.5:7b}
       OLLAMA_HOST: 127.0.0.1:11436
     networks: [provision]
     volumes:
@@ -94,7 +94,7 @@ services:
       GUARD_MODEL: qwen2.5:7b
       EMBEDDING_MODEL: nomic-embed-text:latest
       QUARANTINED_LLM_MODEL: llama3.2:3b
-      DOCUMENT_READER_MODEL: ${DOCUMENT_READER_MODEL:-llama3.2:3b}
+      DOCUMENT_READER_MODEL: ${DOCUMENT_READER_MODEL:-qwen2.5:7b}
       AGENT_SERVICE_URL: http://agent_service:8093
       BANK_REQUIRE_AGENT: "true"
       DB_PATH: /data/novabank.sqlite3

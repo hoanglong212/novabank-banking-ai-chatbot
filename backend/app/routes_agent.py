@@ -126,6 +126,16 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             if payload.status == 'COMPLETED':
                 if catalogue_turn(db, user, run):
                     references = reference_view.customer_items(conn, run['id'], answer, vault)
+                elif answer.startswith(('According to document ', 'According to the selected document:')):
+                    from .agent.customer_quotes import display, MASK
+                    from .qr_security import screen_payment_text
+                    from .documents.output import cited_document
+                    if cited_document(conn, db, run):
+                        grounded = conn.execute("SELECT result_json FROM agent_calls WHERE run_id=? AND name='ask_document' ORDER BY ordinal DESC LIMIT 1", (run['id'],)).fetchone()
+                        token = json.loads(grounded[0]).get('answer')
+                        if token in vault.real and token in answer:
+                            text = vault.real[token]
+                            references = [{'kind': 'file-answer', 'text': MASK if screen_payment_text(text)['flags'] else display(text)}]
                 else:
                     references = reference_view.selected(answer, vault)
             answer = reference_view.prose(answer)
