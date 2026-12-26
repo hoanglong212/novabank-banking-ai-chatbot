@@ -161,9 +161,12 @@ export function useBankingChat(user: DemoUser, enabled = true) {
     const body = new FormData();
     body.append('file', file);
     try {
-      const metadata = await apiRequest<ChatAttachment>('/documents?display_only=true', user, {
+      const metadata = await apiRequest<ChatAttachment & { status: string; status_reason?: string }>('/documents', user, {
         method: 'POST', body, signal: controller.signal,
       });
+      if (metadata.status !== 'ready') {
+        throw new Error(metadata.status_reason === 'NO_TEXT' ? 'This scanned file has no readable text. Upload a text PDF, TXT or Markdown file.' : 'The file could not be prepared for questions. Check My documents for its status.');
+      }
       if (!controller.signal.aborted) setDraftAttachment(metadata);
     } catch (err) {
       if (!controller.signal.aborted) setError((err as Error).message);
@@ -199,6 +202,7 @@ export function useBankingChat(user: DemoUser, enabled = true) {
       }]);
       const response = health?.agent_mode === 'service' || (user.role && user.role !== 'customer')
         ? await streamMessage(user, id, content, defenseProfile, setProgress, {
+          documentId: attachment?.id,
           signal: request.controller.signal,
           run: runId => { request.runId = runId; },
           text: text => {

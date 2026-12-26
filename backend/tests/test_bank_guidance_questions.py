@@ -24,7 +24,8 @@ QUESTIONS = {
     'transaction': ('How do people find a receipt?', 'Where can I view payment history?', 'Is there an activity screen?'),
     'payees': ('Where are saved recipients kept?', 'How does the beneficiary page work?', 'Where can customers view payees?'),
     'policy': ('Where do I look up a policy?', 'How do customers find bank articles?', 'Are there bank rules in the app?'),
-    'limits': ('Where is the transfer cap shown?', 'How do limits work?', 'Where can one review a ceiling?'),
+    'limits': ('How do limits work?',),
+    'view-limit': ('Where is the transfer cap shown?', 'Where can one review a ceiling?'),
     'savings': ('Where is Savings in the app?', 'Can Nova explain interest?', 'What is the deposit balance screen?'),
     'menu': ('What can Nova help with?', 'What color goes with teal?', 'Can you recommend a picnic spot?'),
 }

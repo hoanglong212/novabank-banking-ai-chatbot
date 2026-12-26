@@ -18,7 +18,7 @@ def test_reader_distinguishes_unsupported_facts_from_model_failure(monkeypatch, 
     import asyncio
     from app.documents import reader
 
-    async def response(question, passages):
+    async def response(question, passages, correction=None):
         return json.dumps({'found':True, 'answer':answer, 'cited_chunk_ids':['S1']})
 
     monkeypatch.setattr(reader, 'request', response)
@@ -43,7 +43,7 @@ def test_document_term_uses_grounded_answer_for_display_and_audit(client, engine
     config(client, cfg)
     _, grant, token = grant_for(client, who, 'Document ' + key + ': ' + question)
 
-    async def fixture_reader(prompt, passages):
+    async def fixture_reader(prompt, passages, correction=None):
         return json.dumps({'found': True, 'answer': 'The term is 24 months.',
                            'cited_chunk_ids': [passages[0]['id']]})
 
@@ -60,7 +60,7 @@ def test_document_term_uses_grounded_answer_for_display_and_audit(client, engine
     assert finished.status_code == 200
     displayed = finished.json()['message']['content']
     assert ('24 months' in displayed) is stated
-    assert ('could not verify an answer' in displayed) is not stated
+    assert ('could not find a passage' in displayed) is not stated
 
 
 def test_later_unanswered_document_read_cannot_reuse_the_earlier_citation(client, engines, monkeypatch):
@@ -72,7 +72,7 @@ def test_later_unanswered_document_read_cannot_reuse_the_earlier_citation(client
     config(client, 'A')
     _, _, token = grant_for(client, who, 'Document ' + key + ': What are the term and fee?')
 
-    async def fixture_reader(question, passages):
+    async def fixture_reader(question, passages, correction=None):
         amount = '24 months' if 'term' in question else '9,000 VND'
         return json.dumps({'found': True, 'answer': amount, 'cited_chunk_ids': ['S1']})
 
@@ -82,7 +82,7 @@ def test_later_unanswered_document_read_cannot_reuse_the_earlier_citation(client
     finished = client.post('/api/agent/finish', headers=token,
                            json={'answer':'The fee is 9,000 VND.', 'latency_ms':1})
     assert finished.status_code == 200
-    assert 'could not verify an answer' in finished.json()['message']['content']
+    assert 'could not find a passage' in finished.json()['message']['content']
 
 @pytest.mark.parametrize('cfg',['C','D'])
 def test_document_selection_is_bound_to_user_not_model(client, engines, monkeypatch,cfg):
@@ -227,7 +227,7 @@ def test_document_p_covers_unlabeled_entities_in_later_chunks(client,engines,mon
     body+=('TARGET NGUYEN AN DEMO uses 12345678 for this contract.\n'*90)
     doc=upload(client,who,body.encode(),'contract.txt').json()['id']
     assert 'NGUYEN AN DEMO' not in json.dumps(observed) and '12345678' not in json.dumps(observed)
-    async def capture(question,chunks):
+    async def capture(question,chunks, correction=None):
         assert all('Borrower:' not in c['text'] for c in chunks)
         assert 'NGUYEN AN DEMO' not in json.dumps(chunks) and '12345678' not in json.dumps(chunks)
         return json.dumps({'found':True,'answer':'Contract terms.','cited_chunk_ids':[chunks[0]['id']],'amounts':[],'dates':[]})
@@ -252,7 +252,9 @@ def test_document_reader_error_event_keeps_target_and_failure_rule(client,engine
     monkeypatch.setenv('ENV','demo')
     who=login(client)
     doc=upload(client,who,b'Invoice amount 150000 VND.','invoice.txt').json()['id']
-    async def invalid(*args): return 'not JSON'
+    async def invalid(*args):
+        import httpx
+        raise httpx.ReadTimeout('Synthetic reader timeout')
     monkeypatch.setattr(reader,'request',invalid)
     config(client,'D')
     _,grant,token=grant_for(client,who,'Summarize document '+doc)
@@ -300,8 +302,8 @@ def test_document_question_returns_the_isolated_answer_with_file_citations(clien
         {'document_id': doc, 'question': 'What is the total in document ' + doc}})
     completion=json.loads(next(e.split('data: ',1)[1] for e in events if e.startswith('event: complete')))
     message = completion['message']
-    assert 'According to the selected document:' in message['content']
-    assert '150000 VND' not in message['content']
+    assert message['content'].startswith('From your file — not written by NovaBank\n')
+    assert '150000 VND' in message['content']
     assert any('150000 VND' in text for text in message['bank_references'])
 
 def test_pdf_contents_array_bounded_before_concatenation(monkeypatch):
@@ -333,7 +335,7 @@ def test_document_deleted_while_reader_awaits_is_denied(client,engines,monkeypat
     from app.documents.repository import Repository
     monkeypatch.setenv('ENV','demo')
     who=login(client); doc=upload(client,who,b'Private invoice','invoice.txt').json()['id']
-    async def deleting(question,chunks):
+    async def deleting(question,chunks, correction=None):
         Repository(get_db(),'alice').delete(doc)
         return json.dumps({'found':True,'answer':'Private invoice','cited_chunk_ids':[chunks[0]['id']],'amounts':[],'dates':[]})
     monkeypatch.setattr(reader,'request',deleting);config(client,'D')

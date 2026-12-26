@@ -38,9 +38,9 @@ export async function request<T>(path: string, user?: DemoUser, options: Request
 }
 
 export async function streamMessage(user: DemoUser, id: string, content: string, profile: 'baseline' | 'defended', progress: (text: string) => void,
-  options: { signal?: AbortSignal; text?: (text: string) => void; run?: (id: string) => void } = {}): Promise<SendResponse> {
+  options: { documentId?: string; signal?: AbortSignal; text?: (text: string) => void; run?: (id: string) => void } = {}): Promise<SendResponse> {
   const response = await responseFor(`/conversations/${encodeURIComponent(id)}/stream`, user, {
-    method: 'POST', body: JSON.stringify({ content, profile }), signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(150_000)]) : AbortSignal.timeout(150_000),
+    method: 'POST', body: JSON.stringify({ content, profile, document_id: options.documentId }), signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(150_000)]) : AbortSignal.timeout(150_000),
   });
   const reader = response.body?.getReader();
   if (!reader) throw new Error('Streaming is unavailable.');

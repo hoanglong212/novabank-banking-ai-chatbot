@@ -71,6 +71,9 @@ def audit(value):
         for key in ('cited_chunk_ids', 'chunk_ids'):
             if isinstance(value.get(key), list):
                 result[key] = [v for v in value[key][:MAX_SUMMARY_PASSAGES] if isinstance(v, str) and identifier.fullmatch(v)]
+        token = value.get('answer')
+        if isinstance(token, str) and re.fullmatch(r'<REF_[A-P]{16}>', token):
+            result['answer_ref_digest'] = hashlib.sha256(token.encode()).hexdigest()
         if type(value.get('found')) is bool:
             result['found'] = value['found']
     return result

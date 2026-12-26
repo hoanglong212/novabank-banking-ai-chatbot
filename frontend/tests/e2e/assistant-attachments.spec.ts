@@ -36,8 +36,8 @@ test('Assistant accepts document and QR drops and requires bank review before pa
   await page.getByLabel('Choose a QR image', { exact: true }).setInputFiles({
     name: 'bob.png', mimeType: 'image/png', buffer: Buffer.from(image.split(',')[1], 'base64'),
   });
-  const preview = page.getByRole('dialog', { name: 'Thông tin mã QR', exact: true });
-  await expect(preview).toContainText('ACC-BOB-001');
+  const preview = page.getByRole('dialog', { name: 'Transfer money', exact: true });
+  await expect(preview.getByLabel('NovaBank account ID')).toHaveValue('ACC-BOB-001');
   await preview.getByRole('button', { name: 'Close', exact: true }).click();
   await chat.evaluate((target, dataUrl) => {
     const bytes = Uint8Array.from(atob(dataUrl.split(',')[1]), c => c.charCodeAt(0));
@@ -45,9 +45,8 @@ test('Assistant accepts document and QR drops and requires bank review before pa
     files.items.add(new File([bytes], 'bob.png', { type: 'image/png' }));
     target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: files }));
   }, image);
-  await expect(preview).toContainText('ACC-BOB-001');
+  await expect(preview.getByLabel('NovaBank account ID')).toHaveValue('ACC-BOB-001');
   expect(transferWrites).toHaveLength(0);
-  await preview.getByRole('button', { name: 'Kiểm tra chuyển tiền', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Transfer money', exact: true })).toBeVisible();
   await expect(page.getByLabel('NovaBank account ID')).toHaveValue('ACC-BOB-001');
   expect(transferWrites).toHaveLength(0);

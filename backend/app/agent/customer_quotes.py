@@ -50,6 +50,14 @@ def display(value, *, merchant=False):
     # Exempt only the narrowly identified field/phrase from its conflicting check.
     # Every independent credential, markup and contact check still applies.
     merchant_name = merchant and MERCHANT_DOMAIN.fullmatch(value)
+    def calendar_token(match):
+        try:
+            date.fromisoformat(match[0])
+        except ValueError:
+            return match[0]
+        return ' DATE '
+
+    view = re.sub(r'(?<![\w+.-])\d{4}-\d{2}-\d{2}(?![\w-]|\.\d)', calendar_token, view)
     contact_view = BUSINESS_NAME.sub('', view)
     credentials_view = re.sub(r'\bpin[- ]pads?\b', 'keypad', view)
     contact = (CONTACT.search(contact_view) or CONTACT.search(spelled_number_view(contact_view)))

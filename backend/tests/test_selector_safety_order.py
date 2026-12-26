@@ -30,7 +30,8 @@ def test_selector_budget_respects_setting_and_run_deadline(client, alice, monkey
     _, _, token = grant_for(client, alice, 'Could someone advise me?')
     payloads, requests, _ = exercise(client, monkeypatch, token, [], {'timeout_seconds': run_seconds})
     assert not payloads and [path for path, _ in requests] == ['/api/agent/finish']
-    budget, = budgets
+    budget, second_budget = budgets
+    assert 0 < second_budget <= budget
     if expected is None:
         assert 0 < budget <= run_seconds - 1
     else:

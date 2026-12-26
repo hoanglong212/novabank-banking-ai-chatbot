@@ -6,7 +6,7 @@ import type { TransferStart } from '../../types';
 import { Topbar } from '../layout/Topbar';
 import { ToolActivity } from '../insights/ToolActivity';
 import { Documents } from '../explore/Documents';
-import { decodeQrImage, toTransfer } from '../qr/QrStudio';
+import { decodeQrImage, slipFromCode, toTransfer } from '../qr/QrStudio';
 import { QrReviewSheet } from '../qr/QrReviewSheet';
 import type { QrDecodeResult } from '../qr/QrSafetyNotice';
 import { Sheet } from '../ui/Sheet';
@@ -55,7 +55,10 @@ export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingCha
     setReadingQr(true);
     chat.setError(null);
     try {
-      setDecodedQr(await decodeQrImage(chat.user, file));
+      const decoded = await decodeQrImage(chat.user, file);
+      const slip = await slipFromCode(chat.user, decoded);
+      if (slip) pay(slip);
+      else setDecodedQr(decoded);
     } catch (err) {
       chat.setError(err instanceof Error ? err.message : 'Could not read the QR image.');
     } finally {
@@ -140,11 +143,12 @@ export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingCha
             <button type="button" className="icon-button" title="Attach QR image or PDF" aria-label="Attach QR image or PDF"
               disabled={chat.busy || chat.uploadingAttachment} onClick={() => attachmentInput.current?.click()}><Paperclip size={18} aria-hidden="true" /></button>
             <input ref={attachmentInput} tabIndex={-1} className="qr-file-input" type="file"
-              accept="application/pdf,image/png,image/jpeg,image/webp" aria-label="Choose attachment"
+              accept=".pdf,.txt,.md,image/png,image/jpeg,image/webp" aria-label="Choose attachment"
               onChange={event => {
                 const file = event.currentTarget.files?.[0];
                 event.currentTarget.value = '';
-                if (file) void chat.attachFile(file);
+                if (file?.type.startsWith('image/')) void readQr(file);
+                else if (file) void chat.attachFile(file);
               }} />
             <button type="button" className="icon-button" title="Attach document" aria-label="Attach document"
               disabled={chat.busy || readingQr} onClick={() => openDocuments(null)}><FolderOpen size={18} aria-hidden="true" /></button>

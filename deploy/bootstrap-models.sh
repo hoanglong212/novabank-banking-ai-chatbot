@@ -18,7 +18,7 @@ until ollama list >/dev/null 2>&1; do
     sleep 1
 done
 
-for model in "$OLLAMA_MODEL" "$GUARD_MODEL" "$EMBEDDING_MODEL" "$QUARANTINED_LLM_MODEL"; do
+for model in "$OLLAMA_MODEL" "$GUARD_MODEL" "$EMBEDDING_MODEL" "$QUARANTINED_LLM_MODEL" "${DOCUMENT_READER_MODEL:-qwen2.5:7b}"; do
     if ! ollama show "$model" >/dev/null 2>&1; then
         printf 'Downloading %s to the Ollama volume.\n' "$model"
         ollama pull "$model"

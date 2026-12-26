@@ -39,7 +39,10 @@ def project(tool, payload, vault, owner_accounts, originals=None):
 
 
 def prose(answer):
-    return TOKEN.sub('the quoted bank data', answer)
+    answer = re.sub(r'\bfrom ' + TOKEN.pattern, 'from sender', answer, flags=re.I)
+    answer = re.sub(r'\bto ' + TOKEN.pattern, 'to recipient', answer, flags=re.I)
+    answer = re.sub(r' ·[ \t]*(?=[.!?]?$)', '', TOKEN.sub('', answer), flags=re.M)
+    return '\n'.join(re.sub(r':\s*· ', ': ', re.sub(r' · +· ', ' · ', line)).rstrip() for line in answer.split('\n'))
 
 
 def selected(answer, vault):
@@ -105,6 +108,23 @@ def save(conn, db, message, values):
 
 
 def attach_values(message, values):
+    if any(isinstance(item, dict) for item in values):
+        values = [dict(kind='record', text=item) if isinstance(item, str) else item for item in values]
+    # Earlier versions persisted a file answer as a generic encrypted reference.
+    if (message.get('role') == 'assistant' and message.get('content','').startswith('According to')
+            and 'the quoted bank data' in message['content'] and values and isinstance(values[0], dict)
+            and any(item.get('kind')=='file' for item in values)):
+        from .customer_quotes import display, MASK
+        from ..qr_security import screen_payment_text
+        values = [dict(kind='file-answer', text=MASK if screen_payment_text(v['text'])['flags'] else display(v['text']))
+                  if v['kind']=='record' else v for v in values]
+    if values and isinstance(values[0], dict):
+        file_answers = [v['text'] for v in values if v['kind'] == 'file-answer']
+        if file_answers:
+            message['content'] = 'From your file — not written by NovaBank\n' + '\n'.join(file_answers)
+            values = [v for v in values if v['kind'] != 'file-answer']
+    if 'content' in message:
+        message['content'] = message['content'].replace('the quoted bank data', '').replace(' ·  · ', ' · ')
     # Legacy ciphertext contains a string list. Its entries keep the record label.
     if values and isinstance(values[0], dict):
         message['bank_reference_items'] = values

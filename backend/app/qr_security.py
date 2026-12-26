@@ -48,10 +48,31 @@ def safe_payment_data(data):
     return cleaned
 
 
-def decoded_review(data, signed_payload):
+QR_STATUS = re.compile(r'\b(?:payment|transfer|bill)\s+(?:(?:is|was|has been)\s+)?(?:paid|completed|confirmed|settled|approved)\b', re.I)
+
+
+def screen_slip_fields(data, name_key):
+    from .agent.customer_quotes import MASK, display
+    from .agent_output import claims_status, FALSE_DONE
+    cleaned = dict(data)
+    omitted = []
+    for field in (name_key, 'add_info'):
+        value = data.get(field)
+        if value and (screen_payment_text(value)['flags'] or display(value) == MASK
+                      or claims_status(value) or FALSE_DONE.search(value) or QR_STATUS.search(value)):
+            cleaned[field] = None
+            omitted.append(field)
+    return cleaned, omitted
+
+
+def decoded_review(data, signed_payload, *, slip=False):
+    if slip:
+        data, omitted = screen_slip_fields(data, 'account_name')
+    else:
+        omitted = []
     cleaned = safe_payment_data(data)
     external = fold(cleaned['bank']).replace(' ', '') not in ('novabank', 'nova', 'nvb')
-    return {**cleaned, 'source_origin': 'qr', 'qr_security': {
+    return {**cleaned, **({'omitted_fields': omitted} if omitted else {}), 'source_origin': 'qr', 'qr_security': {
         'flagged': False, 'external_bank': external, 'new_recipient_warning': external,
         'payload_fingerprint': hashlib.sha256(signed_payload.encode()).hexdigest(),
         'untrusted_fields': ['account_name', 'add_info'],
