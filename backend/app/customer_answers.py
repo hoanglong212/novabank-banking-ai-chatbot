@@ -265,6 +265,7 @@ def requests_instructions(question):
         r'what (?:does|is meant by)|why (?:is|does|do)|is it possible|which (?:screen|button))\b', words))
 
 CHOICE_PREFIX = 'Which topic did you mean? '
+SAFETY_ADVISORY = 'If this is a security problem:'
 LABELS = {key: (_TASKS[key][0] if key in _TASKS else DESCRIPTIONS[key].split('.')[0]) for key in ANSWERS}
 
 def choice_message(ids):
@@ -273,7 +274,7 @@ def choice_message(ids):
 def attach_guidance(message):
     content = message.get('content', '')
     if message.get('role') == 'assistant' and content.startswith(CHOICE_PREFIX):
-        labels = content[len(CHOICE_PREFIX):].split(' / ')
+        labels = content.split('\n', 1)[0][len(CHOICE_PREFIX):].split(' / ')
         message['guidance_choices'] = [{'label': label, 'answer': ANSWERS[key]} for label in labels
                                        for key, title in LABELS.items() if label == title][:2]
 

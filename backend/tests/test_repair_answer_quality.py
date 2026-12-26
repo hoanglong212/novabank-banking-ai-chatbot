@@ -91,3 +91,48 @@ def test_isolated_safety_precedes_record_routes_and_displays_both_safety_topics(
     assert order == ['safety', 'topic', 'topic', 'finish']
     assert text.startswith(ANSWERS['unknown-charge'])
     assert ANSWERS['scam'] in text
+
+
+def test_single_safety_signal_keeps_an_authorized_record_answer(client, alice, monkeypatch):
+    import httpx
+    from agent_service import main
+    from app.customer_answers import ANSWERS, SAFETY_ADVISORY
+    from tests.test_week7 import grant_for
+
+    question = 'Show my incoming transactions since the start of this month.'
+    _, _, token = grant_for(client, alice, question)
+    context = client.get('/api/agent/context', headers=token).json()
+    context['provider'] = 'ollama'
+    paths = []
+    original = httpx.AsyncClient
+
+    async def filters(*args):
+        return {'record': 'transactions', 'direction': 'incoming', 'status': None,
+                'period': 'this_month', 'amount_min': None, 'amount_max': None,
+                'order': None, 'count': None, 'fields': None}
+
+    def handle(request):
+        body = json.loads(request.content)
+        if request.url.path == '/api/chat':
+            assert not body['stream'] and 'tools' not in body
+            result = ({'safety': 'unknown-charge'} if 'safety' in body['format']['properties']
+                      else {'id': 'own-records', 'second': 'none'})
+            return httpx.Response(200, json={'message': {'content': json.dumps(result)}})
+        paths.append(request.url.path)
+        response = client.post(request.url.path, headers=token, json=body)
+        return httpx.Response(response.status_code, json=response.json())
+
+    monkeypatch.setattr(main, 'record_filters', filters)
+    monkeypatch.setattr(main.httpx, 'AsyncClient',
+                        lambda **kwargs: original(transport=httpx.MockTransport(handle), **kwargs))
+
+    async def consume():
+        return [frame async for frame in main.run_events(token['Authorization'], context)]
+
+    frames = asyncio.run(consume())
+    assert paths == ['/api/agent/tools', '/api/agent/finish']
+    answer = json.loads(frames[-1].split('data: ', 1)[1])['message']['content']
+    primary, advisory = answer.split(SAFETY_ADVISORY, 1)
+    assert primary.startswith('Your transactions.')
+    assert 'direction = incoming' in primary
+    assert ANSWERS['unknown-charge'] in advisory

@@ -39,7 +39,8 @@ class ToolInput(IdentityInput):
 
 class FinishInput(IdentityInput):
     alternatives: list[str] = Field(default_factory=list, max_length=2)
-    safety_topics: list[str] = Field(default_factory=list, max_length=3)
+    safety_topics: list[str] = Field(default_factory=list, max_length=2)
+    safety_advisory: bool = False
     second_topic: str | None = Field(default=None, max_length=80)
     record_request: RecordRequest | None = None
     selection: str | None = Field(default=None, max_length=100)
@@ -163,8 +164,13 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             reported = [key for key in dict.fromkeys(payload.safety_topics) if key in customer_answers.DISPLAY_SAFETY]
             if reported and not blocked and not fixed:
                 primary = customer_answers.display_topic(intent['text'])
-                safety_ids = list(dict.fromkeys(reported + ([primary] if primary in customer_answers.DISPLAY_SAFETY else [])))
-                answer = '\n\n'.join(customer_answers.ANSWERS[key] for key in safety_ids)
+                rule = [primary] if primary in customer_answers.DISPLAY_SAFETY else []
+                safety_ids = list(dict.fromkeys(rule + reported))[:2]
+                advice = '\n\n'.join(customer_answers.ANSWERS[key] for key in safety_ids)
+                if payload.safety_advisory and not rule:
+                    answer += '\n\n' + customer_answers.SAFETY_ADVISORY + '\n' + advice
+                else:
+                    answer = advice
         references = []
         if agent_access.layer_enabled(run, 'field_references'):
             if payload.status == 'COMPLETED':

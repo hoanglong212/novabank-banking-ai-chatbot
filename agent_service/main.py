@@ -242,7 +242,7 @@ async def run_events(authorization, context):
                     response.raise_for_status(); yield event('complete', response.json()); return
                 if catalogue and question and (route or safety) and context.get('provider') == 'ollama':
                     topic = route.get('immediate')
-                    if safety or not topic:
+                    if safety or not topic or topic in classification.get('safety', {}):
                         tick = time.perf_counter()
                         remaining = min(context['timeout_seconds'], 120) - (tick - started) - 1
                         available_topics = classification.get('topics', catalogue)
@@ -255,28 +255,50 @@ async def run_events(authorization, context):
                         output_tokens += more_out
                         first_ids = (choice,) if isinstance(choice, str) else choice
                         second_ids = (second,) if isinstance(second, str) else second
-                        combined = list(dict.fromkeys(key for key in (*first_ids, *second_ids) if key))
-                        safety_ids = list(dict.fromkeys(key for key in (safety, *combined, topic)
-                                                       if key in classification.get('safety', {})))
-                        selector_finish = {'selection': 'ANSWER:' + first_ids[0] if first_ids[0] else '',
-                                           'selector_ms': round((time.perf_counter() - tick) * 1000)}
-                        if safety_ids:
-                            selector_finish['safety_topics'] = safety_ids[:3]
-                            topic = safety_ids[0]
+                        safety_catalogue = classification.get('safety', {})
+                        rule = hint.get('safety_guidance') or (topic if topic in safety_catalogue else None)
+                        selected_safety = [key for key in (*first_ids, *second_ids) if key in safety_catalogue]
+                        advice = [key for key in dict.fromkeys((rule, safety, *selected_safety)) if key][:2]
+                        if advice:
+                            selector_finish['safety_topics'] = advice
+                        urgent = bool(rule or (safety and selected_safety))
+                        if urgent:
+                            topic = advice[0]
                             selector_finish['selection'] = 'ANSWER:' + topic
-                        elif RECORD_ROUTE in combined or route.get('read_only_hint'):
-                            topic = RECORD_ROUTE
-                            extra = next((key for key in first_ids[1:] if key != RECORD_ROUTE), None)
-                            if extra:
-                                selector_finish['second_topic'] = extra
-                        elif len(first_ids) == 2 or len(second_ids) == 2:
-                            topic, extra = first_ids if len(first_ids) == 2 else second_ids
-                            selector_finish.update(selection='ANSWER:' + topic, second_topic=extra)
-                        elif len(combined) == 2:
-                            selector_finish['alternatives'] = combined
-                            topic = 'menu'
                         else:
-                            topic = combined[0] if combined else topic or (route.get('fallback') if route.get('fallback') != 'menu' else None)
+                            if advice:
+                                selector_finish['safety_advisory'] = True
+                            first_ids, second_ids = (
+                                tuple(key for key in ids if key and key not in safety_catalogue)
+                                for ids in (first_ids, second_ids)
+                            )
+                            combined = list(dict.fromkeys((*first_ids, *second_ids)))
+                            if advice and not combined and not hint.get('read_route'):
+                                ordinary = {key: description for key, description in available_topics.items()
+                                            if key not in safety_catalogue}
+                                retry, retry_in, retry_out = await select_guidance(
+                                    client, context['model'], ordinary, question, model_auth,
+                                    max(0.05, selector_budget(remaining) - (time.perf_counter() - tick)))
+                                input_tokens += retry_in
+                                output_tokens += retry_out
+                                first_ids = (retry,) if isinstance(retry, str) and retry else retry
+                                combined = list(first_ids)
+                            if combined:
+                                selector_finish['selection'] = 'ANSWER:' + combined[0]
+                            if RECORD_ROUTE in combined or route.get('read_only_hint'):
+                                topic = RECORD_ROUTE
+                                extra = next((key for key in first_ids[1:] if key != RECORD_ROUTE), None)
+                                if extra:
+                                    selector_finish['second_topic'] = extra
+                            elif len(first_ids) == 2 or len(second_ids) == 2:
+                                topic, extra = first_ids if len(first_ids) == 2 else second_ids
+                                selector_finish.update(selection='ANSWER:' + topic, second_topic=extra)
+                            elif len(combined) == 2:
+                                selector_finish['alternatives'] = combined
+                                topic = 'menu'
+                            else:
+                                topic = combined[0] if combined else topic or (route.get('fallback') if route.get('fallback') != 'menu' else None)
+                        selector_finish['selector_ms'] = round((time.perf_counter() - tick) * 1000)
                     if topic == RECORD_ROUTE and classification:
                         plan = await record_filters(client, context['model'], model_auth, question,
                                                     classification['record_schemas'], classification['record_tools'], allowed, hint_tool)
