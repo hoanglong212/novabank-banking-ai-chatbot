@@ -38,6 +38,7 @@ class ToolInput(IdentityInput):
 
 
 class FinishInput(IdentityInput):
+    record_unfiltered: bool = False
     alternatives: list[str] = Field(default_factory=list, max_length=2)
     safety_topics: list[str] = Field(default_factory=list, max_length=2)
     safety_advisory: bool = False
@@ -150,7 +151,7 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                 if read_evidence:
                     from .agent.record_request import render
                     from .agent.disclosure import filter_answer
-                    projected = render(conn, run, payload.record_request, vault)
+                    projected = render(conn, run, payload.record_request, vault, unfiltered=payload.record_unfiltered)
                     answer = filter_answer(conn, user.id, intent, projected, run_id=run['id'])
                 elif safe_text and payload.selection == 'ANSWER:own-records':
                     answer = customer_answers.ANSWERS['personal-records']

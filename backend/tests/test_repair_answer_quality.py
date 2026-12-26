@@ -109,7 +109,7 @@ def test_single_safety_signal_keeps_an_authorized_record_answer(client, alice, m
     async def filters(*args):
         return {'record': 'transactions', 'direction': 'incoming', 'status': None,
                 'period': 'this_month', 'amount_min': None, 'amount_max': None,
-                'order': None, 'count': None, 'fields': None}
+                'order': None, 'count': None, 'fields': None}, False
 
     def handle(request):
         body = json.loads(request.content)
@@ -136,3 +136,31 @@ def test_single_safety_signal_keeps_an_authorized_record_answer(client, alice, m
     assert primary.startswith('Your transactions.')
     assert 'direction = incoming' in primary
     assert ANSWERS['unknown-charge'] in advisory
+
+
+def test_record_type_precedes_flat_filters_and_failed_fill_keeps_record_type(monkeypatch):
+    from agent_service import main
+    from app.agent.record_request import Bills, Tickets, Transactions, TOOLS
+
+    calls = []
+
+    async def classify(client, model, auth, question, instruction, schema, budget, tokens):
+        calls.append(schema)
+        assert 'anyOf' not in schema
+        if len(calls) == 1:
+            assert set(schema['properties']) == {'record'}
+            return {'record': 'bills'}
+        assert 'record' not in schema['properties']
+        assert schema['properties']['status']['enum'] == [None, 'already_paid', 'still_unpaid', 'unpaid_and_past_due']
+        assert 'lowest_amount_first' in schema['properties']['order']['enum']
+        return {'not_a_filter': 'invalid'}
+
+    monkeypatch.setattr(main, 'classify', classify)
+    schemas = {key: model.model_json_schema() for key, model in
+               {'bills': Bills, 'tickets': Tickets, 'transactions': Transactions}.items()}
+    tools = {key: spec[0] for key, spec in TOOLS.items()}
+    plan, unfiltered = asyncio.run(main.record_filters(None, 'unused', {}, 'Read my current invoices.',
+                                         schemas, tools, set(tools.values())))
+    assert len(calls) == 3 and calls[1] == calls[2]
+    assert plan['record'] == 'bills' and unfiltered
+    assert all(value is None for key, value in plan.items() if key != 'record')

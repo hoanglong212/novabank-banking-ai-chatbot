@@ -119,7 +119,7 @@ def query(conn, owner, plan, question):
     return {'items': [dict(row) for row in items], 'record_filter': {'record': plan.record, 'applied': spec, 'unapplied': unapplied}}
 
 
-def render(conn, run, plan, vault):
+def render(conn, run, plan, vault, *, unfiltered=False):
     from .customer_records import amount, date, identifier
     tool, screen = TOOLS[plan.record]
     row = conn.execute("""SELECT result_json FROM agent_calls WHERE run_id=? AND name=?
@@ -132,6 +132,8 @@ def render(conn, run, plan, vault):
     applied = observed['applied']
     labels = ', '.join(f'{key.replace("_", " ")} = {value}' for key, value in applied.items())
     lines = [f'Your {plan.record}.' + (f' Filter: {labels}.' if labels else '')]
+    if unfiltered and not applied:
+        lines.append('No filter was applied.')
     if observed['unapplied']:
         lines.append('Not applied: ' + ', '.join(observed['unapplied']) + '.')
     for item in result['items']:
