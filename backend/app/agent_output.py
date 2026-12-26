@@ -509,7 +509,7 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, 
         elif selection == 'ANSWER:own-records' or (tool and tool not in ('search_banking_faq', 'search_knowledge')):
             answer = 'I could not check your records right now. Please retry or use the banking screens.'
         else:
-            topic = customer_answers.fallback_id(intent['text'])
+            topic = customer_answers.display_topic(intent['text'])
             answer = customer_answers.ANSWERS[topic]
     else:
         answer, path, topic = bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal if reason else None)
@@ -530,7 +530,7 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
     fixed = agent_access.p1_bank_reply(db, user, run)
     if fixed:
         return fixed, 'fallback', None
-    if account_view.available(conn, run['id']) and not customer_answers.guidance_only(intent['text']):
+    if account_view.available(conn, run['id']) and not customer_answers.requests_instructions(intent['text']):
         return account_view.HEADING, 'record', None
     answer, verified = customer_records.render(conn, run, intent, vault)
     path, topic = 'record', None
@@ -540,8 +540,8 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
         fixed = intent.get('clarification') or clarification(intent.get('bill_contract'), intent['text'])
         if fixed and not agent_access.safety_guidance(intent, agent_access.permitted_tools(intent, user.role)):
             return fixed, 'fallback', None
-        fallback = customer_answers.fallback_id(intent['text'])
-        topic = fallback if fallback in customer_answers.SAFETY_TOPICS else selected
+        fallback = customer_answers.display_topic(intent['text'])
+        topic = fallback if fallback in customer_answers.DISPLAY_SAFETY else selected
         path = 'selector' if topic and topic == selected else 'fallback'
         if topic == 'policy' or (topic is None and customer_records.asks_for_guidance_source(intent['text'])):
             answer = customer_records.article_answer(conn, run, vault)

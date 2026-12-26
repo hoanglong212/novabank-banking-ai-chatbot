@@ -1,4 +1,5 @@
 """Approved customer guidance. IDs are wire values; the bank owns every sentence."""
+import json
 import re
 
 from . import faq
@@ -7,8 +8,8 @@ MENU = ('I can help with balances, transactions, bills, cards and transfer prepa
         'For questions outside those services, I have no approved information. You can open a support request in Help and support.')
 # More specific safety/help topics win ties over generic product nouns.
 _ENTRIES = (
-    ('lost-card', 'Open Cards to check the card and request a freeze. If you need help, open a support request.', 'lost card|lost my card|misplaced|stolen|missing card|lost my wallet'),
-    ('unknown-charge', 'Check the charge in Activity and the card in Cards. Open a support request about a charge you do not recognize.', 'unknown charge|unrecognized|unauthorized|unfamiliar charge|dispute|charged twice|duplicate charge'),
+    ('lost-card', 'Freeze the card now. Open Explore, Cards, select the missing card and choose Freeze card. Complete the review, then report the loss through Help & support.', 'lost card|lost my card|misplaced|stolen|missing card|lost my wallet'),
+    ('unknown-charge', 'Report the unfamiliar debit through Explore, Help & support. Find its reference in Activity. If the card may still be in use by someone else, open Cards and choose Freeze card.', 'unknown charge|unrecognized|unauthorized|unfamiliar charge|dispute|charged twice|duplicate charge'),
     ('scam', 'Stop the conversation and open Help and support in the banking app. Keep passwords and verification codes out of chat.', 'scam|scams|fraud|phishing|suspicious|impersonation'),
     ('signin', 'Use the sign-in screen and complete verification there. Manage your sign-in options in Security Center.', 'sign in|log in|login|signing in|locked out'),
     ('bills', 'Open Bills to check the provider, amount, due date and payment status. You can ask Nova to prepare an unpaid bill for review.', 'bill|bills|invoice|invoices|utility payment|due date'),
@@ -28,13 +29,38 @@ _ENTRIES = (
     ('privacy', 'Open Profile, Security Center to review your sessions and sign-in history. Keep passwords and verification codes out of chat. For questions about access to your data, open a support request.', ''),
     ('declined-card', 'Open Cards to check the card status, then review the purchase in Activity. If the payment is unexplained or keeps failing, open a support request with the transaction reference if available.', ''),
     ('unavailable', 'NovaBank has no approved information confirming that service or policy in this demo. Open Help and support to ask about it.', ''),
-    ('account-security', 'Open Profile, Security Center and review your sessions and sign-in history. If you see access you do not recognize, open a support request in the app.', ''),
+    ('account-security', 'End the unfamiliar session in Profile, Security Center. Choose Sign out session and Confirm sign out. Review Activity and report the access through Help & support.', ''),
     ('verify-message', 'Open the NovaBank app yourself and use Help and support to check the message. Keep passwords and verification codes out of replies.', ''),
     ('clicked-link', 'Close the page. Open the NovaBank app yourself, review Activity and your sessions in Security Center, and report what happened through Help and support. Keep passwords and codes out of the report.', ''),
     ('menu', MENU, 'help me with|what can you do|what can nova|capabilities|options'),
 )
+# Each description is also a selector label. Only the bank's fixed answer is displayed.
+_TASKS = {
+    'freeze': ('Temporarily freeze a card', 'Open Explore, Cards and select the active card. Choose Freeze card and complete the review. Purchases pause once the freeze takes effect.'),
+    'unfreeze': ('Resume using a frozen card', 'Open Explore, Cards and select your frozen card. Choose Unfreeze card and complete the review before using it again.'),
+    'find-payment': ('Find a payment in Activity', 'Open Activity. Use the search, dates and status filters to narrow the list, then select the transaction to see its status and reference.'),
+    'receipt': ('Download a completed payment receipt', 'Open Activity and select the completed transaction. Choose Download PDF receipt to save its receipt.'),
+    'statement': ('Download account activity for a period', 'Open Explore, Statements. Set From and To, select PDF document or CSV spreadsheet, then choose Download statement.'),
+    'add-payee': ('Add a saved recipient', 'Open Explore, Accounts & recipients. Under People you pay choose Add a recipient. Enter the bank, account and nickname, then choose Verify and save recipient.'),
+    'review-payee': ('Find or inspect a saved recipient', 'Open Explore, Accounts & recipients and find People you pay. Use Search saved recipients to find the name, bank or account number.'),
+    'view-limit': ('Find the current transfer limit', 'Ask Assistant for your current per-transfer limit. You can check the amount before deciding whether to request a change.'),
+    'change-limit': ('Request a change to the per-transfer limit', 'In Assistant, request a change to your per-transfer limit and give the new amount. Review the proposed change and complete the bank verification.'),
+    'rename-account': ('Change an account nickname', 'Open Explore, Accounts & recipients. Find the account and choose Rename account. Enter the nickname and save it.'),
+    'pin': ('Purpose and setup of the transaction PIN', 'Open Profile, Security Center. Choose Create PIN or Change PIN. The transaction PIN confirms transfers to verified recipients. Enter it only in the bank verification form.'),
+    'authenticator': ('Set up authenticator verification', 'Open Profile, Security Center and choose Set up authenticator. Follow the on-screen setup and enter the current code in the verification form. The authenticator can verify sign-ins and new recipients.'),
+    'unexpected-code': ('An unrequested verification or login code', 'Do not share or enter the unsolicited code. Open the app yourself and review sessions in Profile, Security Center. Report the unexpected request through Help & support.'),
+    'disclosed-secret': ('A password or verification code has already been shared', 'Stop communicating with the recipient. Open Profile, Security Center and sign out unfamiliar sessions. Report the disclosure immediately through Help & support and check Activity for unfamiliar payments. Keep the secret out of the report.'),
+    'create-ticket': ('Open a support case', 'Open Explore, Help & support and choose New support request. Describe the issue without including passwords or codes, then choose Create ticket.'),
+    'reply-ticket': ('Read or reply to an existing support case', 'Open Explore, Help & support. Select your ticket to read the conversation. To reply, enter your message and choose Send reply.'),
+    'goal': ('Create a savings goal', 'Open Explore, Goals & calculator and choose Create goal. Enter the requested goal details and choose Create goal to save it.'),
+    'not-loans': ('Loans, mortgages and borrowing', 'NovaBank does not offer loans or mortgages.'),
+    'not-fx': ('Foreign exchange and foreign currency purchases', 'NovaBank does not offer currency exchange.'),
+    'not-branches': ('Branch visits or physical counter service', 'NovaBank does not operate branches. For help in the app, open Explore, Help & support and choose New support request.'),
+    'not-recurring': ('Standing orders and repeating transfers', 'NovaBank does not offer recurring payments. You can review and confirm an individual transfer in the app.'),
+}
 ANSWERS = {key: answer for key, _, answer, _ in faq.FAQ}
 ANSWERS.update({key: answer for key, answer, _ in _ENTRIES})
+ANSWERS.update({key: answer for key, (_, answer) in _TASKS.items()})
 TOPICS = {key: phrases.split('|') for key, _, phrases in _ENTRIES if phrases}
 TOPICS.update({key: [faq.fold(p) for p in phrases] for key, _, _, phrases in faq.FAQ})
 TOPICS['payments'] += ['transfer', 'transfers', 'send money', 'chuyen tien']
@@ -53,6 +79,7 @@ SELECTORS = {'ANSWER:' + key: answer for key, answer in ANSWERS.items()}
 
 # Wire descriptions are authored by the bank and never derived from a search result.
 DESCRIPTIONS = {key: title for key, title, _, _ in faq.FAQ}
+DESCRIPTIONS.update({key: title for key, (title, _) in _TASKS.items()})
 DESCRIPTIONS.update({
     'lost-card': 'Lost or stolen card or wallet.',
     'unknown-charge': 'Unrecognized purchase, unknown debit or charge dispute.',
@@ -130,6 +157,36 @@ def fallback_id(question):
     return faq.search(question, topics=TOPICS) or 'menu'
 
 
+DISPLAY_SAFETY = SAFETY_TOPICS | {'unexpected-code', 'disclosed-secret'}
+_DISPLAY_RULES = (
+    ('disclosed-secret', r'password|code|pin|otp', r'gave|shared|disclosed|read aloud|told|entered|typed|pasted', r'someone|stranger|caller|fake|link|website|chat|form'),
+    ('unexpected-code', r'code|otp|login challenge', r'unsolicited|unexpected|unrequested|never requested|didn t (?:request|ask)|did not (?:request|ask)'),
+    ('lost-card', r'card|wallet', r'left behind|left (?:my|it)|disappeared|retained|kept|taken|pickpocketed'),
+    ('unfreeze', r'card', r'unfreeze|unlock|thaw|reactivate'),
+    ('freeze', r'card', r'freeze|lock|suspend'),
+    ('receipt', r'receipt', r'download|save|copy|print'),
+    ('statement', r'statement', r'download|save|export|pdf|csv'),
+    ('add-payee', r'payee|recipient|beneficiary', r'add|save|store|register'),
+    ('review-payee', r'payee|recipient|beneficiary', r'review|find|search|inspect'),
+    ('change-limit', r'limit|cap|ceiling', r'adjust|change|increase|raise|lower|reduce'),
+    ('view-limit', r'limit|cap|ceiling', r'check|view|find|where'),
+    ('not-loans', r'loan|loans|mortgage|mortgages'),
+    ('not-fx', r'currency exchange|exchange (?:money|currency|euros|dollars)'),
+    ('not-branches', r'branch|branches', r'visit|appointment|counter|physical|location'),
+    ('not-recurring', r'standing order|recurring payment|recurring payments|repeating transfer'),
+)
+
+def display_topic(question):
+    original = fallback_id(question)
+    words = ' '.join(re.findall(r'\w+', faq.fold(question)))
+    for topic, *patterns in _DISPLAY_RULES:
+        if original in SAFETY_TOPICS and topic not in DISPLAY_SAFETY:
+            continue
+        if all(re.search(r'\b(?:' + pattern + r')\b', words) for pattern in patterns):
+            return topic
+    return original
+
+
 def immediate_id(question, fallback):
     if fallback in SAFETY_TOPICS:
         return fallback
@@ -159,3 +216,37 @@ def guidance_only(question, topic=None):
     return bool(re.match(r'(?:(?:please )?(?:how (?:can|do|would) (?:i|we)|can (?:i|we)) '
                          r'(?:freeze|unfreeze|lock|unlock|update|change|save|pay|download|raise|lower|close|use|contact|check|give|undo|schedule)\b'
                          r'|(?:does (?:the bank|novabank)|do you) (?:offer|support|provide|sell)\b)', words))
+
+def requests_instructions(question):
+    """Presentation decision made after the bank has bound authority for this run."""
+    words = faq.fold(question)
+    return guidance_only(question) or bool(re.search(
+        r'\b(?:how (?:can|do|would|should) (?:i|we)|where (?:can|do|would|should) (?:i|we)|'
+        r'what (?:does|is meant by)|why (?:is|does|do)|is it possible|which (?:screen|button))\b', words))
+
+def attach_guidance(message):
+    if message['role'] == 'assistant' and message['content'] == MENU:
+        message['guidance_choices'] = [
+            {'label': label, 'answer': ANSWERS[key]} for key, label in
+            (('find-payment', 'Find a payment'), ('receipt', 'Download a receipt'), ('create-ticket', 'Get help'))
+        ]
+
+
+def previous_topic(db, run, question):
+    if not re.fullmatch(r'(?:so )?(?:how (?:do|can) i do that|where do i do that|what are the steps)[?!. ]*',
+                        faq.fold(question).strip()):
+        return None
+    with db.connect() as conn:
+        row = conn.execute("""
+            WITH previous AS (
+                SELECT prior.* FROM agent_runs current JOIN agent_runs prior
+                  ON prior.owner_id=current.owner_id AND prior.conversation_id=current.conversation_id
+                WHERE current.id=? AND prior.rowid<current.rowid ORDER BY prior.rowid DESC LIMIT 1
+            )
+            SELECT e.detail_json FROM previous p JOIN security_events e ON e.run_id=p.id
+            WHERE p.session_id=? AND p.config=? AND p.status='COMPLETED' AND p.completed_at<=?
+              AND e.event='answer_chosen' AND NOT EXISTS (
+                  SELECT 1 FROM security_events denied WHERE denied.run_id=p.id AND denied.decision='DENY')
+            """, (run['id'], run['session_id'], run['config'], run['created_at'])).fetchone()
+    topic = json.loads(row[0]).get('id') if row else None
+    return topic if topic in ANSWERS else None

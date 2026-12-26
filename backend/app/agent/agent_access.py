@@ -654,9 +654,9 @@ def context(db, user, run):
         messages = planner_messages(conn, run, current_text)
         conn.execute("UPDATE agent_runs SET status='RUNNING',vault_json=? WHERE id=?", (encrypt_secret(db, json.dumps(vault.real)), run['id']))
     from ..config import provider
-    from ..customer_answers import DESCRIPTIONS, fallback_id, guidance_only, immediate_id
+    from ..customer_answers import DESCRIPTIONS, DISPLAY_SAFETY, display_topic, immediate_id, previous_topic, requests_instructions
     if (customer_catalogue and not p1 and not safety and not offered.intersection(PROPOSAL_TOOLS)
-            and guidance_only(intent['text'])):
+            and requests_instructions(intent['text'])):
         hint = {**hint, 'general_guidance': True, 'read_route': False}
     # P1 can replace the current message with a restricted projection. Preserve that boundary:
     # neither the unprojected text nor a planner instruction belongs in a separate selector call.
@@ -665,11 +665,12 @@ def context(db, user, run):
     if customer_catalogue:
         catalogue_context = {'answer_catalogue': DESCRIPTIONS, 'selector_question': selector_question}
         # search_banking_faq is the binder's catch-all for unrecognized text, never a personal read.
-        if selector_question and not safety and hint.get('tool') in (None, 'search_banking_faq') and not (
+        if selector_question and not safety and (hint.get('general_guidance') or hint.get('tool') in (None, 'search_banking_faq')) and not (
                 hint.get('read_route') or hint.get('clarification')):
-            fallback = fallback_id(intent['text'])
+            prior = previous_topic(db, run, intent['text'])
+            fallback = prior or display_topic(intent['text'])
             catalogue_context['guidance_route'] = {
-                'fallback': fallback, 'immediate': immediate_id(intent['text'], fallback)}
+                'fallback': fallback, 'immediate': prior or (fallback if fallback in DISPLAY_SAFETY else immediate_id(intent['text'], fallback))}
     return {**catalogue_context,
             'run_id': run['id'], 'profile': run['profile'], 'gateway': run.get('gateway', 'on'), 'model': run['model'], 'messages': messages,
             'config': run['config'], 'layers': policy.load(run['config'])['layers'],

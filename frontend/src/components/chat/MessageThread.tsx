@@ -47,6 +47,8 @@ export function MessageThread({ messages, attachmentNames, busy, openTransfer }:
             {m.role === 'assistant' && <div className="bot-icon" aria-hidden="true"><Sparkles size={15} /></div>}
             <div className="message-body">
               <div className="message-author">
+                {m.role === 'assistant' && m.guidance_choices?.map(choice =>
+                  <details key={choice.label}><summary role="button">{choice.label}</summary><p>{choice.answer}</p></details>)}
                 {m.role === 'assistant' ? 'Nova' : 'You'}
                 <span>{formatTime(m.created_at)}</span>
               </div>

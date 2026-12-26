@@ -144,6 +144,9 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
         if payload.status == 'COMPLETED' and answer == account_view.HEADING and account_view.available(conn, run['id']):
             conn.execute('UPDATE account_label_views SET message_id=? WHERE run_id=?', (message['id'], run['id']))
         conn.execute('UPDATE conversations SET updated_at=? WHERE id=?', (message['created_at'], run['conversation_id']))
+    if user.role == 'customer':
+        from .customer_answers import attach_guidance
+        attach_guidance(message)
     return {'message': message, 'run_id': run['id'], 'response_source': 'agent_service',
             'tool_events': db.list_events(run['conversation_id'])[-12:]}
 

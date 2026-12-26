@@ -179,6 +179,8 @@ async def run_events(authorization, context):
                 route = context.get('guidance_route')
                 if catalogue and question and route and context.get('provider') == 'ollama':
                     topic = route['immediate']
+                    if topic:
+                        selector_finish = {'selection': 'ANSWER:' + topic}
                     if not topic:
                         tick = time.perf_counter()
                         remaining = min(context['timeout_seconds'], 120) - (tick - started) - 1
