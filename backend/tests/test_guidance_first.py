@@ -24,9 +24,12 @@ def drive(client, alice, monkeypatch, question, choice, planner=()):
     def transport(request):
         body = json.loads(request.content)
         if request.url.path == '/api/chat' and body.get('format'):
-            order.append('selector')
             assert body['messages'][-1] == {'role': 'user', 'content': context['selector_question']}
             assert marker not in json.dumps(body) and prose not in json.dumps(body)
+            if 'safety' in body['format'].get('properties', {}):
+                assert 'tools' not in body and len(body['messages']) == 2
+                return httpx.Response(200, json={'message': {'content': '{"safety":"none"}'}})
+            order.append('selector')
             return httpx.Response(200, json={'message': {'content': json.dumps({'id': choice})},
                                              'prompt_eval_count': 17, 'eval_count': 4})
         if request.url.path == '/api/chat':

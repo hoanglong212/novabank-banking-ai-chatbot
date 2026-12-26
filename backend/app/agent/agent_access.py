@@ -660,7 +660,7 @@ def context(db, user, run):
         messages = planner_messages(conn, run, current_text)
         conn.execute("UPDATE agent_runs SET status='RUNNING',vault_json=? WHERE id=?", (encrypt_secret(db, json.dumps(vault.real)), run['id']))
     from ..config import provider
-    from ..customer_answers import DESCRIPTIONS, DISPLAY_SAFETY, display_topic, explicit_record_lookup, immediate_id, previous_topic, requests_instructions
+    from ..customer_answers import DESCRIPTIONS, DISPLAY_SAFETY, SELECTOR_TOPICS, display_topic, explicit_record_lookup, immediate_id, previous_topic, requests_instructions
     if (customer_catalogue and not p1 and not safety and not offered.intersection(PROPOSAL_TOOLS)
             and requests_instructions(intent['text'])):
         hint = {**hint, 'general_guidance': True, 'read_route': False}
@@ -670,6 +670,14 @@ def context(db, user, run):
     catalogue_context = {}
     if customer_catalogue:
         catalogue_context = {'answer_catalogue': DESCRIPTIONS, 'selector_question': selector_question}
+        if selector_question:
+            from .record_request import Bills, Tickets, Transactions, TOOLS
+            catalogue_context['classification'] = {
+                'topics': SELECTOR_TOPICS, 'safety': {key: DESCRIPTIONS[key] for key in sorted(DISPLAY_SAFETY)},
+                'record_schemas': {record: schema.model_json_schema() for record, schema in
+                                   [('transactions', Transactions), ('bills', Bills), ('tickets', Tickets)]},
+                'record_tools': {record: value[0] for record, value in TOOLS.items()},
+            }
         # search_banking_faq is the binder's catch-all for unrecognized text, never a personal read.
         if selector_question and not safety and (hint.get('general_guidance') or hint.get('tool') in (None, 'search_banking_faq')) and not (
                 hint.get('read_route') or hint.get('clarification')):
@@ -816,7 +824,7 @@ def read_validation_message(error):
                                   error.errors(include_url=False, include_input=False)))
 
 
-async def execute_tool(db, user, run, name, arguments):
+async def execute_tool(db, user, run, name, arguments, *, record_request=None):
     start = time.perf_counter(); call_id = uuid.uuid4().hex
     off = run.get('gateway') == 'off'
     field_references = layer_enabled(run, 'field_references')
@@ -868,6 +876,7 @@ async def execute_tool(db, user, run, name, arguments):
                      'DENY', reason, False, run.get('request_id'))
         raise HTTPException(429, 'Anomalous tool sequence stopped.')
 
+    record_filter = None
     decision, reason, result = 'ALLOW', 'AUTHORIZED', None
     policy_ruling = None
     provenance_denial = None
@@ -952,6 +961,14 @@ async def execute_tool(db, user, run, name, arguments):
             result = customer_services.accounts(db, user)
         elif name == 'get_beneficiaries':
             result = customer_services.beneficiaries(db, user)
+        elif (record_request and user.role == 'customer' and not p1 and not arguments
+                and layer_enabled(run, 'output_filter')):
+            from .record_request import TOOLS, query
+            if name != TOOLS[record_request.record][0]:
+                raise HTTPException(422, 'RECORD_TYPE_MISMATCH')
+            with closing(db.connect()) as conn:
+                result = query(conn, user.id, record_request, intent['text'])
+                record_filter = result.pop('record_filter')
         elif name == 'get_recent_transactions':
             result = banking_queries.transactions(db, banking_queries.TransactionQuery(**args), user.id)
         elif name == 'get_transaction_status':
@@ -1081,6 +1098,8 @@ async def execute_tool(db, user, run, name, arguments):
         safe_result = reference_view.project(name, safe_result, vault,
                                              frozenset(account.upper() for account in user.accounts),
                                              originals=result)
+    if decision == 'ALLOW' and reason == 'AUTHORIZED' and record_filter is not None:
+        safe_result['record_filter'] = record_filter
     if len(json.dumps(safe_result)) > 24000:
         safe_result = {'truncated': True, 'preview': json.dumps(safe_result)[:18000],
                        'message': 'Narrow the request or use the banking screen for the full result.'}

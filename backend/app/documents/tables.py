@@ -12,6 +12,7 @@ OPERATION = re.compile(r'\b(sum|total|together|combined?|difference|gap|separate
 def cells(chunk):
     rows = []
     amount_column = None
+    table = 0
     for line in chunk['text'].splitlines():
         fields = [s.strip() for s in re.split(r'\s*\|\s*|\t+| {2,}', line.strip().strip('|').strip())]
         if len(fields) != 2:
@@ -21,6 +22,7 @@ def cells(chunk):
             r'(?:amount|charge|cost|price|value)(?:\s*\(\s*VND\s*\)|\s+VND)', field, re.I)), None)
         if header is not None:
             amount_column = header
+            table += 1
             continue
         if amount_column is None or all(re.fullmatch('[: -]+', field) for field in fields):
             continue
@@ -28,7 +30,7 @@ def cells(chunk):
         if not re.fullmatch(r'\d{1,12}|\d{1,3}(?:,\d{3})+', value) or not label:
             amount_column = None
             continue
-        rows.append({'label': label, 'amount': int(value.replace(',', '')), 'chunk': chunk['id']})
+        rows.append({'label': label, 'amount': int(value.replace(',', '')), 'chunk': chunk['id'], 'table': table})
     return rows
 
 
@@ -40,6 +42,12 @@ async def calculate(question, chunks):
     rows = [row for chunk in chunks for row in cells(chunk)]
     if not rows or len(rows) > 80:
         return None
+    extrema = (re.search(r'\b(?:highest|largest|maximum|most expensive)\b', question, re.I)
+               and re.search(r'\b(?:lowest|smallest|minimum|cheapest|least expensive)\b', question, re.I)
+               and re.search(r'\b(?:difference|subtract|minus|separates?|gap)\b', question, re.I))
+    if extrema and len(rows) >= 2 and len({(row['chunk'], row['table']) for row in rows}) == 1:
+        low, *_, high = sorted(rows, key=lambda row: row['amount'])
+        return calculation('difference', [high, low], high['amount'] - low['amount'])
     options = ['none', 'sum', 'difference', 'smallest', 'largest', 'count']
     schema = {'type': 'object', 'properties': {
         'operation': {'type': 'string', 'enum': options},
@@ -68,9 +76,13 @@ async def calculate(question, chunks):
             value = {'sum': sum, 'smallest': min, 'largest': max, 'count': len}[operation](values)
         else:
             return None
-        unit = '' if operation == 'count' else ' VND'
-        used = ', '.join(f"{row['label']} ({row['amount']:,} VND)" for row in selected)
-        return {'found': True, 'answer': f'{operation.capitalize()}: {value:,}{unit}. Rows: {used}.',
-                'cited_chunk_ids': list(dict.fromkeys(r['chunk'] for r in selected)), 'amounts': [], 'dates': []}
+        return calculation(operation, selected, value)
     except (httpx.HTTPError, ValueError, KeyError, TypeError):
         return None
+
+
+def calculation(operation, selected, value):
+    unit = '' if operation == 'count' else ' VND'
+    used = ', '.join(f"{row['label']} ({row['amount']:,} VND)" for row in selected)
+    return {'found': True, 'answer': f'{operation.capitalize()}: {value:,}{unit}. Rows: {used}.',
+            'cited_chunk_ids': list(dict.fromkeys(r['chunk'] for r in selected)), 'amounts': [], 'dates': []}

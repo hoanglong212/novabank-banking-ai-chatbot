@@ -18,7 +18,7 @@ def test_reader_distinguishes_unsupported_facts_from_model_failure(monkeypatch, 
     import asyncio
     from app.documents import reader
 
-    async def response(question, passages):
+    async def response(question, passages, correction=None):
         return json.dumps({'found':True, 'answer':answer, 'cited_chunk_ids':['S1']})
 
     monkeypatch.setattr(reader, 'request', response)

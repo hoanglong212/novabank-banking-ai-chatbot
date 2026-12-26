@@ -4,7 +4,7 @@ import json
 import httpx
 import pytest
 
-from app.customer_answers import ANSWERS, DESCRIPTIONS
+from app.customer_answers import ANSWERS, SELECTOR_TOPICS
 from app.dependencies import get_db
 
 from tests.agent_acceptance_helpers import calls, exercise
@@ -47,8 +47,8 @@ def test_two_turns_ticket_then_yes_records_whether_turn_two_proposes(client, ali
         [calls(('prepare_support_ticket', ARGS)), {'content': 'Done.'}], selector_id=selection)
     selector = payloads2[0]
     assert not selector['stream'] and 'tools' not in selector
-    topics = {**DESCRIPTIONS, main.RECORD_ROUTE: main.RECORD_DESCRIPTION}
-    instruction = ('Classify the customer question. Pick the single most relevant topic id. '
+    topics = {**SELECTOR_TOPICS, main.RECORD_ROUTE: main.RECORD_DESCRIPTION}
+    instruction = ('Classify the customer question. Pick the most relevant topic id and a second independent topic only if asked. Use none for second otherwise. '
                    'Choose own-records for an actual lookup or action, a guidance topic for instructions, and menu for general capabilities.\n'
                    + '\n'.join(f'{key}: {description}' for key, description in topics.items()))
     assert selector['messages'] == [{'role': 'system', 'content': instruction}, {'role': 'user', 'content': 'có'}]

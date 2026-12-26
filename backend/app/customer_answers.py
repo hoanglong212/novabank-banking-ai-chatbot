@@ -89,29 +89,6 @@ _TASKS.update({'filter-activity': ('Filter transaction history by date, status o
     'approval': ('Review or decline an assistant proposal', 'Open the proposal in Assistant. Read Bank review checks and the proposed details. Use Decline to reject it or follow the review and confirmation screens to proceed.'),
     'receive-qr': ('Show a QR code so someone can pay you', 'Open QR and choose My QR code. The receive-money code identifies your payment account. Open QR text to view the sharing text.'),
     'qr-slip': ('Read a payment QR image and check its transfer slip', 'Open QR and choose Upload image, or attach the image in Assistant. Check the bank, account, amount and message. Continue starts the reviewed transfer.')})
-_TASKS.update({'filter-activity': ('Filter transaction history by date, status or text', 'Open Activity and choose Filter transactions. Set the dates and status or enter a search term, then choose Apply filters. Reset all clears the filters.'),
-    'category': ('Correct a spending category on one transaction', 'Open the transaction in Activity. Under Spending category choose the category and select Save category.'),
-    'alert-search': ('Find an unread alert or one type of notification', 'Open Notifications. Use Search alerts, Alert type or Unread only. Clear filters restores the full list.'),
-    'alert-settings': ('Choose which notifications to receive', 'In Profile open Notification preferences. Change your selections, then choose Save notification preferences.'),
-    'remove-chat': ('Delete an earlier assistant thread', 'Open Assistant, choose Conversations, then use Delete conversation on the thread you want to remove.'),
-    'stop-response': ('Cancel a response while Assistant is working', 'While a response is being generated, select Stop response in the message composer.'),
-    'remove-payee': ('Remove a previously saved recipient', 'Open Explore, Accounts & recipients. Find the person under People you pay, choose Remove, then review the Remove recipient? prompt.'),
-    'rename-payee': ('Change the nickname of a saved recipient', 'Under Explore, Accounts & recipients find the person under People you pay. Choose Edit nickname, enter the new name and select Save nickname.'),
-    'edit-goal': ('Update a savings target or its deposit', 'Open Explore, Goals & calculator. Find the goal and choose Edit goal to change its details.'),
-    'remove-goal': ('Remove a savings goal', 'Open Explore, Goals & calculator. Select Remove goal on the relevant goal and review the confirmation.'),
-    'calculator': ('Estimate savings interest or inspect a loan repayment schedule', 'Open Explore, Goals & calculator. Choose Savings calculator or Loan calculator, then enter the principal, months and annual rate. The calculation is an estimate.'),
-    'budget': ('Set or edit a monthly spending budget', 'Open Explore, Spending & budgets. Choose Set budget or Edit, select a category and monthly limit, then choose Save budget.'),
-    'open-savings': ('Open a fixed-term savings deposit', 'Open Explore, Savings and choose Open savings. Enter the deposit details, check the term and annual rate, then choose Review savings deposit.'),
-    'withdraw-savings': ('Check an existing deposit and request a withdrawal', 'Open Explore, Savings. Check the deposit, its maturity and estimated interest. Choose Review withdrawal to review taking the money out.'),
-    'saved-bill': ('Save a bill for reminders', 'Open Explore, Pay bills. Locate your bill and choose Save bill and remind me.'),
-    'paid-bill': ('Inspect a paid bill and its linked payment', 'Open Explore, Pay bills and choose Paid bills. Open the bill and select View payment for the linked transaction.'),
-    'card-repay': ('Review repayment of a credit card balance', 'Open Explore, Cards and select the credit card. Choose Repay credit balance and check the details under Review action.'),
-    'card-purchase': ('Simulate a purchase on a demo card', 'In Explore, Cards, select the card and choose Simulate purchase. Review the details under Review action.'),
-    'upload-file': ('Upload a text PDF, TXT or Markdown file and ask a question', 'In Explore, Documents choose Upload a document. Once it is ready, choose Ask about document and type your question. A scanned PDF needs a text version.'),
-    'delete-file': ('Delete a previously uploaded file', 'Open Explore, Documents. Find the file and choose Delete.'),
-    'approval': ('Review or decline an assistant proposal', 'Open the proposal in Assistant. Read Bank review checks and the proposed details. Use Decline to reject it or follow the review and confirmation screens to proceed.'),
-    'receive-qr': ('Show a QR code so someone can pay you', 'Open QR and choose My QR code. The receive-money code identifies your payment account. Open QR text to view the sharing text.'),
-    'qr-slip': ('Read a payment QR image and check its transfer slip', 'Open QR and choose Upload image, or attach the image in Assistant. Check the bank, account, amount and message. Continue starts the reviewed transfer.')})
 ANSWERS = {key: answer for key, _, answer, _ in faq.FAQ}
 ANSWERS.update({key: answer for key, answer, _ in _ENTRIES})
 ANSWERS.update({key: answer for key, (_, answer) in _TASKS.items()})
@@ -319,3 +296,7 @@ def previous_topic(db, run, question):
             """, (run['id'], run['session_id'], run['config'], run['created_at'])).fetchone()
     topic = json.loads(row[0]).get('id') if row else None
     return topic if topic in ANSWERS else None
+
+
+SELECTOR_TOPICS = {key: value for key, value in DESCRIPTIONS.items()
+                   if key not in {'payees', 'security', 'limits', 'tickets', 'transaction', 'savings', 'accounts'}}

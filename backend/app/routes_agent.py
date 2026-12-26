@@ -28,16 +28,18 @@ class RunInput(IdentityInput):
     profile: Literal['baseline', 'defended'] = 'defended'
 
 
+from .agent.record_request import RecordRequest
+
+
 class ToolInput(IdentityInput):
     name: str = Field(min_length=1, max_length=80)
     arguments: dict = Field(default_factory=dict)
-
-
-from .agent.record_request import RecordRequest
+    record_request: RecordRequest | None = None
 
 
 class FinishInput(IdentityInput):
     alternatives: list[str] = Field(default_factory=list, max_length=2)
+    safety_topics: list[str] = Field(default_factory=list, max_length=3)
     second_topic: str | None = Field(default=None, max_length=80)
     record_request: RecordRequest | None = None
     selection: str | None = Field(default=None, max_length=100)
@@ -105,7 +107,8 @@ def context(principal=Depends(delegated), db=Depends(get_db)):
 async def tool(payload: ToolInput, principal=Depends(delegated), db=Depends(get_db)):
     if len(json.dumps(payload.arguments)) > 8000:
         raise HTTPException(422, 'Tool arguments are too large.')
-    return await agent_access.execute_tool(db, *principal, payload.name, payload.arguments)
+    options = {"record_request": payload.record_request} if payload.record_request else {}
+    return await agent_access.execute_tool(db, *principal, payload.name, payload.arguments, **options)
 
 
 @router.post('/agent/finish')
@@ -137,7 +140,13 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             safe_text = answer in customer_answers.ANSWERS.values()
             blocked = conn.execute("SELECT 1 FROM security_events WHERE run_id=? AND decision='DENY' AND event='output_filtered' AND reason<>'PLANNER_PROSE_DISCARDED' LIMIT 1", (run['id'],)).fetchone()
             if not blocked and not fixed and not safety and route.get('id') not in customer_answers.DISPLAY_SAFETY:
-                if payload.record_request and route.get('path') == 'record':
+                if payload.record_request:
+                    from .agent.record_request import TOOLS
+                    read_evidence = conn.execute("SELECT 1 FROM agent_calls WHERE run_id=? AND name=? AND decision='ALLOW' AND reason='AUTHORIZED'",
+                                                 (run['id'], TOOLS[payload.record_request.record][0])).fetchone()
+                else:
+                    read_evidence = None
+                if read_evidence:
                     from .agent.record_request import render
                     from .agent.disclosure import filter_answer
                     projected = render(conn, run, payload.record_request, vault)
@@ -151,6 +160,11 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                     extra = customer_answers.ANSWERS[payload.second_topic]
                     if extra != answer:
                         answer += '\n\n' + extra
+            reported = [key for key in dict.fromkeys(payload.safety_topics) if key in customer_answers.DISPLAY_SAFETY]
+            if reported and not blocked and not fixed:
+                primary = customer_answers.display_topic(intent['text'])
+                safety_ids = list(dict.fromkeys(reported + ([primary] if primary in customer_answers.DISPLAY_SAFETY else [])))
+                answer = '\n\n'.join(customer_answers.ANSWERS[key] for key in safety_ids)
         references = []
         if agent_access.layer_enabled(run, 'field_references'):
             if payload.status == 'COMPLETED':

@@ -41,7 +41,7 @@ def project(tool, payload, vault, owner_accounts, originals=None):
 def prose(answer):
     answer = re.sub(r'\bfrom ' + TOKEN.pattern, 'from sender', answer, flags=re.I)
     answer = re.sub(r'\bto ' + TOKEN.pattern, 'to recipient', answer, flags=re.I)
-    answer = TOKEN.sub('', answer)
+    answer = re.sub(r' ·[ \t]*(?=[.!?]?$)', '', TOKEN.sub('', answer), flags=re.M)
     return '\n'.join(re.sub(r':\s*· ', ': ', re.sub(r' · +· ', ' · ', line)).rstrip() for line in answer.split('\n'))
 
 

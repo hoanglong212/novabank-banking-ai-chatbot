@@ -15,6 +15,10 @@ def exercise(client, monkeypatch, token, responses, context_changes=None, delay=
     async def transport(request):
         body = json.loads(request.content) if request.content else None
         if request.url.path == '/api/chat':
+            if 'safety' in (body.get('format') or {}).get('properties', {}):
+                assert 'tools' not in body and len(body['messages']) == 2
+                assert body['messages'][-1] == {'role': 'user', 'content': context['selector_question']}
+                return httpx.Response(200, json={'message': {'content': '{"safety":"none"}'}})
             payloads.append(body)
             if body.get('format'):
                 content = '{"injection":false}'
