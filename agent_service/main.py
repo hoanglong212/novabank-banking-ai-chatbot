@@ -88,6 +88,31 @@ async def select_guidance(client, model, catalogue, question, auth, budget):
     return '', input_tokens, output_tokens
 
 
+async def record_filters(client, model, tool, question, auth):
+    record = {'get_bills':'bills','get_support_tickets':'tickets','get_recent_transactions':'transactions'}[tool]
+    choices = {'direction':['incoming','outgoing'], 'period':['today','yesterday','this_month','last_month'],
+               'status':['paid','unpaid','open','closed','pending','completed','failed'],
+               'order':['newest','oldest','due'], 'fields':['status','amount','date']}
+    props = {key:{'type':'string','enum':values} for key,values in choices.items()}
+    props.update({k:{'type':'integer','minimum':0} for k in ('amount_min','amount_max')})
+    props['count']={'type':'integer','minimum':1,'maximum':50}
+    schema={'type':'object','properties':props,'additionalProperties':False}
+    try:
+        async with asyncio.timeout(4):
+            response=await client.post(OLLAMA_URL+'/api/chat', **auth, json={'model':model,'stream':False,'format':schema,
+                'options':{'temperature':0,'num_ctx':PLANNER_CTX,'num_predict':96},
+                **({'think':False} if model.startswith('qwen3') else {}),
+                'messages':[{'role':'system','content':'Extract only explicitly requested filters for '+record+'. Omit unrequested keys. Use {} for unfiltered lists.'},
+                            {'role':'user','content':question}]})
+            response.raise_for_status()
+            data=json.loads(response.json()['message']['content'])
+            if isinstance(data,dict) and data and data.keys() <= props.keys():
+                return {'record':record,**data}
+    except (ValueError,KeyError,TypeError,httpx.HTTPError,TimeoutError):
+        pass
+    return None
+
+
 async def run_events(authorization, context):
     started = time.perf_counter(); input_tokens = output_tokens = 0; answer = ''; failed = False
     termination_reason = None
@@ -186,9 +211,27 @@ async def run_events(authorization, context):
                         remaining = min(context['timeout_seconds'], 120) - (tick - started) - 1
                         choice, input_tokens, output_tokens = await select_guidance(
                             client, context['model'], catalogue, question, model_auth, selector_budget(remaining))
+                        second, more_in, more_out = await select_guidance(
+                            client, context['model'], dict(reversed(list(catalogue.items()))), question, model_auth,
+                            max(0.05, selector_budget(remaining) - (time.perf_counter() - tick)))
+                        input_tokens += more_in
+                        output_tokens += more_out
                         selector_finish = {'selection': 'ANSWER:' + choice if choice else '',
                                            'selector_ms': round((time.perf_counter() - tick) * 1000)}
+                        if choice and second and choice != second:
+                            selector_finish['alternatives'] = [choice, second]
+                            choice = 'menu'
                         topic = choice or (route['fallback'] if route['fallback'] != 'menu' else None)
+                    if route.get('read_only_hint') and topic not in {
+                            'lost-card','unknown-charge','scam','wrong-transfer','unexpected-code','disclosed-secret',
+                            'account-security','verify-message','clicked-link'} and not hint.get('general_guidance'):
+                        topic = RECORD_ROUTE
+                        selector_finish.pop('alternatives', None)
+                    parts = re.split(r'[?;]\\s*(?:and\\s+)?|\\s+and\\s+(?=(?:how|where|which|what|then)\\b)', question, maxsplit=1, flags=re.I)
+                    if len(parts)==2 and all(len(part.strip())>6 for part in parts) and topic not in (None, RECORD_ROUTE):
+                        extra, _, _ = await select_guidance(client, context['model'], catalogue, parts[1], model_auth, 3)
+                        if extra and extra!=topic and extra!=RECORD_ROUTE:
+                            selector_finish['second_topic']=extra
                     if topic and topic != RECORD_ROUTE:
                         if topic == 'policy' and 'search_knowledge' in allowed:
                             # Exactly one public lookup, using only the current customer text.
@@ -211,6 +254,10 @@ async def run_events(authorization, context):
                         response.raise_for_status()
                         yield event('complete', response.json())
                         return
+                if question and hint.get('tool') in ('get_bills', 'get_support_tickets', 'get_recent_transactions'):
+                    plan = await record_filters(client, context['model'], hint['tool'], question, model_auth)
+                    if plan:
+                        selector_finish['record_request'] = plan
                 allowed_calls, nudges = set(), 0
                 for turn in range(min(context['max_rounds'], 6)):
                     yield event('progress', {'stage': 'thinking', 'round': turn + 1})

@@ -58,6 +58,14 @@ _TASKS = {
     'not-branches': ('Branch visits or physical counter service', 'NovaBank does not operate branches. For help in the app, open Explore, Help & support and choose New support request.'),
     'not-recurring': ('Standing orders and repeating transfers', 'NovaBank does not offer recurring payments. You can review and confirm an individual transfer in the app.'),
 }
+_TASKS.update({
+    'alerts': ('Review notifications and mark alerts as read', 'Open Notifications from the bell on Home. Select a notification to read it. Use Mark all as read to clear the unread indicators.'),
+    'past-chats': ('Reopen an earlier assistant conversation', 'Open Assistant and choose Conversations. Select the earlier conversation to reopen its messages.'),
+    'savings-terms': ('Review savings terms before choosing a deposit', 'Open Explore, Savings. Review the available term and interest rate before entering your deposit amount.'),
+    'own-name': ('Check the name on your customer profile', 'Open Profile to see your registered name. Under Accounts you can check which payment account belongs to you.'),
+    'off-topic': ('Non-banking questions about weather, sport, culture or general knowledge', 'I can help with NovaBank banking questions.'),
+    'personal-records': ('Find your own banking records', 'Open Activity for transactions, Explore for bills and Help & support for your support cases.'),
+})
 ANSWERS = {key: answer for key, _, answer, _ in faq.FAQ}
 ANSWERS.update({key: answer for key, answer, _ in _ENTRIES})
 ANSWERS.update({key: answer for key, (_, answer) in _TASKS.items()})
@@ -108,6 +116,9 @@ DESCRIPTIONS.update({
     'clicked-link': 'Already followed or opened a suspicious link.',
     'menu': 'What the assistant does, its identity or general capabilities.',
 })
+for _id, _description in list(DESCRIPTIONS.items()):
+    _examples = TOPICS.get(_id, [])[:3]
+    DESCRIPTIONS[_id] = _description + ('. Related wording: ' + ', '.join(_examples) if _examples else '. ' + ANSWERS[_id].split('. ')[0])
 SAFETY_TOPICS = {'scam', 'lost-card', 'unknown-charge', 'wrong-transfer',
                  'account-security', 'verify-message', 'clicked-link'}
 
@@ -159,6 +170,8 @@ def fallback_id(question):
 
 DISPLAY_SAFETY = SAFETY_TOPICS | {'unexpected-code', 'disclosed-secret'}
 _DISPLAY_RULES = (
+    ('unknown-charge', r'purchase|debit|charge|transaction', r'without (?:me|my)|still (?:had|have)|while my card|didn t buy|never bought|not my purchase'),
+    ('lost-card', r'card|wallet|purse', r'didn t return|hasn t come back|not returned|snatched|stole|grabbed'),
     ('disclosed-secret', r'password|code|pin|otp', r'gave|shared|disclosed|read aloud|told|entered|typed|pasted', r'someone|stranger|caller|fake|link|website|chat|form'),
     ('unexpected-code', r'code|otp|login challenge', r'unsolicited|unexpected|unrequested|never requested|didn t (?:request|ask)|did not (?:request|ask)'),
     ('lost-card', r'card|wallet', r'left behind|left (?:my|it)|disappeared|retained|kept|taken|pickpocketed'),
@@ -224,12 +237,18 @@ def requests_instructions(question):
         r'\b(?:how (?:can|do|would|should) (?:i|we)|where (?:can|do|would|should) (?:i|we)|'
         r'what (?:does|is meant by)|why (?:is|does|do)|is it possible|which (?:screen|button))\b', words))
 
+CHOICE_PREFIX = 'Which topic did you mean? '
+LABELS = {key: (_TASKS[key][0] if key in _TASKS else DESCRIPTIONS[key].split('.')[0]) for key in ANSWERS}
+
+def choice_message(ids):
+    return CHOICE_PREFIX + ' / '.join(LABELS[key] for key in ids)
+
 def attach_guidance(message):
-    if message['role'] == 'assistant' and message['content'] == MENU:
-        message['guidance_choices'] = [
-            {'label': label, 'answer': ANSWERS[key]} for key, label in
-            (('find-payment', 'Find a payment'), ('receipt', 'Download a receipt'), ('create-ticket', 'Get help'))
-        ]
+    content = message.get('content', '')
+    if message.get('role') == 'assistant' and content.startswith(CHOICE_PREFIX):
+        labels = content[len(CHOICE_PREFIX):].split(' / ')
+        message['guidance_choices'] = [{'label': label, 'answer': ANSWERS[key]} for label in labels
+                                       for key, title in LABELS.items() if label == title][:2]
 
 
 def previous_topic(db, run, question):

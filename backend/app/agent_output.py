@@ -530,6 +530,10 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
     fixed = agent_access.p1_bank_reply(db, user, run)
     if fixed:
         return fixed, 'fallback', None
+    prompt_topic = customer_answers.display_topic(intent['text'])
+    if prompt_topic in customer_answers.DISPLAY_SAFETY or selected in customer_answers.DISPLAY_SAFETY:
+        topic = prompt_topic if prompt_topic in customer_answers.DISPLAY_SAFETY else selected
+        return customer_answers.ANSWERS[topic], 'fallback', topic
     if account_view.available(conn, run['id']) and not customer_answers.requests_instructions(intent['text']):
         return account_view.HEADING, 'record', None
     answer, verified = customer_records.render(conn, run, intent, vault)

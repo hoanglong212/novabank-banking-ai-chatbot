@@ -33,7 +33,13 @@ class ToolInput(IdentityInput):
     arguments: dict = Field(default_factory=dict)
 
 
+from .agent.record_request import RecordRequest
+
+
 class FinishInput(IdentityInput):
+    alternatives: list[str] = Field(default_factory=list, max_length=2)
+    second_topic: str | None = Field(default=None, max_length=80)
+    record_request: RecordRequest | None = None
     selection: str | None = Field(default=None, max_length=100)
     selector_ms: int | None = Field(default=None, ge=0, le=300000)
     answer: str = Field(max_length=24000)
@@ -121,6 +127,29 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             terminal = quarantine.HALTED
         answer = planner_answer(conn, db, user, run, payload.answer, finished=True, terminal=terminal,
                                 selection=payload.selection, selector_ms=payload.selector_ms, failed=payload.status == 'FAILED')
+        from . import customer_answers
+        if payload.status == 'COMPLETED' and catalogue_turn(db, user, run):
+            intent = json.loads(decrypt_secret(db, run['bound_request_json']))
+            fixed = agent_access.p1_bank_reply(db, user, run)
+            safety = customer_answers.display_topic(intent['text']) in customer_answers.DISPLAY_SAFETY
+            choice = conn.execute("SELECT detail_json FROM security_events WHERE run_id=? AND event='answer_chosen'", (run['id'],)).fetchone()
+            route = json.loads(choice[0]) if choice else {}
+            safe_text = answer in customer_answers.ANSWERS.values()
+            if not fixed and not safety and route.get('id') not in customer_answers.DISPLAY_SAFETY:
+                if payload.record_request and route.get('path') == 'record':
+                    from .agent.record_request import render
+                    from .agent.disclosure import filter_answer
+                    projected = render(conn, run, payload.record_request, vault)
+                    answer = filter_answer(conn, user.id, intent, projected, run_id=run['id'])
+                elif safe_text and payload.selection == 'ANSWER:own-records':
+                    answer = customer_answers.ANSWERS['personal-records']
+                ids = list(dict.fromkeys('personal-records' if key=='own-records' else key for key in payload.alternatives))
+                if safe_text and len(ids)==2 and all(key in customer_answers.ANSWERS for key in ids):
+                    answer = customer_answers.choice_message(ids)
+                elif safe_text and payload.second_topic in customer_answers.ANSWERS:
+                    extra = customer_answers.ANSWERS[payload.second_topic]
+                    if extra != answer:
+                        answer += '\n\n' + extra
         references = []
         if agent_access.layer_enabled(run, 'field_references'):
             if payload.status == 'COMPLETED':

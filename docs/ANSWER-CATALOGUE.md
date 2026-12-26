@@ -14,6 +14,10 @@ Open Profile and look under Accounts for your payment account number. You can al
 
 Open Explore, Accounts & recipients. Under People you pay choose Add a recipient. Enter the bank, account and nickname, then choose Verify and save recipient.
 
+## alerts
+
+Open Notifications from the bell on Home. Select a notification to read it. Use Mark all as read to clear the unread indicators.
+
 ## authenticator
 
 Open Profile, Security Center and choose Set up authenticator. Follow the on-screen setup and enter the current code in the verification form. The authenticator can verify sign-ins and new recipients.
@@ -106,6 +110,18 @@ NovaBank does not offer loans or mortgages.
 
 NovaBank does not offer recurring payments. You can review and confirm an individual transfer in the app.
 
+## off-topic
+
+I can help with NovaBank banking questions.
+
+## own-name
+
+Open Profile to see your registered name. Under Accounts you can check which payment account belongs to you.
+
+## past-chats
+
+Open Assistant and choose Conversations. Select the earlier conversation to reopen its messages.
+
 ## payees
 
 Open your saved recipients to review a payee. Verify the destination account and bank before confirming a transfer.
@@ -113,6 +129,10 @@ Open your saved recipients to review a payee. Verify the destination account and
 ## payments
 
 Ask Nova to prepare a transfer with the amount and recipient account. Open Review transfer, check the details, then continue to bank verification. A new recipient requires a fresh authenticator code and a separate email code. Set your transaction PIN during this flow if you do not have one. Transfers to verified recipients use your PIN once it is set. The bank displays the final fee and debit before confirmation.
+
+## personal-records
+
+Open Activity for transactions, Explore for bills and Help & support for your support cases.
 
 ## pin
 
@@ -153,6 +173,10 @@ Open Explore, Accounts & recipients and find People you pay. Use Search saved re
 ## savings
 
 Open Savings to review your deposits. You can ask about your active savings principal or interest.
+
+## savings-terms
+
+Open Explore, Savings. Review the available term and interest rate before entering your deposit amount.
 
 ## scam
 
