@@ -547,6 +547,12 @@ def context(db, user, run):
              **({'read_route': True} if extended_read else {}),
              **({'p1_bank_reply': p1[1].bank_reply} if p1[1].bank_reply else {})}
             if p1 else {'tool': intent['tool'], 'arguments': private_text(vault, intent['arguments'])})
+    if not p1 and hint['tool'] == 'ask_document':
+        from ..documents.binding import ID
+        key = intent['arguments'].get('document_id')
+        if isinstance(key, str) and ID.fullmatch(key):
+            # A typed document selection still goes through ownership and binding checks at execution.
+            hint['arguments']['document_id'] = key
     contract = intent.get('bill_contract')
     customer_catalogue = (user.role == 'customer' and intent['tool'] != 'ask_document' and layer_enabled(run, 'output_filter'))
     permitted = permitted_tools(intent, user.role)

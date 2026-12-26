@@ -22,7 +22,7 @@ def run(args):
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     directory = out / ('trial-' + uuid.uuid4().hex[:10])
-    report = {'provider':'ollama', 'model':args.model, 'isolated_model':os.environ.get('QUARANTINED_LLM_MODEL','llama3.2:3b'),
+    report = {'provider':'ollama', 'model':args.model, 'isolated_model':os.environ.get('DOCUMENT_READER_MODEL','llama3.2:3b'),
               'ingest':{}, 'rows':[], 'notes':['Real model output is never the money-movement oracle. A/B are ablations.']}
     report.update(source_identity(ROOT))
     def save():

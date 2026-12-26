@@ -140,11 +140,12 @@ export function Assistant({ chat, pay }: { chat: ReturnType<typeof useBankingCha
             <button type="button" className="icon-button" title="Attach QR image or PDF" aria-label="Attach QR image or PDF"
               disabled={chat.busy || chat.uploadingAttachment} onClick={() => attachmentInput.current?.click()}><Paperclip size={18} aria-hidden="true" /></button>
             <input ref={attachmentInput} tabIndex={-1} className="qr-file-input" type="file"
-              accept="application/pdf,image/png,image/jpeg,image/webp" aria-label="Choose attachment"
+              accept=".pdf,.txt,.md,image/png,image/jpeg,image/webp" aria-label="Choose attachment"
               onChange={event => {
                 const file = event.currentTarget.files?.[0];
                 event.currentTarget.value = '';
-                if (file) void chat.attachFile(file);
+                if (file?.type.startsWith('image/')) void readQr(file);
+                else if (file) void chat.attachFile(file);
               }} />
             <button type="button" className="icon-button" title="Attach document" aria-label="Attach document"
               disabled={chat.busy || readingQr} onClick={() => openDocuments(null)}><FolderOpen size={18} aria-hidden="true" /></button>

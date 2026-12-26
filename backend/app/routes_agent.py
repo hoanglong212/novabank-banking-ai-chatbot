@@ -53,6 +53,7 @@ class ApprovalInput(IdentityInput):
 
 
 class StreamInput(IdentityInput):
+    document_id: str | None = Field(default=None, max_length=36)
     content: str = Field(min_length=1, max_length=4000)
     profile: Literal['baseline', 'defended'] = 'defended'
 
@@ -128,6 +129,9 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                 else:
                     references = reference_view.selected(answer, vault)
             answer = reference_view.prose(answer)
+        if payload.status == 'COMPLETED' and answer.startswith(('According to document ', 'According to the selected document:')):
+            from .documents.output import quoted_passages
+            references.extend(quoted_passages(conn, db, run))
         from .documents.privacy import exposed
         document_run = exposed(conn, run)
         from .risk.cases import finish as finish_risk_case
@@ -253,7 +257,14 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
         return StreamingResponse(rejected(), media_type='text/event-stream')
     from .faq import exact_question
     from .transfer_chat import followup
-    article = exact_question(payload.content)
+    selected_id = payload.document_id
+    if selected_id is not None:
+        from .documents.repository import Repository
+        from .documents.binding import ID
+        if user.role != 'customer' or not ID.fullmatch(selected_id):
+            raise HTTPException(422, 'Choose a ready file from My documents.')
+        Repository(db, user.id).get(selected_id, ready=True)
+    article = None if selected_id else exact_question(payload.content)
     bank_answer = None
     source = 'bank_transfer_status'
     with db.connect() as conn:
@@ -263,7 +274,7 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
                 ('KB-help-' + article, 'NovaBank help · ' + article)).fetchone()
             bank_answer = approved[0] if approved else None
             source = 'application_template'
-        elif user.role == 'customer':
+        elif user.role == 'customer' and not selected_id:
             bank_answer = followup(conn, user.id, conversation_id, payload.content)
     if bank_answer:
         db.append_message(conversation_id, 'user', verdict.text)
@@ -272,7 +283,8 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
             yield sse('complete', {'message': answer, 'response_source': source,
                                    'tool_events': db.list_events(conversation_id)[-12:]})
         return StreamingResponse(verified_answer(), media_type='text/event-stream', headers={'Cache-Control': 'no-store'})
-    grant = await issue_run(db, user, conversation_id, verdict.text, payload.profile)
+    text = f'Document {selected_id}: {verdict.text}' if selected_id else verdict.text
+    grant = await issue_run(db, user, conversation_id, text, payload.profile)
     db.append_message(conversation_id, 'user', verdict.text)
     async def events():
         yield sse('run', {'run_id': grant['run_id'], 'status': 'RUNNING', 'profile': grant['profile']})

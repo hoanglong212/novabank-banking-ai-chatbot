@@ -7,7 +7,7 @@ RUN npm run build
 
 FROM python:3.12-slim-bookworm AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    LLM_PROVIDER=mock GATEWAY_MODE=local \
+    LLM_PROVIDER=mock GATEWAY_MODE=local DOCUMENT_READER_MODEL=llama3.2:3b \
     FRONTEND_DIST=/app/frontend/dist DB_PATH=/data/novabank_demo.sqlite3
 WORKDIR /app/backend
 COPY backend/requirements.txt ./

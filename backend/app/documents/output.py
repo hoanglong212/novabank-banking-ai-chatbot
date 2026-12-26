@@ -58,7 +58,7 @@ def attribute(conn, db, run, answer):
         if failure and failure[0] in ('DOCUMENT_READER_UNAVAILABLE', 'DOCUMENT_RETRIEVAL_UNAVAILABLE'):
             return 'The document is indexed, but the reader could not finish this question. Try again or ask about one section at a time.'
         if failure and failure[1] == 'ALLOW' and json.loads(failure[2]).get('found') is False:
-            return 'I read the selected document, but could not verify an answer from its text. Try asking about a specific section.'
+            return 'I could not find a passage in the selected file that answers this question.'
         return 'I could not verify an answer from this document. Select a ready document and try again.'
     # Filename is displayed as plain text, not a link or Markdown instruction.
     name = re.sub(r'[\[\]<>*`#]|(?:https?://|www\.)\S+', '', evidence[0]['filename_display'], flags=re.I)
@@ -70,3 +70,16 @@ def attribute(conn, db, run, answer):
     heading = 'According to the selected document:\n' if evidence[2] else 'According to document "' + name + '":\n'
     return heading + answer + caveat
 
+
+def quoted_passages(conn, db, run):
+    """Copy only cited text from the current owner's ready file for the display view."""
+    from ..agent.customer_quotes import MASK, display
+    from ..qr_security import screen_payment_text
+    evidence = cited_document(conn, db, run)
+    if not evidence:
+        return []
+    row = conn.execute("""SELECT result_json FROM agent_calls WHERE run_id=? AND name='ask_document'
+                          ORDER BY ordinal DESC LIMIT 1""", (run['id'],)).fetchone()
+    ids = set(json.loads(row[0])['cited_chunk_ids'])
+    return [{'kind': 'file', 'text': MASK if screen_payment_text(chunk['text'])['flags'] else display(chunk['text'])}
+            for chunk in Repository(db, run['owner_id']).chunks(evidence[0]['id']) if chunk['id'] in ids]
