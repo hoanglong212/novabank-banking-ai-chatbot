@@ -8,7 +8,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set a persistent random JWT_SECRET}
       DB_PATH: /data/novabank_demo.sqlite3
       CORS_ORIGINS: https://${DEMO_DOMAIN:?Set your HTTPS hostname}
-      FORWARDED_ALLOW_IPS: ${NOVABANK_PROXY_IP:-172.31.86.2}
+      FORWARDED_ALLOW_IPS: ${NOVABANK_PROXY_IP:-172.31.86.14}
     networks: [default, model-clients, edge]
     volumes:
       - bank-data:/data
@@ -29,7 +29,7 @@ services:
     ports: ["0.0.0.0:80:80", "0.0.0.0:443:443", "0.0.0.0:443:443/udp"]
     networks:
       edge:
-        ipv4_address: ${NOVABANK_PROXY_IP:-172.31.86.2}
+        ipv4_address: ${NOVABANK_PROXY_IP:-172.31.86.14}
     environment:
       DEMO_DOMAIN: ${DEMO_DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL:?Set ACME contact email}
@@ -44,6 +44,12 @@ services:
   backup:
     build: .
     command: [python, /app/scripts/backup-loop.py]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pathlib, time; assert any(time.time() - p.stat().st_mtime < 93600 for p in pathlib.Path('/backups').glob('NovaBank-*.backup'))"]
+      start_period: 60s
+      interval: 30s
+      timeout: 10s
+      retries: 3
     environment:
       DB_PATH: /data/novabank_demo.sqlite3
       BACKUP_KEY_FILE: /run/secrets/backup_key

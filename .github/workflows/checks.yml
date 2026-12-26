@@ -21,7 +21,7 @@ jobs:
         run: |
           docker compose config --quiet
           docker compose -f compose.yaml -f compose.gpu.yaml config --quiet
-          export NOVABANK_OLLAMA_TOKEN="$(openssl rand -hex 32)" JWT_SECRET="$(openssl rand -hex 32)"
+          export NOVABANK_OLLAMA_TOKEN="$(openssl rand -hex 32)" JWT_SECRET="$(openssl rand -hex 32)" QR_SIGNING_KEY="$(openssl rand -hex 32)"
           docker compose -f compose.hosted.yaml config --quiet
       - name: Build the demo images
         run: docker compose build
