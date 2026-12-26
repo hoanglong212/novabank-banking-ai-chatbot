@@ -195,7 +195,7 @@ async def isolate(question, chunks):
     # Short local references are easier to copy. Only the Bank converts them back
     # to stored chunk IDs, after verifying that every citation was supplied.
     from .tables import calculate
-    total = table_total(question, chunks) or await calculate(question, chunks)
+    total = table_total(question, chunks) if provider() == 'mock' else await calculate(question, chunks)
     if total:
         return total, 'document-isolated'
     references = {f'S{i}': chunk['id'] for i, chunk in enumerate(chunks, 1)}
