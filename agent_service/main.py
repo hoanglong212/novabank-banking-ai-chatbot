@@ -263,7 +263,7 @@ async def run_events(authorization, context):
                         response.raise_for_status()
                         yield event('complete', response.json())
                         return
-                if question and hint.get('tool') in ('get_bills', 'get_support_tickets', 'get_recent_transactions'):
+                if question and not hint.get('safety_with_explicit_read') and hint.get('tool') in ('get_bills', 'get_support_tickets', 'get_recent_transactions'):
                     plan = await record_filters(client, context['model'], hint['tool'], question, model_auth)
                     if plan:
                         selector_finish['record_request'] = plan

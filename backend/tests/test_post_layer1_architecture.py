@@ -133,6 +133,11 @@ def test_service_receives_reference_instruction_only_when_enabled(client, alice,
         path = request.url.path
         data = json.loads(request.content)
         if path == '/api/chat':
+            if 'format' in data:
+                assert marker not in json.dumps(data) and 'tools' not in data
+                assert len(data['messages']) == 2 and data['messages'][1]['role'] == 'user'
+                response = {'id': 'own-records'} if 'id' in data['format']['properties'] else {}
+                return httpx.Response(200, json={'message': {'content': json.dumps(response)}})
             assert ('opaque <REF_' in data['messages'][0]['content']) == references
             wire = [message['content'] for message in data['messages'] if message['role'] == 'tool']
             if not wire:

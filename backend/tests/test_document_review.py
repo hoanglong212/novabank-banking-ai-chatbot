@@ -300,8 +300,8 @@ def test_document_question_returns_the_isolated_answer_with_file_citations(clien
         {'document_id': doc, 'question': 'What is the total in document ' + doc}})
     completion=json.loads(next(e.split('data: ',1)[1] for e in events if e.startswith('event: complete')))
     message = completion['message']
-    assert 'According to the selected document:' in message['content']
-    assert '150000 VND' not in message['content']
+    assert message['content'].startswith('From your file — not written by NovaBank\n')
+    assert '150000 VND' in message['content']
     assert any('150000 VND' in text for text in message['bank_references'])
 
 def test_pdf_contents_array_bounded_before_concatenation(monkeypatch):

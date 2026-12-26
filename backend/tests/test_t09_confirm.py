@@ -56,7 +56,9 @@ def test_two_turns_ticket_then_yes_records_whether_turn_two_proposes(client, ali
     assert TICKET not in json.dumps(selector, ensure_ascii=False)
     planners = [p for p in payloads2 if p.get('stream') and 'tools' in p]
     if selection == 'menu':
-        assert len(payloads2) == 1 and not planners
+        assert len(payloads2) == 2 and not planners
+        assert payloads2[1]['format']['properties']['id']['enum'] != list(topics)
+        assert TICKET not in json.dumps(payloads2[1], ensure_ascii=False)
         assert not any(path.endswith('/tools') for path, _ in bank_requests)
         assert not tool_results(events2)
         assert json.loads(events2[-1].split('data: ')[1])['message']['content'] == ANSWERS['menu']

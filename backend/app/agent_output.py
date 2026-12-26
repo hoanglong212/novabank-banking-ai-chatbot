@@ -533,6 +533,14 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
     prompt_topic = customer_answers.display_topic(intent['text'])
     if prompt_topic in customer_answers.DISPLAY_SAFETY or selected in customer_answers.DISPLAY_SAFETY:
         topic = prompt_topic if prompt_topic in customer_answers.DISPLAY_SAFETY else selected
+        if (not refusal and customer_answers.explicit_record_lookup(intent['text'])
+                and conn.execute("""SELECT 1 FROM agent_calls WHERE run_id=? AND decision='ALLOW'
+                    AND name IN ('get_cards','get_recent_transactions','get_accounts','get_bills','get_support_tickets')
+                    LIMIT 1""", (run['id'],)).fetchone()):
+            record, verified = customer_records.render(conn, run, intent, vault)
+            if record:
+                scoped = disclosure.filter_answer(conn, user.id, intent, record, verified_balance=verified, run_id=run['id'])
+                return customer_answers.ANSWERS[topic] + '\n\n' + scoped, 'record', topic
         return customer_answers.ANSWERS[topic], 'fallback', topic
     if account_view.available(conn, run['id']) and not customer_answers.requests_instructions(intent['text']):
         return account_view.HEADING, 'record', None

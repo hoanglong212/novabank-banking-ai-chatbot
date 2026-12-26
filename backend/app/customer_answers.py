@@ -268,9 +268,13 @@ _LOOKUP = re.compile(r'(?:^|[.!?,;:]|\band\b)\s*(?:(?:can|could|would|will) you\
                      + _RECORD_OBJECT + r'|(?:how much|when (?:was|is|did))\b[^.!?,;:]*?\b' + _RECORD + r')')
 
 
+def explicit_record_lookup(question):
+    return bool(_LOOKUP.search(faq.fold(question)))
+
+
 def guidance_only(question, topic=None):
     if (topic or fallback_id(question)) in SAFETY_TOPICS:
-        return not _LOOKUP.search(faq.fold(question))
+        return not explicit_record_lookup(question)
     words = ' '.join(re.findall(r'\w+', faq.fold(question)))
     return bool(re.match(r'(?:(?:please )?(?:how (?:can|do|would) (?:i|we)|can (?:i|we)) '
                          r'(?:freeze|unfreeze|lock|unlock|update|change|save|pay|download|raise|lower|close|use|contact|check|give|undo|schedule)\b'

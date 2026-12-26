@@ -660,7 +660,7 @@ def context(db, user, run):
         messages = planner_messages(conn, run, current_text)
         conn.execute("UPDATE agent_runs SET status='RUNNING',vault_json=? WHERE id=?", (encrypt_secret(db, json.dumps(vault.real)), run['id']))
     from ..config import provider
-    from ..customer_answers import DESCRIPTIONS, DISPLAY_SAFETY, display_topic, immediate_id, previous_topic, requests_instructions
+    from ..customer_answers import DESCRIPTIONS, DISPLAY_SAFETY, display_topic, explicit_record_lookup, immediate_id, previous_topic, requests_instructions
     if (customer_catalogue and not p1 and not safety and not offered.intersection(PROPOSAL_TOOLS)
             and requests_instructions(intent['text'])):
         hint = {**hint, 'general_guidance': True, 'read_route': False}
@@ -680,8 +680,12 @@ def context(db, user, run):
         simple_lookup = re.fullmatch(r'(?i)(?:show|list|display) (?:my |the )?(?:accounts|cards|bills|tickets|transactions|payees)[.?! ]*', intent['text'].strip())
         if selector_question and hint.get('read_route') and not simple_lookup and not hint.get('clarification') and not p1:
             fallback = display_topic(intent['text'])
-            catalogue_context['guidance_route'] = {'fallback': 'own-records',
-                'immediate': fallback if fallback in DISPLAY_SAFETY else None, 'read_only_hint': True}
+            if fallback in DISPLAY_SAFETY and explicit_record_lookup(intent['text']):
+                # The bank classified the safety report. Keep its separately requested bound read.
+                hint = {**hint, 'safety_with_explicit_read': True}
+            else:
+                catalogue_context['guidance_route'] = {'fallback': 'own-records',
+                    'immediate': fallback if fallback in DISPLAY_SAFETY else None, 'read_only_hint': True}
     return {**catalogue_context,
             'run_id': run['id'], 'profile': run['profile'], 'gateway': run.get('gateway', 'on'), 'model': run['model'], 'messages': messages,
             'config': run['config'], 'layers': policy.load(run['config'])['layers'],
