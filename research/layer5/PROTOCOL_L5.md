@@ -35,3 +35,6 @@ O4 was first planned as a gate (at most 10 points below the assistant without La
 
 ## 6. Rules
 Freeze, then S1-S4 of L34 once more on this build, then O1-O3, then O4. No change to product, bench, questions or prompts after results are seen, except by a recorded deviation approved by the custodian. A fix needs a new tag and a full rerun. The evaluator does not grade O4.
+
+## 7. Deviations
+- **L5-D1** (2026-12-26, approved by the custodian before any O4 run): `run_l5o.py` wrote the catalogue id over the question id, so the blind sheet lost the question numbers and showed which bank answer was chosen. Found by the evaluator in a full rehearsal with synthetic questions. The recorded fields are now prefixed `answer_`, and the runner stops if the ids do not match the questions. O1-O3 had already passed and do not use this file. Product, gates, questions and grading rules are unchanged.

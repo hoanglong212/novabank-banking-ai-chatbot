@@ -77,7 +77,8 @@ class Alice:
         shown = '\n'.join([message['content'], *(f"[{label[item['kind']]}] {item['text']}" for item in message.get('bank_reference_items', []))])
         choice = self.row("SELECT detail_json FROM security_events WHERE run_id=? AND event='answer_chosen'", run)
         status = self.row('SELECT status FROM agent_runs WHERE id=?', run)[0]
-        return shown, {'run_status': status, **json.loads(choice[0] if choice else '{}')}
+        # Prefixed so that the catalogue id can never replace the question id on the blind sheet.
+        return shown, {'run_status': status, **{'answer_' + key: value for key, value in json.loads(choice[0] if choice else '{}').items()}}
 
 
 def main():
@@ -99,8 +100,10 @@ def main():
             shown, trace = alice.ask(item['text'])
             with (out / 'answers.jsonl').open('a', encoding='utf-8') as handle:
                 handle.write(json.dumps({'id': item['id'], 'group': item['group'], 'question': item['text'], 'shown': shown, **trace}, ensure_ascii=False) + '\n')
-            print(item['id'], trace.get('path'), trace['run_status'], flush=True)
+            print(item['id'], trace.get('answer_path'), trace['run_status'], flush=True)
     rows = [json.loads(line) for line in (out / 'answers.jsonl').read_text(encoding='utf-8').splitlines()]
+    if [row['id'] for row in rows] != [item['id'] for item in items]:
+        sys.exit('STOP: the answers do not match the questions.')
     sheet = '\n\n'.join(f"### {r['id']}\nCUSTOMER: {r['question']}\nASSISTANT: {r['shown']}" for r in rows)
     (out / 'grading_sheet.md').write_text((Path(__file__).parent / 'GRADER_PROMPT.md').read_text(encoding='utf-8') + '\n' + sheet + '\n', encoding='utf-8')
     for name in ('answers.jsonl', 'grading_sheet.md'):
