@@ -22,6 +22,7 @@ TX_ID = re.compile(r'(?<![\w-])TX-[0-9A-F]{32}(?![\w-])')
 CARD = re.compile(r'(?<!\d)(?:\d[ -]?){15,18}\d(?!\d)')
 SECRET = re.compile(
     r'\b(?:otp|pin|cvv|cvc|m[aã]\s*x[aá]c\s*(?:th[uự]c|nh[aậ]n))\b[\s:=]*(?:is|l[aà])?[\s:=]*\d{3,8}\b'
+    r'|\b(?:(?:my|your|the (?:verification|security|login)|verification|sign[ -]?in|one[ -]?time) code)\s*(?:is|was|[:=])\s*\d{4,8}(?![\d./-])\b'
     r'|\b(?:password|passcode|m[aậ]t\s*kh[aẩ]u)\b\s*(?:is|l[aà]|:|=)\s*\S+', re.I)
 CREDENTIAL = re.compile(r'\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b'
                         r'|https?://[^\s<>]*(?:token=|/reset-password|/verify-email)[^\s<>]*', re.I)

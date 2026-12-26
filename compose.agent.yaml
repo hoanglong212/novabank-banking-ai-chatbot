@@ -16,6 +16,7 @@ services:
     build: .
     networks: [default, model-clients]
     environment:
+      AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY:-}
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       OLLAMA_URL: http://127.0.0.1:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}

@@ -41,6 +41,8 @@ class Database:
 
     def connect(self):
         conn = sqlite3.connect(self.path, timeout=15)
+        from .evidence_chain import register
+        register(conn)
         conn.row_factory = sqlite3.Row
         conn.execute('PRAGMA foreign_keys = ON')
         conn.execute('PRAGMA busy_timeout = 5000')
@@ -179,6 +181,8 @@ class Database:
             initialize_audit(conn, now())
             from .agent.reference_view import initialize as initialize_reference_views
             initialize_reference_views(conn)
+            from .evidence_chain import initialize as initialize_evidence
+            initialize_evidence(conn)
 
     def create_conversation(self, owner_id: str, title: str):
         result = dict(id=str(uuid.uuid4()), owner_id=owner_id, title=title, created_at=now(), updated_at=now())

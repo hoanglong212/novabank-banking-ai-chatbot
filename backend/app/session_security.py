@@ -27,7 +27,15 @@ def metadata(request):
 def history(conn, user_id, result, method, ip, ua, stamp, *, target=None):
     from .database import now
     from .posting import audit as bank_audit
+    import hashlib
+    import hmac
+    from .auth import OTP_KEY
     actor = user_id or 'anonymous'
+    if target and not user_id:
+        digest = hmac.new(OTP_KEY.encode(), b'unknown-login-target\x00' + target.encode(), hashlib.sha256).hexdigest()
+        target = 'unknown:' + digest
+    elif user_id:
+        target = user_id
     outcome = 'SUCCESS' if result == 'SUCCESS' else 'FAILURE'
     peer = source_ip.get()
     bank_audit(conn, actor, 'LOGIN', target or actor, result, now(), outcome=outcome, ip=ip if peer == 'local' else peer)

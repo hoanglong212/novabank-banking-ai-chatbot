@@ -3,6 +3,7 @@ services:
   bank:
     extends: {file: compose.agent.yaml, service: bank}
     environment:
+      AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY:?Set a dedicated persistent evidence key}
       ENV: review
       QR_SIGNING_KEY: ${QR_SIGNING_KEY:?Set a persistent private QR signing key}
       JWT_SECRET: ${JWT_SECRET:?Set a persistent random JWT_SECRET}

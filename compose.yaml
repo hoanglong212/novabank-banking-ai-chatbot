@@ -87,6 +87,7 @@ services:
     build: {context: ., target: prompt-guard}
     networks: [app, model-clients]
     environment:
+      AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY:-}
       ENV: demo
       LLM_PROVIDER: ollama
       OLLAMA_URL: http://127.0.0.1:11434
