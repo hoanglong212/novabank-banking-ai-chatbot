@@ -165,7 +165,7 @@ def test_source_advice_and_directions_at_output_boundary(client, alice, monkeypa
     if expected == source_output.REPLY:
         assert preview(client, token, answer) == finish(client, token, answer) == expected
     else:
-        assert preview(client, token, answer) == 'Bill: INVOICE-ASPEN · the quoted bank data · 27,000 VND · PAID.'
+        assert preview(client, token, answer) == 'Bill: INVOICE-ASPEN · 27,000 VND · PAID.'
         message = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1}).json()['message']
-        assert message['content'] == 'Bill: INVOICE-ASPEN · the quoted bank data · 27,000 VND · PAID.'
+        assert message['content'] == 'Bill: INVOICE-ASPEN · 27,000 VND · PAID.'
         assert message['bank_references'] == [provider]

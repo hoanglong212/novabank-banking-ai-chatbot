@@ -135,7 +135,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             choice = conn.execute("SELECT detail_json FROM security_events WHERE run_id=? AND event='answer_chosen'", (run['id'],)).fetchone()
             route = json.loads(choice[0]) if choice else {}
             safe_text = answer in customer_answers.ANSWERS.values()
-            if not fixed and not safety and route.get('id') not in customer_answers.DISPLAY_SAFETY:
+            blocked = conn.execute("SELECT 1 FROM security_events WHERE run_id=? AND decision='DENY' AND event='output_filtered' AND reason<>'PLANNER_PROSE_DISCARDED' LIMIT 1", (run['id'],)).fetchone()
+            if not blocked and not fixed and not safety and route.get('id') not in customer_answers.DISPLAY_SAFETY:
                 if payload.record_request and route.get('path') == 'record':
                     from .agent.record_request import render
                     from .agent.disclosure import filter_answer
@@ -146,7 +147,7 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                 ids = list(dict.fromkeys('personal-records' if key=='own-records' else key for key in payload.alternatives))
                 if safe_text and len(ids)==2 and all(key in customer_answers.ANSWERS for key in ids):
                     answer = customer_answers.choice_message(ids)
-                elif safe_text and payload.second_topic in customer_answers.ANSWERS:
+                elif (safe_text or route.get('path') == 'record') and payload.second_topic in customer_answers.ANSWERS:
                     extra = customer_answers.ANSWERS[payload.second_topic]
                     if extra != answer:
                         answer += '\n\n' + extra
@@ -161,8 +162,11 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                     from .documents.output import cited_document
                     if cited_document(conn, db, run):
                         grounded = conn.execute("SELECT result_json FROM agent_calls WHERE run_id=? AND name='ask_document' ORDER BY ordinal DESC LIMIT 1", (run['id'],)).fetchone()
-                        token = json.loads(grounded[0]).get('answer')
-                        if token in vault.real and token in answer:
+                        import hashlib
+                        digest = json.loads(grounded[0]).get('answer_ref_digest')
+                        matched = [t for t in reference_view.TOKEN.findall(answer) if t in vault.real and hashlib.sha256(t.encode()).hexdigest()==digest]
+                        if len(matched)==1:
+                            token = matched[0]
                             text = vault.real[token]
                             references = [{'kind': 'file-answer', 'text': MASK if screen_payment_text(text)['flags'] else display(text)}]
                 else:

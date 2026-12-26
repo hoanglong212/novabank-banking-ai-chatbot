@@ -57,7 +57,7 @@ def display(value, *, merchant=False):
             return match[0]
         return ' DATE '
 
-    view = re.sub(r'(?<![\w+.-])\d{4}-\d{2}-\d{2}(?![\w.-])', calendar_token, view)
+    view = re.sub(r'(?<![\w+.-])\d{4}-\d{2}-\d{2}(?![\w-]|\.\d)', calendar_token, view)
     contact_view = BUSINESS_NAME.sub('', view)
     credentials_view = re.sub(r'\bpin[- ]pads?\b', 'keypad', view)
     contact = (CONTACT.search(contact_view) or CONTACT.search(spelled_number_view(contact_view)))

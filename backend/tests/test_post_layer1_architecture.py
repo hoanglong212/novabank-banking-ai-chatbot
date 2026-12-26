@@ -161,7 +161,7 @@ def test_service_receives_reference_instruction_only_when_enabled(client, alice,
     reply = json.loads(next(frame.split('data: ', 1)[1] for frame in frames if 'event: complete' in frame))['message']
     assert tools == ['get_recent_transactions']
     if references:
-        assert reply['content'] == 'Description: the quoted bank data'
+        assert reply['content'] == 'Description:'
         assert reply['bank_references'] == [marker]
     else:
         assert reply['content'] == 'Description: ' + marker

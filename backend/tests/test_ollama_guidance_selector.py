@@ -67,10 +67,13 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply
     async def run_service():
         return [frame async for frame in service.run_events(token['Authorization'], context)]
     frames = asyncio.run(run_service())
-    assert len(selectors) == 1
+    assert len(selectors) == 2
     assert len(planners) == (0 if expected == 'thanks' else 2)
     assert tools == ([] if expected == 'thanks' else ['search_knowledge'])
-    selector, = selectors
+    selector, reversed_selector = selectors
+    assert reversed_selector["messages"][1] == selector["messages"][1]
+    assert all(value not in json.dumps(reversed_selector) for value in (source, prose, history))
+    assert reversed_selector["format"]["properties"]["id"]["enum"] == [*reversed(DESCRIPTIONS), "own-records"]
     assert len(selector['messages']) == 2
     prompt, current = selector['messages']
     assert prompt['role'] == 'system' and current == {'role': 'user', 'content': question}

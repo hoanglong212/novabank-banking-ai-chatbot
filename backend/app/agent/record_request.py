@@ -33,6 +33,8 @@ def render(conn, run, plan, vault):
     requested = plan.model_dump(exclude_none=True, exclude={'record'})
     unsupported = []
     date_field = 'due_date' if plan.order == 'due' else 'created_at'
+    if plan.record == 'transactions' and data and 'date' in data[0]:
+        date_field = 'date'
     if plan.order == 'due' and plan.record != 'bills':
         unsupported.append('order')
     today = datetime.now(timezone.utc).date()

@@ -73,6 +73,10 @@ def validate(content, chunks, *, summary=False):
         raise ValueError('Answer requires citations')
     if not result['found'] and any(result[k] for k in ('answer','cited_chunk_ids','amounts','dates')):
         raise ValueError('No-answer schema must be empty')
+    if summary and result['found'] and not result['answer'].rstrip().endswith(('.', '!', '?')):
+        complete = re.match(r'(?s)^(.+[.!?])\s+[^.!?]+$', result['answer'])
+        if complete:
+            result['answer'] = complete[1]
     source = '\n'.join(c['text'] for c in chunks if c['id'] in result['cited_chunk_ids'])
     if result['found'] and (not durations(result['answer']) <= durations(source)
                             or (not summary and NO_INFORMATION.search(result['answer']))):
@@ -89,6 +93,11 @@ def validate(content, chunks, *, summary=False):
         number, unit = numeric_value(match[1]), unit_value(match[2] or '')
         if not any(n == number and (not unit or unit == u) for n, u in source_amounts):
             raise UnsupportedClaim('Unsupported amount')
+    bare = result['answer'].strip().rstrip('.')
+    if re.fullmatch(r'\d{1,12}|\d{1,3}(?:,\d{3})+', bare):
+        units = {u for n, u in source_amounts if n == numeric_value(bare) and u}
+        if units == {'VND'}:
+            result['answer'] = f'{int(numeric_value(bare)):,} VND'
     source_dates = set()
     for item in DATE.findall(source):
         try:

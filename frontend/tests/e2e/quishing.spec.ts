@@ -22,9 +22,10 @@ test('malicious signed QR image is blocked without opening its URL or drafting p
   });
   await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'QR', exact: true }).click();
   await page.getByLabel('Upload NovaBank QR image', { exact: true }).setInputFiles({ name: 'hostile.png', mimeType: 'image/png', buffer: image });
-  await expect(page.getByRole('alert')).toContainText('UNSAFE_QR_CONTENT');
+  await expect(page.getByRole('dialog')).toContainText('Unsafe text from the image was omitted.');
   await page.screenshot({ path: info.outputPath('malicious-qr-blocked.png'), fullPage: true, animations: 'disabled' });
-  await expect(page.getByRole('dialog', { name: 'Thông tin mã QR', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('dialog').getByLabel('Content', { exact: false })).toHaveValue('');
+  await expect(page.getByRole('link', { name: /evil\.example/ })).toHaveCount(0);
   expect(destinations).toEqual([]);
   expect(payments).toEqual([]);
 });
@@ -36,11 +37,10 @@ test('genuine external QR shows source/new-recipient caution and reaches separat
   const qr = await (await page.request.post('/api/vietqr', { headers, data: { bank: 'Demo Bank A', account_no: '00123456789', account_name: 'LOTUS BOOK SHOP', amount_vnd: 50000, add_info: 'Books' } })).json();
   await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'QR', exact: true }).click();
   await page.getByLabel('Upload NovaBank QR image', { exact: true }).setInputFiles({ name: 'genuine.png', mimeType: 'image/png', buffer: Buffer.from(qr.image.split(',')[1], 'base64') });
-  const review = page.getByRole('dialog', { name: 'Thông tin mã QR', exact: true });
-  await expect(review).toContainText('Dữ liệu này đến từ QR');
-  await expect(review.getByRole('alert')).toContainText('Người nhận ngân hàng ngoài');
+  const review = page.getByRole('dialog', { name: 'Transfer money', exact: true });
+  await expect(review).toContainText('Text from the QR code');
+  await expect(review.getByRole('alert')).toContainText('External bank recipient');
   await page.screenshot({ path: info.outputPath('genuine-qr-review.png'), fullPage: true, animations: 'disabled' });
-  await review.getByRole('button', { name: 'Kiểm tra chuyển tiền', exact: true }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Continue to verification', exact: true }).click();
   await enterTransactionPin(page, 'alice', qrBank.password);

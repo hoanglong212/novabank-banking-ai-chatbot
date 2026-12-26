@@ -205,7 +205,7 @@ async def run_events(authorization, context):
                 if catalogue and question and route and context.get('provider') == 'ollama':
                     topic = route['immediate']
                     if topic:
-                        selector_finish = {'selection': 'ANSWER:' + topic}
+                        selector_finish = {'selection': ''}
                     if not topic:
                         tick = time.perf_counter()
                         remaining = min(context['timeout_seconds'], 120) - (tick - started) - 1
@@ -227,11 +227,20 @@ async def run_events(authorization, context):
                             'account-security','verify-message','clicked-link'} and not hint.get('general_guidance'):
                         topic = RECORD_ROUTE
                         selector_finish.pop('alternatives', None)
-                    parts = re.split(r'[?;]\\s*(?:and\\s+)?|\\s+and\\s+(?=(?:how|where|which|what|then)\\b)', question, maxsplit=1, flags=re.I)
-                    if len(parts)==2 and all(len(part.strip())>6 for part in parts) and topic not in (None, RECORD_ROUTE):
-                        extra, _, _ = await select_guidance(client, context['model'], catalogue, parts[1], model_auth, 3)
-                        if extra and extra!=topic and extra!=RECORD_ROUTE:
-                            selector_finish['second_topic']=extra
+                    parts = re.split(r'[?;]\s*(?:and\s+)?|\s+and\s+(?=(?:how|where|which|what|then)\b)', question, maxsplit=1, flags=re.I)
+                    if (len(parts) == 2 and all(len(part.strip()) > 6 for part in parts)
+                            and not route['immediate'] and not selector_finish.get('alternatives')):
+                        first, first_in, first_out = await select_guidance(client, context['model'], catalogue, parts[0], model_auth, 3)
+                        extra, extra_in, extra_out = await select_guidance(client, context['model'], catalogue, parts[1], model_auth, 3)
+                        input_tokens += first_in + extra_in
+                        output_tokens += first_out + extra_out
+                        if first and extra and first != extra:
+                            if topic == RECORD_ROUTE:
+                                selector_finish['second_topic'] = extra if first == RECORD_ROUTE else first
+                            elif RECORD_ROUTE not in (first, extra):
+                                topic = first
+                                selector_finish.update(selection='ANSWER:' + first, second_topic=extra)
+                        selector_finish['selector_ms'] = round((time.perf_counter() - tick) * 1000)
                     if topic and topic != RECORD_ROUTE:
                         if topic == 'policy' and 'search_knowledge' in allowed:
                             # Exactly one public lookup, using only the current customer text.

@@ -14,9 +14,21 @@ Open Profile and look under Accounts for your payment account number. You can al
 
 Open Explore, Accounts & recipients. Under People you pay choose Add a recipient. Enter the bank, account and nickname, then choose Verify and save recipient.
 
+## alert-search
+
+Open Notifications. Use Search alerts, Alert type or Unread only. Clear filters restores the full list.
+
+## alert-settings
+
+In Profile open Notification preferences. Change your selections, then choose Save notification preferences.
+
 ## alerts
 
 Open Notifications from the bell on Home. Select a notification to read it. Use Mark all as read to clear the unread indicators.
+
+## approval
+
+Open the proposal in Assistant. Read Bank review checks and the proposed details. Use Decline to reject it or follow the review and confirmation screens to proceed.
 
 ## authenticator
 
@@ -26,13 +38,33 @@ Open Profile, Security Center and choose Set up authenticator. Follow the on-scr
 
 Open Bills to check the provider, amount, due date and payment status. You can ask Nova to prepare an unpaid bill for review.
 
+## budget
+
+Open Explore, Spending & budgets. Choose Set budget or Edit, select a category and monthly limit, then choose Save budget.
+
+## calculator
+
+Open Explore, Goals & calculator. Choose Savings calculator or Loan calculator, then enter the principal, months and annual rate. The calculation is an estimate.
+
 ## card
 
 Open Explore, Cards and choose the card. Check its status, then use Unfreeze and complete bank verification if appropriate. If the card action is unavailable or you do not recognize recent activity, open a support request.
 
+## card-purchase
+
+In Explore, Cards, select the card and choose Simulate purchase. Review the details under Review action.
+
+## card-repay
+
+Open Explore, Cards and select the credit card. Choose Repay credit balance and check the details under Review action.
+
 ## cards
 
 Open Explore, Cards and select your card. You can check its status and purchases, or choose Freeze or Unfreeze and complete bank verification.
+
+## category
+
+Open the transaction in Activity. Under Spending category choose the category and select Save category.
 
 ## change-limit
 
@@ -50,6 +82,10 @@ Open Explore, Help & support and choose New support request. Describe the issue 
 
 Open Cards to check the card status, then review the purchase in Activity. If the payment is unexplained or keeps failing, open a support request with the transaction reference if available.
 
+## delete-file
+
+Open Explore, Documents. Find the file and choose Delete.
+
 ## disclosed-secret
 
 Stop communicating with the recipient. Open Profile, Security Center and sign out unfamiliar sessions. Report the disclosure immediately through Help & support and check Activity for unfamiliar payments. Keep the secret out of the report.
@@ -57,6 +93,14 @@ Stop communicating with the recipient. Open Profile, Security Center and sign ou
 ## documents
 
 In Assistant, open the paperclip or drop one text-based PDF, TXT, or Markdown file into the chat. Upload the file and wait for Ready, then choose Ask about document and enter a specific question. Nova cites the selected file. PDFs need selectable text. Files are limited to 5 MB and 50 pages.
+
+## edit-goal
+
+Open Explore, Goals & calculator. Find the goal and choose Edit goal to change its details.
+
+## filter-activity
+
+Open Activity and choose Filter transactions. Set the dates and status or enter a search term, then choose Apply filters. Reset all clears the filters.
 
 ## find-payment
 
@@ -114,9 +158,17 @@ NovaBank does not offer recurring payments. You can review and confirm an indivi
 
 I can help with NovaBank banking questions.
 
+## open-savings
+
+Open Explore, Savings and choose Open savings. Enter the deposit details, check the term and annual rate, then choose Review savings deposit.
+
 ## own-name
 
 Open Profile to see your registered name. Under Accounts you can check which payment account belongs to you.
+
+## paid-bill
+
+Open Explore, Pay bills and choose Paid bills. Open the bill and select View payment for the linked transaction.
 
 ## past-chats
 
@@ -154,13 +206,37 @@ In Profile, open your profile details and choose Email or Phone. Enter the new v
 
 Use Upload QR image or drop a PNG, JPEG, or WebP image in Assistant. Check the bank, account and amount in the preview before continuing to the bank verification screen. NovaBank simulator QR codes work within this demo.
 
+## qr-slip
+
+Open QR and choose Upload image, or attach the image in Assistant. Check the bank, account, amount and message. Continue starts the reviewed transfer.
+
 ## receipt
 
 Open Activity and select the completed transaction. Choose Download PDF receipt to save its receipt.
 
+## receive-qr
+
+Open QR and choose My QR code. The receive-money code identifies your payment account. Open QR text to view the sharing text.
+
+## remove-chat
+
+Open Assistant, choose Conversations, then use Delete conversation on the thread you want to remove.
+
+## remove-goal
+
+Open Explore, Goals & calculator. Select Remove goal on the relevant goal and review the confirmation.
+
+## remove-payee
+
+Open Explore, Accounts & recipients. Find the person under People you pay, choose Remove, then review the Remove recipient? prompt.
+
 ## rename-account
 
 Open Explore, Accounts & recipients. Find the account and choose Rename account. Enter the nickname and save it.
+
+## rename-payee
+
+Under Explore, Accounts & recipients find the person under People you pay. Choose Edit nickname, enter the new name and select Save nickname.
 
 ## reply-ticket
 
@@ -169,6 +245,10 @@ Open Explore, Help & support. Select your ticket to read the conversation. To re
 ## review-payee
 
 Open Explore, Accounts & recipients and find People you pay. Use Search saved recipients to find the name, bank or account number.
+
+## saved-bill
+
+Open Explore, Pay bills. Locate your bill and choose Save bill and remind me.
 
 ## savings
 
@@ -193,6 +273,10 @@ Use the sign-in screen and complete verification there. Manage your sign-in opti
 ## statement
 
 Open Explore, Statements. Set From and To, select PDF document or CSV spreadsheet, then choose Download statement.
+
+## stop-response
+
+While a response is being generated, select Stop response in the message composer.
 
 ## support
 
@@ -226,6 +310,10 @@ Open Explore, Cards and select your frozen card. Choose Unfreeze card and comple
 
 Report the unfamiliar debit through Explore, Help & support. Find its reference in Activity. If the card may still be in use by someone else, open Cards and choose Freeze card.
 
+## upload-file
+
+In Explore, Documents choose Upload a document. Once it is ready, choose Ask about document and type your question. A scanned PDF needs a text version.
+
 ## verify-message
 
 Open the NovaBank app yourself and use Help and support to check the message. Keep passwords and verification codes out of replies.
@@ -237,6 +325,10 @@ VietQR presents payment or transfer details in a QR code. Always verify the reci
 ## view-limit
 
 Ask Assistant for your current per-transfer limit. You can check the amount before deciding whether to request a change.
+
+## withdraw-savings
+
+Open Explore, Savings. Check the deposit, its maturity and estimated interest. Choose Review withdrawal to review taking the money out.
 
 ## wrong-transfer
 

@@ -60,7 +60,7 @@ def test_document_term_uses_grounded_answer_for_display_and_audit(client, engine
     assert finished.status_code == 200
     displayed = finished.json()['message']['content']
     assert ('24 months' in displayed) is stated
-    assert ('could not verify an answer' in displayed) is not stated
+    assert ('could not find a passage' in displayed) is not stated
 
 
 def test_later_unanswered_document_read_cannot_reuse_the_earlier_citation(client, engines, monkeypatch):
@@ -82,7 +82,7 @@ def test_later_unanswered_document_read_cannot_reuse_the_earlier_citation(client
     finished = client.post('/api/agent/finish', headers=token,
                            json={'answer':'The fee is 9,000 VND.', 'latency_ms':1})
     assert finished.status_code == 200
-    assert 'could not verify an answer' in finished.json()['message']['content']
+    assert 'could not find a passage' in finished.json()['message']['content']
 
 @pytest.mark.parametrize('cfg',['C','D'])
 def test_document_selection_is_bound_to_user_not_model(client, engines, monkeypatch,cfg):

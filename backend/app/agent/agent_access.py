@@ -677,7 +677,8 @@ def context(db, user, run):
             fallback = prior or display_topic(intent['text'])
             catalogue_context['guidance_route'] = {
                 'fallback': fallback, 'immediate': prior or (fallback if fallback in DISPLAY_SAFETY else immediate_id(intent['text'], fallback))}
-        if selector_question and hint.get('read_route') and not hint.get('clarification') and not p1:
+        simple_lookup = re.fullmatch(r'(?i)(?:show|list|display) (?:my |the )?(?:accounts|cards|bills|tickets|transactions|payees)[.?! ]*', intent['text'].strip())
+        if selector_question and hint.get('read_route') and not simple_lookup and not hint.get('clarification') and not p1:
             fallback = display_topic(intent['text'])
             catalogue_context['guidance_route'] = {'fallback': 'own-records',
                 'immediate': fallback if fallback in DISPLAY_SAFETY else None, 'read_only_hint': True}

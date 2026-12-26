@@ -215,6 +215,7 @@ function TransferFlow({ user, start, onClose, onDone, onOrigin, step, onNavigate
     <form className="qr-form" onSubmit={submit} noValidate>
       {start.source_origin === 'qr' && <section aria-label="Text from the QR code">
         <strong>Text from the QR code</strong>
+        {!internal && <p role="alert">External bank recipient. Check the account before continuing.</p>}
         <p>Check the bank, account and amount. NovaBank has not verified the account name in the image.</p>
         {start.to_name && <p>Encoded name: <q><bdi>{start.to_name}</bdi></q></p>}
         {start.amount_vnd == null && <p>The code has no amount. Enter it below.</p>}

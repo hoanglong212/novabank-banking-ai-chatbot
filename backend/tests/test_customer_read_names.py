@@ -37,8 +37,8 @@ def test_dated_history_furnishes_senders_and_recipients(client, alice, monkeypat
     assert live == message['content'] and '<NAME' not in live
     names = ['Iris Vale', 'Maple Bindery']
     if config == 'D':
-        assert 'TX-IRIS' in live and 'from the quoted bank data' in live
-        assert 'TX-MAPLE' in live and 'to the quoted bank data' in live
+        assert 'TX-IRIS' in live and 'from sender' in live
+        assert 'TX-MAPLE' in live and 'to recipient' in live
         assert all(name not in live for name in names)
         assert sorted(message['bank_references']) == sorted(names)
     elif config in ('B', 'C'):
