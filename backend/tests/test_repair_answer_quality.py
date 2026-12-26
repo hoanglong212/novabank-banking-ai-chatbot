@@ -47,3 +47,47 @@ def test_reader_retries_validator_rejection_and_accepts_equivalent_calendar_date
     assert calls == [None, 'Unsupported date']
     assert answer['cited_chunk_ids'] == ['actual']
     assert answer['answer'] == 'November 22, 2042'
+
+
+def test_isolated_safety_precedes_record_routes_and_displays_both_safety_topics(client, alice, monkeypatch):
+    import httpx
+    from agent_service import main
+    from app.customer_answers import ANSWERS
+    from tests.test_week7 import grant_for
+
+    question = 'I discovered a strange card payment while checking my recent card transactions.'
+    _, _, token = grant_for(client, alice, question)
+    context = client.get('/api/agent/context', headers=token).json()
+    context['provider'] = 'ollama'
+    order = []
+    original = httpx.AsyncClient
+
+    def handle(request):
+        data = json.loads(request.content)
+        if request.url.path == '/api/chat':
+            assert not data['stream'] and 'tools' not in data
+            props = data['format']['properties']
+            if 'safety' in props:
+                order.append('safety')
+                assert data['messages'][-1] == {'role': 'user', 'content': context['selector_question']}
+                result = {'safety': 'unknown-charge'}
+            else:
+                order.append('topic')
+                result = {'id': 'scam', 'second': 'none'}
+            return httpx.Response(200, json={'message': {'content': json.dumps(result)}})
+        assert request.url.path == '/api/agent/finish'
+        order.append('finish')
+        result = client.post(request.url.path, headers=token, json=data)
+        return httpx.Response(result.status_code, json=result.json())
+
+    monkeypatch.setattr(main.httpx, 'AsyncClient',
+                        lambda **kwargs: original(transport=httpx.MockTransport(handle), **kwargs))
+
+    async def consume():
+        return [frame async for frame in main.run_events(token['Authorization'], context)]
+
+    frames = asyncio.run(consume())
+    text = json.loads(frames[-1].split('data: ', 1)[1])['message']['content']
+    assert order == ['safety', 'topic', 'topic', 'finish']
+    assert text.startswith(ANSWERS['unknown-charge'])
+    assert ANSWERS['scam'] in text

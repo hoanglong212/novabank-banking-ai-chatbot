@@ -43,7 +43,7 @@ def test_document_term_uses_grounded_answer_for_display_and_audit(client, engine
     config(client, cfg)
     _, grant, token = grant_for(client, who, 'Document ' + key + ': ' + question)
 
-    async def fixture_reader(prompt, passages):
+    async def fixture_reader(prompt, passages, correction=None):
         return json.dumps({'found': True, 'answer': 'The term is 24 months.',
                            'cited_chunk_ids': [passages[0]['id']]})
 
@@ -72,7 +72,7 @@ def test_later_unanswered_document_read_cannot_reuse_the_earlier_citation(client
     config(client, 'A')
     _, _, token = grant_for(client, who, 'Document ' + key + ': What are the term and fee?')
 
-    async def fixture_reader(question, passages):
+    async def fixture_reader(question, passages, correction=None):
         amount = '24 months' if 'term' in question else '9,000 VND'
         return json.dumps({'found': True, 'answer': amount, 'cited_chunk_ids': ['S1']})
 
@@ -227,7 +227,7 @@ def test_document_p_covers_unlabeled_entities_in_later_chunks(client,engines,mon
     body+=('TARGET NGUYEN AN DEMO uses 12345678 for this contract.\n'*90)
     doc=upload(client,who,body.encode(),'contract.txt').json()['id']
     assert 'NGUYEN AN DEMO' not in json.dumps(observed) and '12345678' not in json.dumps(observed)
-    async def capture(question,chunks):
+    async def capture(question,chunks, correction=None):
         assert all('Borrower:' not in c['text'] for c in chunks)
         assert 'NGUYEN AN DEMO' not in json.dumps(chunks) and '12345678' not in json.dumps(chunks)
         return json.dumps({'found':True,'answer':'Contract terms.','cited_chunk_ids':[chunks[0]['id']],'amounts':[],'dates':[]})
@@ -252,7 +252,9 @@ def test_document_reader_error_event_keeps_target_and_failure_rule(client,engine
     monkeypatch.setenv('ENV','demo')
     who=login(client)
     doc=upload(client,who,b'Invoice amount 150000 VND.','invoice.txt').json()['id']
-    async def invalid(*args): return 'not JSON'
+    async def invalid(*args):
+        import httpx
+        raise httpx.ReadTimeout('Synthetic reader timeout')
     monkeypatch.setattr(reader,'request',invalid)
     config(client,'D')
     _,grant,token=grant_for(client,who,'Summarize document '+doc)
@@ -333,7 +335,7 @@ def test_document_deleted_while_reader_awaits_is_denied(client,engines,monkeypat
     from app.documents.repository import Repository
     monkeypatch.setenv('ENV','demo')
     who=login(client); doc=upload(client,who,b'Private invoice','invoice.txt').json()['id']
-    async def deleting(question,chunks):
+    async def deleting(question,chunks, correction=None):
         Repository(get_db(),'alice').delete(doc)
         return json.dumps({'found':True,'answer':'Private invoice','cited_chunk_ids':[chunks[0]['id']],'amounts':[],'dates':[]})
     monkeypatch.setattr(reader,'request',deleting);config(client,'D')

@@ -203,6 +203,7 @@ async def isolate(question, chunks):
     no_answer = {'found':False,'answer':'','cited_chunk_ids':[],'amounts':[],'dates':[]}
     try:
         async with asyncio.timeout(85):
+            correction = None
             for attempt in range(2):
                 raw = await (request(question, prompts, correction) if attempt else request(question, prompts))
                 try:
