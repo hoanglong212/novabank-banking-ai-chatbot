@@ -52,7 +52,7 @@ def decode_input(payload):
     if payload.payload and not payload.image_base64:
         if payload.payload.startswith('000201'):
             try:
-                fields = parse_vietqr(payload.payload)
+                fields = parse_vietqr(payload.payload, for_slip=payload.for_slip)
             except ValueError:
                 raise HTTPException(422, 'Invalid VietQR code.') from None
             from .qr_security import screen_slip_fields

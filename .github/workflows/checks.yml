@@ -63,7 +63,7 @@ jobs:
       - name: Backend tests and financial coverage
         env:
           ENV: lab
-        run: python scripts/financial-coverage.py
+        run: QR_SIGNING_KEY="$(openssl rand -hex 32)" python scripts/financial-coverage.py
       - run: python -m pytest research/tests -q
       - run: npm ci
         working-directory: frontend

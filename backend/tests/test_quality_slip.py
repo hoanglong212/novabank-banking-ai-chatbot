@@ -21,3 +21,17 @@ def test_signed_slip_preserves_payment_data():
     assert {key: result[key] for key in data} == data
     with pytest.raises(HTTPException):
         decode(payload + '0', slip=True)
+
+
+def test_signed_slip_commits_the_reviewed_message(client, alice):
+    data = {'bank': 'NovaBank', 'account_no': 'ACC-BOB-001', 'amount_vnd': 15000,
+            'add_info': 'studio hire'}
+    signed = encode(data)
+    form = {'to_account': data['account_no'], 'amount_vnd': data['amount_vnd'],
+            'content': data['add_info']}
+    response = client.post('/api/transfers', headers={**alice, 'X-Novabank-Qr-Payload': signed}, json=form)
+    assert response.status_code == 201
+    draft = response.json()
+    assert draft['content'] == form['content']
+    assert draft['status'] == 'PENDING_OTP'
+    assert not draft.get('transaction_id')

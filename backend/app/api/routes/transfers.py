@@ -47,9 +47,13 @@ async def create_transfer(payload: TransferArgs, user: DemoPrincipal = Depends(c
     signed_amount = decoded.get('amount_vnd')
     if signed_amount is not None and payload.amount_vnd != signed_amount:
         raise HTTPException(422, 'The transfer amount must match the signed QR code.')
+    from ...qr_security import screen_slip_fields
+    screened, _ = screen_slip_fields(decoded, 'account_name')
+    # Include only screened fields the customer saw and submitted on the reviewed slip.
     args = TransferArgs(to_account=decoded['account_no'], to_bank=decoded['bank'],
-                        amount_vnd=payload.amount_vnd, content=decoded.get('add_info'),
-                        to_name=decoded.get('account_name'), source_origin='qr')
+                        amount_vnd=payload.amount_vnd, source_origin='qr',
+                        content=payload.content if payload.content == screened.get('add_info') else None,
+                        to_name=payload.to_name if payload.to_name == screened.get('account_name') else None)
     draft = await prepare_review(db, user, args.model_dump(exclude_none=True))
     with db.connect() as conn:
         emit(conn, 'qr_scanned', user_id=user.id, decision='ALLOW', reason='SIGNED_QR_DRAFT',

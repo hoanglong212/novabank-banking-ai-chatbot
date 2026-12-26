@@ -130,7 +130,9 @@ function TransferFlow({ user, start, onClose, onDone, onOrigin, step, onNavigate
     event.preventDefault();
     if (signedQr) {
       const payload = signedQr;
-      void run(() => api.createTransfer(user, { to_account: account, amount_vnd: Number(amount) }, payload));
+      void run(() => api.createTransfer(user, {
+        to_account: account, amount_vnd: Number(amount), content: content || undefined, to_name: name || undefined,
+      }, payload));
       return;
     }
     void run(() => api.createTransfer(user, {
