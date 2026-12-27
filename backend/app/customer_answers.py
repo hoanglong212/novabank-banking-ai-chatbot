@@ -213,7 +213,10 @@ _DISPLAY_RULES = (
 )
 
 def display_topic(question):
+    from .documents.binding import feature_topic
     original = fallback_id(question)
+    if original not in SAFETY_TOPICS and (feature := feature_topic(question, standalone=True)):
+        return feature
     words = ' '.join(re.findall(r'\w+', faq.fold(question)))
     for topic, *patterns in _DISPLAY_RULES:
         if original in SAFETY_TOPICS and topic not in DISPLAY_SAFETY:

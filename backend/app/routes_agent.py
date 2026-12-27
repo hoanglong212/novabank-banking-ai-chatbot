@@ -321,13 +321,34 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
         return StreamingResponse(rejected(), media_type='text/event-stream')
     from .faq import exact_question
     from .transfer_chat import followup
+    from .documents.binding import DOCUMENT_SELECTION_HELP, DocumentSelectionRequired, ID, feature_topic
+
+    def complete_from_bank(reply, source):
+        db.append_message(conversation_id, 'user', verdict.text)
+        answer = db.append_message(conversation_id, 'assistant', reply)
+
+        async def verified_answer():
+            yield sse('complete', {'message': answer, 'response_source': source,
+                                   'tool_events': db.list_events(conversation_id)[-12:]})
+        return StreamingResponse(verified_answer(), media_type='text/event-stream', headers={'Cache-Control': 'no-store'})
+
+    if user.role == 'customer' and (topic := feature_topic(verdict.text, standalone=True)):
+        from .customer_answers import ANSWERS, display_topic
+        if display_topic(verdict.text) == topic:
+            return complete_from_bank(ANSWERS[topic], 'application_template')
     selected_id = payload.document_id
     if selected_id is not None:
         from .documents.repository import Repository
-        from .documents.binding import ID
-        if user.role != 'customer' or not ID.fullmatch(selected_id):
+        if user.role != 'customer':
             raise HTTPException(422, 'Choose a ready file from My documents.')
-        Repository(db, user.id).get(selected_id, ready=True)
+        if not ID.fullmatch(selected_id):
+            return complete_from_bank(DOCUMENT_SELECTION_HELP, 'application_template')
+        try:
+            Repository(db, user.id).get(selected_id, ready=True)
+        except HTTPException as error:
+            if error.status_code != 404:
+                raise
+            return complete_from_bank(DOCUMENT_SELECTION_HELP, 'application_template')
     article = None if selected_id else exact_question(payload.content)
     bank_answer = None
     source = 'bank_transfer_status'
@@ -341,14 +362,12 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
         elif user.role == 'customer' and not selected_id:
             bank_answer = followup(conn, user.id, conversation_id, payload.content)
     if bank_answer:
-        db.append_message(conversation_id, 'user', verdict.text)
-        answer = db.append_message(conversation_id, 'assistant', bank_answer)
-        async def verified_answer():
-            yield sse('complete', {'message': answer, 'response_source': source,
-                                   'tool_events': db.list_events(conversation_id)[-12:]})
-        return StreamingResponse(verified_answer(), media_type='text/event-stream', headers={'Cache-Control': 'no-store'})
+        return complete_from_bank(bank_answer, source)
     text = f'Document {selected_id}: {verdict.text}' if selected_id else verdict.text
-    grant = await issue_run(db, user, conversation_id, text, payload.profile)
+    try:
+        grant = await issue_run(db, user, conversation_id, text, payload.profile)
+    except DocumentSelectionRequired:
+        return complete_from_bank(DOCUMENT_SELECTION_HELP, 'application_template')
     db.append_message(conversation_id, 'user', verdict.text)
     async def events():
         yield sse('run', {'run_id': grant['run_id'], 'status': 'RUNNING', 'profile': grant['profile']})

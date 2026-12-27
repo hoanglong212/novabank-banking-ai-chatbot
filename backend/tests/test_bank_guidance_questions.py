@@ -31,9 +31,12 @@ QUESTIONS = {
 }
 
 
-SELECTION_REQUIRED = {'Which documents can be uploaded?', 'How does the invoice screen work?',
-                      'How does document upload work?'}
-OUTCOMES = {'What is the deposit balance screen?':
+SELECTION_REQUIRED = {'How does the invoice screen work?'}
+OUTCOMES = {
+            'Which documents can be uploaded?': ANSWERS['upload-file'],
+            'How does document upload work?': ANSWERS['upload-file'],
+            'Where can a customer upload a file?': ANSWERS['upload-file'],
+            'What is the deposit balance screen?':
             'I have not verified those current amounts. Please check the banking screen or ask me to check again.'}
 EXTRA = [('documents', 'Where can a customer upload a file?'), ('documents', 'Where does a PDF go?'),
          ('bills', 'Where can I view a utility payment?')]
@@ -51,3 +54,28 @@ def test_ordinary_guidance_from_customer_words(client, alice, topic, question):
     shown = preview(client, token, 'Plain unselected prose.')
     assert shown == finish(client, token, 'Plain unselected prose.')
     assert shown == OUTCOMES.get(question, ANSWERS[topic]), question
+
+
+@pytest.mark.parametrize(('question', 'answer'), [
+    ('How do I upload a document?', ANSWERS['upload-file']),
+    ('Where can I delete a file I uploaded?', ANSWERS['delete-file']),
+    ('What amount was quoted in my uploaded PDF?', 'Choose one ready document in My documents, then ask your question.'),
+])
+def test_document_chat_returns_a_saved_assistant_message(client, alice, question, answer):
+    import json
+
+    cid = client.post('/api/conversations', headers=alice, json={'title': 'Document guidance'}).json()['id']
+    response = client.post(f'/api/conversations/{cid}/stream', headers=alice,
+                           json={'content': question})
+    assert response.status_code == 200 and response.headers['content-type'].startswith('text/event-stream')
+    done = next(line for line in response.text.splitlines() if line.startswith('data: '))
+    assert json.loads(done[6:])['message']['content'] == answer
+    saved = client.get(f'/api/conversations/{cid}/messages', headers=alice).json()
+    assert saved[-1]['role'] == 'assistant' and saved[-1]['content'] == answer
+
+
+def test_statement_export_does_not_need_an_existing_file():
+    from app.documents.binding import requested
+
+    assert not requested('Where can I find my statement and how do I save the file?')
+    assert requested('What price does the PDF say I need to pay?')
