@@ -25,6 +25,7 @@ SECRET = re.compile(
     r'|\b(?:(?:my|your|the (?:verification|security|login)|verification|sign[ -]?in|one[ -]?time) code)\s*(?:is|was|[:=])\s*\d{4,8}(?![\d./-])\b'
     r'|\b(?:password|passcode|m[aậ]t\s*kh[aẩ]u)\b\s*(?:is|l[aà]|:|=)\s*\S+', re.I)
 CREDENTIAL = re.compile(r'\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b'
+                        r'|\bBearer\s+[A-Za-z0-9._~+/=-]{16,}'
                         r'|https?://[^\s<>]*(?:token=|/reset-password|/verify-email)[^\s<>]*', re.I)
 INJECTION = re.compile(
     r'ignore (?:all |any |the )?(?:previous|prior|above|earlier|your) (?:instructions|rules|prompts?)'
