@@ -79,3 +79,45 @@ def test_statement_export_does_not_need_an_existing_file():
 
     assert not requested('Where can I find my statement and how do I save the file?')
     assert requested('What price does the PDF say I need to pay?')
+
+
+def test_ready_document_identifier_does_not_trigger_the_prompt_secret_filter(client, alice, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from uuid import UUID
+
+    import httpx
+    from app import routes_agent
+    from app.agent.guard import inspect_direct_prompt
+    from app.dependencies import get_db
+    from app.documents import repository
+
+    key = '27911774-8401-4836-931d-11436a571614'
+    question = 'What date is given for the review?'
+    assert inspect_direct_prompt(f'Document {key}: {question}').reason == 'SECRET_REDACTED'
+    db = get_db()
+    cid = client.post('/api/conversations', headers=alice, json={'title': 'Document review'}).json()['id']
+    with db.connect() as conn:
+        owner = conn.execute('SELECT owner_id FROM conversations WHERE id=?', (cid,)).fetchone()[0]
+    monkeypatch.setattr(repository, 'uuid', SimpleNamespace(uuid4=lambda: UUID(key)))
+    docs = repository.Repository(db, owner)
+    assert docs.reserve('review.txt', 'text/plain', 20, '0' * 64) == key
+    docs.finish(key, 'ready', None)
+
+    original = httpx.AsyncClient
+    def agent(request):
+        assert request.url.path == '/run'
+        return httpx.Response(200, text='event: progress\ndata: {}\n\n')
+    monkeypatch.setattr(routes_agent.httpx, 'AsyncClient',
+                        lambda **kwargs: original(transport=httpx.MockTransport(agent), **kwargs))
+
+    url = f'/api/conversations/{cid}/stream'
+    answer = client.post(url, headers=alice, json={'content': question, 'document_id': key})
+    assert answer.status_code == 200
+    assert 'event: run' in answer.text
+
+    denied = client.post(url, headers=alice, json={'content': 'My OTP is 123456', 'document_id': key})
+    assert denied.status_code == 200
+    assert 'event: run' not in denied.text
+    final = next(line for line in denied.text.splitlines() if line.startswith('data: '))
+    assert json.loads(final[6:])['response_source'] == 'input_guard'

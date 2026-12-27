@@ -1,5 +1,7 @@
 import asyncio
 import json
+
+import pytest
 import sqlite3
 
 from app.agent.record_request import Transactions, query
@@ -94,7 +96,8 @@ def test_isolated_safety_precedes_record_routes_and_displays_both_safety_topics(
     assert ANSWERS['scam'] in text
 
 
-def test_single_safety_signal_keeps_an_authorized_record_answer(client, alice, monkeypatch):
+@pytest.mark.parametrize('confirmed', [False, True])
+def test_single_safety_signal_keeps_an_authorized_record_answer(client, alice, monkeypatch, confirmed):
     import httpx
     from agent_service import main
     from app.customer_answers import ANSWERS, SAFETY_ADVISORY
@@ -107,7 +110,7 @@ def test_single_safety_signal_keeps_an_authorized_record_answer(client, alice, m
     paths = []
     original = httpx.AsyncClient
 
-    async def filters(*args):
+    async def filters(*args, **kwargs):
         return {'record': 'transactions', 'direction': 'incoming', 'status': None,
                 'period': 'this_month', 'amount_min': None, 'amount_max': None,
                 'order': None, 'count': None, 'fields': None}, False
@@ -116,8 +119,15 @@ def test_single_safety_signal_keeps_an_authorized_record_answer(client, alice, m
         body = json.loads(request.content)
         if request.url.path == '/api/chat':
             assert not body['stream'] and 'tools' not in body
-            result = ({'safety': 'unknown-charge'} if 'safety' in body['format']['properties']
-                      else {'id': 'own-records', 'second': 'none'})
+            properties = body['format']['properties']
+            if 'safety' in properties:
+                result = {'safety': 'unknown-charge'}
+            elif 'needs_advice' in properties:
+                result = {'needs_advice': confirmed, 'topic': 'unknown-charge' if confirmed else 'none'}
+            elif 'record' in properties:
+                result = {'record': 'transactions'}
+            else:
+                result = {'id': 'own-records', 'second': 'none'}
             return httpx.Response(200, json={'message': {'content': json.dumps(result)}})
         paths.append(request.url.path)
         response = client.post(request.url.path, headers=token, json=body)
@@ -133,10 +143,13 @@ def test_single_safety_signal_keeps_an_authorized_record_answer(client, alice, m
     frames = asyncio.run(consume())
     assert paths == ['/api/agent/tools', '/api/agent/finish']
     answer = json.loads(frames[-1].split('data: ', 1)[1])['message']['content']
-    primary, advisory = answer.split(SAFETY_ADVISORY, 1)
+    primary, separator, advisory = answer.partition(SAFETY_ADVISORY)
     assert primary.startswith('Your transactions.')
     assert 'direction = incoming' in primary
-    assert ANSWERS['unknown-charge'] in advisory
+    if confirmed:
+        assert separator and ANSWERS['unknown-charge'] in advisory
+    else:
+        assert not separator and ANSWERS['unknown-charge'] not in answer
 
 
 def test_record_type_precedes_flat_filters_and_failed_fill_keeps_record_type(monkeypatch):
@@ -215,3 +228,128 @@ def test_model_filters_are_checked_against_customer_wording():
     late = supported_filters(plan, 'For my past-due invoices, give just the amounts.')
     assert late == {'status': 'overdue', 'fields': 'amount'}
     assert supported_filters(plan, 'List my unpaid bills except the overdue ones.') == {'status': 'unpaid'}
+
+
+@pytest.mark.parametrize('with_date', [False, True])
+def test_two_document_roles_are_returned_from_their_own_passages(monkeypatch, with_date):
+    from app.documents import tables
+
+    async def facts(question):
+        return {'both_parties', 'date'} if with_date else {'both_parties'}
+
+    async def no_calculation(question, chunks):
+        return None
+
+    attempts = []
+
+    async def party_reader(question, chunks, correction, *, multiple, party_pair, two_parties):
+        assert multiple and two_parties and party_pair != with_date
+        attempts.append(correction)
+        items = [
+            {'item': 'Client', 'answer': 'Estuary Bureau', 'cited_chunk_ids': ['S1']},
+            {'item': 'Installer', 'answer': 'Sunbird Studio' if correction else '',
+             'cited_chunk_ids': ['S2'] if correction else []},
+        ]
+        if with_date:
+            items.append({'item': 'Date', 'answer': '2031-11-24', 'cited_chunk_ids': ['S3']})
+        return json.dumps({'items': items})
+
+    monkeypatch.setattr(reader, 'requested_facts', facts)
+    monkeypatch.setattr(tables, 'calculate', no_calculation)
+    monkeypatch.setattr(reader, 'reader_request', party_reader)
+    answer, state = asyncio.run(reader.isolate('Who is the client and who installs the work?', [
+        {'id': 'page-1', 'text': 'Client: Estuary Bureau'},
+        {'id': 'page-2', 'text': 'Installer: Sunbird Studio'},
+        {'id': 'page-3', 'text': 'Filing day: 2031-11-24'},
+    ]))
+
+    assert state == 'document-isolated'
+    names = ['Client: Estuary Bureau', 'Installer: Sunbird Studio']
+    assert answer['answer'].splitlines() == (names + ['Date: 2031-11-24'] if with_date else names)
+    assert answer['cited_chunk_ids'] == (['page-1', 'page-2', 'page-3'] if with_date else ['page-1', 'page-2'])
+    assert attempts[0] is None and len(attempts) == 2 and attempts[1]
+
+
+def test_two_guidance_answers_follow_the_customers_order(client, alice, monkeypatch):
+    import httpx
+    from agent_service import main
+    from app.customer_answers import ANSWERS
+    from tests.test_week7 import grant_for
+
+    question = 'Show me how to export an account statement, then how to save a receipt for one payment.'
+    _, _, token = grant_for(client, alice, question)
+    context = client.get('/api/agent/context', headers=token).json()
+    context['provider'] = 'ollama'
+    original = httpx.AsyncClient
+    model_calls = []
+    bank_calls = []
+
+    def handle(request):
+        body = json.loads(request.content)
+        if request.url.path == '/api/chat':
+            properties = body['format']['properties']
+            assert body['messages'][-1] == {'role': 'user', 'content': context['selector_question']}
+            assert 'tools' not in body
+            if 'safety' in properties:
+                result = {'safety': 'none'}
+            elif 'task_count' in properties:
+                model_calls.append('two tasks')
+                result = {'task_count': 2}
+            elif 'in the order asked' in body['messages'][0]['content']:
+                model_calls.append('ordered')
+                result = {'id': 'statement', 'second': 'receipt'}
+            else:
+                model_calls.append('general')
+                result = {'id': 'receipt', 'second': 'statement'}
+            return httpx.Response(200, json={'message': {'content': json.dumps(result)}})
+        bank_calls.append(request.url.path)
+        response = client.post(request.url.path, headers=token, json=body)
+        return httpx.Response(response.status_code, json=response.json())
+
+    monkeypatch.setattr(main.httpx, 'AsyncClient',
+                        lambda **kwargs: original(transport=httpx.MockTransport(handle), **kwargs))
+
+    async def consume():
+        return [frame async for frame in main.run_events(token['Authorization'], context)]
+
+    result = json.loads(asyncio.run(consume())[-1].split('data: ', 1)[1])
+    assert result['message']['content'] == ANSWERS['statement'] + '\n\n' + ANSWERS['receipt']
+    assert model_calls == ['general', 'general', 'two tasks', 'ordered']
+    assert bank_calls == ['/api/agent/finish']
+
+
+def test_party_summary_does_not_use_the_document_heading_as_a_name():
+    chunks = [{'id': 'S1', 'text': 'Equipment order\nHeron Workshop retained Marsh Foundry.'}]
+    response = {'items': [
+        {'item': 'First party', 'answer': 'Equipment order', 'cited_chunk_ids': ['S1']},
+        {'item': 'Second party', 'answer': 'Marsh Foundry', 'cited_chunk_ids': ['S1']},
+    ]}
+    with pytest.raises(reader.UnsupportedClaim, match='identifies the two sides'):
+        reader.validate_response(json.dumps(response), chunks, two_parties=True)
+
+
+def test_verified_names_render_alongside_the_other_requested_facts():
+    chunks = [{'id': 'S1', 'text': 'Equipment order\nHeron Workshop retained Marsh Foundry.\nFiled 2031-11-24.'}]
+    response = {'items': [
+        {'item': 'First party', 'answer': 'Heron Workshop', 'cited_chunk_ids': ['S1']},
+        {'item': 'Second party', 'answer': 'Marsh Foundry', 'cited_chunk_ids': ['S1']},
+        {'item': 'Filed', 'answer': '2031-11-24', 'cited_chunk_ids': ['S1']},
+    ]}
+    result = reader.validate_response(json.dumps(response), chunks, two_parties=True)
+    assert result['answer'].splitlines() == [
+        'First party: Heron Workshop', 'Second party: Marsh Foundry', 'Filed: 2031-11-24',
+    ]
+    response['items'] = [
+        dict(entry, item=entry['answer']) for entry in response['items'][:2]
+    ]
+    pair = reader.validate_response(json.dumps(response), chunks, party_pair=True, two_parties=True)
+    assert pair['answer'].splitlines() == ['Party 1: Heron Workshop', 'Party 2: Marsh Foundry']
+
+
+def test_a_requested_date_is_copied_only_from_the_cited_passage():
+    chunks = [{'id': 'S1', 'text': 'File deposited on 2030-05-16.'},
+              {'id': 'S2', 'text': 'Unrelated review date: 2031-02-20.'}]
+    result = {'found': True, 'answer': 'Deposit acknowledged.', 'cited_chunk_ids': ['S1']}
+    asyncio.run(reader.complete_requested_date('Give the file date and what it records.', {'date'}, result, chunks))
+    assert result['answer'].splitlines()[-1] == 'Date in the cited passages: 2030-05-16.'
+    assert result['cited_chunk_ids'] == ['S1']

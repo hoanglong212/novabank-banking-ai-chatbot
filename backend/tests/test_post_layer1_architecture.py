@@ -141,6 +141,8 @@ def test_service_receives_reference_instruction_only_when_enabled(client, alice,
                     response = {'safety': 'none'}
                 elif 'id' in properties:
                     response = {'id': 'own-records'}
+                elif 'record' in properties:
+                    response = {'record': 'transactions'}
                 else:
                     assert 'direction' in properties and 'record' not in properties
                     response = dict.fromkeys(properties)

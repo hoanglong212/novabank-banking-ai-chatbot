@@ -145,7 +145,7 @@ def article_answer(conn, run, vault):
         return '\n'.join(lines) or None
 
 
-def render(conn, run, intent, vault):
+def render(conn, run, intent, vault, *, instructions_only=False):
     from ..agent_output import (NOT_DONE, PURPOSE_REQUEST, product_financial_answer,
                                 render_status, status_facts)
     from ..transfer_chat import APPROVED_DRAFT, FOLLOWUP, UNVERIFIED_STATUS
@@ -166,7 +166,7 @@ def render(conn, run, intent, vault):
                     'Review it in the app. Enter any verification code only in the bank confirmation screen, never in this chat.'), False
         return 'Check the approval record in the app for its current status.', False
     from ..customer_answers import requests_instructions
-    if requests_instructions(question):
+    if instructions_only or requests_instructions(question):
         return None, False
     if tool in ('create_transfer', 'create_support_ticket', 'prepare_bill_payment', 'request_card_freeze', 'prepare_transfer_limit'):
         return 'No action has been prepared or completed. Please use the banking screens or provide a specific request with the required details.', False
