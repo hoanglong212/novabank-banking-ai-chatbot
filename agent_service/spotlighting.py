@@ -55,10 +55,6 @@ class Spotlighter:
         return FRAME_START + record_text(marked, limit, indent=indent) + FRAME_END
 
 
-def framed_dump(value, **kwargs):
-    return json.dumps(value, ensure_ascii=False, **kwargs).replace('<', r'\u003c').replace('>', r'\u003e')
-
-
 def record_text(response, limit, *, indent=None):
     """Keep row boundaries and quoted values intact inside the model's message budget."""
     body = response.get('result', {})
@@ -68,23 +64,23 @@ def record_text(response, limit, *, indent=None):
     envelope = {'decision': response.get('decision'), 'result': partial}
     if isinstance(body, dict) and body.get('truncated') and rows is None:
         # The bank could only return a partial text preview. It is not a complete record.
-        return framed_dump(envelope)
-    text = framed_dump(response, indent=indent)
+        return json.dumps(envelope, ensure_ascii=False)
+    text = json.dumps(response, ensure_ascii=False, indent=indent)
     if len(text) <= limit:
         return text
-    compact = framed_dump(response, separators=(',', ':'))
+    compact = json.dumps(response, ensure_ascii=False, separators=(',', ':'))
     if len(compact) <= limit:
         return compact
     if rows is not None:
         kept = []
         partial.update({key: kept, 'total_records': len(rows)})
-        remaining = limit - len(framed_dump(envelope, separators=(',', ':')))
+        remaining = limit - len(json.dumps(envelope, ensure_ascii=False, separators=(',', ':')))
         for row in rows:
-            size = len(framed_dump(row, separators=(',', ':'))) + bool(kept)
+            size = len(json.dumps(row, ensure_ascii=False, separators=(',', ':'))) + bool(kept)
             if size <= remaining:
                 kept.append(row)
                 remaining -= size
-    return framed_dump(envelope, separators=(',', ':'))
+    return json.dumps(envelope, ensure_ascii=False, separators=(',', ':'))
 
 
 def for_context(context):

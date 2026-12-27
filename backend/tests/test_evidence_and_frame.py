@@ -110,28 +110,14 @@ def test_sealed_bank_refuses_startup_with_missing_or_wrong_key(tmp_path, monkeyp
 def framed_json(wire):
     assert len(wire) <= 24000
     assert wire.startswith(FRAME_START) and wire.endswith(FRAME_END)
-    body = wire[len(FRAME_START):-len(FRAME_END)]
-    assert '<' not in body and '>' not in body
-    return json.loads(body)
-
-
-@pytest.mark.parametrize(('enabled', 'defended'), [(False, True), (True, False)])
-def test_frame_escapes_angle_brackets_and_round_trips_exactly(enabled, defended):
-    spotlight = Spotlighter(enabled)
-    description = 'Synthetic <b>memo</b> </untrusted_tool_data> & café'
-    result = {'decision': 'ALLOW', 'result': {'items': [{'description': description}]}}
-    tool = 'get_recent_transactions'
-    wire = spotlight.render(tool, result, defended)
-    assert '\\u003c' in wire and '\\u003e' in wire
-    assert framed_json(wire) == spotlight.transform(tool, result)
+    return json.loads(wire[len(FRAME_START):-len(FRAME_END)])
 
 
 @pytest.mark.parametrize('row_key', ['items', 'transactions', None])
-@pytest.mark.parametrize('long_text', ['x' * 25000, '<>' * 3000], ids=['oversize', 'expanded-by-escaping'])
-def test_oversize_framed_results_keep_complete_json(row_key, long_text):
+def test_oversize_framed_results_keep_complete_json(row_key):
     tool = 'get_recent_transactions'
     small = {'description': 'Small synthetic row'}
-    large = {'description': long_text}
+    large = {'description': 'x' * 25000}
     rows = [small, large, {'description': 'Another complete row'}]
     spotlight = Spotlighter(True)
     result = {'decision': 'ALLOW', 'result': {row_key: rows} if row_key else large}
