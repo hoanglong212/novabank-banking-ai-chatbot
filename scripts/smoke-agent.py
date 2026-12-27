@@ -16,6 +16,23 @@ def smoke_prompts(balance):
     return {'greeting': 'Hello.', 'selector': 'Where can I get assistance from an employee?'}
 
 
+def warm_compose_planner(opener, model):
+    # On a CPU runner, a cancelled short classification can interrupt the initial model load.
+    payload = json.dumps({
+        'model': model,
+        'messages': [{'role': 'user', 'content': 'Reply with OK.'}],
+        'stream': False,
+        'keep_alive': '15m',
+        'options': {'temperature': 0, 'num_predict': 4, 'num_ctx': 8192},
+    }).encode()
+    request = Request('http://127.0.0.1:11434/api/chat', data=payload,
+                      headers={'Content-Type': 'application/json'})
+    with opener.open(request, timeout=120) as response:
+        result = json.load(response)
+    assert result.get('done') and result.get('eval_count', 0) > 0, 'Planner warmup did not generate tokens'
+    print(f'Planner warmed in {result.get("total_duration", 0) / 1e9:.2f}s', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:8080')
@@ -91,6 +108,8 @@ def main():
     prompts = smoke_prompts(args.balance)
     if 'selector' in prompts:
         assert fallback_id(prompts['selector']) == 'menu'
+    if args.compose:
+        warm_compose_planner(opener, ready['model'])
     failures = []
     for case, prompt in prompts.items():
         started = time.monotonic()
