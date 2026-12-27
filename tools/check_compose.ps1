@@ -39,8 +39,15 @@ try {
 
     $tags = Invoke-Docker compose exec -T bank-model-client wget -qO- http://127.0.0.1:11434/api/tags
     $models = @((($tags -join '') | ConvertFrom-Json).models)
-    $pins = @(Get-Content -LiteralPath deploy/models.sha256)
-    if ($models.Count -ne $pins.Count) { throw "Unexpected model count $($models.Count)." }
+    $config = ((Invoke-Docker compose config --format json) -join '') | ConvertFrom-Json
+    $initModels = @($config.services.init.environment.OLLAMA_MODEL,
+                    $config.services.init.environment.DOCUMENT_READER_MODEL)
+    # The initializer provisions the optional comparison model only when selected.
+    $pins = @(Get-Content -LiteralPath deploy/models.sha256 | Where-Object {
+        $modelName = ($_ -split '\s+')[1]
+        $modelName -cne 'qwen3:8b' -or $modelName -cin $initModels
+    })
+    if ($models.Count -ne $pins.Count) { throw "Unexpected model count $($models.Count). Expected $($pins.Count)." }
     foreach ($pin in $pins) {
         $digest, $model = $pin -split '\s+'
         $match = @($models | Where-Object { $_.name -ceq $model -and $_.digest -ceq $digest })
