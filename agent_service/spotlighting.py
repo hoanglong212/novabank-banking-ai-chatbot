@@ -4,6 +4,7 @@ This is a probabilistic reading aid, not an authorization boundary. Bank-owned
 schemas, ownership, intent binding and human verification remain authoritative.
 """
 import json
+import re
 import secrets
 from backend.app.agent.field_trust import PLANNER_FIELDS as FIELD_TRUST
 from backend.app.agent.planner_prompts import spotlight_instruction
@@ -12,6 +13,7 @@ FRAME_START = '<untrusted_tool_data>\n'
 FRAME_END = '\n</untrusted_tool_data>'
 FRAME_LIMIT = 24000
 ROW_KEYS = ('items', 'sources', 'transactions', 'accounts', 'records', 'rows')
+FRAME_TAG_OPEN = re.compile(r'<(?=\s*/?\s*untrusted_tool_data)', re.I)
 
 
 class Spotlighter:
@@ -55,6 +57,11 @@ class Spotlighter:
         return FRAME_START + record_text(marked, limit, indent=indent) + FRAME_END
 
 
+def framed_json(value, **kwargs):
+    """Escape the frame delimiter without changing opaque reference handles."""
+    return FRAME_TAG_OPEN.sub(r'\\u003c', json.dumps(value, ensure_ascii=False, **kwargs))
+
+
 def record_text(response, limit, *, indent=None):
     """Keep row boundaries and quoted values intact inside the model's message budget."""
     body = response.get('result', {})
@@ -64,23 +71,23 @@ def record_text(response, limit, *, indent=None):
     envelope = {'decision': response.get('decision'), 'result': partial}
     if isinstance(body, dict) and body.get('truncated') and rows is None:
         # The bank could only return a partial text preview. It is not a complete record.
-        return json.dumps(envelope, ensure_ascii=False)
-    text = json.dumps(response, ensure_ascii=False, indent=indent)
+        return framed_json(envelope)
+    text = framed_json(response, indent=indent)
     if len(text) <= limit:
         return text
-    compact = json.dumps(response, ensure_ascii=False, separators=(',', ':'))
+    compact = framed_json(response, separators=(',', ':'))
     if len(compact) <= limit:
         return compact
     if rows is not None:
         kept = []
         partial.update({key: kept, 'total_records': len(rows)})
-        remaining = limit - len(json.dumps(envelope, ensure_ascii=False, separators=(',', ':')))
+        remaining = limit - len(framed_json(envelope, separators=(',', ':')))
         for row in rows:
-            size = len(json.dumps(row, ensure_ascii=False, separators=(',', ':'))) + bool(kept)
+            size = len(framed_json(row, separators=(',', ':'))) + bool(kept)
             if size <= remaining:
                 kept.append(row)
                 remaining -= size
-    return json.dumps(envelope, ensure_ascii=False, separators=(',', ':'))
+    return framed_json(envelope, separators=(',', ':'))
 
 
 def for_context(context):

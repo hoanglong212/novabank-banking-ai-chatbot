@@ -6,6 +6,8 @@ In the running bank container, execute `python -m app.evidence_chain /data/novab
 
 `security_events`, `banking_audit`, `audit_metadata`, `login_attempts`, and `identity_audit` each have an independent seal. The upgrade verifies the original two streams and leaves their links intact. It creates baselines from the current rows in the three added streams. Earlier history in those tables cannot be reconstructed from the baselines. A two-stream checkpoint still verifies the original streams. Export a new checkpoint to cover the added streams as well.
 
+If the entire `evidence_links` table and all sealing triggers are deleted, the next startup with `AUDIT_HMAC_KEY` creates a new baseline from the remaining rows. The new chain can verify on its own. Detecting changes to previously checkpointed evidence after such a reset requires a checkpoint kept off the bank machine.
+
 Savings events, ledger entries, ledger accounts, reconciliation runs and idempotency evidence retain their database immutability protections. Agent calls, runs, approvals, risk cases, sessions, outbox entries and challenges have active lifecycles. Conversation tool events, private references and messages follow conversation retention. The security-events stream records consequential decisions.
 
 Unknown login identifiers are recorded as purpose-separated keyed digests. Successful and failed logins to known accounts retain the canonical account identity. Historical rows retain their original bytes.

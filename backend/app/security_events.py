@@ -35,6 +35,10 @@ def safe(value, field=''):
     if isinstance(value, (list, tuple)):
         return [safe(v, field) for v in value]
     if isinstance(value, str):
+        if re.fullmatch(r'(?:TRF|TX|APR|TKT|KB|SAV)-[0-9a-fA-F]{32}', value):
+            return value
+        if field in ('run_id', 'approval_id', 'transfer_id', 'transaction_id') and re.fullmatch(r'[0-9a-f]{32}', value):
+            return value
         # Bank-generated document metadata may contain digit runs resembling PII.
         # Preserve only exact typed hashes/UUID4s; free-form strings still scrub.
         if field in ('sha256', 'prompt_sha256', 'schema_sha256', 'contract_sha256', 'model_digest') and re.fullmatch(r'[0-9a-f]{64}', value):
