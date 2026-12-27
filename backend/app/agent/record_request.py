@@ -69,14 +69,79 @@ def mentioned_numbers(question):
     return numbers
 
 
-def query(conn, owner, plan, question):
+
+# A model proposes filters. Only the words in the bound customer turn can
+# support them. These are aliases for the existing read vocabulary.
+FILTER_WORDS = {
+    'period': {
+        'today': r'(?<!day before )today|this day|since midnight',
+        'yesterday': r'yesterday|the previous day|(?:the )?day before today',
+        'this_month': r'(?:this|current) (?:calendar )?month|since (?:the )?(?:start of (?:this|the) month|month started|(?:this|the) month began|beginning of (?:this|the) month)|so far this month',
+        'last_month': r'(?:last|previous|prior) (?:calendar )?month',
+    },
+    'status': {
+        'pending': r'pending|unsettled|waiting to settle|still processing|not yet completed',
+        'completed': r'completed|settled|finished processing|cleared successfully|processed successfully',
+        'failed': r'failed|unsuccessful|rejected|did not complete',
+        'paid': r'paid|settled|cleared',
+        'unpaid': r'unpaid|outstanding|not (?:yet )?paid|still owe|still need paying|remaining (?:balance|amount)',
+        'overdue': r'overdue|past[ -](?:their |the )?due(?: date)?|late|missed (?:their |the )?(?:deadline|due date)',
+        'open': r'open|awaiting (?:a )?(?:reply|response|answer)|still need (?:a |an )?(?:reply|response|answer)',
+        'in_progress': r'in progress|being worked on|under review',
+        'resolved': r'resolved',
+        'closed': r'closed',
+    },
+    'direction': {
+        'incoming': r'incoming|inbound|credits?(?! card)|credited|deposits? (?:arrived|credited)|(?:money|funds?) (?:in|received|came in|came into|went into)|receive[ds]?|(?:came|come|went) into',
+        'outgoing': r'outgoing|outbound|debits?|debited|money[ -]out|going out of|payment out of|funds? left|left my account|payments? out|withdrawals?|(?:i|we) (?:already )?(?:sent|paid)|made today',
+    },
+    'order': {
+        'newest': r'latest|last(?! (?:calendar )?month)|newest|most recent(?:ly)?|recent first',
+        'oldest': r'earliest(?![ -](?:due|deadlines?))|oldest|first (?:[a-z]+ )?(?:movements?|entries|transfers?|transactions?|cases?)|came first',
+        'due': r'(?:by|in order of) (?:their |the )?(?:earliest |next )?(?:due dates?|deadlines?)|due (?:first|soonest)|(?:earliest|next)[ -]due|come(?:s)? up first by due date',
+        'largest': r'largest|highest|biggest|greatest|costliest|most expensive|high to low|greatest to least|descending (?:by )?amount',
+        'smallest': r'smallest|lowest|least expensive|cheapest|least value|low to high|ascending (?:by )?amount',
+    },
+    'fields': {
+        'status': r'(?:only|just) (?:need )?(?:the |each )?(?:[a-z]+\x27s )?(?:statuses?|states?)|(?:statuses?|states?) (?:only|alone)|(?:is|are|was|were) .{0,45} closed|whether .{0,45} (?:is|was) closed|what(?: is|\x27s) the status|tell me the state',
+        'amount': r'(?:only|just) (?:the |its |each )?amounts?|amounts? (?:only|alone)',
+        'date': r'(?:only|just) (?:the |its |each )?dates?|dates? (?:only|alone)',
+    },
+}
+
+
+def supported_filters(plan, question):
     spec = plan.model_dump(exclude_none=True, exclude={'record'})
+    words = question.casefold().replace('’', "'")
+
+    def supported(field, value):
+        pattern = r'\b(?:' + FILTER_WORDS[field][value] + r')\b'
+        return any(
+            not re.search(r'\b(?:not(?! only)|without|except|omit|exclude|excluding|leave out|leaving out)'
+                          r'(?: (?:the|my|any|all|those|these|already|yet|been|paying))* $', words[:match.start()])
+            for match in re.finditer(pattern, words)
+        )
+
+    if plan.record == 'bills' and spec.get('status') == 'overdue' and not supported('status', 'overdue'):
+        if supported('status', 'unpaid'):
+            spec['status'] = 'unpaid'
+    if (plan.record == 'bills' and spec.get('status') == 'paid' and supported('status', 'unpaid')
+            and not re.search(r'\b(?:already paid|paid and unpaid|unpaid and paid|settled|cleared)\b', words)):
+        spec['status'] = 'unpaid'
     mentioned = mentioned_numbers(question)
-    unapplied = [key for key in ('amount_min', 'amount_max', 'count') if key in spec and spec[key] not in mentioned]
+    for field, value in list(spec.items()):
+        if field in FILTER_WORDS and not supported(field, value):
+            del spec[field]
+        elif field in ('amount_min','amount_max','count') and value not in mentioned:
+            del spec[field]
+    return spec
+
+def query(conn, owner, plan, question):
+    spec = supported_filters(plan, question)
+    unapplied = []
     if plan.record == 'tickets' and spec.get('fields') == 'amount':
         unapplied.append('fields')
-    for key in unapplied:
-        del spec[key]
+        del spec['fields']
     if plan.record == 'transactions':
         source, ownership, date_key = 'transactions r JOIN accounts a ON a.id=r.account_id', 'a.owner_id', 'r.date'
     elif plan.record == 'bills':

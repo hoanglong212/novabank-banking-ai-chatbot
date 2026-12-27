@@ -24,7 +24,8 @@ def test_owner_filter_and_amount_order_precede_cap():
                             status=None, period=None, fields=None, amount_min=999, amount_max=None)
         answer = query(db, 'alice', plan, 'Show the largest one of my incoming payments.')
         assert [row['id'] for row in answer['items']] == ['TX-OLD']
-        assert answer['record_filter']['unapplied'] == ['amount_min']
+        assert answer['record_filter']['unapplied'] == []
+        assert 'amount_min' not in answer['record_filter']['applied']
 
 
 def test_reader_retries_validator_rejection_and_accepts_equivalent_calendar_date(monkeypatch):
@@ -202,3 +203,15 @@ def test_model_no_answer_is_checked_once_more(monkeypatch):
     answer, status = asyncio.run(reader.isolate('Who was the contractor?', [{'id':'stored','text':'Notes'}]))
     assert status == 'document-isolated' and not answer['found']
     assert len(requests) == 2 and requests[1]
+
+
+def test_model_filters_are_checked_against_customer_wording():
+    from app.agent.record_request import Bills, supported_filters
+
+    plan = Bills(record='bills', period='this_month', count=12, fields='amount',
+                 order='newest', status='overdue', amount_min=None, amount_max=None)
+    exact = supported_filters(plan, 'Give me the unpaid invoices.')
+    assert exact == {'status': 'unpaid'}
+    late = supported_filters(plan, 'For my past-due invoices, give just the amounts.')
+    assert late == {'status': 'overdue', 'fields': 'amount'}
+    assert supported_filters(plan, 'List my unpaid bills except the overdue ones.') == {'status': 'unpaid'}
