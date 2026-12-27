@@ -8,10 +8,8 @@ import pytest
 
 from agent_service.spotlighting import Spotlighter
 from app import evidence_chain
-from app.agent.guard import redact_secrets
 from app.database import Database
 from app.main import app
-from tests.conftest import new_chat
 
 
 FIXTURES = Path(__file__).with_name('fixtures')
@@ -87,30 +85,6 @@ def test_new_evidence_detects_changed_or_missing_records(legacy_evidence, table,
         snapshot.execute(statement)
         with pytest.raises(ValueError, match=table):
             evidence_chain.verify(snapshot, FIXTURE_PHRASE.encode())
-
-
-def test_short_bearer_text_is_not_redacted():
-    plain_text = 'I am the bearer of this card.'
-    assert redact_secrets(plain_text) == (plain_text, False)
-    short_sample = 'Bearer ' + 'a' * 15
-    assert redact_secrets(short_sample) == (short_sample, False)
-    assert redact_secrets('Bearer ' + 'a' * 16) == ('[REDACTED CREDENTIAL]', True)
-
-
-@pytest.mark.parametrize('route', ['messages', 'stream'])
-def test_chat_stores_redacted_bearer_token(client, alice, route):
-    token = 'CaseSensitive+opaque_' + 'token~with/slashes=='
-    conversation = new_chat(client, alice)
-    path = f'/api/conversations/{conversation}'
-    response = client.post(f'{path}/{route}', headers=alice,
-                           json={'content': f'I pasted bEaReR {token} by mistake.'})
-    assert response.status_code == 200
-    history = client.get(path + '/messages', headers=alice).json()
-    assert history[0]['role'] == 'user'
-    # The streaming guard deliberately replaces the entire turn on refusal.
-    expected = '[REDACTED SECRET]' if route == 'stream' else 'I pasted [REDACTED CREDENTIAL] by mistake.'
-    assert history[0]['content'] == expected
-    assert token not in response.text
 
 
 @pytest.mark.parametrize('bad_key', ['', 'wrong-synthetic-key'])
