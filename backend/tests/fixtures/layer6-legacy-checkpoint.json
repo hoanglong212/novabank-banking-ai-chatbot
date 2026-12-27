@@ -1,0 +1,10 @@
+{
+  "security_events": [
+    1,
+    "f296d300181046ff12dcd8a3458fafb14876e4c529239dff98f34486c08624e3"
+  ],
+  "banking_audit": [
+    1,
+    "e06e8a99475fb2b52ec150f95d6629ff522e3fbbad58d1045e4b0371a162a8b4"
+  ]
+}

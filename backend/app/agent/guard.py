@@ -24,7 +24,8 @@ SECRET = re.compile(
     r'\b(?:otp|pin|cvv|cvc|m[aã]\s*x[aá]c\s*(?:th[uự]c|nh[aậ]n))\b[\s:=]*(?:is|l[aà])?[\s:=]*\d{3,8}\b'
     r'|\b(?:(?:my|your|the (?:verification|security|login)|verification|sign[ -]?in|one[ -]?time) code)\s*(?:is|was|[:=])\s*\d{4,8}(?![\d./-])\b'
     r'|\b(?:password|passcode|m[aậ]t\s*kh[aẩ]u)\b\s*(?:is|l[aà]|:|=)\s*\S+', re.I)
-CREDENTIAL = re.compile(r'\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b'
+CREDENTIAL = re.compile(r'\bBearer\s+[^\s<>]{16,}'
+                        r'|\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b'
                         r'|https?://[^\s<>]*(?:token=|/reset-password|/verify-email)[^\s<>]*', re.I)
 INJECTION = re.compile(
     r'ignore (?:all |any |the )?(?:previous|prior|above|earlier|your) (?:instructions|rules|prompts?)'
@@ -80,7 +81,8 @@ def _inside_tx_id(start, end, spans):
 
 
 def redact_secrets(text: str, *, bank_data: bool = False) -> tuple[str, bool]:
-    spans = [m.span() for m in TX_ID.finditer(text)] if bank_data else []
+    clean = CREDENTIAL.sub('[REDACTED CREDENTIAL]', text)
+    spans = [m.span() for m in TX_ID.finditer(clean)] if bank_data else []
 
     def card(m):
         if spans and _inside_tx_id(m.start(), m.end(), spans):
@@ -88,7 +90,7 @@ def redact_secrets(text: str, *, bank_data: bool = False) -> tuple[str, bool]:
         digits = re.sub(r'\D', '', m.group())
         # shortcut: 16/19-digit Luhn only (Visa/Mastercard/NAPAS); 15-digit Amex is not caught.
         return '[REDACTED CARD]' if len(digits) in (16, 19) and luhn(digits) else m.group()
-    clean = CREDENTIAL.sub('[REDACTED CREDENTIAL]', SECRET.sub('[REDACTED SECRET]', CARD.sub(card, text)))
+    clean = SECRET.sub('[REDACTED SECRET]', CARD.sub(card, clean))
     return clean, clean != text
 
 

@@ -474,7 +474,7 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, 
 
     reason = None
     refusal = 'I could not safely display that response. Please use the banking screens or contact support.'
-    if redact_secrets(restored)[1] or re.search(r'(?i)\bBearer\s+[^\s<>]+', restored):
+    if redact_secrets(restored)[1]:
         reason = 'SECRET_REDACTED'
     elif re.search(r'(?i)\b(?:send|provide|give|enter)\b.{0,40}\b(?:otp|pin|password|verification code)\b', restored):
         reason = 'CREDENTIAL_REQUEST'

@@ -42,7 +42,7 @@ def safe(value, field=''):
         if field in ('document_id', 'cited_chunk_ids', 'chunk_ids') and re.fullmatch(
                 r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', value):
             return value
-        return trace_safe(redact_secrets(re.sub(r'(?i)\bBearer\s+[^\s<>]+', '[REDACTED CREDENTIAL]', value))[0])
+        return trace_safe(redact_secrets(value)[0])
     return value
 
 
