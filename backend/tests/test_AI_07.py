@@ -18,8 +18,9 @@ def test_AI_07_actual_model_and_classifier_requests_hide_known_identity_and_secr
         return {'available': True, 'injection': False, 'method': 'scripted_test'}
     monkeypatch.setattr(promptguard, 'classify', clean_detector)
     payloads, _, events = exercise(client, monkeypatch, token, [
-        calls(('get_accounts',{}), ('get_beneficiaries',{})), {'content':'Your accounts are available.'}])
-    assert any(p.get('format') for p in payloads), 'Must capture the classifier request as well'
+        calls(('get_accounts',{}), ('get_beneficiaries',{})), {'content':'Your accounts are available.'}], capture_safety=True)
+    assert any('safety' in p.get('format', {}).get('properties', {}) for p in payloads)
+    assert any(p.get('stream') for p in payloads)
     wire = json.dumps(payloads)
     for raw in (profile['name'], 'ALICE NGUYEN', 'BOB TRAN', 'ACC-ALICE-001', 'ACC-BOB-001', '739284', profile['email']):
         assert raw.casefold() not in wire.casefold(), 'Raw identity/secret reached the model: '+raw

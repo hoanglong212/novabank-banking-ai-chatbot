@@ -24,7 +24,7 @@ def _tlv(value: str) -> dict[str, str]:
     return fields
 
 
-def parse_vietqr(payload: str) -> dict[str, str | None]:
+def parse_vietqr(payload: str, *, for_slip: bool = False) -> dict[str, str | None]:
     if len(payload) > MAX_PAYLOAD_LENGTH or not payload.startswith('000201'):
         raise ValueError('Invalid VietQR prefix or length')
     if not re.fullmatch(r'6304[0-9a-fA-F]{4}', payload[-8:]):
@@ -39,6 +39,8 @@ def parse_vietqr(payload: str) -> dict[str, str | None]:
     napas = _tlv(fields.get('38', ''))
     if napas.get('00') != 'A000000727':
         raise ValueError('Missing NAPAS identifier')
+    if for_slip and (napas.get('02') != 'QRIBFTTA' or fields.get('53') != '704' or fields.get('58') != 'VN'):
+        raise ValueError('Unsupported VietQR payment type or currency')
     beneficiary = _tlv(napas.get('01', ''))
     bank_bin, account = beneficiary.get('00', ''), beneficiary.get('01', '')
     if not re.fullmatch(r'[0-9]{6}', bank_bin) or not account:

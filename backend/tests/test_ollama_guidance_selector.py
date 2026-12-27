@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from agent_service import main as service
-from app.customer_answers import ANSWERS, DESCRIPTIONS
+from app.customer_answers import ANSWERS, DESCRIPTIONS, SELECTOR_TOPICS
 from app.dependencies import get_db
 from tests.test_week7 import grant_for
 
@@ -33,7 +33,7 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply
     prose = 'A synthetic sentence from the planner.'
     context['messages'].insert(0, {'role': 'assistant', 'content': history})
     context['messages'].insert(0, {'role': 'tool', 'content': source})
-    planners, selectors, tools = [], [], []
+    planners, selectors, tools, classifiers = [], [], [], []
 
     def serve(request):
         body = json.loads(request.content)
@@ -46,6 +46,11 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply
             return httpx.Response(200, text=json.dumps({'message': message, 'done': True}) + '\n')
         if request.url.path == '/api/chat':
             assert not planners and not tools
+            if 'safety' in body['format'].get('properties', {}):
+                assert not selectors and len(body['messages']) == 2 and 'tools' not in body
+                assert all(value not in json.dumps(body) for value in (source, prose, history))
+                classifiers.append(body)
+                return httpx.Response(200, json={'message': {'content': '{"safety":"none"}'}})
             selectors.append(body)
             if reply == 'timeout':
                 raise httpx.ReadTimeout('synthetic timeout', request=request)
@@ -67,21 +72,25 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply
     async def run_service():
         return [frame async for frame in service.run_events(token['Authorization'], context)]
     frames = asyncio.run(run_service())
-    assert len(selectors) == 1
+    assert len(classifiers) == 1 and len(selectors) == 2
     assert len(planners) == (0 if expected == 'thanks' else 2)
     assert tools == ([] if expected == 'thanks' else ['search_knowledge'])
-    selector, = selectors
+    selector, reversed_selector = selectors
+    assert reversed_selector["messages"][1] == selector["messages"][1]
+    assert all(value not in json.dumps(reversed_selector) for value in (source, prose, history))
+    assert reversed_selector["format"]["properties"]["id"]["enum"] == [*reversed(SELECTOR_TOPICS), "own-records"]
     assert len(selector['messages']) == 2
     prompt, current = selector['messages']
     assert prompt['role'] == 'system' and current == {'role': 'user', 'content': question}
-    assert all(f'{key}: {value}' in prompt['content'].splitlines() for key, value in DESCRIPTIONS.items())
+    assert all(f'{key}: {value}' in prompt['content'].splitlines() for key, value in SELECTOR_TOPICS.items())
     assert all(value not in json.dumps(selector) for value in (source, prose, history))
     assert selector['model'] == context['model']
     assert selector['options']['num_ctx'] == service.PLANNER_CTX
-    assert selector['options']['num_predict'] <= 32 and selector['options']['temperature'] == 0
+    assert selector['options']['num_predict'] <= 64 and selector['options']['temperature'] == 0
     assert 'tools' not in selector and selector['stream'] is False
-    assert selector['format'] == {'type': 'object', 'required': ['id'], 'additionalProperties': False,
-                                 'properties': {'id': {'type': 'string', 'enum': [*DESCRIPTIONS, 'own-records']}}}
+    assert selector['format'] == {'type': 'object', 'required': ['id', 'second'], 'additionalProperties': False,
+                                 'properties': {'id': {'type': 'string', 'enum': [*SELECTOR_TOPICS, 'own-records']},
+                                                'second': {'type': 'string', 'enum': [*SELECTOR_TOPICS, 'own-records', 'none']}}}
     shown = json.loads(frames[-1].split('data: ', 1)[1])['message']
     assert shown['content'] == ANSWERS[expected] and not shown.get('bank_reference_items')
     assert all(value not in ''.join(frames) for value in (source, prose, history))

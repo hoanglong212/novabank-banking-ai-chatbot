@@ -24,9 +24,16 @@ def drive(client, alice, monkeypatch, question, choice, planner=()):
     def transport(request):
         body = json.loads(request.content)
         if request.url.path == '/api/chat' and body.get('format'):
-            order.append('selector')
             assert body['messages'][-1] == {'role': 'user', 'content': context['selector_question']}
             assert marker not in json.dumps(body) and prose not in json.dumps(body)
+            if 'safety' in body['format'].get('properties', {}):
+                assert 'tools' not in body and len(body['messages']) == 2
+                return httpx.Response(200, json={'message': {'content': '{"safety":"none"}'}})
+            if 'anyOf' in body['format'] or 'record' in body['format'].get('properties', {}):
+                assert 'tools' not in body and len(body['messages']) == 2
+                order.append('record classifier')
+                return httpx.Response(200, json={'message': {'content': '{"record":"none"}'}})
+            order.append('selector')
             return httpx.Response(200, json={'message': {'content': json.dumps({'id': choice})},
                                              'prompt_eval_count': 17, 'eval_count': 4})
         if request.url.path == '/api/chat':
@@ -82,15 +89,15 @@ def test_immediate_guidance(client, alice, monkeypatch, question, topic):
 def test_own_records_keeps_grant_and_isolates_tool_result(client, alice, monkeypatch):
     order, trace, _ = drive(client, alice, monkeypatch, 'Could you check the figures for me?', 'own-records',
                             ['get_accounts', 'answer'])
-    assert order == ['selector', 'planner', 'get_accounts', 'planner']
+    assert order == ['selector', 'selector', 'record classifier', 'planner', 'get_accounts', 'planner']
     assert trace['answer_choice']['selector_id'] == 'own-records'
-    assert trace['input_tokens'] == 23 and trace['output_tokens'] == 8
+    assert trace['input_tokens'] == 40 and trace['output_tokens'] == 12
     assert [c['name'] for c in trace['tool_calls']] == ['get_accounts']
 
 
 def test_policy_selection_only_uses_public_search(client, alice, monkeypatch):
     order, trace, _ = drive(client, alice, monkeypatch, 'Could you explain the requirements?', 'policy')
-    assert order == ['selector', 'search_knowledge']
+    assert order == ['selector', 'selector', 'search_knowledge']
     assert trace['answer_choice']['selector_id'] == 'policy'
 
 
@@ -98,15 +105,16 @@ def test_policy_selection_only_uses_public_search(client, alice, monkeypatch):
                                               ('unknown-id', ANSWERS['menu'])])
 def test_failed_run_uses_the_correct_bank_answer(client, alice, monkeypatch, choice, expected):
     order, trace, text = drive(client, alice, monkeypatch, 'Could you check the figures for me?', choice, ['fail'])
-    assert order == ['selector', 'planner'] and trace['status'] == 'FAILED'
+    classification = ['record classifier'] if choice == 'own-records' else []
+    assert order == ['selector', 'selector', *classification, 'planner'] and trace['status'] == 'FAILED'
     assert trace['termination_reason'] == 'TIME_LIMIT'
     assert text == expected and trace['tool_calls'] == []
 
 
 def test_invalid_selection_non_menu_fallback_needs_no_planner(client, alice, monkeypatch):
     order, trace, text = drive(client, alice, monkeypatch, 'Is a mortgage available?', 'unknown-id')
-    assert order == ['selector'] and trace['answer_choice']['path'] == 'fallback'
-    assert text == ANSWERS['unavailable'] and trace['input_tokens'] == 17 and trace['output_tokens'] == 4
+    assert order == ['selector', 'selector'] and trace['answer_choice']['path'] == 'fallback'
+    assert text == ANSWERS['not-loans'] and trace['input_tokens'] == 34 and trace['output_tokens'] == 8
 
 
 @pytest.mark.parametrize('question,choice,failed,expected', [
@@ -115,7 +123,7 @@ def test_invalid_selection_non_menu_fallback_needs_no_planner(client, alice, mon
     ('Could you explain the options here?', 'ANSWER:documents', False, ANSWERS['documents']),
     ('Could you check the figures for me?', 'ANSWER:own-records', True,
      'I could not check your records right now. Please retry or use the banking screens.'),
-    ('Is a mortgage available?', '', True, ANSWERS['unavailable']),
+    ('Is a mortgage available?', '', True, ANSWERS['not-loans']),
     ('Could you check the figures for me?', 'ANSWER:policy', False,
      ANSWERS['policy']),
 ])

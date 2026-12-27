@@ -44,10 +44,9 @@ test('bank source references and signed QR drafts render in separate customer vi
   expect(qr.ok()).toBe(true);
   const { payload } = await qr.json();
   await nav.getByRole('button', { name: 'QR', exact: true }).click();
-  await page.getByRole('button', { name: 'Dán nội dung mã QR', exact: true }).click();
-  await page.getByLabel('QR text').fill(payload);
-  await page.getByRole('button', { name: 'Đọc mã QR', exact: true }).click();
-  await page.getByRole('button', { name: 'Kiểm tra chuyển tiền', exact: true }).click();
+  await page.getByRole('button', { name: 'Paste QR text', exact: true }).click();
+  await page.getByRole('textbox', { name: 'QR text', exact: true }).fill(payload);
+  await page.getByRole('button', { name: 'Read QR code', exact: true }).click();
   const pending = page.waitForResponse(response => response.url().endsWith('/api/transfers')
     && response.request().method() === 'POST');
   await page.getByRole('dialog', { name: 'Transfer money', exact: true })

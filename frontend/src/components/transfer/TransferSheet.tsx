@@ -130,7 +130,9 @@ function TransferFlow({ user, start, onClose, onDone, onOrigin, step, onNavigate
     event.preventDefault();
     if (signedQr) {
       const payload = signedQr;
-      void run(() => api.createTransfer(user, { to_account: account, amount_vnd: Number(amount) }, payload));
+      void run(() => api.createTransfer(user, {
+        to_account: account, amount_vnd: Number(amount), content: content || undefined, to_name: name || undefined,
+      }, payload));
       return;
     }
     void run(() => api.createTransfer(user, {
@@ -211,6 +213,14 @@ function TransferFlow({ user, start, onClose, onDone, onOrigin, step, onNavigate
 
   return (
     <form className="qr-form" onSubmit={submit} noValidate>
+      {start.source_origin === 'qr' && <section aria-label="Text from the QR code">
+        <strong>Text from the QR code</strong>
+        {!internal && <p role="alert">External bank recipient. Check the account before continuing.</p>}
+        <p>Check the bank, account and amount. NovaBank has not verified the account name in the image.</p>
+        {start.to_name && <p>Encoded name: <q><bdi>{start.to_name}</bdi></q></p>}
+        {start.amount_vnd == null && <p>The code has no amount. Enter it below.</p>}
+        {!!start.qr_omitted?.length && <p>Unsafe text from the image was omitted.</p>}
+      </section>}
       {error && <div className="form-error" role="alert">{error}</div>}
       <div className="field">
         <span>Recipient bank</span>
@@ -225,21 +235,21 @@ function TransferFlow({ user, start, onClose, onDone, onOrigin, step, onNavigate
       </div>
       <label className="field">
         <span>{internal ? 'NovaBank account ID' : 'Account number'}</span>
-        <input autoComplete="off" value={account} readOnly={!!signedQr} placeholder={internal ? 'ACC-BOB-001' : '6–19 digits'}
+        <input autoComplete="off" value={account} placeholder={internal ? 'ACC-BOB-001' : '6–19 digits'}
           inputMode={internal ? 'text' : 'numeric'} aria-invalid={account !== '' && !validAccount}
-          onChange={e => setAccount(internal ? e.target.value.toUpperCase().trim() : e.target.value.replace(/\D/g, '').slice(0, 19))} />
+          onChange={e => { setSignedQr(undefined); setAccount(internal ? e.target.value.toUpperCase().trim() : e.target.value.replace(/\D/g, '').slice(0, 19)); }} />
       </label>
-      {!internal && !signedQr && (
+      {!internal && (
         <label className="field">
           <span>Recipient name <small>optional</small></span>
-          <input value={name} maxLength={50} placeholder="NGUYEN VAN A" onChange={e => setName(e.target.value.toUpperCase())} />
+          <input value={name} maxLength={50} placeholder="NGUYEN VAN A" onChange={e => { setSignedQr(undefined); setName(e.target.value); }} />
         </label>
       )}
       <label className="field">
         <span>Amount</span>
         <span className="input-suffix">
-          <input inputMode="numeric" readOnly={!!(signedQr && start.amount_vnd)} value={amount ? Number(amount).toLocaleString('en-US') : ''} placeholder="0"
-            onChange={e => setAmount(e.target.value.replace(/\D/g, '').slice(0, 9))} />
+          <input inputMode="numeric" value={amount ? Number(amount).toLocaleString('en-US') : ''} placeholder="0"
+            onChange={e => { if (start.amount_vnd) setSignedQr(undefined); setAmount(e.target.value.replace(/\D/g, '').slice(0, 9)); }} />
           <span aria-hidden="true">VND</span>
         </span>
       </label>
@@ -247,10 +257,10 @@ function TransferFlow({ user, start, onClose, onDone, onOrigin, step, onNavigate
         {AMOUNTS.map(a => <button type="button" key={a} className={Number(amount) === a ? 'is-active' : ''}
           onClick={() => setAmount(String(a))}>{a.toLocaleString('en-US')}</button>)}
       </div>}
-      {!signedQr && <label className="field">
+      <label className="field">
         <span>Content <small>optional</small></span>
-        <input value={content} maxLength={25} placeholder={`${user.name} transfer`} onChange={e => setContent(e.target.value)} />
-      </label>}
+        <input value={content} maxLength={80} placeholder={`${user.name} transfer`} onChange={e => { setSignedQr(undefined); setContent(e.target.value); }} />
+      </label>
       <button className="primary-button" type="submit" disabled={busy || !validAccount || Number(amount) < 1000}>
         {busy ? 'Checking…' : 'Continue'}
       </button>

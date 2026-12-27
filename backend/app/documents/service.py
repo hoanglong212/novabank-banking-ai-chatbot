@@ -120,7 +120,14 @@ async def retrieve(db, owner, key, question, vault=None):
         scores = matrix @ query / (np.linalg.norm(matrix, axis=1) * np.linalg.norm(query))
         if not np.all(np.isfinite(scores)):
             raise ValueError('Invalid similarity')
-        chosen = sorted(range(len(rows)), key=lambda i: (-float(scores[i]), rows[i]['seq']))[:4]
+        # Combine semantic rank with distinctive words in headings and table labels.
+        tokens = set(re.findall(r'\w{3,}', question.casefold()))
+        passages = [set(re.findall(r'\w{3,}', row['text'].casefold())) for row in rows]
+        weights = {t: math.log((1 + len(rows)) / (1 + sum(t in p for p in passages))) for t in tokens}
+        lexical = [sum(weights[t] for t in tokens & passage) for passage in passages]
+        scale = max(lexical, default=0) or 1
+        chosen = sorted(range(len(rows)), key=lambda i: (-float(scores[i]) - 0.25 * lexical[i] / scale,
+                                                          rows[i]['seq']))[:6]
     except Exception:
         raise HTTPException(503, 'DOCUMENT_RETRIEVAL_UNAVAILABLE') from None
     repo.get(key, ready=True)  # Deletion while awaiting embedding must not release text.

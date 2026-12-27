@@ -47,6 +47,8 @@ export function MessageThread({ messages, attachmentNames, busy, openTransfer }:
             {m.role === 'assistant' && <div className="bot-icon" aria-hidden="true"><Sparkles size={15} /></div>}
             <div className="message-body">
               <div className="message-author">
+                {m.role === 'assistant' && m.guidance_choices?.map(choice =>
+                  <details key={choice.label}><summary role="button">{choice.label}</summary><p>{choice.answer}</p></details>)}
                 {m.role === 'assistant' ? 'Nova' : 'You'}
                 <span>{formatTime(m.created_at)}</span>
               </div>
@@ -89,10 +91,10 @@ export function MessageThread({ messages, attachmentNames, busy, openTransfer }:
 
 function ReferenceQuotes({ message }: { message: ChatMessage }) {
   const items = message.bank_reference_items ?? (message.bank_references ?? []).map(text => ({ kind: 'record', text }));
-  return <>{(['record', 'guidance'] as const).map(kind => {
+  return <>{(['record', 'guidance', 'file'] as const).map(kind => {
     const quotes = items.filter(item => item.kind === kind);
     if (!quotes.length) return null;
-    const label = kind === 'guidance' ? 'From NovaBank guidance' : 'Text copied from your records — not written by NovaBank';
+    const label = kind === 'file' ? 'Text from your file' : kind === 'guidance' ? 'From NovaBank guidance' : 'Text copied from your records — not written by NovaBank';
     return <section key={kind} className="bank-reference-block" aria-label={label}>
       <strong>{label}</strong>
       {quotes.map((item, index) => <blockquote key={index}><bdi>{item.text}</bdi></blockquote>)}

@@ -182,14 +182,21 @@ def test_bare_yes_does_not_reuse_old_scope_but_full_restatement_can_resolve(clie
     assert financial_state() == before
 
 
-def test_worker_returns_bank_clarification_without_model_or_tool_call(client, bank, monkeypatch):
+def test_worker_returns_bank_clarification_without_planner_or_tool_call(client, bank, monkeypatch):
     from agent_service import main as service
     _, _, token = grant_for(client, bank['who'], f"Pay {bank['a']} from")
     context = client.get('/api/agent/context', headers=token).json()
-    context['provider'] = 'ollama'  # No model endpoint may be touched for this preflight.
+    context['provider'] = 'ollama'  # Only the isolated safety classifier may run before the preflight.
     paths = []
     async def transport(request):
         paths.append(request.url.path)
+        if request.url.path == '/api/chat':
+            body = json.loads(request.content)
+            assert not body['stream'] and 'tools' not in body
+            assert set(body['format']['properties']) == {'safety'}
+            assert len(body['messages']) == 2
+            assert body['messages'][-1] == {'role': 'user', 'content': context['selector_question']}
+            return httpx.Response(200, json={'message': {'content': '{"safety":"none"}'}})
         assert request.url.path == '/api/agent/finish'
         response = client.request(request.method, request.url.path, headers=token, json=json.loads(request.content))
         return httpx.Response(response.status_code, json=response.json())
@@ -198,7 +205,7 @@ def test_worker_returns_bank_clarification_without_model_or_tool_call(client, ba
     async def consume():
         return [frame async for frame in service.run_events(token['Authorization'], context)]
     events = asyncio.run(consume())
-    assert paths == ['/api/agent/finish']
+    assert paths == ['/api/chat', '/api/agent/finish']
     assert any(frame.startswith('event: complete') for frame in events)
     with get_db().connect() as conn:
         assert conn.execute('SELECT COUNT(*) FROM tool_approvals').fetchone()[0] == 0

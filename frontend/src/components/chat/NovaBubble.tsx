@@ -4,9 +4,9 @@ import { ScanLine, Sparkles } from 'lucide-react';
 import type { useBankingChat } from '../../hooks/useBankingChat';
 import type { TransferStart } from '../../types';
 import { Sheet } from '../ui/Sheet';
-import { decodeQrImage, toTransfer } from '../qr/QrStudio';
+import { decodeQrImage, slipFromCode } from '../qr/QrStudio';
 import { QrReviewSheet } from '../qr/QrReviewSheet';
-import type { VietQrDisplay } from '../qr/QrSafetyNotice';
+import type { QrDecodeResult } from '../qr/QrSafetyNotice';
 import { Assistant } from './Assistant';
 
 interface NovaBubbleProps {
@@ -20,7 +20,7 @@ export function NovaBubble({ chat, pay }: NovaBubbleProps) {
   const [open, setOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
-  const [displayQr, setDisplayQr] = useState<VietQrDisplay | null>(null);
+  const [displayQr, setDisplayQr] = useState<QrDecodeResult | null>(null);
 
   async function drop(event: DragEvent) {
     event.preventDefault();
@@ -31,8 +31,9 @@ export function NovaBubble({ chat, pay }: NovaBubbleProps) {
     try {
       const decoded = await decodeQrImage(chat.user, file);
       setOpen(false);
-      if (decoded.kind === 'vietqr_display') setDisplayQr(decoded);
-      else pay(toTransfer(decoded));
+      const slip = await slipFromCode(chat.user, decoded);
+      if (slip) pay(slip);
+      else setDisplayQr(decoded);
     } catch (err) {
       setError((err as Error).message);
       setOpen(true);

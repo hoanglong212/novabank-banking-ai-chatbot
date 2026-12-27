@@ -84,16 +84,16 @@ def test_product_status_uses_one_allowed_record(client, alice, monkeypatch, tool
     if tool == 'get_cards':
         ref = result['items'][0]['transactions'][0]['merchant']
         answer = answer.replace('Fern Mill', ref)
-        display = display.replace('Fern Mill', 'the quoted bank data')
+        display = display.replace('Fern Mill', '')
     visible = preview(client, token, answer)
     response = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1})
     message = response.json()['message']
     assert message['content'] == visible
     if tool == 'get_bills':
-        assert visible == 'Bill: BILL-FERN · the quoted bank data · 18,500 VND · PAID · Paid on 2026-04-18.'
+        assert visible == 'Bill: BILL-FERN · 18,500 VND · PAID · Paid on 2026-04-18.'
         assert message['bank_references'] == ['Elm Works']
     else:
-        assert visible == 'Card: CARD-FERN.\nPurchase: the quoted bank data · 42,600 VND · 2026-04-19 · POSTED.'
+        assert visible == 'Card: CARD-FERN.\nPurchase: 42,600 VND · 2026-04-19 · POSTED.'
         assert message['bank_references'] == ['Fern Mill']
     if expected == (NOT_DONE,):
         assert answer not in visible
@@ -162,11 +162,11 @@ def test_status_details_in_preview_and_finish(client, alice, monkeypatch, tool, 
         if name in answer:
             names.append(name)
             answer = answer.replace(name, ref)
-            display = display.replace(name, 'the quoted bank data')
-    expected = ('Bill: BILL-GROVE · the quoted bank data · 86,400 VND · PAID · Due on 2026-05-08 · Paid on 2026-05-06.\n'
-                'Bill: BILL-WHARF · the quoted bank data · 31,700 VND · UNPAID · Due on 2026-05-12.'
+            display = display.replace(name, '')
+    expected = ('Bill: BILL-GROVE · 86,400 VND · PAID · Due on 2026-05-08 · Paid on 2026-05-06.\n'
+                'Bill: BILL-WHARF · 31,700 VND · UNPAID · Due on 2026-05-12.'
                 if tool == 'get_bills' else
-                'Card: CARD-REED.\nPurchase: the quoted bank data · 53,200 VND · 2026-05-09 · POSTED.')
+                'Card: CARD-REED.\nPurchase: 53,200 VND · 2026-05-09 · POSTED.')
     assert preview(client, token, 'A different proposal for the same records.') == expected
     assert preview(client, token, answer) == expected
     response = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1})
@@ -208,7 +208,7 @@ def test_card_read_without_kind_or_status_only_supports_observed_facts(client, a
     result = read(client, token, 'get_cards')
     merchant = result['items'][0]['transactions'][0]['merchant']
     shown = preview(client, token, f'{merchant} charged 62,800 VND.')
-    assert 'the quoted bank data · 62,800 VND' in shown
+    assert 'Purchase: 62,800 VND' in shown
     response = client.post('/api/agent/finish', headers=token, json={
         'answer': f'Your purchase at {merchant} for 62,800 VND was completed.', 'latency_ms': 1})
     message = response.json()['message']

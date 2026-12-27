@@ -165,8 +165,8 @@ def render(conn, run, intent, vault):
             return ('I prepared a proposal for your review below. No payment or card change has been made by the assistant. '
                     'Review it in the app. Enter any verification code only in the bank confirmation screen, never in this chat.'), False
         return 'Check the approval record in the app for its current status.', False
-    from ..customer_answers import guidance_only
-    if guidance_only(question):
+    from ..customer_answers import requests_instructions
+    if requests_instructions(question):
         return None, False
     if tool in ('create_transfer', 'create_support_ticket', 'prepare_bill_payment', 'request_card_freeze', 'prepare_transfer_limit'):
         return 'No action has been prepared or completed. Please use the banking screens or provide a specific request with the required details.', False
@@ -215,7 +215,10 @@ def render(conn, run, intent, vault):
         topics = {'get_bills': 'bills', 'get_cards': 'cards', 'get_beneficiaries': 'saved recipients',
                   'get_spending_summary': 'spending total', 'get_savings': 'savings', 'get_accounts': 'accounts'}
         if personal_lookup and tool in topics:
-            return f'I could not verify your {topics[tool]} for this request.', False
+            screens = {'get_bills': 'Explore, Pay bills', 'get_cards': 'Explore, Cards',
+                       'get_beneficiaries': 'Explore, Accounts & recipients', 'get_spending_summary': 'Explore, Spending & budgets',
+                       'get_savings': 'Explore, Savings', 'get_accounts': 'Explore, Accounts & recipients'}
+            return f'I could not verify your {topics[tool]} for this request. Open {screens[tool]} to check.', False
         return None, False
     row = calls[tool]
     rows = row.get('items', [])

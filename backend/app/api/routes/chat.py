@@ -45,6 +45,9 @@ async def get_messages(conversation_id: str, user: DemoPrincipal = Depends(assis
     if user.role == 'customer':
         from ...agent.account_view import attach
         attach(db, user.id, conversation_id, messages)
+        from ...customer_answers import attach_guidance
+        for message in messages:
+            attach_guidance(message)
     from ...agent import reference_view
 
     reference_view.attach(db, user.id, conversation_id, messages)

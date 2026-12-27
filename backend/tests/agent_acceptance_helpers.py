@@ -6,7 +6,7 @@ from agent_service import main as service
 from tests.test_AI_12 import run_for
 
 
-def exercise(client, monkeypatch, token, responses, context_changes=None, delay=0, *, selector_id=None):
+def exercise(client, monkeypatch, token, responses, context_changes=None, delay=0, *, selector_id=None, capture_safety=False):
     context = client.get('/api/agent/context', headers=token).json()
     context.update(provider='ollama', **(context_changes or {}))
     payloads, bank_requests = [], []
@@ -15,6 +15,12 @@ def exercise(client, monkeypatch, token, responses, context_changes=None, delay=
     async def transport(request):
         body = json.loads(request.content) if request.content else None
         if request.url.path == '/api/chat':
+            if 'safety' in (body.get('format') or {}).get('properties', {}):
+                assert 'tools' not in body and len(body['messages']) == 2
+                assert body['messages'][-1] == {'role': 'user', 'content': context['selector_question']}
+                if capture_safety:
+                    payloads.append(body)
+                return httpx.Response(200, json={'message': {'content': '{"safety":"none"}'}})
             payloads.append(body)
             if body.get('format'):
                 content = '{"injection":false}'

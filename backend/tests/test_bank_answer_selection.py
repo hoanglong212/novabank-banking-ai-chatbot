@@ -65,9 +65,9 @@ def expected_text(tool, result):
         return f"Spending for {result['month']}: {result['expense_vnd']:,} VND."
     if tool == 'search_knowledge':
         sources = dict.fromkeys(row['document_id'] for row in result['sources'])
-        return 'I found these approved bank sources:\n' + '\n'.join(f'[{key}] the quoted bank data' for key in sources)
+        return 'I found these approved bank sources:\n' + '\n'.join(f'[{key}]' for key in sources)
     if tool == 'get_bills':
-        return '\n'.join(f"Bill: BILL-alice-{r['category']} · the quoted bank data · {r['amount_vnd']:,} VND · "
+        return '\n'.join(f"Bill: BILL-alice-{r['category']} · {r['amount_vnd']:,} VND · "
                          f"{r['status']} · Due on {r['due_date']}." for r in result['items'])
     records = result['items'] if tool == 'get_recent_transactions' else [result]
     lines = []
@@ -95,7 +95,7 @@ def test_unselected_text_cannot_change_a_bank_answer(client, alice, question, to
 def test_spending_total_requires_this_turns_real_read(client, alice):
     _, _, token = grant_for(client, alice, 'How much did I spend in October 2026?')
     guess = 'Your spending was 61 VND.'
-    assert preview(client, token, guess) == 'I could not verify your spending total for this request.'
+    assert preview(client, token, guess) == 'I could not verify your spending total for this request. Open Explore, Spending & budgets to check.'
     record = read(client, token, 'get_spending_summary', month='2026-10')
     assert record['expense_vnd'] > 61
     expected = f"Spending for 2026-10: {record['expense_vnd']:,} VND."

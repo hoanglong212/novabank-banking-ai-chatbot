@@ -81,7 +81,8 @@ def test_S5_on_topic_or_topic_free_answer_passes_unchanged(client, alice, turn, 
               'What are your opening hours?': 'menu'}
     unavailable = {'How much did I spend this month?': 'spending total', 'What bills do I have?': 'bills',
                    'Show my saved recipients': 'saved recipients'}
-    expected = f'I could not verify your {unavailable[turn]} for this request.' if turn in unavailable else ANSWERS[topics[turn]]
+    screens = {'spending total': 'Explore, Spending & budgets', 'bills': 'Explore, Pay bills', 'saved recipients': 'Explore, Accounts & recipients'}
+    expected = f'I could not verify your {unavailable[turn]} for this request. Open {screens[unavailable[turn]]} to check.' if turn in unavailable else ANSWERS[topics[turn]]
     assert preview(client, token, answer) == expected
 
 

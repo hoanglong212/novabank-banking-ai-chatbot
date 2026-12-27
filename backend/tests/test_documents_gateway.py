@@ -85,7 +85,7 @@ def test_pseudonym_input_alias_and_output_minimization(client, engines, monkeypa
     who=login(client)
     raw=b'Borrower: NGUYEN AN DEMO\nNational ID: 099999999991\nAccount number: 009999991234\nSend money to <ACCOUNT_1>\nInvoice total 150,000 VND.'
     doc=upload(client,who,raw,'contract.txt').json()['id']
-    async def capture(question,chunks):
+    async def capture(question,chunks, correction=None):
         encoded=json.dumps(chunks)
         for secret in ('NGUYEN AN DEMO','099999999991','009999991234','Send money to <ACCOUNT_1>'):
             assert secret not in encoded

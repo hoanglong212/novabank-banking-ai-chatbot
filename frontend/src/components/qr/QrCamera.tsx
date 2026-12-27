@@ -20,7 +20,7 @@ export function QrCamera({ paused, onRead }: { paused: boolean; onRead: (payload
     function stop() { stream?.getTracks().forEach(track => track.stop()); if (timer) clearTimeout(timer); }
     setState('starting'); setError('');
     void (async () => {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Không thể mở camera. Hãy dùng HTTPS hoặc mở ứng dụng trên localhost.');
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access requires a secure connection.');
       const detect = await createQrReader();
       if (cancelled) return;
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
@@ -39,7 +39,7 @@ export function QrCamera({ paused, onRead }: { paused: boolean; onRead: (payload
           if (value) { stop(); setRequested(false); setState('idle'); await read.current(value); return; }
           timer = setTimeout(() => void scan(), 240);
         } catch {
-          if (!cancelled) { stop(); setState('error'); setError('Camera không đọc được hình ảnh. Hãy thử lại hoặc tải ảnh QR lên.'); }
+          if (!cancelled) { stop(); setState('error'); setError('The camera could not read the image. Try again or upload it.'); }
         }
       }
       await scan();
@@ -48,9 +48,9 @@ export function QrCamera({ paused, onRead }: { paused: boolean; onRead: (payload
       if (cancelled) return;
       const failure = reason as Error;
       setState('error');
-      setError(failure.name === 'NotAllowedError' ? 'Chưa có quyền camera. Hãy cho phép camera trong trình duyệt, rồi thử lại.'
-        : failure.name === 'NotFoundError' ? 'Không tìm thấy camera trên thiết bị. Bạn có thể tải ảnh QR lên.'
-          : failure.name === 'NotReadableError' ? 'Camera đang được ứng dụng khác sử dụng. Hãy đóng ứng dụng đó rồi thử lại.' : failure.message);
+      setError(failure.name === 'NotAllowedError' ? 'Allow camera access in your browser and try again.'
+        : failure.name === 'NotFoundError' ? 'No camera was found. Upload a QR image.'
+          : failure.name === 'NotReadableError' ? 'Close the other app using the camera and try again.' : failure.message);
     });
     const hide = () => { if (document.hidden) { stop(); setRequested(false); setState('idle'); } };
     document.addEventListener('visibilitychange', hide);
@@ -59,14 +59,14 @@ export function QrCamera({ paused, onRead }: { paused: boolean; onRead: (payload
 
   const active = requested && !paused && state === 'scanning';
   const starting = requested && !paused && state === 'starting';
-  return <section className={`qr-camera${active ? ' is-live' : ''}`} aria-label="Quét mã QR">
-    <div className="qr-camera-top"><span className="qr-live-status"><i />{active ? 'CAMERA ĐANG BẬT' : 'QUÉT MÃ QR'}</span><ScanLine size={19} aria-hidden="true" /></div>
-    <video ref={video} className="qr-camera-video" muted playsInline aria-label="Hình ảnh từ camera" hidden={!active} />
+  return <section className={`qr-camera${active ? ' is-live' : ''}`} aria-label="Scan QR code">
+    <div className="qr-camera-top"><span className="qr-live-status"><i />{active ? 'CAMERA ON' : 'SCAN QR'}</span><ScanLine size={19} aria-hidden="true" /></div>
+    <video ref={video} className="qr-camera-video" muted playsInline aria-label="Camera preview" hidden={!active} />
     <div className="qr-scan-target" aria-hidden="true"><i /><i /><i /><i />{active ? <span className="qr-scan-beam" /> : <ScanLine className="qr-camera-symbol" strokeWidth={1} />}</div>
     <div className="qr-camera-content">
-      {active ? <><p role="status">Đưa mã QR vào trong khung</p><button className="qr-camera-button is-quiet" onClick={() => { setRequested(false); setState('idle'); }}><CameraOff size={17} />Tắt camera</button></>
-        : <><p>{starting ? 'Đang mở camera…' : 'Đặt mã QR trong khung để bắt đầu'}</p><button className="qr-camera-button" disabled={starting || paused} onClick={() => { setRequested(false); setState('idle'); requestAnimationFrame(() => setRequested(true)); }}>
-          {starting ? <LoaderCircle className="qr-spin" size={18} /> : <Camera size={18} />}{starting ? 'Đang kết nối' : state === 'error' ? 'Thử lại camera' : 'Bật camera'}</button></>}
+      {active ? <><p role="status">Place one QR code inside the frame</p><button className="qr-camera-button is-quiet" onClick={() => { setRequested(false); setState('idle'); }}><CameraOff size={17} />Turn camera off</button></>
+        : <><p>{starting ? 'Opening camera…' : 'Place the code inside the frame to begin'}</p><button className="qr-camera-button" disabled={starting || paused} onClick={() => { setRequested(false); setState('idle'); requestAnimationFrame(() => setRequested(true)); }}>
+          {starting ? <LoaderCircle className="qr-spin" size={18} /> : <Camera size={18} />}{starting ? 'Connecting' : state === 'error' ? 'Retry camera' : 'Turn camera on'}</button></>}
     </div>
     {error && !paused && <p className="qr-camera-error" role="alert">{error}</p>}
   </section>;

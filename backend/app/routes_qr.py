@@ -14,6 +14,7 @@ router = APIRouter(prefix='/api/qr', dependencies=[Depends(customer_user)])
 
 class ScanInput(IdentityInput):
     payload: str | None = Field(default=None, max_length=4000)
+    for_slip: bool = False
     image_base64: str | None = Field(default=None, max_length=2800000)
 
 
@@ -51,12 +52,15 @@ def decode_input(payload):
     if payload.payload and not payload.image_base64:
         if payload.payload.startswith('000201'):
             try:
-                fields = parse_vietqr(payload.payload)
+                fields = parse_vietqr(payload.payload, for_slip=payload.for_slip)
             except ValueError:
                 raise HTTPException(422, 'Invalid VietQR code.') from None
+            from .qr_security import screen_slip_fields
+            fields, omitted = screen_slip_fields(fields, 'merchant_name') if payload.for_slip else (fields, [])
             return {'kind': 'vietqr_display', 'payable': False, 'fields': fields,
+                    **({'omitted_fields': omitted} if omitted else {}),
                     'untrusted_fields': list(fields)}
-        return decode(payload.payload)
+        return decode(payload.payload, slip=payload.for_slip)
     if payload.image_base64 and not payload.payload:
         try:
             data = base64.b64decode(payload.image_base64, validate=True)

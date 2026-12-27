@@ -160,7 +160,7 @@ def test_card_status_is_distinct_from_purchase_status(client, alice, monkeypatch
     result = read(client, token, 'get_cards')
     merchant = result['items'][0]['transactions'][0]['merchant']
     answer = f'Card ID: CARD-ORCHARD\nLast four digits: 3846\nStatus: Active\nLatest purchase at {merchant} for 37,500 VND.'
-    expected = f'Card: CARD-ORCHARD · {state} · Ending in 3846.\nPurchase: the quoted bank data · 37,500 VND · POSTED.'
+    expected = f'Card: CARD-ORCHARD · {state} · Ending in 3846.\nPurchase: 37,500 VND · POSTED.'
     shown = preview(client, token, answer.replace('3846', '0354'))
     assert shown == expected and '0354' not in shown
     assert preview(client, token, answer) == expected
@@ -208,7 +208,7 @@ def test_paid_bill_with_dated_fields(client, alice, monkeypatch):
     _, _, token = grant_for(client, alice, 'Check my heating bill.')
     read(client, token, 'get_bills')
     answer = 'Your heating bill was paid on May 4, 2026 for 27,500 VND.'
-    expected = 'Bill: BILL-ASH · the quoted bank data · 27,500 VND · PAID · Paid on 2026-05-04.'
+    expected = 'Bill: BILL-ASH · 27,500 VND · PAID · Paid on 2026-05-04.'
     assert preview(client, token, answer) == expected
     message = client.post('/api/agent/finish', headers=token, json={'answer': answer, 'latency_ms': 1}).json()['message']
     assert message['content'] == expected and message['bank_references'] == ['Ash Works']

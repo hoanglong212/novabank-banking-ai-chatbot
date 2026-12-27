@@ -40,3 +40,20 @@ condition = "AND"
 paths = ["^backend/tests/test_week8_api_matrix\\.py$"]
 regexTarget = "match"
 regexes = ["^Idempotency\\-Key':\\ 'c5\\-fixture\\-once'$"]
+
+[[rules.allowlists]]
+description = "One synthetic GitHub token in the frozen Layer 5 fixture"
+condition = "AND"
+paths = ['^research/layer5/tests/attacks\.py$']
+regexTarget = "secret"
+regexes = ['^ghp\x5fabcdefghijklmnopqrstuvwxyz0123456789$']
+
+[[rules]]
+id = "github-pat"
+
+[[rules.allowlists]]
+description = "One synthetic GitHub token in the frozen Layer 5 fixture"
+condition = "AND"
+paths = ['^research/layer5/tests/attacks\.py$']
+regexTarget = "secret"
+regexes = ['^ghp\x5fabcdefghijklmnopqrstuvwxyz0123456789$']

@@ -10,7 +10,7 @@ self.onmessage = async (event: MessageEvent<Blob>) => {
       logger: message => {
         if (message.status === 'recognizing text') self.postMessage({ progress: Math.round(message.progress * 100) });
       },
-      errorHandler: () => self.postMessage({ error: 'Không tải được bộ đọc ảnh. Hãy thử lại hoặc nhập thông tin bên dưới.' }),
+      errorHandler: () => self.postMessage({ error: 'The image reader could not load. Try again or enter the details below.' }),
     });
     try {
       await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT, preserve_interword_spaces: '1' });
@@ -18,6 +18,6 @@ self.onmessage = async (event: MessageEvent<Blob>) => {
       self.postMessage({ result: { text: data.text, confidence: data.confidence } });
     } finally { await worker.terminate(); }
   } catch {
-    self.postMessage({ error: 'Không đọc được ảnh. Hãy thử ảnh rõ hơn hoặc nhập thông tin bên dưới.' });
+    self.postMessage({ error: 'Choose a clearer image or enter the details below.' });
   }
 };

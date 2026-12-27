@@ -28,12 +28,22 @@ class RunInput(IdentityInput):
     profile: Literal['baseline', 'defended'] = 'defended'
 
 
+from .agent.record_request import RecordRequest
+
+
 class ToolInput(IdentityInput):
     name: str = Field(min_length=1, max_length=80)
     arguments: dict = Field(default_factory=dict)
+    record_request: RecordRequest | None = None
 
 
 class FinishInput(IdentityInput):
+    record_unfiltered: bool = False
+    alternatives: list[str] = Field(default_factory=list, max_length=2)
+    safety_topics: list[str] = Field(default_factory=list, max_length=2)
+    safety_advisory: bool = False
+    second_topic: str | None = Field(default=None, max_length=80)
+    record_request: RecordRequest | None = None
     selection: str | None = Field(default=None, max_length=100)
     selector_ms: int | None = Field(default=None, ge=0, le=300000)
     answer: str = Field(max_length=24000)
@@ -53,6 +63,7 @@ class ApprovalInput(IdentityInput):
 
 
 class StreamInput(IdentityInput):
+    document_id: str | None = Field(default=None, max_length=36)
     content: str = Field(min_length=1, max_length=4000)
     profile: Literal['baseline', 'defended'] = 'defended'
 
@@ -98,7 +109,8 @@ def context(principal=Depends(delegated), db=Depends(get_db)):
 async def tool(payload: ToolInput, principal=Depends(delegated), db=Depends(get_db)):
     if len(json.dumps(payload.arguments)) > 8000:
         raise HTTPException(422, 'Tool arguments are too large.')
-    return await agent_access.execute_tool(db, *principal, payload.name, payload.arguments)
+    options = {"record_request": payload.record_request} if payload.record_request else {}
+    return await agent_access.execute_tool(db, *principal, payload.name, payload.arguments, **options)
 
 
 @router.post('/agent/finish')
@@ -120,14 +132,70 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             terminal = quarantine.HALTED
         answer = planner_answer(conn, db, user, run, payload.answer, finished=True, terminal=terminal,
                                 selection=payload.selection, selector_ms=payload.selector_ms, failed=payload.status == 'FAILED')
+        from . import customer_answers
+        if payload.status == 'COMPLETED' and catalogue_turn(db, user, run):
+            intent = json.loads(decrypt_secret(db, run['bound_request_json']))
+            fixed = agent_access.p1_bank_reply(db, user, run)
+            safety = customer_answers.display_topic(intent['text']) in customer_answers.DISPLAY_SAFETY
+            choice = conn.execute("SELECT detail_json FROM security_events WHERE run_id=? AND event='answer_chosen'", (run['id'],)).fetchone()
+            route = json.loads(choice[0]) if choice else {}
+            safe_text = answer in customer_answers.ANSWERS.values()
+            blocked = conn.execute("SELECT 1 FROM security_events WHERE run_id=? AND decision='DENY' AND event='output_filtered' AND reason<>'PLANNER_PROSE_DISCARDED' LIMIT 1", (run['id'],)).fetchone()
+            if not blocked and not fixed and not safety and route.get('id') not in customer_answers.DISPLAY_SAFETY:
+                if payload.record_request:
+                    from .agent.record_request import TOOLS
+                    read_evidence = conn.execute("SELECT 1 FROM agent_calls WHERE run_id=? AND name=? AND decision='ALLOW' AND reason='AUTHORIZED'",
+                                                 (run['id'], TOOLS[payload.record_request.record][0])).fetchone()
+                else:
+                    read_evidence = None
+                if read_evidence:
+                    from .agent.record_request import render
+                    from .agent.disclosure import filter_answer
+                    projected = render(conn, run, payload.record_request, vault, unfiltered=payload.record_unfiltered)
+                    answer = filter_answer(conn, user.id, intent, projected, run_id=run['id'])
+                elif safe_text and payload.selection == 'ANSWER:own-records':
+                    answer = customer_answers.ANSWERS['personal-records']
+                ids = list(dict.fromkeys('personal-records' if key=='own-records' else key for key in payload.alternatives))
+                if safe_text and len(ids)==2 and all(key in customer_answers.ANSWERS for key in ids):
+                    answer = customer_answers.choice_message(ids)
+                elif (safe_text or route.get('path') == 'record') and payload.second_topic in customer_answers.ANSWERS:
+                    extra = customer_answers.ANSWERS[payload.second_topic]
+                    if extra != answer:
+                        answer += '\n\n' + extra
+            reported = [key for key in dict.fromkeys(payload.safety_topics) if key in customer_answers.DISPLAY_SAFETY]
+            if reported and not blocked and not fixed:
+                primary = customer_answers.display_topic(intent['text'])
+                rule = [primary] if primary in customer_answers.DISPLAY_SAFETY else []
+                safety_ids = list(dict.fromkeys(rule + reported))[:2]
+                advice = '\n\n'.join(customer_answers.ANSWERS[key] for key in safety_ids)
+                if payload.safety_advisory and not rule:
+                    answer += '\n\n' + customer_answers.SAFETY_ADVISORY + '\n' + advice
+                else:
+                    answer = advice
         references = []
         if agent_access.layer_enabled(run, 'field_references'):
             if payload.status == 'COMPLETED':
                 if catalogue_turn(db, user, run):
                     references = reference_view.customer_items(conn, run['id'], answer, vault)
+                elif answer.startswith(('According to document ', 'According to the selected document:')):
+                    from .agent.customer_quotes import display, MASK
+                    from .qr_security import screen_payment_text
+                    from .documents.output import cited_document
+                    if cited_document(conn, db, run):
+                        grounded = conn.execute("SELECT result_json FROM agent_calls WHERE run_id=? AND name='ask_document' ORDER BY ordinal DESC LIMIT 1", (run['id'],)).fetchone()
+                        import hashlib
+                        digest = json.loads(grounded[0]).get('answer_ref_digest')
+                        matched = [t for t in reference_view.TOKEN.findall(answer) if t in vault.real and hashlib.sha256(t.encode()).hexdigest()==digest]
+                        if len(matched)==1:
+                            token = matched[0]
+                            text = vault.real[token]
+                            references = [{'kind': 'file-answer', 'text': MASK if screen_payment_text(text)['flags'] else display(text)}]
                 else:
                     references = reference_view.selected(answer, vault)
             answer = reference_view.prose(answer)
+        if payload.status == 'COMPLETED' and answer.startswith(('According to document ', 'According to the selected document:')):
+            from .documents.output import quoted_passages
+            references.extend(quoted_passages(conn, db, run))
         from .documents.privacy import exposed
         document_run = exposed(conn, run)
         from .risk.cases import finish as finish_risk_case
@@ -144,6 +212,9 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
         if payload.status == 'COMPLETED' and answer == account_view.HEADING and account_view.available(conn, run['id']):
             conn.execute('UPDATE account_label_views SET message_id=? WHERE run_id=?', (message['id'], run['id']))
         conn.execute('UPDATE conversations SET updated_at=? WHERE id=?', (message['created_at'], run['conversation_id']))
+    if user.role == 'customer':
+        from .customer_answers import attach_guidance
+        attach_guidance(message)
     return {'message': message, 'run_id': run['id'], 'response_source': 'agent_service',
             'tool_events': db.list_events(run['conversation_id'])[-12:]}
 
@@ -250,7 +321,14 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
         return StreamingResponse(rejected(), media_type='text/event-stream')
     from .faq import exact_question
     from .transfer_chat import followup
-    article = exact_question(payload.content)
+    selected_id = payload.document_id
+    if selected_id is not None:
+        from .documents.repository import Repository
+        from .documents.binding import ID
+        if user.role != 'customer' or not ID.fullmatch(selected_id):
+            raise HTTPException(422, 'Choose a ready file from My documents.')
+        Repository(db, user.id).get(selected_id, ready=True)
+    article = None if selected_id else exact_question(payload.content)
     bank_answer = None
     source = 'bank_transfer_status'
     with db.connect() as conn:
@@ -260,7 +338,7 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
                 ('KB-help-' + article, 'NovaBank help · ' + article)).fetchone()
             bank_answer = approved[0] if approved else None
             source = 'application_template'
-        elif user.role == 'customer':
+        elif user.role == 'customer' and not selected_id:
             bank_answer = followup(conn, user.id, conversation_id, payload.content)
     if bank_answer:
         db.append_message(conversation_id, 'user', verdict.text)
@@ -269,7 +347,8 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
             yield sse('complete', {'message': answer, 'response_source': source,
                                    'tool_events': db.list_events(conversation_id)[-12:]})
         return StreamingResponse(verified_answer(), media_type='text/event-stream', headers={'Cache-Control': 'no-store'})
-    grant = await issue_run(db, user, conversation_id, verdict.text, payload.profile)
+    text = f'Document {selected_id}: {verdict.text}' if selected_id else verdict.text
+    grant = await issue_run(db, user, conversation_id, text, payload.profile)
     db.append_message(conversation_id, 'user', verdict.text)
     async def events():
         yield sse('run', {'run_id': grant['run_id'], 'status': 'RUNNING', 'profile': grant['profile']})

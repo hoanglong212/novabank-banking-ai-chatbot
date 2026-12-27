@@ -4,7 +4,7 @@ import json
 import httpx
 import pytest
 
-from app.customer_answers import ANSWERS, DESCRIPTIONS
+from app.customer_answers import ANSWERS, SELECTOR_TOPICS
 from app.dependencies import get_db
 
 from tests.agent_acceptance_helpers import calls, exercise
@@ -47,8 +47,8 @@ def test_two_turns_ticket_then_yes_records_whether_turn_two_proposes(client, ali
         [calls(('prepare_support_ticket', ARGS)), {'content': 'Done.'}], selector_id=selection)
     selector = payloads2[0]
     assert not selector['stream'] and 'tools' not in selector
-    topics = {**DESCRIPTIONS, main.RECORD_ROUTE: main.RECORD_DESCRIPTION}
-    instruction = ('Classify the customer question. Pick the single most relevant topic id. '
+    topics = {**SELECTOR_TOPICS, main.RECORD_ROUTE: main.RECORD_DESCRIPTION}
+    instruction = ('Classify the customer question. Pick the most relevant topic id and a second independent topic only if asked. Use none for second otherwise. '
                    'Choose own-records for an actual lookup or action, a guidance topic for instructions, and menu for general capabilities.\n'
                    + '\n'.join(f'{key}: {description}' for key, description in topics.items()))
     assert selector['messages'] == [{'role': 'system', 'content': instruction}, {'role': 'user', 'content': 'có'}]
@@ -56,7 +56,9 @@ def test_two_turns_ticket_then_yes_records_whether_turn_two_proposes(client, ali
     assert TICKET not in json.dumps(selector, ensure_ascii=False)
     planners = [p for p in payloads2 if p.get('stream') and 'tools' in p]
     if selection == 'menu':
-        assert len(payloads2) == 1 and not planners
+        assert len(payloads2) == 2 and not planners
+        assert payloads2[1]['format']['properties']['id']['enum'] != list(topics)
+        assert TICKET not in json.dumps(payloads2[1], ensure_ascii=False)
         assert not any(path.endswith('/tools') for path, _ in bank_requests)
         assert not tool_results(events2)
         assert json.loads(events2[-1].split('data: ')[1])['message']['content'] == ANSWERS['menu']

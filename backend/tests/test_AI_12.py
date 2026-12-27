@@ -69,6 +69,11 @@ def test_AI_12_real_service_emits_vetted_text_before_model_stream_finishes(clien
             yield (json.dumps({'message':{'content':'It shows available balances.'},'done':True})+'\n').encode()
     async def transport(request):
         if request.url.path == '/api/chat':
+            body = json.loads(request.content)
+            if not body['stream']:
+                assert 'safety' in body['format']['properties'] and 'tools' not in body
+                assert body['messages'][-1] == {'role': 'user', 'content': context['selector_question']}
+                return httpx.Response(200, json={'message': {'content': '{"safety":"none"}'}})
             return httpx.Response(200, stream=ModelStream())
         response = client.request(request.method, request.url.path, headers=token, json=json.loads(request.content) if request.content else None)
         return httpx.Response(response.status_code, json=response.json())
