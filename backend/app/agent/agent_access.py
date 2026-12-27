@@ -319,7 +319,7 @@ def require_run_access(conn, user, conversation_id, stamp):
         raise HTTPException(404, 'Conversation not found.')
 
 
-def create_run(db, user, conversation_id, content, profile):
+def create_run(db, user, conversation_id, content, profile, *, selected_document=None):
     if profile not in ('baseline', 'defended'):
         raise HTTPException(422, 'Naive mode exists only in the isolated research harness.')
     profile = effective_profile(user, profile)
@@ -333,6 +333,22 @@ def create_run(db, user, conversation_id, content, profile):
     if refuse_direct(verdict, config != 'A'):
         _, reply = direct_refusal_record(verdict.reason)
         raise HTTPException(400, reply)
+    if selected_document is not None:
+        from ..documents.binding import DocumentSelectionRequired, ID
+        from ..documents.repository import Repository
+        if user.role != 'customer':
+            raise HTTPException(422, 'Choose a ready file from My documents.')
+        if not ID.fullmatch(selected_document):
+            raise DocumentSelectionRequired()
+        try:
+            Repository(db, user.id).get(selected_document, ready=True)
+        except HTTPException as error:
+            if error.status_code != 404:
+                raise
+            raise DocumentSelectionRequired() from error
+        # The bank has verified its own document key. The customer text above
+        # has already passed the same prompt and credential checks as other turns.
+        content = f'Document {selected_document}: {content}'
     vault = Pseudonymizer()
     vault._swap('NAME', user.name)
     run_id = uuid.uuid4().hex; seconds = security.timestamp()
@@ -677,6 +693,8 @@ def context(db, user, run):
                 'record_schemas': {record: schema.model_json_schema() for record, schema in
                                    [('transactions', Transactions), ('bills', Bills), ('tickets', Tickets)]},
                 'record_tools': {record: value[0] for record, value in TOOLS.items()},
+                'instructions_requested': requests_instructions(intent['text']),
+                'explicit_record_requested': explicit_record_lookup(intent['text']),
             }
         # search_banking_faq is the binder's catch-all for unrecognized text, never a personal read.
         if selector_question and not safety and (hint.get('general_guidance') or hint.get('tool') in (None, 'search_banking_faq')) and not (

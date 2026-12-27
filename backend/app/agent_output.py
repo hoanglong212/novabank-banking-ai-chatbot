@@ -437,7 +437,7 @@ def catalogue_turn(db, user, run):
     return json.loads(decrypt_secret(db, run['bound_request_json'])).get('tool') != 'ask_document'
 
 
-def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, selection=None, selector_ms=None, failed=False):
+def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, selection=None, selector_ms=None, failed=False, instructions_only=False):
     from . import agent_access, customer_answers, security_events
     from .agent import account_view, customer_quotes, disclosure, prompt_echo, reference_view, source_output
     from .agent.guard import redact_secrets
@@ -512,7 +512,8 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, 
             topic = customer_answers.display_topic(intent['text'])
             answer = customer_answers.ANSWERS[topic]
     else:
-        answer, path, topic = bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal if reason else None)
+        answer, path, topic = bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal if reason else None,
+                                          instructions_only=instructions_only)
     visible = reference_view.prose(answer)
     if reason:
         security_events.output(conn, run, raw, visible, decision='DENY', reason=reason)
@@ -521,7 +522,7 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, 
     return chosen(answer, path, topic)
 
 
-def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
+def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal, *, instructions_only=False):
     from . import agent_access, customer_answers
     from .agent import account_view, customer_records, disclosure, prompt_echo
     from .agent.guard import redact_secrets
@@ -542,9 +543,9 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
                 scoped = disclosure.filter_answer(conn, user.id, intent, record, verified_balance=verified, run_id=run['id'])
                 return customer_answers.ANSWERS[topic] + '\n\n' + scoped, 'record', topic
         return customer_answers.ANSWERS[topic], 'fallback', topic
-    if account_view.available(conn, run['id']) and not customer_answers.requests_instructions(intent['text']):
+    if account_view.available(conn, run['id']) and not instructions_only and not customer_answers.requests_instructions(intent['text']):
         return account_view.HEADING, 'record', None
-    answer, verified = customer_records.render(conn, run, intent, vault)
+    answer, verified = customer_records.render(conn, run, intent, vault, instructions_only=instructions_only)
     path, topic = 'record', None
     if answer is None:
         if refusal:
@@ -573,10 +574,10 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal):
     return (visible, path, topic) if visible == answer else (visible, 'fallback', None)
 
 
-def planner_answer(conn, db, user, run, answer, *, finished=False, terminal=None, selection=None, selector_ms=None, failed=False):
+def planner_answer(conn, db, user, run, answer, *, finished=False, terminal=None, selection=None, selector_ms=None, failed=False, instructions_only=False):
     if catalogue_turn(db, user, run):
         return customer_answer(conn, db, user, run, answer, finished=finished, terminal=terminal,
-                               selection=selection, selector_ms=selector_ms, failed=failed)
+                               selection=selection, selector_ms=selector_ms, failed=failed, instructions_only=instructions_only)
     if terminal:
         return terminal
     from . import agent_access, security_events

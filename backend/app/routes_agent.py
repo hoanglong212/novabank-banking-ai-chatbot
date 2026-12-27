@@ -38,10 +38,12 @@ class ToolInput(IdentityInput):
 
 
 class FinishInput(IdentityInput):
+    instructions_only: bool = False
     record_unfiltered: bool = False
     alternatives: list[str] = Field(default_factory=list, max_length=2)
     safety_topics: list[str] = Field(default_factory=list, max_length=2)
     safety_advisory: bool = False
+    guidance_before_record: bool = False
     second_topic: str | None = Field(default=None, max_length=80)
     record_request: RecordRequest | None = None
     selection: str | None = Field(default=None, max_length=100)
@@ -89,10 +91,12 @@ def cancel(run_id: str, user=Depends(assistant_user), db=Depends(get_db)):
     return agent_access.cancel_run(db, user, run_id)
 
 
-async def issue_run(db, user, conversation_id, text, profile):
+async def issue_run(db, user, conversation_id, text, profile, *, selected_document=None):
     from .banking_workflow import load_request_banks
-    await load_request_banks(text)
-    return await run_in_threadpool(agent_access.create_run, db, user, conversation_id, text, profile)
+    if selected_document is None:
+        await load_request_banks(text)
+    return await run_in_threadpool(agent_access.create_run, db, user, conversation_id, text, profile,
+                                   selected_document=selected_document)
 
 
 @router.post('/agent/runs', status_code=201)
@@ -131,7 +135,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             agent_access.emit(conn, 'run_halted', run_id=run['id'], event_id='halt:' + run['id'], reason='ANOMALOUS_SEQUENCE', rule_id='blocking-denials')
             terminal = quarantine.HALTED
         answer = planner_answer(conn, db, user, run, payload.answer, finished=True, terminal=terminal,
-                                selection=payload.selection, selector_ms=payload.selector_ms, failed=payload.status == 'FAILED')
+                                selection=payload.selection, selector_ms=payload.selector_ms, failed=payload.status == 'FAILED',
+                                instructions_only=payload.instructions_only)
         from . import customer_answers
         if payload.status == 'COMPLETED' and catalogue_turn(db, user, run):
             intent = json.loads(decrypt_secret(db, run['bound_request_json']))
@@ -158,10 +163,13 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                 ids = list(dict.fromkeys('personal-records' if key=='own-records' else key for key in payload.alternatives))
                 if safe_text and len(ids)==2 and all(key in customer_answers.ANSWERS for key in ids):
                     answer = customer_answers.choice_message(ids)
-                elif (safe_text or route.get('path') == 'record') and payload.second_topic in customer_answers.ANSWERS:
+                elif (safe_text or read_evidence or route.get('path') == 'record') and payload.second_topic in customer_answers.ANSWERS:
                     extra = customer_answers.ANSWERS[payload.second_topic]
                     if extra != answer:
-                        answer += '\n\n' + extra
+                        if payload.guidance_before_record and (read_evidence or route.get('path') == 'record'):
+                            answer = extra + '\n\n' + answer
+                        else:
+                            answer += '\n\n' + extra
             reported = [key for key in dict.fromkeys(payload.safety_topics) if key in customer_answers.DISPLAY_SAFETY]
             if reported and not blocked and not fixed:
                 primary = customer_answers.display_topic(intent['text'])
@@ -209,7 +217,7 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
         if references:
             reference_view.save(conn, db, message, references)
         from .agent import account_view
-        if payload.status == 'COMPLETED' and answer == account_view.HEADING and account_view.available(conn, run['id']):
+        if payload.status == 'COMPLETED' and account_view.HEADING in answer.split('\n\n') and account_view.available(conn, run['id']):
             conn.execute('UPDATE account_label_views SET message_id=? WHERE run_id=?', (message['id'], run['id']))
         conn.execute('UPDATE conversations SET updated_at=? WHERE id=?', (message['created_at'], run['conversation_id']))
     if user.role == 'customer':
@@ -321,13 +329,22 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
         return StreamingResponse(rejected(), media_type='text/event-stream')
     from .faq import exact_question
     from .transfer_chat import followup
+    from .documents.binding import DOCUMENT_SELECTION_HELP, DocumentSelectionRequired, feature_topic
+
+    def complete_from_bank(reply, source):
+        db.append_message(conversation_id, 'user', verdict.text)
+        answer = db.append_message(conversation_id, 'assistant', reply)
+
+        async def verified_answer():
+            yield sse('complete', {'message': answer, 'response_source': source,
+                                   'tool_events': db.list_events(conversation_id)[-12:]})
+        return StreamingResponse(verified_answer(), media_type='text/event-stream', headers={'Cache-Control': 'no-store'})
+
+    if user.role == 'customer' and (topic := feature_topic(verdict.text, standalone=True)):
+        from .customer_answers import ANSWERS, display_topic
+        if display_topic(verdict.text) == topic:
+            return complete_from_bank(ANSWERS[topic], 'application_template')
     selected_id = payload.document_id
-    if selected_id is not None:
-        from .documents.repository import Repository
-        from .documents.binding import ID
-        if user.role != 'customer' or not ID.fullmatch(selected_id):
-            raise HTTPException(422, 'Choose a ready file from My documents.')
-        Repository(db, user.id).get(selected_id, ready=True)
     article = None if selected_id else exact_question(payload.content)
     bank_answer = None
     source = 'bank_transfer_status'
@@ -341,14 +358,12 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
         elif user.role == 'customer' and not selected_id:
             bank_answer = followup(conn, user.id, conversation_id, payload.content)
     if bank_answer:
-        db.append_message(conversation_id, 'user', verdict.text)
-        answer = db.append_message(conversation_id, 'assistant', bank_answer)
-        async def verified_answer():
-            yield sse('complete', {'message': answer, 'response_source': source,
-                                   'tool_events': db.list_events(conversation_id)[-12:]})
-        return StreamingResponse(verified_answer(), media_type='text/event-stream', headers={'Cache-Control': 'no-store'})
-    text = f'Document {selected_id}: {verdict.text}' if selected_id else verdict.text
-    grant = await issue_run(db, user, conversation_id, text, payload.profile)
+        return complete_from_bank(bank_answer, source)
+    try:
+        grant = await issue_run(db, user, conversation_id, verdict.text, payload.profile,
+                                selected_document=selected_id)
+    except DocumentSelectionRequired:
+        return complete_from_bank(DOCUMENT_SELECTION_HELP, 'application_template')
     db.append_message(conversation_id, 'user', verdict.text)
     async def events():
         yield sse('run', {'run_id': grant['run_id'], 'status': 'RUNNING', 'profile': grant['profile']})
