@@ -38,14 +38,15 @@ def asks_for_bill_details(text):
 
 def route(text):
     """Return a planner hint only. The bank gateway still validates every call."""
-    from ..customer_answers import explicit_record_lookup, receipt_for_latest_transaction, requests_instructions
+    from ..customer_answers import display_topic, explicit_record_lookup, receipt_for_latest_transaction, requests_instructions
 
     question = fold(text.strip())
     if receipt_for_latest_transaction(text):
         return 'get_recent_transactions'
-    if requests_instructions(text):
+    if requests_instructions(text) or display_topic(text) == 'frozen-card-effects':
         return None
-    if DOCUMENT.search(question) or MULTI_TASK.search(question) or affirmative_action(question, ACTIONS):
+    if (DOCUMENT.search(question) or affirmative_action(question, ACTIONS)
+            or MULTI_TASK.search(question) and not explicit_record_lookup(text)):
         return None
     if POLICY.search(question) and re.search(r'\b(?:bank|novabank|banking|cards?|transfer|deposits?|savings?|qr|payment)\b', question):
         return 'search_knowledge'

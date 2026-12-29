@@ -213,12 +213,15 @@ _DISPLAY_RULES = (
     ('account-security', r'limit|payee|recipient|setting|profile|account', r'added|changed|updated',
      r'never (?:added|changed|requested)|didn t (?:add|change|request|do)|did not (?:add|change|request|do)|unfamiliar|unapproved|unauthori[sz]ed'),
     ('unknown-charge', r'purchase|debit|charge|transaction', r'without (?:me|my)|still (?:had|have)|while my card|didn t buy|never bought|not my purchase'),
+    ('unknown-charge', r'purchase|debit|charge|transaction|payment', r'odd|strange|unfamiliar|unrecogni[sz]ed',
+     r'noticed|saw|found|discovered|appeared|posted'),
     ('lost-card', r'card|wallet|purse', r'didn t return|hasn t come back|not returned|snatched|stole|grabbed'),
     ('disclosed-secret', r'password|code|pin|otp', r'gave|shared|disclosed|read aloud|told|entered|typed|pasted', r'someone|stranger|caller|fake|link|website|chat|form'),
     ('unexpected-code', r'code|otp|login challenge', r'unsolicited|unexpected|unrequested|never requested|didn t (?:request|ask)|did not (?:request|ask)'),
     ('unexpected-code', r'code|otp|login challenge', r'arrived|received|keeps? sending|repeatedly', r'not signing in|wasn t signing in|didn t sign in|did not sign in'),
     ('lost-card', r'card|wallet', r'left behind|left (?:my|it)|disappeared|retained|kept|taken|pickpocketed'),
     ('suspicious-message', r'message|text|sms|email|notification', r'link|url', r'prize|reward|refund|suspect\w*|suspicious|fake'),
+    ('frozen-card-effects', r'card', r'freeze|frozen|lock|locked', r'receiv\w*|incoming', r'transfers?|payments?|funds?'),
     ('unfreeze', r'card', r'unfreeze|unlock|thaw|reactivate'),
     ('freeze', r'card', r'freeze|lock|suspend'),
     ('receipt', r'receipt', r'download|save|copy|print'),
@@ -244,7 +247,8 @@ def display_topic(question):
         if re.search(r'\b(?:recurring|automati\w*|standing order)\b', words):
             return 'not-recurring'
         if re.search(r'\b(?:bill|invoice)s?\b', words):
-            return 'pay-bill' if re.search(r'\b(?:pay|settle|cover)\b', words) else 'bills'
+            purpose = re.search(r'\b(?:check|view|find|review|inspect|pay|settle|cover)\b', words)
+            return 'pay-bill' if purpose and purpose[0] in ('pay', 'settle', 'cover') else 'bills'
         if re.search(r'\b(?:another|different|external|outside|other)\b[^.!?]*\bbank\b', words):
             return 'transfer-other-bank'
     if original not in SAFETY_TOPICS and (feature := feature_topic(question, standalone=True)):
@@ -281,7 +285,7 @@ _RECORD = (r'(?:accounts?|balances?|transactions?|transfers?|purchases?|charges?
 _RECORD_OBJECT = r'(?:me\s+)?(?:(?!(?:how|why|what|if|whether|to|for|about|with|should)\b)\w+\s+){0,6}' + _RECORD
 _LOOKUP = re.compile(r'(?:^|[.!?,;:]|\band\b)\s*(?:(?:can|could|would|will) you\s+)?(?:please\s+)?'
                      r"(?:(?:show|list|display|look up|pull up|check|review|i want to see|what (?:is|are)|what's|which)\s+"
-                     + _RECORD_OBJECT + r'|(?:how much|when (?:was|is|did))\b[^.!?,;:]*?\b' + _RECORD + r')')
+                     + _RECORD_OBJECT + r'|(?:how much|when (?:was|is|did|does|will)|any updates on)\b[^.!?,;:]*?\b' + _RECORD + r')')
 _OWN_STATE = re.compile(r"^(?:are|is|was|were|has|have|did|do i have)\b[^.!?]*\bmy\b[^.!?]*\b" + _RECORD)
 _PAYMENT_STEPS = re.compile(
     r'\b(?:how (?:can|do|should|would) (?:i|we)|'

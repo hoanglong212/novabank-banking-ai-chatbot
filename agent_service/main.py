@@ -416,11 +416,16 @@ async def run_events(authorization, context):
                         safety_catalogue = classification.get('safety', {})
                         rule = hint.get('safety_guidance') or (topic if topic in safety_catalogue else None)
                         selected_safety = [key for key in (*first_ids, *second_ids) if key in safety_catalogue]
-                        unverified_safety = safety and not rule and not selected_safety
+                        unverified_safety = (safety or next(iter(selected_safety), None)) if not rule else None
                         if unverified_safety:
                             safety = await verify_safety_report(
-                                client, context['model'], model_auth, question, safety, safety_catalogue)
-                        advice = [key for key in dict.fromkeys((rule, safety, *selected_safety)) if key][:2]
+                                client, context['model'], model_auth, question, unverified_safety, safety_catalogue)
+                            selected_safety = [key for key in selected_safety if key == safety]
+                        if rule:
+                            corroborated = (key for key in first_ids if key in second_ids and key in safety_catalogue)
+                            advice = list(dict.fromkeys((rule, *(corroborated if safety == rule else ()))))[:2]
+                        else:
+                            advice = [safety] if safety else []
                         if advice:
                             selector_finish['safety_topics'] = advice
                         urgent = bool(rule or (safety and selected_safety))

@@ -554,12 +554,12 @@ def general_transfer_policy(text):
 
 
 def safety_guidance(intent, permitted):
-    from ..customer_answers import SAFETY_TOPICS, fallback_id, guidance_only
+    from ..customer_answers import DISPLAY_SAFETY, display_topic, explicit_record_lookup
 
     if intent['tool'] in ('ask_document', 'create_vietqr') or permitted.intersection(PROPOSAL_TOOLS):
         return None
-    topic = fallback_id(intent['text'])
-    return topic if topic in SAFETY_TOPICS and guidance_only(intent['text'], topic) else None
+    topic = display_topic(intent['text'])
+    return topic if topic in DISPLAY_SAFETY and not explicit_record_lookup(intent['text']) else None
 
 
 def context(db, user, run):
@@ -618,7 +618,9 @@ def context(db, user, run):
         # Give every arm the read hint. Only active defence layers narrow the menu.
         read = task_projection.build(intent)
         if (read_tool in offered
-                and (intent.get('tool') != 'get_transfer_limit' or read_tool == 'search_knowledge'
+                and (intent.get('tool') != 'get_transfer_limit'
+                     or read_tool == 'get_transfer_limit' and customer_read.DAILY_TRANSFER.search(fold(intent['text']))
+                     or read_tool == 'search_knowledge'
                      and not re.search(r'\b(?:my|mine)\b', fold(intent['text'])))):
             arguments = {'query': current_text[:500]} if read_tool == 'search_knowledge' else {}
             if read_tool == read.hint_tool:
