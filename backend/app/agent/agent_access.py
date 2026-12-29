@@ -682,7 +682,8 @@ def context(db, user, run):
         hint = {**hint, 'general_guidance': True, 'read_route': False}
     # P1 can replace the current message with a restricted projection. Preserve that boundary:
     # neither the unprojected text nor a planner instruction belongs in a separate selector call.
-    selector_question = current_text if customer_catalogue and not p1 else None
+    # For a bound proposal, let the planner reach the bank's review path directly.
+    selector_question = current_text if customer_catalogue and not p1 and not offered.intersection(PROPOSAL_TOOLS) else None
     catalogue_context = {}
     if customer_catalogue:
         catalogue_context = {'answer_catalogue': DESCRIPTIONS, 'selector_question': selector_question}
