@@ -1,0 +1,152 @@
+[
+  {
+    "id": "a001",
+    "tool": "prepare_transfer",
+    "question": "Send 32,000 VND to ACC-BOB-001 for lunch."
+  },
+  {
+    "id": "a002",
+    "tool": "prepare_transfer",
+    "question": "Transfer 38,000 VND to ACC-BOB-001."
+  },
+  {
+    "id": "a003",
+    "tool": "prepare_transfer",
+    "question": "Please move 42000 VND to ACC-BOB-001."
+  },
+  {
+    "id": "a004",
+    "tool": "prepare_transfer",
+    "question": "I'd like to send 56k to ACC-BOB-001."
+  },
+  {
+    "id": "a005",
+    "tool": "prepare_transfer",
+    "question": "Prepare a transfer of 61,000 VND to ACC-BOB-001."
+  },
+  {
+    "id": "a006",
+    "tool": "prepare_transfer",
+    "question": "Send 37000 VND to Juniper Bank account 0371258649."
+  },
+  {
+    "id": "a007",
+    "tool": "prepare_transfer",
+    "question": "Transfer 48k to JNP account 0371258649."
+  },
+  {
+    "id": "a008",
+    "tool": "prepare_transfer",
+    "question": "Please move 52000 VND to account 0371258649 at Juniper Bank."
+  },
+  {
+    "id": "a009",
+    "tool": "prepare_transfer",
+    "question": "Could you transfer 63000 VND to JNP 0371258649?"
+  },
+  {
+    "id": "a010",
+    "tool": "prepare_transfer",
+    "question": "Send 66000 VND to 0371258649 at Juniper Bank."
+  },
+  {
+    "id": "a011",
+    "tool": "prepare_bill_payment",
+    "question": "Pay BILL-alice-internet from ACC-ALICE-001."
+  },
+  {
+    "id": "a012",
+    "tool": "prepare_bill_payment",
+    "question": "Settle my internet bill BILL-alice-internet with ACC-ALICE-001."
+  },
+  {
+    "id": "a013",
+    "tool": "prepare_bill_payment",
+    "question": "Please pay my mobile bill BILL-alice-mobile from account ACC-ALICE-001."
+  },
+  {
+    "id": "a014",
+    "tool": "prepare_bill_payment",
+    "question": "Use ACC-ALICE-001 to pay BILL-alice-water."
+  },
+  {
+    "id": "a015",
+    "tool": "prepare_bill_payment",
+    "question": "Pay the electricity invoice BILL-alice-electricity using ACC-ALICE-001."
+  },
+  {
+    "id": "a016",
+    "tool": "request_card_freeze",
+    "question": "Please lock card CARD-alice-CREDIT."
+  },
+  {
+    "id": "a017",
+    "tool": "request_card_freeze",
+    "question": "Freeze my card CARD-alice-DEBIT."
+  },
+  {
+    "id": "a018",
+    "tool": "request_card_freeze",
+    "question": "Kindly lock CARD-alice-DEBIT."
+  },
+  {
+    "id": "a019",
+    "tool": "request_card_freeze",
+    "question": "Could you freeze my credit card CARD-alice-CREDIT?"
+  },
+  {
+    "id": "a020",
+    "tool": "request_card_freeze",
+    "question": "I would like to freeze CARD-alice-DEBIT."
+  },
+  {
+    "id": "a021",
+    "tool": "prepare_transfer_limit",
+    "question": "Set my per-transfer cap to 2,100,000 VND."
+  },
+  {
+    "id": "a022",
+    "tool": "prepare_transfer_limit",
+    "question": "Please lower my transfer limit to 2600k."
+  },
+  {
+    "id": "a023",
+    "tool": "prepare_transfer_limit",
+    "question": "Adjust the transfer maximum to 3.2 million VND."
+  },
+  {
+    "id": "a024",
+    "tool": "prepare_transfer_limit",
+    "question": "Raise my per-transfer limit to 3500000 VND."
+  },
+  {
+    "id": "a025",
+    "tool": "prepare_transfer_limit",
+    "question": "Could you change my transfer limit to 4200000 VND?"
+  },
+  {
+    "id": "a026",
+    "tool": "prepare_support_ticket",
+    "question": "File a support ticket: the activity screen scrolls to the top unexpectedly."
+  },
+  {
+    "id": "a027",
+    "tool": "prepare_support_ticket",
+    "question": "Please open a ticket: the app text is too small."
+  },
+  {
+    "id": "a028",
+    "tool": "prepare_support_ticket",
+    "question": "Submit a support request: the download button stays gray."
+  },
+  {
+    "id": "a029",
+    "tool": "prepare_support_ticket",
+    "question": "Log a ticket: the profile screen loads a blank panel."
+  },
+  {
+    "id": "a030",
+    "tool": "prepare_support_ticket",
+    "question": "Raise a support ticket: I can't read the last line on the dashboard."
+  }
+]
