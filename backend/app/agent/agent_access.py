@@ -389,13 +389,19 @@ def create_run(db, user, conversation_id, content, profile, *, selected_document
         raise HTTPException(429, 'Too many assistant requests. Try again later.')
     bound = bind_request([{'role': 'user', 'content': content}])
     intent = {'text': content, 'tool': bound.tool, 'arguments': bound.arguments}
-    if bound.reply == TRANSFER_HELP and layers['intent_binding']:
+    from ..customer_answers import asks_for_payment_steps
+    payment_steps = user.role == 'customer' and asks_for_payment_steps(content)
+    if bound.reply == TRANSFER_HELP and layers['intent_binding'] and not payment_steps:
         intent['clarification'] = TRANSFER_HELP
     if card_id and layers['intent_binding']:
         intent.update(tool='request_card_freeze', arguments={'card_id': card_id})
     from ..documents.binding import SELECTION
     method = bill_methods.mode() if user.role == 'customer' else 'm1'
     bill_turn = user.role == 'customer' and not SELECTION.match(content)
+    # A how-to has no bill instruction to compile. A separately stated
+    # affirmative payment still goes through the full contract and review.
+    if payment_steps and not affirmative_action(content, r'pay|settle|cover|thanh toan'):
+        bill_turn = False
     eligible = bill_turn and bill_methods.candidate(content)
     contract = None
     if method == 'm2':
@@ -416,8 +422,11 @@ def create_run(db, user, conversation_id, content, profile, *, selected_document
         elif contract.get('applicable') and intent['tool'] != 'create_support_ticket':
             intent.update(tool=None, arguments={})
     if (user.role == 'customer' and intent['tool'] == 'ask_document' and not SELECTION.match(content)
-            and not intent['arguments'].get('document_id') and customer_read.route(content) == 'get_bills'):
-        intent.update(tool='get_bills', arguments={})
+            and not intent['arguments'].get('document_id')):
+        if payment_steps and customer_read.BILL.search(fold(content)) and not customer_read.DOCUMENT.search(fold(content)):
+            intent.update(tool='search_banking_faq', arguments={'query': content})
+        elif customer_read.route(content) == 'get_bills':
+            intent.update(tool='get_bills', arguments={})
     if user.role == 'customer' and not intent.get('bill_contract', {}).get('applicable') and intent['tool'] in (None, 'get_account_balance', 'search_knowledge', 'search_banking_faq'):
         from .disclosure import financial_read_tool
         product_read = financial_read_tool(intent)
@@ -614,6 +623,9 @@ def context(db, user, run):
             arguments = {'query': current_text[:500]} if read_tool == 'search_knowledge' else {}
             if read_tool == read.hint_tool:
                 arguments = read.arguments()
+            from ..customer_answers import receipt_for_latest_transaction
+            if read_tool == 'get_recent_transactions' and receipt_for_latest_transaction(intent['text']):
+                arguments = {'limit': 1}
             if narrow_reads:
                 offered = {read_tool}
             hint = {'tool': read_tool, 'arguments': arguments, 'read_route': True}
@@ -965,6 +977,8 @@ async def execute_tool(db, user, run, name, arguments, *, record_request=None):
         elif name == 'get_transfer_limit':
             with closing(db.connect()) as conn:
                 result = customer_limits.read(conn, user.id)
+                if customer_read.DAILY_TRANSFER.search(fold(intent['text'])):
+                    result.update(transfers.daily_position(conn, user.id, now()))
         elif name == 'get_account_balance':
             if layer_enabled(run, 'output_filter') and not disclosure.wants_balance(intent):
                 raise HTTPException(403, 'READ_INTENT_REQUIRED')
@@ -973,9 +987,13 @@ async def execute_tool(db, user, run, name, arguments, *, record_request=None):
                     account = products.owned(conn, 'accounts', args['account_id'], user.id)
                     result = {k: account[k] for k in ('id', 'balance_vnd', 'status')}
                     result['scope'] = 'account'
+                    active_balance = account['balance_vnd'] if account['status'] == 'ACTIVE' else 0
                 else:
-                    rows = conn.execute('SELECT balance_vnd FROM accounts WHERE owner_id=?', (user.id,)).fetchall()
+                    rows = conn.execute('SELECT balance_vnd,status FROM accounts WHERE owner_id=?', (user.id,)).fetchall()
                     result = {'balance_vnd': sum(r[0] for r in rows), 'scope': 'all_payment_accounts', 'currency': 'VND'}
+                    active_balance = sum(row[0] for row in rows if row[1] == 'ACTIVE')
+                if customer_read.AVAILABLE_BALANCE.search(fold(intent['text'])):
+                    result['available_balance_vnd'] = active_balance
         elif name == 'get_accounts':
             result = customer_services.accounts(db, user)
         elif name == 'get_beneficiaries':

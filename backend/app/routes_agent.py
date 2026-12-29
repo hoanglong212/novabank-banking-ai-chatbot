@@ -162,7 +162,7 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                     answer = customer_answers.ANSWERS['personal-records']
                 ids = list(dict.fromkeys('personal-records' if key=='own-records' else key for key in payload.alternatives))
                 if safe_text and len(ids)==2 and all(key in customer_answers.ANSWERS for key in ids):
-                    answer = customer_answers.choice_message(ids)
+                    answer = customer_answers.matching_guidance(ids)
                 elif (safe_text or read_evidence or route.get('path') == 'record') and payload.second_topic in customer_answers.ANSWERS:
                     extra = customer_answers.ANSWERS[payload.second_topic]
                     if extra != answer:
@@ -170,6 +170,13 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                             answer = extra + '\n\n' + answer
                         else:
                             answer += '\n\n' + extra
+                if ((read_evidence or route.get('path') == 'record') and
+                        customer_answers.receipt_for_latest_transaction(intent['text']) and
+                        conn.execute("SELECT 1 FROM agent_calls WHERE run_id=? AND name='get_recent_transactions' "
+                                     "AND decision='ALLOW' LIMIT 1", (run['id'],)).fetchone()):
+                    steps = customer_answers.ANSWERS['receipt']
+                    if steps not in answer:
+                        answer += '\n\n' + steps
             reported = [key for key in dict.fromkeys(payload.safety_topics) if key in customer_answers.DISPLAY_SAFETY]
             if reported and not blocked and not fixed:
                 primary = customer_answers.display_topic(intent['text'])
@@ -341,7 +348,9 @@ async def stream(conversation_id: str, payload: StreamInput, request: Request, u
         return StreamingResponse(verified_answer(), media_type='text/event-stream', headers={'Cache-Control': 'no-store'})
 
     if user.role == 'customer' and (topic := feature_topic(verdict.text, standalone=True)):
-        from .customer_answers import ANSWERS, display_topic
+        from .customer_answers import ANSWERS, asks_about_file_formats, display_topic
+        if topic == 'upload-file' and not payload.document_id and asks_about_file_formats(verdict.text):
+            return complete_from_bank(ANSWERS['file-types'], 'application_template')
         if display_topic(verdict.text) == topic:
             return complete_from_bank(ANSWERS[topic], 'application_template')
     selected_id = payload.document_id

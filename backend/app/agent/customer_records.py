@@ -204,6 +204,13 @@ def render(conn, run, intent, vault, *, instructions_only=False):
         row = calls.get(tool, {})
         if type(row.get('balance_vnd')) is int:
             account = identifier(vault.restore(row.get('id') or ''), 'ACC')
+            if customer_read.AVAILABLE_BALANCE.search(question):
+                scope = f'Account {account}' if account else 'Your payment accounts'
+                note = ' Pending transfers have not posted. This balance does not forecast their effect.'
+                available = row.get('available_balance_vnd')
+                if type(available) is int:
+                    return f'{scope} available posted balance: **{available:,} VND**.' + note, True
+                return 'I could not verify the available balance or account for pending transfers.', False
             label = 'Account ' + account + ' balance' if account else 'Total payment account balance'
             return f'{label}: **{row["balance_vnd"]:,} VND**.', True
         return 'I have not verified your current balance. Please check the dashboard or ask me to check again.', False
@@ -260,6 +267,10 @@ def render(conn, run, intent, vault, *, instructions_only=False):
     if tool == 'get_bills':
         return bill_rows(rows, question, vault) or 'No bills were returned.', False
     if tool == 'get_cards':
+        if re.search(r'\b(?:this week|since monday|last 7 days|past seven days)\b', question) and re.search(
+                r'\b(?:spend|spent|spending|total)\b', question):
+            shown = card_rows(conn, run['owner_id'], rows, question, vault)
+            return 'I could not verify a card spending total for that period.' + ('\n\n' + shown if shown else ''), False
         return card_rows(conn, run['owner_id'], rows, question, vault) or 'No cards were returned.', False
     if tool == 'get_spending_summary':
         month = row.get('month')
@@ -269,8 +280,20 @@ def render(conn, run, intent, vault, *, instructions_only=False):
         return 'I could not verify your spending total.', False
     if tool == 'get_transfer_limit':
         value = amount(row.get('limit_vnd'))
+        if customer_read.DAILY_TRANSFER.search(question) and type(row.get('daily_limit_vnd')) is int:
+            return (f"Daily transfer limit: {amount(row['daily_limit_vnd'])}. "
+                    f"Today's completed transfers: {amount(row['daily_used_vnd'])}. "
+                    f"Daily limit remaining: {amount(row['daily_remaining_vnd'])}. "
+                    f"Per-transfer limit: {value}."), False
         return ('Your current per-transfer limit is ' + value + '.' if value else 'I could not verify your transfer limit.'), False
     if tool == 'get_savings':
+        if customer_read.SAVINGS_MATURITY.search(question):
+            rows = [item for item in rows if item.get('status') == 'ACTIVE']
+            dates = [maturity for item in rows if (maturity := date(item.get('maturity_date')))]
+            if dates:
+                return 'Active savings maturity: ' + ', '.join(dates) + '.', False
+            return ('I could not verify a maturity date for your active savings.' if rows
+                    else 'No active savings deposit was returned.'), False
         lines = []
         for item in rows:
             state = item.get('status')
