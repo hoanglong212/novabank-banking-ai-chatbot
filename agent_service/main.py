@@ -530,7 +530,8 @@ async def run_events(authorization, context):
                             client, context['model'], model_auth, question,
                             classification['record_schemas'], classification['record_tools'], allowed, hint_tool,
                             identified=identified)
-                        if plan and (unfiltered or route.get('read_only_hint') or hint_tool != classification['record_tools'][plan['record']]
+                        if plan and (unfiltered or classification.get('structured_filters_requested') or
+                                     hint_tool != classification['record_tools'][plan['record']]
                                      or any(value is not None for key, value in plan.items() if key != 'record')):
                             name = classification['record_tools'][plan['record']]
                             yield event('tool', {'name': name, 'status': 'running'})

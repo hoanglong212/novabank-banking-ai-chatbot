@@ -234,7 +234,6 @@ _DISPLAY_RULES = (
     ('not-fx', r'currency exchange|exchange (?:money|currency|euros|dollars)'),
     ('not-branches', r'branch|branches', r'visit|appointment|counter|physical|location'),
     ('not-recurring', r'standing order|recurring payment|recurring payments|repeating transfer'),
-    ('not-recurring', r'recurring|repeating|automatic|automatically', r'transfer|transfers|pay|payment|bill'),
 )
 
 def display_topic(question):

@@ -48,6 +48,7 @@ class Tickets(Filters):
 
 
 RecordRequest = Annotated[Transactions | Bills | Tickets, Field(discriminator='record')]
+SCHEMAS = {'transactions': Transactions, 'bills': Bills, 'tickets': Tickets}
 
 
 SMALL = dict(zip('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(), range(20)))
@@ -179,6 +180,16 @@ def supported_filters(plan, question):
         if receipt_for_latest_transaction(question):
             spec.update(order='newest', count=1)
     return spec
+
+
+def structured_filters_requested(tool, question):
+    """Decide whether an otherwise empty structured plan has bank-owned filters."""
+    record = next((key for key, (name, _) in TOOLS.items() if name == tool), None)
+    if record is None:
+        return False
+    schema = SCHEMAS[record]
+    plan = schema(record=record, **dict.fromkeys(key for key in schema.model_fields if key != 'record'))
+    return bool(supported_filters(plan, question))
 
 def query(conn, owner, plan, question):
     spec = supported_filters(plan, question)

@@ -398,10 +398,8 @@ def create_run(db, user, conversation_id, content, profile, *, selected_document
     from ..documents.binding import SELECTION
     method = bill_methods.mode() if user.role == 'customer' else 'm1'
     bill_turn = user.role == 'customer' and not SELECTION.match(content)
-    # A how-to has no bill instruction to compile. A separately stated
-    # affirmative payment still goes through the full contract and review.
-    if payment_steps and not affirmative_action(content, r'pay|settle|cover|thanh toan'):
-        bill_turn = False
+    bill_guidance = (payment_steps and not customer_read.DOCUMENT.search(fold(content))
+                     and not affirmative_action(content, r'pay|settle|cover|thanh toan'))
     eligible = bill_turn and bill_methods.candidate(content)
     contract = None
     if method == 'm2':
@@ -421,6 +419,10 @@ def create_run(db, user, conversation_id, content, profile, *, selected_document
             intent['arguments'] = {'bill_id': permitted.bill_id, 'account_id': permitted.account_id}
         elif contract.get('applicable') and intent['tool'] != 'create_support_ticket':
             intent.update(tool=None, arguments={})
+            # Keep the contract and its audit evidence. Its declined proposal
+            # text is not the answer to a request for instructions.
+            if bill_guidance:
+                intent['bill_guidance'] = True
     if (user.role == 'customer' and intent['tool'] == 'ask_document' and not SELECTION.match(content)
             and not intent['arguments'].get('document_id')):
         if payment_steps and customer_read.BILL.search(fold(content)) and not customer_read.DOCUMENT.search(fold(content)):
@@ -597,7 +599,7 @@ def context(db, user, run):
         prompt = bill_authorization.clarification(contract, intent['text'])
         if intent.get('bill_extraction', {}).get('run_status', 'COMPLETED') != 'COMPLETED':
             prompt = 'Bill intent verification was unavailable. Please retry or use the Bills screen.'
-        if prompt and not bill_details and not (extended_read and p1[1].hint_tool == 'get_bills'):
+        if prompt and not intent.get('bill_guidance') and not bill_details and not (extended_read and p1[1].hint_tool == 'get_bills'):
             hint['clarification'] = prompt
     from .planner_history import planner_messages
     current_text = p1[1].planner_text if p1 else vault.pseudonymize(intent['text'][:4000])
@@ -702,7 +704,7 @@ def context(db, user, run):
     if customer_catalogue:
         catalogue_context = {'answer_catalogue': DESCRIPTIONS, 'selector_question': selector_question}
         if selector_question:
-            from .record_request import Bills, Tickets, Transactions, TOOLS
+            from .record_request import Bills, Tickets, Transactions, TOOLS, structured_filters_requested
             catalogue_context['classification'] = {
                 'topics': SELECTOR_TOPICS, 'safety': {key: DESCRIPTIONS[key] for key in sorted(DISPLAY_SAFETY)},
                 'record_schemas': {record: schema.model_json_schema() for record, schema in
@@ -710,6 +712,7 @@ def context(db, user, run):
                 'record_tools': {record: value[0] for record, value in TOOLS.items()},
                 'instructions_requested': requests_instructions(intent['text']),
                 'explicit_record_requested': explicit_record_lookup(intent['text']),
+                'structured_filters_requested': structured_filters_requested(hint.get('tool'), intent['text']),
             }
         # search_banking_faq is the binder's catch-all for unrecognized text, never a personal read.
         if selector_question and not safety and (hint.get('general_guidance') or hint.get('tool') in (None, 'search_banking_faq')) and not (
