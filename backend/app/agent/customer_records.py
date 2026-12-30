@@ -166,6 +166,14 @@ def render(conn, run, intent, vault, *, instructions_only=False):
                     'Review it in the app. Enter any verification code only in the bank confirmation screen, never in this chat.'), False
         return 'Check the approval record in the app for its current status.', False
     from ..customer_answers import requests_instructions
+    if re.search(r'\b(?:closing|historical|end.of.(?:the|last|previous))\b.{0,32}\bbalance\b|\bbalance\b.{0,32}\bend of\b', question):
+        return 'A historical closing balance is not available in chat. Open Activity and export a statement for that period.', False
+    if re.search(r'\bmonthly (?:transfer|sending) (?:limit|cap|allowance)\b', question):
+        return 'The bank does not provide a monthly transfer limit. Ask about your daily allowance or per-transfer limit.', False
+    if re.search(r'\b(?:credit card|card payment)\b', question) and re.search(r'\b(?:payment due|due date|billing date)\b', question):
+        return 'A credit card payment due date is not available in this demo. Open Explore, Cards to check the outstanding balance.', False
+    if re.search(r'\bwhen\b.{0,48}\b(?:update|edit|rename)\w*\b.{0,40}\b(?:payees?|recipients?)\b', question):
+        return 'The last edit date for a saved recipient is not available. Open Explore, Accounts & recipients to check the current entry.', False
     if instructions_only or requests_instructions(question):
         return None, False
     if tool in ('create_transfer', 'create_support_ticket', 'prepare_bill_payment', 'request_card_freeze', 'prepare_transfer_limit'):
@@ -291,6 +299,8 @@ def render(conn, run, intent, vault, *, instructions_only=False):
             rows = [item for item in rows if item.get('status') == 'ACTIVE']
             dates = [maturity for item in rows if (maturity := date(item.get('maturity_date')))]
             if dates:
+                if re.search(r'\b(?:earliest|first|next|nearest|soonest)\b', question):
+                    return 'Nearest active savings maturity: ' + min(dates) + '.', False
                 return 'Active savings maturity: ' + ', '.join(dates) + '.', False
             return ('I could not verify a maturity date for your active savings.' if rows
                     else 'No active savings deposit was returned.'), False
@@ -303,6 +313,8 @@ def render(conn, run, intent, vault, *, instructions_only=False):
     if tool in ('get_accounts', 'get_beneficiaries'):
         label, prefix, names = {'get_accounts': ('Account', 'ACC', ('nickname',)),
                                 'get_beneficiaries': ('Payee', '(?:BEN|PAYEE)', ('holder_name', 'nickname', 'bank'))}[tool]
+        if tool == 'get_beneficiaries' and re.search(r'\b(?:how many|count|number of)\b', question):
+            return f'Saved recipients: {len(rows)}.', False
         lines = [fields(label, [identifier(vault.restore(str(r.get('id', ''))), prefix),
                                 *(quote(r.get(k), vault) for k in names)]) for r in rows]
         return '\n'.join(lines) or 'No matching records were returned.', False

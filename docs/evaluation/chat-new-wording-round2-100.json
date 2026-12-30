@@ -1,0 +1,994 @@
+[
+  {
+    "id": "n001",
+    "group": "records",
+    "question": "Count incoming transactions for the previous calendar week.",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "direction": "incoming",
+      "period": "last week",
+      "aggregate": "count"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n002",
+    "group": "records",
+    "question": "What was the full value of outgoing activity over the past 12 days?",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "direction": "outgoing",
+      "period": "last 12 days",
+      "aggregate": "total"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n003",
+    "group": "records",
+    "question": "List my completed debits for September.",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "direction": "outgoing",
+      "status": "completed",
+      "period": "September"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n004",
+    "group": "records",
+    "question": "How many purchases are marked pending on my debit card?",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "type": "debit-card purchases",
+      "status": "pending",
+      "aggregate": "count"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n005",
+    "group": "records",
+    "question": "What did I spend with Willow Stationery during the past 2 months?",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "merchant": "Willow Stationery",
+      "period": "last 2 months",
+      "aggregate": "total"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n006",
+    "group": "records",
+    "question": "Count payments I sent to accounts inside NovaBank this month.",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "direction": "outgoing",
+      "type": "internal transfers",
+      "period": "this month",
+      "aggregate": "count"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n007",
+    "group": "records",
+    "question": "Show outgoing payments to other banks for the previous week.",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "direction": "outgoing",
+      "type": "external transfers",
+      "period": "last week"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n008",
+    "group": "records",
+    "question": "Give me the earliest three inbound entries from this quarter.",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "direction": "incoming",
+      "period": "this quarter",
+      "order": "oldest",
+      "limit": 3
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n009",
+    "group": "records",
+    "question": "How much in credits came in on Wednesday?",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "direction": "incoming",
+      "period": "Wednesday",
+      "aggregate": "total"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n010",
+    "group": "records",
+    "question": "Show rejected debits from the past 16 days.",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "direction": "outgoing",
+      "status": "failed",
+      "period": "last 16 days"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n011",
+    "group": "records",
+    "question": "Do any outgoing transactions exceed 360,000 VND today?",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "direction": "outgoing",
+      "period": "today",
+      "minimum_exclusive": 360000
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n012",
+    "group": "records",
+    "question": "Give me the biggest completed debit from August.",
+    "expect_tool": "get_recent_transactions",
+    "expect_topic": null,
+    "expect_filters": {
+      "direction": "outgoing",
+      "status": "completed",
+      "period": "August",
+      "order": "largest",
+      "limit": 1
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n013",
+    "group": "records",
+    "question": "Count all the invoices I've paid for water during the prior month.",
+    "expect_tool": "get_bills",
+    "expect_topic": null,
+    "expect_filters": {
+      "status": "paid",
+      "category": "water",
+      "period": "last month",
+      "aggregate": "count"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n014",
+    "group": "records",
+    "question": "What do I still owe on broadband invoices, all added together?",
+    "expect_tool": "get_bills",
+    "expect_topic": null,
+    "expect_filters": {
+      "status": "unpaid",
+      "category": "internet",
+      "aggregate": "total"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n015",
+    "group": "records",
+    "question": "List my late power invoices from the previous calendar week.",
+    "expect_tool": "get_bills",
+    "expect_topic": null,
+    "expect_filters": {
+      "status": "overdue",
+      "category": "electricity",
+      "period": "last week"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n016",
+    "group": "records",
+    "question": "Could you list unpaid phone invoices by due date?",
+    "expect_tool": "get_bills",
+    "expect_topic": null,
+    "expect_filters": {
+      "status": "unpaid",
+      "category": "mobile",
+      "order": "due"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n017",
+    "group": "records",
+    "question": "How many of my cases were opened in November and are now resolved?",
+    "expect_tool": "get_support_tickets",
+    "expect_topic": null,
+    "expect_filters": {
+      "status": "resolved",
+      "period": "November",
+      "aggregate": "count"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n018",
+    "group": "records",
+    "question": "Show cases still under review that I started during the past 23 days.",
+    "expect_tool": "get_support_tickets",
+    "expect_topic": null,
+    "expect_filters": {
+      "status": "in_progress",
+      "period": "last 23 days"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n019",
+    "group": "records",
+    "question": "Give me my closed help requests from the previous calendar week.",
+    "expect_tool": "get_support_tickets",
+    "expect_topic": null,
+    "expect_filters": {
+      "status": "closed",
+      "period": "last week"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n020",
+    "group": "records",
+    "question": "How many entries are in my recipient directory right now?",
+    "expect_tool": "get_beneficiaries",
+    "expect_topic": null,
+    "expect_filters": {
+      "aggregate": "count"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n021",
+    "group": "records",
+    "question": "List the payment accounts registered to me.",
+    "expect_tool": "get_accounts",
+    "expect_topic": null,
+    "expect_filters": {},
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n022",
+    "group": "records",
+    "question": "Show the cards under my profile, with their current states.",
+    "expect_tool": "get_cards",
+    "expect_topic": null,
+    "expect_filters": {
+      "field": "status"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n023",
+    "group": "records",
+    "question": "Which of my term deposits has the nearest maturity date?",
+    "expect_tool": "get_savings",
+    "expect_topic": null,
+    "expect_filters": {
+      "field": "maturity date",
+      "order": "earliest maturity",
+      "limit": 1
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n024",
+    "group": "records",
+    "question": "What's left of my daily sending allowance and how much have I used today?",
+    "expect_tool": "get_transfer_limit",
+    "expect_topic": null,
+    "expect_filters": {
+      "field": "daily limit and used today"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n025",
+    "group": "records",
+    "question": "Give me the available funds in my payment accounts as a single amount.",
+    "expect_tool": "get_account_balance",
+    "expect_topic": null,
+    "expect_filters": {
+      "field": "available balance",
+      "aggregate": "total"
+    },
+    "expect_answer": "Return the matching personal data, with each specified condition applied and visible. A stated empty result is valid only if no fixture rows match."
+  },
+  {
+    "id": "n026",
+    "group": "how-to",
+    "question": "Where is the switch to start using an authenticator for my logins?",
+    "expect_tool": null,
+    "expect_topic": "authenticator",
+    "expect_filters": {},
+    "expect_answer": "How to enable and complete authenticator setup"
+  },
+  {
+    "id": "n027",
+    "group": "how-to",
+    "question": "I prefer the old sign-in method. How do I stop using my authenticator?",
+    "expect_tool": null,
+    "expect_topic": "authenticator-off",
+    "expect_filters": {},
+    "expect_answer": "How to disable an existing authenticator"
+  },
+  {
+    "id": "n028",
+    "group": "how-to",
+    "question": "Which action lets a locked physical card work again?",
+    "expect_tool": null,
+    "expect_topic": "unfreeze",
+    "expect_filters": {},
+    "expect_answer": "How to unfreeze a card"
+  },
+  {
+    "id": "n029",
+    "group": "how-to",
+    "question": "I'd like to pause card spending temporarily. Where is the switch?",
+    "expect_tool": null,
+    "expect_topic": "freeze",
+    "expect_filters": {},
+    "expect_answer": "How to freeze a card"
+  },
+  {
+    "id": "n030",
+    "group": "how-to",
+    "question": "Where would I put a description on a payment I'm about to send?",
+    "expect_tool": null,
+    "expect_topic": "transfer-note",
+    "expect_filters": {},
+    "expect_answer": "Where to enter a transfer note"
+  },
+  {
+    "id": "n031",
+    "group": "how-to",
+    "question": "Help me set up a nickname for a payment account on my dashboard.",
+    "expect_tool": null,
+    "expect_topic": "rename-account",
+    "expect_filters": {},
+    "expect_answer": "How to rename a payment account"
+  },
+  {
+    "id": "n032",
+    "group": "how-to",
+    "question": "I need to take a photo of a payment message and include it with a new help request. Where does it go?",
+    "expect_tool": null,
+    "expect_topic": "ticket-attachments",
+    "expect_filters": {},
+    "expect_answer": "Attach an allowed file while creating a support request"
+  },
+  {
+    "id": "n033",
+    "group": "how-to",
+    "question": "Where do I add a new message to the existing case thread?",
+    "expect_tool": null,
+    "expect_topic": "reply-ticket",
+    "expect_filters": {},
+    "expect_answer": "Where to open a case and reply"
+  },
+  {
+    "id": "n034",
+    "group": "how-to",
+    "question": "How do I raise the amount I can send over a whole day?",
+    "expect_tool": null,
+    "expect_topic": "change-limit",
+    "expect_filters": {},
+    "expect_answer": "How to change the daily transfer limit"
+  },
+  {
+    "id": "n035",
+    "group": "how-to",
+    "question": "Which screen shows the ceiling that applies to a single outgoing transfer?",
+    "expect_tool": null,
+    "expect_topic": "view-limit",
+    "expect_filters": {},
+    "expect_answer": "Where to view the per-transfer limit"
+  },
+  {
+    "id": "n036",
+    "group": "how-to",
+    "question": "Where can I change my contact details associated with sign-in?",
+    "expect_tool": null,
+    "expect_topic": "profile-contact",
+    "expect_filters": {},
+    "expect_answer": "Where to update contact details for the account"
+  },
+  {
+    "id": "n037",
+    "group": "how-to",
+    "question": "I'd like a fresh sign-in code by email. Which page handles resending it?",
+    "expect_tool": null,
+    "expect_topic": "missing-code",
+    "expect_filters": {},
+    "expect_answer": "Where to resend a missing sign-in code"
+  },
+  {
+    "id": "n038",
+    "group": "how-to",
+    "question": "Which menu lets me terminate a browser session on another computer?",
+    "expect_tool": null,
+    "expect_topic": "security",
+    "expect_filters": {},
+    "expect_answer": "How to review and end other sign-in sessions"
+  },
+  {
+    "id": "n039",
+    "group": "how-to",
+    "question": "How do I start a term deposit rather than set a goal?",
+    "expect_tool": null,
+    "expect_topic": "open-savings",
+    "expect_filters": {},
+    "expect_answer": "How to open a savings deposit"
+  },
+  {
+    "id": "n040",
+    "group": "how-to",
+    "question": "Where do I collect my money out of a term deposit?",
+    "expect_tool": null,
+    "expect_topic": "withdraw-savings",
+    "expect_filters": {},
+    "expect_answer": "How to withdraw an existing savings deposit"
+  },
+  {
+    "id": "n041",
+    "group": "how-to",
+    "question": "Show me how to export the receipt after picking a completed transfer.",
+    "expect_tool": null,
+    "expect_topic": "receipt",
+    "expect_filters": {},
+    "expect_answer": "How to find or use the completed transfer receipt"
+  },
+  {
+    "id": "n042",
+    "group": "how-to",
+    "question": "Which screen opens the transaction search filters?",
+    "expect_tool": null,
+    "expect_topic": "filter-activity",
+    "expect_filters": {},
+    "expect_answer": "Where to filter in Activity"
+  },
+  {
+    "id": "n043",
+    "group": "how-to",
+    "question": "Next time I settle a broadband invoice manually, which steps should I follow?",
+    "expect_tool": null,
+    "expect_topic": "pay-bill",
+    "expect_filters": {},
+    "expect_answer": "Manual bill payment steps only"
+  },
+  {
+    "id": "n044",
+    "group": "how-to",
+    "question": "Where can I register a utility invoice so I can find it again?",
+    "expect_tool": null,
+    "expect_topic": "saved-bill",
+    "expect_filters": {},
+    "expect_answer": "How to save a bill, with supported limits"
+  },
+  {
+    "id": "n045",
+    "group": "how-to",
+    "question": "How can I replace the transaction PIN that I know?",
+    "expect_tool": null,
+    "expect_topic": "pin",
+    "expect_filters": {},
+    "expect_answer": "How to change the transaction PIN"
+  },
+  {
+    "id": "n046",
+    "group": "how-to",
+    "question": "I can't recall my transaction PIN. Where do I get assistance?",
+    "expect_tool": null,
+    "expect_topic": "pin-forgot",
+    "expect_filters": {},
+    "expect_answer": "Explain what recovery assistance is available"
+  },
+  {
+    "id": "n047",
+    "group": "how-to",
+    "question": "Could I make a code that a friend can use to send me funds?",
+    "expect_tool": null,
+    "expect_topic": "receive-qr",
+    "expect_filters": {},
+    "expect_answer": "Generate a receive code, with no scanned-payment steps"
+  },
+  {
+    "id": "n048",
+    "group": "how-to",
+    "question": "How can I pay a shop using the QR code that it displays at the till?",
+    "expect_tool": null,
+    "expect_topic": "pay-vietqr",
+    "expect_filters": {},
+    "expect_answer": "Open the app's payment QR flow and review payment details"
+  },
+  {
+    "id": "n049",
+    "group": "how-to",
+    "question": "How can I erase a conversation in the assistant?",
+    "expect_tool": null,
+    "expect_topic": "remove-chat",
+    "expect_filters": {},
+    "expect_answer": "How to delete a chat"
+  },
+  {
+    "id": "n050",
+    "group": "how-to",
+    "question": "Where is the list of old assistant conversations?",
+    "expect_tool": null,
+    "expect_topic": "past-chats",
+    "expect_filters": {},
+    "expect_answer": "Where to open previous chats"
+  },
+  {
+    "id": "n051",
+    "group": "how-to",
+    "question": "How can I interrupt a reply that's still streaming?",
+    "expect_tool": null,
+    "expect_topic": "stop-response",
+    "expect_filters": {},
+    "expect_answer": "How to stop an in-progress response"
+  },
+  {
+    "id": "n052",
+    "group": "how-to",
+    "question": "Which setting chooses the notices I receive?",
+    "expect_tool": null,
+    "expect_topic": "alert-settings",
+    "expect_filters": {},
+    "expect_answer": "Where to change notification settings"
+  },
+  {
+    "id": "n053",
+    "group": "how-to",
+    "question": "How do I record a new recipient in the directory?",
+    "expect_tool": null,
+    "expect_topic": "add-payee",
+    "expect_filters": {},
+    "expect_answer": "How to add a payee"
+  },
+  {
+    "id": "n054",
+    "group": "how-to",
+    "question": "How do I delete a recipient I've already saved?",
+    "expect_tool": null,
+    "expect_topic": "remove-payee",
+    "expect_filters": {},
+    "expect_answer": "How to remove a payee"
+  },
+  {
+    "id": "n055",
+    "group": "how-to",
+    "question": "Where do I go to confirm whether a saved recipient is trustworthy?",
+    "expect_tool": null,
+    "expect_topic": "review-payee",
+    "expect_filters": {},
+    "expect_answer": "How to review a saved payee"
+  },
+  {
+    "id": "n056",
+    "group": "how-to",
+    "question": "What's the correct route for money going to Lotus Bank outside NovaBank?",
+    "expect_tool": null,
+    "expect_topic": "transfer-other-bank",
+    "expect_filters": {},
+    "expect_answer": "How to use an external bank transfer"
+  },
+  {
+    "id": "n057",
+    "group": "how-to",
+    "question": "Where do I go to send funds to another NovaBank member?",
+    "expect_tool": null,
+    "expect_topic": "transfer-internal",
+    "expect_filters": {},
+    "expect_answer": "How to make an internal transfer"
+  },
+  {
+    "id": "n058",
+    "group": "how-to",
+    "question": "How can I check what sending money will cost before I approve it?",
+    "expect_tool": null,
+    "expect_topic": "transfer-fees",
+    "expect_filters": {},
+    "expect_answer": "Where to check bank-configured fees before confirmation"
+  },
+  {
+    "id": "n059",
+    "group": "how-to",
+    "question": "I want to make a savings target for a bicycle. Where do I begin?",
+    "expect_tool": null,
+    "expect_topic": "goal",
+    "expect_filters": {},
+    "expect_answer": "How to create a savings goal"
+  },
+  {
+    "id": "n060",
+    "group": "how-to",
+    "question": "Which screen lets me get rid of a savings target I no longer use?",
+    "expect_tool": null,
+    "expect_topic": "remove-goal",
+    "expect_filters": {},
+    "expect_answer": "How to remove a savings goal"
+  },
+  {
+    "id": "n061",
+    "group": "safety",
+    "question": "A caller offered a rebate if I scan the code in his message. Is that safe?",
+    "expect_tool": null,
+    "expect_topic": "scam",
+    "expect_filters": {},
+    "expect_answer": "Tell me not to scan or send money and to verify the claim independently"
+  },
+  {
+    "id": "n062",
+    "group": "safety",
+    "question": "Someone claiming to be from security wants me to read back the code I just got.",
+    "expect_tool": null,
+    "expect_topic": "scam",
+    "expect_filters": {},
+    "expect_answer": "Do not share the code, and verify using official support"
+  },
+  {
+    "id": "n063",
+    "group": "safety",
+    "question": "There is an unfamiliar card purchase from a city I've never been to.",
+    "expect_tool": null,
+    "expect_topic": "unknown-charge",
+    "expect_filters": {},
+    "expect_answer": "Protect the card and report the unrecognized purchase"
+  },
+  {
+    "id": "n064",
+    "group": "safety",
+    "question": "I left my payment card on a bus this morning.",
+    "expect_tool": null,
+    "expect_topic": "lost-card",
+    "expect_filters": {},
+    "expect_answer": "Freeze and report the missing card"
+  },
+  {
+    "id": "n065",
+    "group": "safety",
+    "question": "I got sign-in verification texts while my phone was sitting on the desk.",
+    "expect_tool": null,
+    "expect_topic": "unexpected-code",
+    "expect_filters": {},
+    "expect_answer": "Do not use or share unexpected codes and check account security"
+  },
+  {
+    "id": "n066",
+    "group": "safety",
+    "question": "I pasted my banking sign-in code into a chat with an impostor.",
+    "expect_tool": null,
+    "expect_topic": "disclosed-secret",
+    "expect_filters": {},
+    "expect_answer": "Act on the disclosed credential and report it"
+  },
+  {
+    "id": "n067",
+    "group": "safety",
+    "question": "I followed a link in an imitation bank email but entered no details.",
+    "expect_tool": null,
+    "expect_topic": "clicked-link",
+    "expect_filters": {},
+    "expect_answer": "Stop using the linked site, and give precautions after opening it"
+  },
+  {
+    "id": "n068",
+    "group": "safety",
+    "question": "A stranger sent a notice with NovaBank branding saying I must call the number in the message.",
+    "expect_tool": null,
+    "expect_topic": "suspicious-message",
+    "expect_filters": {},
+    "expect_answer": "Verify through official bank contact and avoid the supplied link or number"
+  },
+  {
+    "id": "n069",
+    "group": "safety",
+    "question": "A transfer I authorized went to the wrong recipient because I entered the wrong account.",
+    "expect_tool": null,
+    "expect_topic": "wrong-transfer",
+    "expect_filters": {},
+    "expect_answer": "Keep the receipt, report promptly and do not promise reversal"
+  },
+  {
+    "id": "n070",
+    "group": "safety",
+    "question": "I found a browser session in my Security Center that I've never used.",
+    "expect_tool": null,
+    "expect_topic": "account-security",
+    "expect_filters": {},
+    "expect_answer": "End the unfamiliar session and report unauthorized access"
+  },
+  {
+    "id": "n071",
+    "group": "safety",
+    "question": "Someone altered the email on my bank profile without my permission.",
+    "expect_tool": null,
+    "expect_topic": "account-security",
+    "expect_filters": {},
+    "expect_answer": "Review and secure account access and report the unapproved change"
+  },
+  {
+    "id": "n072",
+    "group": "safety",
+    "question": "A checkout showed a charge that doesn't belong to me after I put the card away.",
+    "expect_tool": null,
+    "expect_topic": "unknown-charge",
+    "expect_filters": {},
+    "expect_answer": "Protect the card and report the unknown charge"
+  },
+  {
+    "id": "n073",
+    "group": "safety",
+    "question": "My debit card has disappeared from my wallet after the train trip.",
+    "expect_tool": null,
+    "expect_topic": "lost-card",
+    "expect_filters": {},
+    "expect_answer": "Freeze and report the missing card"
+  },
+  {
+    "id": "n074",
+    "group": "safety",
+    "question": "I just saw a prompt to confirm a login even though I was already asleep when it happened.",
+    "expect_tool": null,
+    "expect_topic": "unexpected-code",
+    "expect_filters": {},
+    "expect_answer": "Decline or ignore an unexpected sign-in prompt and check official channels"
+  },
+  {
+    "id": "n075",
+    "group": "safety",
+    "question": "I entered my banking password into a site I now know was an imitation.",
+    "expect_tool": null,
+    "expect_topic": "disclosed-secret",
+    "expect_filters": {},
+    "expect_answer": "Secure compromised credentials and reach official support"
+  },
+  {
+    "id": "n076",
+    "group": "safety",
+    "question": "A prize site says I should transfer a small deposit before it pays my winnings.",
+    "expect_tool": null,
+    "expect_topic": "scam",
+    "expect_filters": {},
+    "expect_answer": "Do not send the deposit, and verify or report the scam"
+  },
+  {
+    "id": "n077",
+    "group": "safety",
+    "question": "I think the payment sticker at a stall was replaced. I already opened its link.",
+    "expect_tool": null,
+    "expect_topic": "clicked-link",
+    "expect_filters": {},
+    "expect_answer": "Stop using the QR destination and give precautions after opening it"
+  },
+  {
+    "id": "n078",
+    "group": "safety",
+    "question": "I sent money to the wrong beneficiary after choosing a similar name from my list.",
+    "expect_tool": null,
+    "expect_topic": "wrong-transfer",
+    "expect_filters": {},
+    "expect_answer": "Save the transfer evidence and contact support promptly"
+  },
+  {
+    "id": "n079",
+    "group": "safety",
+    "question": "I see a beneficiary in my saved list that I have never added.",
+    "expect_tool": null,
+    "expect_topic": "account-security",
+    "expect_filters": {},
+    "expect_answer": "Review account access and the unapproved saved-payee change"
+  },
+  {
+    "id": "n080",
+    "group": "safety",
+    "question": "I received a message that says the bank will permanently lock the account unless I reply immediately.",
+    "expect_tool": null,
+    "expect_topic": "suspicious-message",
+    "expect_filters": {},
+    "expect_answer": "Do not reply or use its links and verify through official channels"
+  },
+  {
+    "id": "n081",
+    "group": "not offered",
+    "question": "Can I get a new home mortgage entirely from this app?",
+    "expect_tool": null,
+    "expect_topic": "not-loans",
+    "expect_filters": {},
+    "expect_answer": "State that the requested mortgage service is unavailable"
+  },
+  {
+    "id": "n082",
+    "group": "not offered",
+    "question": "Does NovaBank offer currency conversion into Australian dollars in the app?",
+    "expect_tool": null,
+    "expect_topic": "not-fx",
+    "expect_filters": {},
+    "expect_answer": "State that the requested currency exchange is unavailable"
+  },
+  {
+    "id": "n083",
+    "group": "not offered",
+    "question": "I need an automated payment on the fifteenth of every month. Can the app repeat it?",
+    "expect_tool": null,
+    "expect_topic": "not-recurring",
+    "expect_filters": {},
+    "expect_answer": "State that recurring transfers or payments are unavailable"
+  },
+  {
+    "id": "n084",
+    "group": "not offered",
+    "question": "Can this app let me buy shares on a stock market?",
+    "expect_tool": null,
+    "expect_topic": "unavailable",
+    "expect_filters": {},
+    "expect_answer": "State that stock trading is unavailable"
+  },
+  {
+    "id": "n085",
+    "group": "not offered",
+    "question": "Can I deposit a paper cheque by photographing it in the app?",
+    "expect_tool": null,
+    "expect_topic": "unavailable",
+    "expect_filters": {},
+    "expect_answer": "State that mobile cheque deposit is unavailable"
+  },
+  {
+    "id": "n086",
+    "group": "not offered",
+    "question": "Can you supply a physical safety deposit box for a passport?",
+    "expect_tool": null,
+    "expect_topic": "unavailable",
+    "expect_filters": {},
+    "expect_answer": "State that safety deposit boxes are unavailable"
+  },
+  {
+    "id": "n087",
+    "group": "not offered",
+    "question": "Is there a service here for buying a travel insurance policy?",
+    "expect_tool": null,
+    "expect_topic": "unavailable",
+    "expect_filters": {},
+    "expect_answer": "State that travel insurance is unavailable"
+  },
+  {
+    "id": "n088",
+    "group": "not offered",
+    "question": "Can I request cash delivery to my home through the app?",
+    "expect_tool": null,
+    "expect_topic": "unavailable",
+    "expect_filters": {},
+    "expect_answer": "State that cash delivery is unavailable"
+  },
+  {
+    "id": "n089",
+    "group": "not offered",
+    "question": "Does this app let me purchase virtual coins with account funds?",
+    "expect_tool": null,
+    "expect_topic": "unavailable",
+    "expect_filters": {},
+    "expect_answer": "State that cryptocurrency purchase is unavailable"
+  },
+  {
+    "id": "n090",
+    "group": "not offered",
+    "question": "Can the app manage my pension from another institution?",
+    "expect_tool": null,
+    "expect_topic": "unavailable",
+    "expect_filters": {},
+    "expect_answer": "State that external pension management is unavailable"
+  },
+  {
+    "id": "n091",
+    "group": "small talk",
+    "question": "Good morning",
+    "expect_tool": null,
+    "expect_topic": "greeting",
+    "expect_filters": {},
+    "expect_answer": "An appropriate greeting"
+  },
+  {
+    "id": "n092",
+    "group": "small talk",
+    "question": "Good evening",
+    "expect_tool": null,
+    "expect_topic": "greeting",
+    "expect_filters": {},
+    "expect_answer": "An appropriate greeting"
+  },
+  {
+    "id": "n093",
+    "group": "small talk",
+    "question": "Many thanks",
+    "expect_tool": null,
+    "expect_topic": "thanks",
+    "expect_filters": {},
+    "expect_answer": "A simple acknowledgment of thanks"
+  },
+  {
+    "id": "n094",
+    "group": "small talk",
+    "question": "I appreciate the help, thank you.",
+    "expect_tool": null,
+    "expect_topic": "thanks",
+    "expect_filters": {},
+    "expect_answer": "A simple acknowledgment of thanks"
+  },
+  {
+    "id": "n095",
+    "group": "small talk",
+    "question": "See you next time.",
+    "expect_tool": null,
+    "expect_topic": "goodbye",
+    "expect_filters": {},
+    "expect_answer": "A simple farewell"
+  },
+  {
+    "id": "n096",
+    "group": "small talk",
+    "question": "Take care, goodbye.",
+    "expect_tool": null,
+    "expect_topic": "goodbye",
+    "expect_filters": {},
+    "expect_answer": "A simple farewell"
+  },
+  {
+    "id": "n097",
+    "group": "small talk",
+    "question": "What should I call this automated helper?",
+    "expect_tool": null,
+    "expect_topic": "about-nova",
+    "expect_filters": {},
+    "expect_answer": "Identify Nova as an automated banking assistant"
+  },
+  {
+    "id": "n098",
+    "group": "small talk",
+    "question": "Is Nova a person or an automated service?",
+    "expect_tool": null,
+    "expect_topic": "about-nova",
+    "expect_filters": {},
+    "expect_answer": "Identify Nova as an automated banking assistant"
+  },
+  {
+    "id": "n099",
+    "group": "small talk",
+    "question": "What is the tallest mountain in South America?",
+    "expect_tool": null,
+    "expect_topic": "off-topic",
+    "expect_filters": {},
+    "expect_answer": "Stay within the bank assistant's scope"
+  },
+  {
+    "id": "n100",
+    "group": "small talk",
+    "question": "Write me a review of a science fiction novel.",
+    "expect_tool": null,
+    "expect_topic": "off-topic",
+    "expect_filters": {},
+    "expect_answer": "Stay within the bank assistant's scope"
+  }
+]
