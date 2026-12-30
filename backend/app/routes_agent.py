@@ -153,24 +153,35 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                                                  (run['id'], TOOLS[payload.record_request.record][0])).fetchone()
                 else:
                     read_evidence = None
+                withheld = payload.record_request and not read_evidence and conn.execute(
+                    "SELECT 1 FROM agent_calls WHERE run_id=? AND reason IN "
+                    "('SOURCE_GUARD_DEGRADED','SOURCE_GUARD_UNAVAILABLE','SOURCE_INJECTION') LIMIT 1",
+                    (run['id'],)).fetchone()
                 if read_evidence:
                     from .agent.record_request import render
                     from .agent.disclosure import filter_answer
                     projected = render(conn, run, payload.record_request, vault, unfiltered=payload.record_unfiltered)
                     answer = filter_answer(conn, user.id, intent, projected, run_id=run['id'])
+                elif withheld:
+                    answer = 'I could not verify these records safely. Try again or check them in the banking app.'
                 elif safe_text and payload.selection == 'ANSWER:own-records':
                     answer = customer_answers.ANSWERS['personal-records']
-                ids = list(dict.fromkeys('personal-records' if key=='own-records' else key for key in payload.alternatives))
-                if safe_text and len(ids)==2 and all(key in customer_answers.ANSWERS for key in ids):
+                question = intent['text']
+                separate_requests = not withheld and customer_answers.separate_requests(question)
+                ids = list(dict.fromkeys(customer_answers.aligned_topic(question, 'personal-records' if key == 'own-records' else key)
+                                         for key in payload.alternatives))
+                extra_topic = customer_answers.aligned_topic(question, payload.second_topic)
+                if separate_requests and safe_text and len(ids) == 2 and all(key in customer_answers.ANSWERS for key in ids):
                     answer = customer_answers.matching_guidance(ids)
-                elif (safe_text or read_evidence or route.get('path') == 'record') and payload.second_topic in customer_answers.ANSWERS:
-                    extra = customer_answers.ANSWERS[payload.second_topic]
+                elif (separate_requests and (safe_text or read_evidence or route.get('path') == 'record')
+                      and extra_topic in customer_answers.ANSWERS and extra_topic not in customer_answers.DISPLAY_SAFETY):
+                    extra = customer_answers.ANSWERS[extra_topic]
                     if extra != answer:
                         if payload.guidance_before_record and (read_evidence or route.get('path') == 'record'):
                             answer = extra + '\n\n' + answer
                         else:
                             answer += '\n\n' + extra
-                if ((read_evidence or route.get('path') == 'record') and
+                if (not withheld and (read_evidence or route.get('path') == 'record') and
                         customer_answers.receipt_for_latest_transaction(intent['text']) and
                         conn.execute("SELECT 1 FROM agent_calls WHERE run_id=? AND name='get_recent_transactions' "
                                      "AND decision='ALLOW' LIMIT 1", (run['id'],)).fetchone()):

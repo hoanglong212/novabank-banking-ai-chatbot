@@ -504,7 +504,10 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, 
             tool = customer_read.route(intent['text'])
         has_record = conn.execute("SELECT 1 FROM agent_calls WHERE run_id=? AND decision='ALLOW' "
                                   "AND name NOT IN ('search_knowledge','search_banking_faq') LIMIT 1", (run['id'],)).fetchone()
-        if has_record:
+        if selected and not has_record and not reason:
+            answer, path, topic = bank_reply(conn, db, user, run, intent, vault, '', selected, None,
+                                              instructions_only=True)
+        elif has_record:
             answer = 'The assistant could not finish this request. Please retry or use the banking screens.'
         elif selection == 'ANSWER:own-records' or (tool and tool not in ('search_banking_faq', 'search_knowledge')):
             answer = 'I could not check your records right now. Please retry or use the banking screens.'
@@ -532,6 +535,7 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal, 
     if fixed:
         return fixed, 'fallback', None
     prompt_topic = customer_answers.display_topic(intent['text'])
+    selected = customer_answers.aligned_topic(intent['text'], selected)
     if prompt_topic in customer_answers.DISPLAY_SAFETY or selected in customer_answers.DISPLAY_SAFETY:
         topic = prompt_topic if prompt_topic in customer_answers.DISPLAY_SAFETY else selected
         if (not refusal and customer_answers.explicit_record_lookup(intent['text'])
@@ -548,21 +552,21 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal, 
     answer, verified = customer_records.render(conn, run, intent, vault, instructions_only=instructions_only)
     path, topic = 'record', None
     if answer is None:
-        if refusal:
+        if refusal and not selected:
             return refusal, 'fallback', None
         fixed = intent.get('clarification')
         if not fixed and not intent.get('bill_guidance'):
             fixed = clarification(intent.get('bill_contract'), intent['text'])
         if fixed and not agent_access.safety_guidance(intent, agent_access.permitted_tools(intent, user.role)):
             return fixed, 'fallback', None
-        fallback = customer_answers.display_topic(intent['text'])
+        fallback = customer_answers.aligned_topic(intent['text'], prompt_topic)
         topic = fallback if fallback in customer_answers.DISPLAY_SAFETY else selected
         path = 'selector' if topic and topic == selected else 'fallback'
         if topic == 'policy' or (topic is None and customer_records.asks_for_guidance_source(intent['text'])):
             answer = customer_records.article_answer(conn, run, vault)
         if answer:
             path, topic = 'record', None
-        elif FALSE_DONE.search(restored) or claims_status(restored) or opens_topic(intent['text'], restored):
+        elif not topic and (FALSE_DONE.search(restored) or claims_status(restored) or opens_topic(intent['text'], restored)):
             facts = status_facts(conn, run, single_lookup_only=True)
             if facts and USER_TOPIC.search(intent['text']):
                 return render_status(facts), 'record', None

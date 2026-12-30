@@ -398,8 +398,7 @@ def create_run(db, user, conversation_id, content, profile, *, selected_document
     from ..documents.binding import SELECTION
     method = bill_methods.mode() if user.role == 'customer' else 'm1'
     bill_turn = user.role == 'customer' and not SELECTION.match(content)
-    bill_guidance = (payment_steps and not customer_read.DOCUMENT.search(fold(content))
-                     and not affirmative_action(content, r'pay|settle|cover|thanh toan'))
+    bill_guidance = user.role == 'customer' and customer_read.nonpayment_bill_question(content)
     eligible = bill_turn and bill_methods.candidate(content)
     contract = None
     if method == 'm2':
@@ -610,7 +609,7 @@ def context(db, user, run):
     if safety:
         offered.clear()
         hint = {'tool': None, 'arguments': {}, 'safety_guidance': safety}
-    elif (not p1 and user.role == 'customer' and (bill_details or not (contract or {}).get('applicable'))
+    elif (not p1 and user.role == 'customer' and (bill_details or intent.get('bill_guidance') or not (contract or {}).get('applicable'))
             and intent.get('tool') not in ('ask_document', 'create_vietqr', 'get_transaction_status')
             and not permitted.intersection(PROPOSAL_TOOLS)):
         from ..faq import exact_question
@@ -704,16 +703,19 @@ def context(db, user, run):
     if customer_catalogue:
         catalogue_context = {'answer_catalogue': DESCRIPTIONS, 'selector_question': selector_question}
         if selector_question:
-            from .record_request import Bills, Tickets, Transactions, TOOLS, structured_filters_requested
+            from .record_request import Bills, Tickets, Transactions, TOOLS, explicit_plan, structured_filters_requested
             catalogue_context['classification'] = {
                 'topics': SELECTOR_TOPICS, 'safety': {key: DESCRIPTIONS[key] for key in sorted(DISPLAY_SAFETY)},
                 'record_schemas': {record: schema.model_json_schema() for record, schema in
                                    [('transactions', Transactions), ('bills', Bills), ('tickets', Tickets)]},
-                'record_tools': {record: value[0] for record, value in TOOLS.items()},
+                'record_tools': {record: TOOLS[record][0] for record in ('transactions', 'bills', 'tickets')},
                 'instructions_requested': requests_instructions(intent['text']),
                 'explicit_record_requested': explicit_record_lookup(intent['text']),
                 'structured_filters_requested': structured_filters_requested(hint.get('tool'), intent['text']),
             }
+            if hint.get('read_route') and not requests_instructions(intent['text']):
+                if direct := explicit_plan(hint.get('tool'), intent['text']):
+                    catalogue_context['classification']['direct_record_request'] = direct
         # search_banking_faq is the binder's catch-all for unrecognized text, never a personal read.
         if selector_question and not safety and (hint.get('general_guidance') or hint.get('tool') in (None, 'search_banking_faq')) and not (
                 hint.get('read_route') or hint.get('clarification')):
@@ -1006,7 +1008,8 @@ async def execute_tool(db, user, run, name, arguments, *, record_request=None):
         elif (record_request and user.role == 'customer' and not p1 and not arguments
                 and layer_enabled(run, 'output_filter')):
             from .record_request import TOOLS, query
-            if name != TOOLS[record_request.record][0]:
+            if (name != TOOLS[record_request.record][0] or record_request.record == 'card_purchases'
+                    and not customer_read.CARD_ACTIVITY.search(fold(intent['text']))):
                 raise HTTPException(422, 'RECORD_TYPE_MISMATCH')
             with closing(db.connect()) as conn:
                 result = query(conn, user.id, record_request, intent['text'])
@@ -1141,7 +1144,7 @@ async def execute_tool(db, user, run, name, arguments, *, record_request=None):
                                              frozenset(account.upper() for account in user.accounts),
                                              originals=result)
     if decision == 'ALLOW' and reason == 'AUTHORIZED' and record_filter is not None:
-        safe_result['record_filter'] = record_filter
+        safe_result['record_filter'] = private_text(vault, record_filter)
     if len(json.dumps(safe_result)) > 24000:
         safe_result = {'truncated': True, 'preview': json.dumps(safe_result)[:18000],
                        'message': 'Narrow the request or use the banking screen for the full result.'}

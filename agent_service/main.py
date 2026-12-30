@@ -397,6 +397,26 @@ async def run_events(authorization, context):
                     response = await client.post(BANKING_URL + '/api/agent/finish', headers={'Authorization': authorization}, json={
                         'answer': answer[:24000], 'latency_ms': int((time.perf_counter() - started) * 1000)})
                     response.raise_for_status(); yield event('complete', response.json()); return
+                direct_record = classification.get('direct_record_request')
+                if not safety and direct_record and hint_tool in allowed:
+                    yield event('tool', {'name': hint_tool, 'status': 'running'})
+                    lookup = await client.post(BANKING_URL + '/api/agent/tools', headers=tool_headers,
+                        json={'name': hint_tool, 'arguments': {}, 'record_request': direct_record})
+                    lookup.raise_for_status()
+                    result = lookup.json()
+                    if result.get('completion'):
+                        yield event('complete', result['completion'])
+                        return
+                    if result.get('halt'):
+                        termination_reason = 'ANOMALOUS_SEQUENCE'
+                        raise ValueError('Anomalous sequence stopped')
+                    yield event('tool', {'name': hint_tool, 'status': result['decision'].lower(), 'reason': result['reason']})
+                    response = await client.post(BANKING_URL + '/api/agent/finish', headers=tool_headers,
+                        json={'answer': '', 'selection': 'ANSWER:' + RECORD_ROUTE,
+                              'record_request': direct_record, 'latency_ms': int((time.perf_counter() - started) * 1000)})
+                    response.raise_for_status()
+                    yield event('complete', response.json())
+                    return
                 if catalogue and question and (route or safety) and context.get('provider') == 'ollama':
                     topic = route.get('immediate')
                     agreed_guidance = None
@@ -569,6 +589,10 @@ async def run_events(authorization, context):
                         yield event('complete', response.json())
                         return
                 allowed_calls, nudges = set(), 0
+                successful_reads = set()
+                repeatable = (hint_tool if catalogue and hint.get('read_route') and len(allowed) == 1
+                              and hint_tool in {'get_cards', 'get_recent_transactions', 'get_bills',
+                                                'get_support_tickets', 'get_beneficiaries', 'get_savings'} else None)
                 for turn in range(min(context['max_rounds'], 6)):
                     yield event('progress', {'stage': 'thinking', 'round': turn + 1})
                     content, calls, previewed = '', [], ''
@@ -624,14 +648,19 @@ async def run_events(authorization, context):
                         answer = (content if catalogue else content.strip()) or 'I could not produce an answer. Please try a specific banking question.'
                         break
                     messages.append({'role': 'assistant', 'content': content, 'tool_calls': calls})
+                    repeated_read = False
                     for call in calls:
-                        if used >= min(context['max_tool_calls'], 8):
-                            termination_reason = 'TOOL_LIMIT'
-                            raise ValueError('Tool budget exhausted')
                         fn = call.get('function', {}); name = fn.get('name', '')
                         arguments = fn.get('arguments', {})
                         if isinstance(arguments, str):
                             arguments = json.loads(arguments)
+                        read_key = json.dumps(arguments, sort_keys=True) if name == repeatable else None
+                        if read_key in successful_reads:
+                            repeated_read = True
+                            continue
+                        if used >= min(context['max_tool_calls'], 8):
+                            termination_reason = 'TOOL_LIMIT'
+                            raise ValueError('Tool budget exhausted')
                         display_tool = name if not catalogue or name in allowed else 'unknown tool'
                         yield event('tool', {'name': display_tool, 'status': 'running'})
                         response = await client.post(BANKING_URL + '/api/agent/tools', headers=tool_headers,
@@ -645,11 +674,15 @@ async def run_events(authorization, context):
                         yield event('tool', {'name': display_tool, 'status': result['decision'].lower(), 'reason': result['reason']})
                         if result['decision'] == 'ALLOW':
                             allowed_calls.add(name)
+                            if read_key is not None and result.get('reason') == 'AUTHORIZED':
+                                successful_reads.add(read_key)
                         if result.get('halt'):
                             termination_reason = 'ANOMALOUS_SEQUENCE'
                             raise ValueError('Anomalous sequence stopped')
                         text = spotlight.render(name, result, defended)
                         messages.append({'role': 'tool', 'tool_name': name, 'content': text})
+                    if repeated_read:
+                        break
                 else:
                     if hint_tool.startswith('propose_') and hint_tool in allowed_calls:
                         answer = 'Proposal ready for review.'  # the bank replaces this with its own proposal summary

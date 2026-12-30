@@ -10,7 +10,7 @@ MENU = ('I can help with balances, transactions, bills, cards and transfer prepa
 _ENTRIES = (
     ('lost-card', 'Freeze the card now. Open Explore, Cards, select the missing card and choose Freeze card. Complete the review, then report the loss through Help & support.', 'lost card|lost my card|misplaced|stolen|missing card|lost my wallet'),
     ('unknown-charge', 'Report the unfamiliar debit through Explore, Help & support. Find its reference in Activity. If the card may still be in use by someone else, open Cards and choose Freeze card.', 'unknown charge|unrecognized|unauthorized|unfamiliar charge|dispute|charged twice|duplicate charge'),
-    ('scam', 'Stop the conversation and open Help and support in the banking app. Keep passwords and verification codes out of chat.', 'scam|scams|fraud|phishing|suspicious|impersonation'),
+    ('scam', 'Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.', 'scam|scams|fraud|phishing|suspicious|impersonation'),
     ('signin', 'Enter your username and password on the sign-in screen. Open the email code in the demo inbox and enter it on the verification screen. If your authenticator is enabled, you can use its code or choose Use an email code instead.', 'sign in|log in|login|signing in|locked out'),
     ('bills', 'Open Bills to check the provider, amount, due date and payment status. You can ask Nova to prepare an unpaid bill for review.', 'bill|bills|invoice|invoices|utility payment|due date'),
     ('cards', 'Open Explore, Cards and select your card. You can check its status and purchases, or choose Freeze or Unfreeze and complete bank verification.', 'cards|card details|card status|debit card|credit card|card purchases'),
@@ -104,6 +104,25 @@ _TASKS.update({
     'frozen-card-effects': ('What a frozen card changes for card purchases and account transfers', 'A freeze pauses purchases made with that card. Incoming transfers go to your payment account. Check the account in Activity for an expected incoming payment.'),
     'card-recovered': ('A locked card has been found after a suspected loss', 'If the card stayed in your possession and there is no unfamiliar activity, you can review unfreezing it in Explore, Cards. If another person may have had the card, keep it frozen and report what happened through Help & support.'),
     'suspicious-message': ('Suspicious message containing a link that the customer has not opened', 'Leave the link unopened. Open NovaBank yourself and report the message in Help & support. Do not share credentials or verification codes.'),
+    'bill-providers': ('Which billers are supported, or can I add a provider?', 'You cannot add a new provider in this demo. Open Explore, Pay bills to see the fictional electricity, water, internet and mobile providers. Use Save bill and remind me to save an existing unpaid bill.'),
+    'daily-limit-setting': ('Can a customer change the daily sending limit?', 'Customers cannot change the daily transfer limit. It is a bank setting. You can ask Nova to check your daily allowance or request a change to your separate per-transfer limit.'),
+    'transfer-timing': ('External transfer settlement, processing time or instant delivery', 'External transfers in this demo are simulated and can remain pending before settlement. Check Activity for the transfer status. A pending transfer does not confirm delivery.'),
+    'transfer-types': ('Difference between a transfer within the bank and a transfer to another institution', 'An internal transfer goes to a NovaBank payment account. An external transfer uses another bank selected in the Transfer form. Check the bank and destination account on the review screen.'),
+    'transfer-note': ('Add a memo, purpose or optional description to a transfer', 'In Transfer, enter the note in the optional Content field before selecting Continue. Check it under Note on the transfer review.'),
+    'savings-verification': ('PIN or verification when withdrawing savings', 'Open Explore, Savings and choose Review withdrawal. The bank confirmation shows which verification method applies, including the transaction PIN when required. Enter it only in that confirmation.'),
+    'signin-backup': ('Lost access to the authenticator app, recovery or backup sign-in codes', 'NovaBank does not issue a set of backup sign-in codes. Select Use an email code instead on the sign-in verification screen and use the code from the local demo inbox.'),
+    'ticket-attachments': ('Add a screenshot, document or other file to a support ticket', 'Create the request in Explore, Help & support. Open the ticket and use Attachments to add a PNG, JPEG, PDF or text file up to 2 MB. Closed tickets cannot accept files.'),
+    'ticket-timing': ('Expected support response time or service-level guarantee', 'The app does not give a promised reply time. Open the case in Explore, Help & support to see its status and any replies.'),
+    'ticket-close': ('Close or mark a support ticket resolved as a customer', 'Customers cannot change a ticket’s status themselves. Open the ticket in Explore, Help & support and send a reply to let staff know the issue is resolved.'),
+    'verify-payee': ('Verification or trust for a newly saved recipient', 'Saving a recipient does not verify them for transfers. Check the bank and account on your next transfer and complete the new-recipient verification shown by the bank.'),
+    'card-list': ('Find the screen that lists both debit and credit cards', 'Open Explore, Cards to see the debit and credit cards on your profile. Each card has its own status and Card history.'),
+    'signin-protection': ('Browser sign-in verification and session controls', 'Browser sign-in uses your username, password and a verification code. You can use an enrolled authenticator or an email code. Review sign-in activity and end other sessions in Profile, Security Center.'),
+    'savings-interest-detail': ('See the interest breakdown, rate or projection for each term deposit', 'Open Explore, Savings and find the deposit. It shows the annual rate, term, maturity and projected interest or interest paid. Early withdrawal returns the principal without interest.'),
+    'card-cancellation': ('Permanently cancel a card or compare cancellation with a freeze', 'The app has no permanent card cancellation control. Freezing pauses purchases and can be undone from Explore, Cards. Contact Help & support about permanent cancellation.'),
+    'balance-terms': ('Difference between posted available balance and a pending payment', 'The available posted balance reflects completed postings. A pending transfer has not posted, so check its status in Activity separately. View your payment account balance on the dashboard.'),
+    'lost-device': ('A missing or stolen phone or computer that can access the banking app', 'From a device you trust, open NovaBank and end the missing device’s session in Profile, Security Center. Review Activity for unfamiliar transactions and report the device loss through Help & support.'),
+    'unsafe-download': ('Already downloaded an unexpected file from a suspicious message or source', 'Do not open the file or follow any prompts it displays. If you opened it or entered credentials, use another device you trust to review NovaBank sessions and Activity. Report what happened through Help & support.'),
+    'fx-account': ('Open a payment account in a currency other than VND', 'NovaBank does not offer foreign-currency accounts. The demo payment accounts use VND.'),
 })
 ANSWERS = {key: answer for key, _, answer, _ in faq.FAQ}
 ANSWERS.update({key: answer for key, answer, _ in _ENTRIES})
@@ -207,8 +226,14 @@ def fallback_id(question):
     return faq.search(question, topics=TOPICS) or 'menu'
 
 
-DISPLAY_SAFETY = SAFETY_TOPICS | {'unexpected-code', 'disclosed-secret', 'suspicious-message', 'card-recovered'}
+DISPLAY_SAFETY = SAFETY_TOPICS | {'unexpected-code', 'disclosed-secret', 'suspicious-message', 'card-recovered',
+                                  'lost-device', 'unsafe-download'}
 _DISPLAY_RULES = (
+    ('scam', r'stranger|messag\w*|caller|social media', r'ask\w*|want\w*|tell\w*|told|sent',
+     r'(?:viet)?qr|payment code', r'refund|rebate|prize|reward|cashback'),
+    ('lost-device', r'phone|laptop|device|computer', r'novabank|banking app|bank account',
+     r'stolen|missing|lost|took|snatched'),
+    ('unsafe-download', r'download\w*|saved', r'attachment|file|installer', r'unknown|suspic\w*|shady|fake|phish\w*'),
     ('card-recovered', r'card', r'found|recovered|got back|turned up', r'froze|frozen|unfroze|lost|missing'),
     ('account-security', r'limit|payee|recipient|setting|profile|account', r'added|changed|updated',
      r'never (?:added|changed|requested)|didn t (?:add|change|request|do)|did not (?:add|change|request|do)|unfamiliar|unapproved|unauthori[sz]ed'),
@@ -278,14 +303,16 @@ def immediate_id(question, fallback):
 # A record noun in a report is insufficient. Require a request addressed to the bank
 # with a record as its object.
 _RECORD = (r'(?:accounts?|balances?|transactions?|transfers?|purchases?|charges?|payments?|activity|history|'
-           r'records?|bills?|cards?|payees?|recipients?|deposits?|spending|savings|limits?|tickets?|status)\b')
+           r'records?|bills?|invoices?|cards?|payees?|recipients?|beneficiar\w*|deposits?|spending|savings|limits?|'
+           r'tickets?|cases?|help requests?|status)\b')
 # Modifiers such as a date or a count can precede the record. An embedded
 # how-to or purpose clause is not the direct object of the lookup.
 _RECORD_OBJECT = r'(?:me\s+)?(?:(?!(?:how|why|what|if|whether|to|for|about|with|should)\b)\w+\s+){0,6}' + _RECORD
 _LOOKUP = re.compile(r'(?:^|[.!?,;:]|\band\b)\s*(?:(?:can|could|would|will) you\s+)?(?:please\s+)?'
                      r"(?:(?:show|list|display|look up|pull up|check|review|i want to see|what (?:is|are)|what's|which)\s+"
-                     + _RECORD_OBJECT + r'|(?:how much|when (?:was|is|did|does|will)|any updates on)\b[^.!?,;:]*?\b' + _RECORD + r')')
+                     + _RECORD_OBJECT + r'|(?:how much|how many|when (?:was|is|did|does|will)|any updates on)\b[^.!?,;:]*?\b' + _RECORD + r')')
 _OWN_STATE = re.compile(r"^(?:are|is|was|were|has|have|did|do i have)\b[^.!?]*\bmy\b[^.!?]*\b" + _RECORD)
+_OWN_INVENTORY = re.compile(r'\b(?:do i have|have i got|count)\b[^.!?]*\b' + _RECORD)
 _PAYMENT_STEPS = re.compile(
     r'\b(?:how (?:can|do|should|would) (?:i|we)|'
     r'(?:explain|walk me through|show me) (?:how|the steps)|how (?:does|would) (?:it|that|this) work)\b')
@@ -299,7 +326,8 @@ def receipt_for_latest_transaction(question):
 
 def explicit_record_lookup(question):
     words = faq.fold(question).replace('’', "'")
-    return bool(_LOOKUP.search(words) or _OWN_STATE.search(words) or receipt_for_latest_transaction(question))
+    return bool(_LOOKUP.search(words) or _OWN_STATE.search(words) or _OWN_INVENTORY.search(words)
+                or receipt_for_latest_transaction(question))
 
 
 def asks_for_payment_steps(question):
@@ -337,9 +365,42 @@ def choice_message(ids):
     return CHOICE_PREFIX + ' / '.join(LABELS[key] for key in ids)
 
 
+_OPPOSITES = (
+    ('authenticator', 'authenticator-off', r'authenticat\w*|two.factor',
+     r'enable|turn on|switch on|set up|activate|start using', r'disable|turn off|switch off|deactivate|stop using'),
+    ('freeze', 'unfreeze', r'cards?',
+     r'freeze|lock|suspend|pause', r'unfreeze|unlock|thaw|reactivate|resume'),
+    ('open-savings', 'withdraw-savings', r'savings|term deposits?',
+     r'open|start|create', r'withdraw|take out|cash out|redeem'),
+    ('add-payee', 'remove-payee', r'payees?|recipients?|beneficiar\w*',
+     r'add|save|register|create', r'remove|delete|erase'),
+)
+
+
+def aligned_topic(question, topic):
+    words = faq.fold(question)
+    for first, second, subject, positive, negative in _OPPOSITES:
+        if topic not in (first, second) or not re.search(r'\b(?:' + subject + r')\b', words):
+            continue
+        matches = [key for key, verbs in ((first, positive), (second, negative))
+                   if re.search(r'\b(?:' + verbs + r')\b', words)]
+        if len(matches) == 1:
+            return matches[0]
+    return topic
+
+
+def separate_requests(question):
+    """Require a second request clause before displaying another subject."""
+    words = faq.fold(question)
+    return bool(re.search(
+        r'\S+(?:[?;.!]\s+|\b(?:and|also|then)\s+)(?:also[,\s]+)?(?:please\s+)?'
+        r'(?:how|where|what|which|when|can (?:i|you)|could (?:i|you)|show|list|explain|tell me|'
+        r'find|set up|turn (?:on|off)|remove|add|download|export|view|change|check|compare)\b', words))
+
+
 def matching_guidance(ids):
     """Return both approved texts when neither works against the other."""
-    conflicts = ({'freeze', 'unfreeze'}, {'authenticator', 'authenticator-off'})
+    conflicts = tuple({first, second} for first, second, *_ in _OPPOSITES)
     if len(ids) == 2 and not (set(ids) & DISPLAY_SAFETY) and set(ids) not in conflicts:
         return '\n\n'.join(dict.fromkeys(ANSWERS[key] for key in ids))
     return choice_message(ids)
@@ -384,4 +445,10 @@ SELECTOR_TOPICS.update({
     'open-savings': 'Start a new fixed-term deposit, selecting principal and term.',
     'withdraw-savings': 'Withdraw from an existing savings deposit into a payment account.',
     'savings-terms': 'Compare available terms or rates before opening a deposit.',
+    'authenticator': 'Turn authenticator verification ON or enroll a new authenticator. For turning it off, use authenticator-off.',
+    'authenticator-off': 'Turn an already enrolled authenticator OFF. For setup or activation, use authenticator.',
+    'view-limit': 'Where a customer can check a per-transfer or daily cap. Use daily-limit-setting for changing the daily cap.',
+    'change-limit': 'Change a customer’s PER-TRANSFER amount. Use daily-limit-setting for changing a per-day cap.',
+    'saved-bill': 'Save an existing listed bill to get a reminder. Use bill-providers for adding a provider.',
+    'not-recurring': 'Recurring, scheduled or automated bill or transfer payments are not offered. A bill reminder is separate.',
 })

@@ -42,6 +42,14 @@ Open Profile, Security Center and choose Set up authenticator. Follow the on-scr
 
 In Profile, Security Center, select Disable authenticator. Enter your current password, then enter the email confirmation code and choose Confirm disable. Email verification remains required.
 
+## balance-terms
+
+The available posted balance reflects completed postings. A pending transfer has not posted, so check its status in Activity separately. View your payment account balance on the dashboard.
+
+## bill-providers
+
+You cannot add a new provider in this demo. Open Explore, Pay bills to see the fictional electricity, water, internet and mobile providers. Use Save bill and remind me to save an existing unpaid bill.
+
 ## bills
 
 Open Bills to check the provider, amount, due date and payment status. You can ask Nova to prepare an unpaid bill for review.
@@ -57,6 +65,14 @@ Open Explore, Goals & calculator. Choose Savings calculator or Loan calculator, 
 ## card
 
 Open Explore, Cards and choose the card. Check its status, then use Unfreeze and complete bank verification if appropriate. If the card action is unavailable or you do not recognize recent activity, open a support request.
+
+## card-cancellation
+
+The app has no permanent card cancellation control. Freezing pauses purchases and can be undone from Explore, Cards. Contact Help & support about permanent cancellation.
+
+## card-list
+
+Open Explore, Cards to see the debit and credit cards on your profile. Each card has its own status and Card history.
 
 ## card-purchase
 
@@ -89,6 +105,10 @@ Close the page. Open the NovaBank app yourself, review Activity and your session
 ## create-ticket
 
 Open Explore, Help & support and choose New support request. Describe the issue without including passwords or codes, then choose Create ticket.
+
+## daily-limit-setting
+
+Customers cannot change the daily transfer limit. It is a bank setting. You can ask Nova to check your daily allowance or request a change to your separate per-transfer limit.
 
 ## declined-card
 
@@ -130,6 +150,10 @@ Open Explore, Cards and select the active card. Choose Freeze card and complete 
 
 A freeze pauses purchases made with that card. Incoming transfers go to your payment account. Check the account in Activity for an expected incoming payment.
 
+## fx-account
+
+NovaBank does not offer foreign-currency accounts. The demo payment accounts use VND.
+
 ## goal
 
 Open Explore, Goals & calculator and choose Create goal. Enter the requested goal details and choose Create goal to save it.
@@ -149,6 +173,10 @@ Check the per-transfer limit in the banking app. You can ask Nova to prepare a l
 ## lost-card
 
 Freeze the card now. Open Explore, Cards, select the missing card and choose Freeze card. Complete the review, then report the loss through Help & support.
+
+## lost-device
+
+From a device you trust, open NovaBank and end the missing device’s session in Profile, Security Center. Review Activity for unfamiliar transactions and report the device loss through Help & support.
 
 ## menu
 
@@ -290,13 +318,21 @@ Open Explore, Pay bills. Locate your bill and choose Save bill and remind me.
 
 Open Savings to review your deposits. You can ask about your active savings principal or interest.
 
+## savings-interest-detail
+
+Open Explore, Savings and find the deposit. It shows the annual rate, term, maturity and projected interest or interest paid. Early withdrawal returns the principal without interest.
+
 ## savings-terms
 
 Open Explore, Savings. Review the available term and interest rate before entering your deposit amount.
 
+## savings-verification
+
+Open Explore, Savings and choose Review withdrawal. The bank confirmation shows which verification method applies, including the transaction PIN when required. Enter it only in that confirmation.
+
 ## scam
 
-Stop the conversation and open Help and support in the banking app. Keep passwords and verification codes out of chat.
+Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
 
 ## security
 
@@ -306,9 +342,17 @@ Manage Authenticator and Transaction PIN in Profile, Security Center. The authen
 
 Enter your username and password on the sign-in screen. Open the email code in the demo inbox and enter it on the verification screen. If your authenticator is enabled, you can use its code or choose Use an email code instead.
 
+## signin-backup
+
+NovaBank does not issue a set of backup sign-in codes. Select Use an email code instead on the sign-in verification screen and use the code from the local demo inbox.
+
 ## signin-compare
 
 An email code comes from the bank and appears in the demo inbox. An enrolled authenticator generates a rotating code in your app. Enter the code on the sign-in verification screen. Email remains available as a fallback.
+
+## signin-protection
+
+Browser sign-in uses your username, password and a verification code. You can use an enrolled authenticator or an email code. Review sign-in activity and end other sessions in Profile, Security Center.
 
 ## statement
 
@@ -330,6 +374,18 @@ Leave the link unopened. Open NovaBank yourself and report the message in Help &
 
 You’re welcome. You can ask another banking question here.
 
+## ticket-attachments
+
+Create the request in Explore, Help & support. Open the ticket and use Attachments to add a PNG, JPEG, PDF or text file up to 2 MB. Closed tickets cannot accept files.
+
+## ticket-close
+
+Customers cannot change a ticket’s status themselves. Open the ticket in Explore, Help & support and send a reply to let staff know the issue is resolved.
+
+## ticket-timing
+
+The app does not give a promised reply time. Open the case in Explore, Help & support to see its status and any replies.
+
 ## tickets
 
 Open Help and support to create a request or check a ticket and its replies.
@@ -346,9 +402,21 @@ Check Fee and Total debit on the transfer review. NovaBank uses the bank’s cur
 
 Open Transfer, select NovaBank as the destination bank, and enter the recipient account and amount. Review the destination and total debit, then complete the bank verification.
 
+## transfer-note
+
+In Transfer, enter the note in the optional Content field before selecting Continue. Check it under Note on the transfer review.
+
 ## transfer-other-bank
 
 Open Transfer and select the recipient’s bank. Enter the destination account and amount. Review the bank, recipient details, fee and total debit before completing bank verification.
+
+## transfer-timing
+
+External transfers in this demo are simulated and can remain pending before settlement. Check Activity for the transfer status. A pending transfer does not confirm delivery.
+
+## transfer-types
+
+An internal transfer goes to a NovaBank payment account. An external transfer uses another bank selected in the Transfer form. Check the bank and destination account on the review screen.
 
 ## unavailable
 
@@ -366,6 +434,10 @@ Open Explore, Cards and select your frozen card. Choose Unfreeze card and comple
 
 Report the unfamiliar debit through Explore, Help & support. Find its reference in Activity. If the card may still be in use by someone else, open Cards and choose Freeze card.
 
+## unsafe-download
+
+Do not open the file or follow any prompts it displays. If you opened it or entered credentials, use another device you trust to review NovaBank sessions and Activity. Report what happened through Help & support.
+
 ## upload-file
 
 In Explore, Documents choose Upload a document. Once it is ready, choose Ask about document and type your question. A scanned PDF needs a text version.
@@ -373,6 +445,10 @@ In Explore, Documents choose Upload a document. Once it is ready, choose Ask abo
 ## verify-message
 
 Open the NovaBank app yourself and use Help and support to check the message. Keep passwords and verification codes out of replies.
+
+## verify-payee
+
+Saving a recipient does not verify them for transfers. Check the bank and account on your next transfer and complete the new-recipient verification shown by the bank.
 
 ## vietqr
 
