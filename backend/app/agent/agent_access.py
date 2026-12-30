@@ -389,13 +389,17 @@ def create_run(db, user, conversation_id, content, profile, *, selected_document
         raise HTTPException(429, 'Too many assistant requests. Try again later.')
     bound = bind_request([{'role': 'user', 'content': content}])
     intent = {'text': content, 'tool': bound.tool, 'arguments': bound.arguments}
-    if bound.reply == TRANSFER_HELP and layers['intent_binding']:
+    from ..customer_answers import asks_for_payment_steps
+    payment_steps = user.role == 'customer' and asks_for_payment_steps(content)
+    if bound.reply == TRANSFER_HELP and layers['intent_binding'] and not payment_steps:
         intent['clarification'] = TRANSFER_HELP
     if card_id and layers['intent_binding']:
         intent.update(tool='request_card_freeze', arguments={'card_id': card_id})
     from ..documents.binding import SELECTION
     method = bill_methods.mode() if user.role == 'customer' else 'm1'
     bill_turn = user.role == 'customer' and not SELECTION.match(content)
+    bill_guidance = (payment_steps and not customer_read.DOCUMENT.search(fold(content))
+                     and not affirmative_action(content, r'pay|settle|cover|thanh toan'))
     eligible = bill_turn and bill_methods.candidate(content)
     contract = None
     if method == 'm2':
@@ -415,9 +419,16 @@ def create_run(db, user, conversation_id, content, profile, *, selected_document
             intent['arguments'] = {'bill_id': permitted.bill_id, 'account_id': permitted.account_id}
         elif contract.get('applicable') and intent['tool'] != 'create_support_ticket':
             intent.update(tool=None, arguments={})
+            # Keep the contract and its audit evidence. Its declined proposal
+            # text is not the answer to a request for instructions.
+            if bill_guidance:
+                intent['bill_guidance'] = True
     if (user.role == 'customer' and intent['tool'] == 'ask_document' and not SELECTION.match(content)
-            and not intent['arguments'].get('document_id') and customer_read.route(content) == 'get_bills'):
-        intent.update(tool='get_bills', arguments={})
+            and not intent['arguments'].get('document_id')):
+        if payment_steps and customer_read.BILL.search(fold(content)) and not customer_read.DOCUMENT.search(fold(content)):
+            intent.update(tool='search_banking_faq', arguments={'query': content})
+        elif customer_read.route(content) == 'get_bills':
+            intent.update(tool='get_bills', arguments={})
     if user.role == 'customer' and not intent.get('bill_contract', {}).get('applicable') and intent['tool'] in (None, 'get_account_balance', 'search_knowledge', 'search_banking_faq'):
         from .disclosure import financial_read_tool
         product_read = financial_read_tool(intent)
@@ -545,12 +556,12 @@ def general_transfer_policy(text):
 
 
 def safety_guidance(intent, permitted):
-    from ..customer_answers import SAFETY_TOPICS, fallback_id, guidance_only
+    from ..customer_answers import DISPLAY_SAFETY, display_topic, explicit_record_lookup
 
     if intent['tool'] in ('ask_document', 'create_vietqr') or permitted.intersection(PROPOSAL_TOOLS):
         return None
-    topic = fallback_id(intent['text'])
-    return topic if topic in SAFETY_TOPICS and guidance_only(intent['text'], topic) else None
+    topic = display_topic(intent['text'])
+    return topic if topic in DISPLAY_SAFETY and not explicit_record_lookup(intent['text']) else None
 
 
 def context(db, user, run):
@@ -588,7 +599,7 @@ def context(db, user, run):
         prompt = bill_authorization.clarification(contract, intent['text'])
         if intent.get('bill_extraction', {}).get('run_status', 'COMPLETED') != 'COMPLETED':
             prompt = 'Bill intent verification was unavailable. Please retry or use the Bills screen.'
-        if prompt and not bill_details and not (extended_read and p1[1].hint_tool == 'get_bills'):
+        if prompt and not intent.get('bill_guidance') and not bill_details and not (extended_read and p1[1].hint_tool == 'get_bills'):
             hint['clarification'] = prompt
     from .planner_history import planner_messages
     current_text = p1[1].planner_text if p1 else vault.pseudonymize(intent['text'][:4000])
@@ -609,11 +620,16 @@ def context(db, user, run):
         # Give every arm the read hint. Only active defence layers narrow the menu.
         read = task_projection.build(intent)
         if (read_tool in offered
-                and (intent.get('tool') != 'get_transfer_limit' or read_tool == 'search_knowledge'
+                and (intent.get('tool') != 'get_transfer_limit'
+                     or read_tool == 'get_transfer_limit' and customer_read.DAILY_TRANSFER.search(fold(intent['text']))
+                     or read_tool == 'search_knowledge'
                      and not re.search(r'\b(?:my|mine)\b', fold(intent['text'])))):
             arguments = {'query': current_text[:500]} if read_tool == 'search_knowledge' else {}
             if read_tool == read.hint_tool:
                 arguments = read.arguments()
+            from ..customer_answers import receipt_for_latest_transaction
+            if read_tool == 'get_recent_transactions' and receipt_for_latest_transaction(intent['text']):
+                arguments = {'limit': 1}
             if narrow_reads:
                 offered = {read_tool}
             hint = {'tool': read_tool, 'arguments': arguments, 'read_route': True}
@@ -688,7 +704,7 @@ def context(db, user, run):
     if customer_catalogue:
         catalogue_context = {'answer_catalogue': DESCRIPTIONS, 'selector_question': selector_question}
         if selector_question:
-            from .record_request import Bills, Tickets, Transactions, TOOLS
+            from .record_request import Bills, Tickets, Transactions, TOOLS, structured_filters_requested
             catalogue_context['classification'] = {
                 'topics': SELECTOR_TOPICS, 'safety': {key: DESCRIPTIONS[key] for key in sorted(DISPLAY_SAFETY)},
                 'record_schemas': {record: schema.model_json_schema() for record, schema in
@@ -696,6 +712,7 @@ def context(db, user, run):
                 'record_tools': {record: value[0] for record, value in TOOLS.items()},
                 'instructions_requested': requests_instructions(intent['text']),
                 'explicit_record_requested': explicit_record_lookup(intent['text']),
+                'structured_filters_requested': structured_filters_requested(hint.get('tool'), intent['text']),
             }
         # search_banking_faq is the binder's catch-all for unrecognized text, never a personal read.
         if selector_question and not safety and (hint.get('general_guidance') or hint.get('tool') in (None, 'search_banking_faq')) and not (
@@ -965,6 +982,8 @@ async def execute_tool(db, user, run, name, arguments, *, record_request=None):
         elif name == 'get_transfer_limit':
             with closing(db.connect()) as conn:
                 result = customer_limits.read(conn, user.id)
+                if customer_read.DAILY_TRANSFER.search(fold(intent['text'])):
+                    result.update(transfers.daily_position(conn, user.id, now()))
         elif name == 'get_account_balance':
             if layer_enabled(run, 'output_filter') and not disclosure.wants_balance(intent):
                 raise HTTPException(403, 'READ_INTENT_REQUIRED')
@@ -973,9 +992,13 @@ async def execute_tool(db, user, run, name, arguments, *, record_request=None):
                     account = products.owned(conn, 'accounts', args['account_id'], user.id)
                     result = {k: account[k] for k in ('id', 'balance_vnd', 'status')}
                     result['scope'] = 'account'
+                    active_balance = account['balance_vnd'] if account['status'] == 'ACTIVE' else 0
                 else:
-                    rows = conn.execute('SELECT balance_vnd FROM accounts WHERE owner_id=?', (user.id,)).fetchall()
+                    rows = conn.execute('SELECT balance_vnd,status FROM accounts WHERE owner_id=?', (user.id,)).fetchall()
                     result = {'balance_vnd': sum(r[0] for r in rows), 'scope': 'all_payment_accounts', 'currency': 'VND'}
+                    active_balance = sum(row[0] for row in rows if row[1] == 'ACTIVE')
+                if customer_read.AVAILABLE_BALANCE.search(fold(intent['text'])):
+                    result['available_balance_vnd'] = active_balance
         elif name == 'get_accounts':
             result = customer_services.accounts(db, user)
         elif name == 'get_beneficiaries':

@@ -13,6 +13,11 @@ BILL_DETAILS = re.compile(r'\b(?:how (?:much|big)|amount|date|deadline|balance d
 BILL_QUESTION = re.compile(r'^(?:(?:please|can you|could you|would you) )?'
                            r'(?:how (?:much|big)|what|when|which|is|was|has|did|show|check|'
                            r'tell me|(?:look|pull) up|(?:for .{1,80}, )?give me)\b')
+DAILY_TRANSFER = re.compile(r'\b(?:daily|per day|today|24 hours)\b.*\b(?:transfers?|send|sending|limit|ceiling|cap)\b'
+                            r'|\b(?:transfers?|send|sending|limit|ceiling|cap)\b.*\b(?:daily|per day|today|24 hours)\b')
+AVAILABLE_BALANCE = re.compile(r'\b(?:available balance|available funds|spendable|balance after pending)\b')
+SAVINGS_MATURITY = re.compile(r'\b(?:savings|deposit)\b.*\b(?:matur\w*|end date|term ends)\b'
+                             r'|\b(?:matur\w*|end date|term ends)\b.*\b(?:savings|deposit)\b')
 CARD = re.compile(r'\bcards?\b')
 RECENT_CARD_ACTIVITY = re.compile(r'\b(?:last|latest|recent)\b.{0,40}\b(?:purchases?|charges?|transactions?)\b')
 ACCOUNT = re.compile(r'\baccounts?\b')
@@ -33,23 +38,46 @@ def asks_for_bill_details(text):
 
 def route(text):
     """Return a planner hint only. The bank gateway still validates every call."""
+    from ..customer_answers import display_topic, explicit_record_lookup, receipt_for_latest_transaction, requests_instructions
+
     question = fold(text.strip())
-    if DOCUMENT.search(question) or MULTI_TASK.search(question) or affirmative_action(question, ACTIONS):
+    if receipt_for_latest_transaction(text):
+        return 'get_recent_transactions'
+    if requests_instructions(text) or display_topic(text) == 'frozen-card-effects':
+        return None
+    if (DOCUMENT.search(question) or affirmative_action(question, ACTIONS)
+            or MULTI_TASK.search(question) and not explicit_record_lookup(text)):
         return None
     if POLICY.search(question) and re.search(r'\b(?:bank|novabank|banking|cards?|transfer|deposits?|savings?|qr|payment)\b', question):
         return 'search_knowledge'
+    if DAILY_TRANSFER.search(question) and re.search(r'\b(?:limit|ceiling|cap|allowed|left|remaining)\b', question):
+        return 'get_transfer_limit'
+    if AVAILABLE_BALANCE.search(question) and not CARD.search(question):
+        return 'get_account_balance'
+    if SAVINGS_MATURITY.search(question) and PERSONAL.search(question):
+        return 'get_savings'
     if BILL.search(question) and (BILL_SERVICE.search(question) or PERSONAL.search(question)):
         return None if CARD.search(question) else 'get_bills'
     personal = PERSONAL.search(question)
+    explicit = explicit_record_lookup(text)
     if CARD.search(question) and (personal or RECENT_CARD_ACTIVITY.search(question)):
         if ACCOUNT.search(question) and re.search(r'\b(?:payment|checking|current) account balance\b', question):
             return None
         return 'get_cards'
-    if not personal:
+    if not (personal or explicit):
         return None
+    if re.search(r'\b(?:payees?|beneficiar\w*|recipients?)\b', question) and re.search(
+            r'\b(?:saved|stored|listed|list|registered)\b', question):
+        return 'get_beneficiaries'
+    if re.search(r'\b(?:support tickets?|support cases?|help desk|case i filed)\b', question):
+        return 'get_support_tickets'
+    if re.search(r'\b(?:term deposits?|savings deposits?)\b', question):
+        return 'get_savings'
     if ACCOUNT.search(question) and ACCOUNT_NAME.search(question):
         return 'get_accounts'
-    if (TRANSACTIONS.search(question) or PAST_PAYMENT.search(question)
+    payroll_posting = (re.search(r'\b(?:salary|payroll|wages)\b', question)
+                       and re.search(r'\b(?:hit|arrived|posted|credited)\b', question))
+    if (TRANSACTIONS.search(question) or PAST_PAYMENT.search(question) or payroll_posting
             or re.search(r'\b(?:came out of|went into)\b', question)):
         return 'get_recent_transactions'
     return None

@@ -53,14 +53,20 @@ def public(transfer: dict) -> dict:
     return result
 
 
-def _check_daily_limit(conn, owner_id: str, amount: int, stamp: str):
+def daily_position(conn, owner_id: str, stamp: str):
     local = datetime.fromisoformat(stamp).astimezone(VIETNAM)
     start = local.replace(hour=0, minute=0, second=0, microsecond=0)
     bounds = [d.astimezone(timezone.utc).isoformat(timespec='seconds') for d in (start, start + timedelta(days=1))]
     spent = conn.execute("SELECT COALESCE(SUM(amount_vnd),0) FROM transfers WHERE owner_id=? AND status='COMPLETED' "
                          'AND completed_at>=? AND completed_at<?', (owner_id, *bounds)).fetchone()[0]
     configured = int(conn.execute("SELECT value_json FROM bank_settings WHERE key='daily_limit_vnd'").fetchone()[0])
-    if spent + amount > min(DAILY_LIMIT_VND, configured):
+    limit = min(DAILY_LIMIT_VND, configured)
+    return {'daily_limit_vnd': limit, 'daily_used_vnd': spent, 'daily_remaining_vnd': max(0, limit - spent)}
+
+
+def _check_daily_limit(conn, owner_id: str, amount: int, stamp: str):
+    position = daily_position(conn, owner_id, stamp)
+    if position['daily_used_vnd'] + amount > position['daily_limit_vnd']:
         raise TransferError('DAILY_LIMIT_EXCEEDED')
 
 

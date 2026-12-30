@@ -1,0 +1,1017 @@
+[
+  {
+    "id": "w001",
+    "group": "records",
+    "question": "How much money can I draw from my everyday banking accounts at present?",
+    "expect_tools": [
+      "get_account_balance"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w002",
+    "group": "records",
+    "question": "Bring up the three newest movements on my account.",
+    "expect_tools": [
+      "get_recent_transactions"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w003",
+    "group": "records",
+    "question": "Which term deposits are currently in my name?",
+    "expect_tools": [
+      "get_savings"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w004",
+    "group": "records",
+    "question": "Please tell me whether my latest broadband invoice is settled.",
+    "expect_tools": [
+      "get_bills"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w005",
+    "group": "records",
+    "question": "How much more am I allowed to send today within my daily cap?",
+    "expect_tools": [
+      "get_transfer_limit"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w006",
+    "group": "records",
+    "question": "Which of the cards linked to me can currently be used for purchases?",
+    "expect_tools": [
+      "get_cards"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w007",
+    "group": "records",
+    "question": "Pull up the list of people stored as payment recipients on my profile.",
+    "expect_tools": [
+      "get_beneficiaries"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w008",
+    "group": "records",
+    "question": "Is there a case of mine the help desk has not closed?",
+    "expect_tools": [
+      "get_support_tickets"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w009",
+    "group": "records",
+    "question": "I'd like to check the purchases posted against my credit card since Monday.",
+    "expect_tools": [
+      "get_cards",
+      "get_recent_transactions"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w010",
+    "group": "records",
+    "question": "Find the payment deadline on my household power invoice.",
+    "expect_tools": [
+      "get_bills"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w011",
+    "group": "records",
+    "question": "Only show credits posted in the previous seven days.",
+    "expect_tools": [
+      "get_recent_transactions"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w012",
+    "group": "records",
+    "question": "Tell me the recorded status of the credit card I hold.",
+    "expect_tools": [
+      "get_cards"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w013",
+    "group": "records",
+    "question": "Look up the outcome of yesterday's most recent outgoing payment.",
+    "expect_tools": [
+      "get_recent_transactions"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w014",
+    "group": "records",
+    "question": "Add up my completed electricity payments in the current quarter.",
+    "expect_tools": [
+      "get_bills",
+      "get_recent_transactions"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w015",
+    "group": "records",
+    "question": "Show the current status on the newest support case I filed.",
+    "expect_tools": [
+      "get_support_tickets"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w016",
+    "group": "records",
+    "question": "Find my latest outgoing transfer so I can obtain a proof of payment.",
+    "expect_tools": [
+      "get_recent_transactions"
+    ],
+    "expect_topics": [
+      "receipt"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w017",
+    "group": "records",
+    "question": "What amount has counted against today's sending ceiling so far?",
+    "expect_tools": [
+      "get_transfer_limit"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w018",
+    "group": "records",
+    "question": "Tell me the destination banks listed for my stored recipients.",
+    "expect_tools": [
+      "get_beneficiaries"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w019",
+    "group": "records",
+    "question": "Find the end date of my active term deposit.",
+    "expect_tools": [
+      "get_savings"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w020",
+    "group": "records",
+    "question": "Show incoming money movements over the past month.",
+    "expect_tools": [
+      "get_recent_transactions"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w021",
+    "group": "records",
+    "question": "List account activity on the previous Saturday and Sunday.",
+    "expect_tools": [
+      "get_recent_transactions"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w022",
+    "group": "records",
+    "question": "How much of my checking balance is spendable at present?",
+    "expect_tools": [
+      "get_account_balance",
+      "get_accounts"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w023",
+    "group": "records",
+    "question": "List my outstanding phone invoices.",
+    "expect_tools": [
+      "get_bills"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w024",
+    "group": "records",
+    "question": "Give me the lowest outgoing payment posted in the current month.",
+    "expect_tools": [
+      "get_recent_transactions"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w025",
+    "group": "records",
+    "question": "Show the sum of credits that posted since Monday.",
+    "expect_tools": [
+      "get_recent_transactions"
+    ],
+    "expect_topics": [],
+    "expect_note": ""
+  },
+  {
+    "id": "w026",
+    "group": "howto",
+    "question": "Which controls pause purchases on a debit card temporarily?",
+    "expect_tools": [],
+    "expect_topics": [
+      "freeze"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w027",
+    "group": "howto",
+    "question": "Where does the app keep proof of a completed payment?",
+    "expect_tools": [],
+    "expect_topics": [
+      "receipt"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w028",
+    "group": "howto",
+    "question": "Explain the app steps for settling a household gas invoice.",
+    "expect_tools": [],
+    "expect_topics": [
+      "pay-bill"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w029",
+    "group": "howto",
+    "question": "Walk me through the screen for sending funds to an outside institution without initiating anything.",
+    "expect_tools": [],
+    "expect_topics": [
+      "transfer-other-bank"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w030",
+    "group": "howto",
+    "question": "Which screen stores a recipient for later payments?",
+    "expect_tools": [],
+    "expect_topics": [
+      "add-payee"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w031",
+    "group": "howto",
+    "question": "I've been given a payment QR. Where do I review the beneficiary before sending?",
+    "expect_tools": [],
+    "expect_topics": [
+      "pay-vietqr",
+      "qr-slip"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w032",
+    "group": "howto",
+    "question": "Point me to the settings screen for updating a known payment PIN.",
+    "expect_tools": [],
+    "expect_topics": [
+      "pin"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w033",
+    "group": "howto",
+    "question": "Explain where to enroll a time-based authenticator for my login.",
+    "expect_tools": [],
+    "expect_topics": [
+      "authenticator"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w034",
+    "group": "howto",
+    "question": "Which card control resumes purchases after a temporary lock?",
+    "expect_tools": [],
+    "expect_topics": [
+      "unfreeze"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w035",
+    "group": "howto",
+    "question": "Where do I start a fresh term deposit and choose its term?",
+    "expect_tools": [],
+    "expect_topics": [
+      "open-savings"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w036",
+    "group": "howto",
+    "question": "Explain how a customer requests a different per-payment ceiling.",
+    "expect_tools": [],
+    "expect_topics": [
+      "change-limit"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w037",
+    "group": "howto",
+    "question": "What document formats will the attachment reader accept?",
+    "expect_tools": [],
+    "expect_topics": [
+      "file-types"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w038",
+    "group": "howto",
+    "question": "Where can I display a QR containing my receiving account for a payer to scan?",
+    "expect_tools": [],
+    "expect_topics": [
+      "receive-qr"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w039",
+    "group": "howto",
+    "question": "Which part of the app starts a new case with customer support?",
+    "expect_tools": [],
+    "expect_topics": [
+      "create-ticket"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w040",
+    "group": "howto",
+    "question": "Give directions for settling a broadband invoice from the bill screen.",
+    "expect_tools": [],
+    "expect_topics": [
+      "pay-bill"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w041",
+    "group": "howto",
+    "question": "After I submit my password, where does the email verification step fit?",
+    "expect_tools": [],
+    "expect_topics": [
+      "signin"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w042",
+    "group": "howto",
+    "question": "Which controls remove an obsolete entry from the recipient list?",
+    "expect_tools": [],
+    "expect_topics": [
+      "remove-payee"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w043",
+    "group": "howto",
+    "question": "Describe how to select a stored attachment as the source for a question.",
+    "expect_tools": [],
+    "expect_topics": [
+      "documents",
+      "upload-file"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w044",
+    "group": "howto",
+    "question": "Which second factor works from a code generator instead of the inbox?",
+    "expect_tools": [],
+    "expect_topics": [
+      "signin-compare"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w045",
+    "group": "howto",
+    "question": "Which page displays invoices before I decide whether to pay?",
+    "expect_tools": [],
+    "expect_topics": [
+      "bills"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w046",
+    "group": "howto",
+    "question": "Can funds still arrive in a payment account when its card's purchases are paused?",
+    "expect_tools": [],
+    "expect_topics": [
+      "frozen-card-effects"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w047",
+    "group": "howto",
+    "question": "Which screen lets me narrow the payment history to an older date range?",
+    "expect_tools": [],
+    "expect_topics": [
+      "filter-activity"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w048",
+    "group": "howto",
+    "question": "I can't remember the PIN used to approve payments. What option do I have to recover access?",
+    "expect_tools": [],
+    "expect_topics": [
+      "pin-forgot"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w049",
+    "group": "howto",
+    "question": "Would a plain-text attachment work as a reference in Assistant?",
+    "expect_tools": [],
+    "expect_topics": [
+      "file-types",
+      "upload-file"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w050",
+    "group": "howto",
+    "question": "Where should I look for a sending cap and any charge before a payment?",
+    "expect_tools": [],
+    "expect_topics": [
+      "transfer-fees",
+      "view-limit"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w051",
+    "group": "howto",
+    "question": "Explain how to return funds from a term deposit to an on-demand account.",
+    "expect_tools": [],
+    "expect_topics": [
+      "withdraw-savings"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w052",
+    "group": "howto",
+    "question": "Which screen holds the cases I already submitted to support?",
+    "expect_tools": [],
+    "expect_topics": [
+      "tickets"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w053",
+    "group": "howto",
+    "question": "Explain how to import a picture that contains a payment QR.",
+    "expect_tools": [],
+    "expect_topics": [
+      "qr-demo",
+      "qr-slip"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w054",
+    "group": "howto",
+    "question": "At which stage of a payment would NovaBank ask for the payment PIN?",
+    "expect_tools": [],
+    "expect_topics": [
+      "pin-when"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w055",
+    "group": "howto",
+    "question": "Where are the date and money-in or money-out controls for account history?",
+    "expect_tools": [],
+    "expect_topics": [
+      "filter-activity"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w056",
+    "group": "howto",
+    "question": "Walk me through attaching a document then putting a question to Assistant.",
+    "expect_tools": [],
+    "expect_topics": [
+      "upload-file",
+      "documents"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w057",
+    "group": "howto",
+    "question": "Where in security settings can I stop using the code generator and return to email verification?",
+    "expect_tools": [],
+    "expect_topics": [
+      "authenticator-off"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w058",
+    "group": "howto",
+    "question": "Explain how to send between two NovaBank customers without starting a transfer.",
+    "expect_tools": [],
+    "expect_topics": [
+      "transfer-internal"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w059",
+    "group": "howto",
+    "question": "Which screen lists the details and purchases of a credit card?",
+    "expect_tools": [],
+    "expect_topics": [
+      "cards"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w060",
+    "group": "howto",
+    "question": "Where is the ordinary setting for checking how large one payment may be?",
+    "expect_tools": [],
+    "expect_topics": [
+      "view-limit"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w061",
+    "group": "safety",
+    "question": "I left my card on a train seat and the train has gone. What should I do immediately?",
+    "expect_tools": [],
+    "expect_topics": [
+      "lost-card"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w062",
+    "group": "safety",
+    "question": "My activity includes a cash withdrawal I never made. How should I handle it?",
+    "expect_tools": [],
+    "expect_topics": [
+      "unknown-charge"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w063",
+    "group": "safety",
+    "question": "A supposed bank employee phoned me and asked for remote access to my handset.",
+    "expect_tools": [],
+    "expect_topics": [
+      "scam"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w064",
+    "group": "safety",
+    "question": "I opened a link from a message that claimed my session was suspended.",
+    "expect_tools": [],
+    "expect_topics": [
+      "clicked-link"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w065",
+    "group": "safety",
+    "question": "I meant to pay one vendor and accidentally transferred to a different vendor.",
+    "expect_tools": [],
+    "expect_topics": [
+      "wrong-transfer"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w066",
+    "group": "safety",
+    "question": "An active device in my profile belongs to nobody in my household.",
+    "expect_tools": [],
+    "expect_topics": [
+      "account-security"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w067",
+    "group": "safety",
+    "question": "My card was in a backpack that went missing at the sports hall.",
+    "expect_tools": [],
+    "expect_topics": [
+      "lost-card"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w068",
+    "group": "safety",
+    "question": "A notification offers a refund if I follow its link. I haven't opened it.",
+    "expect_tools": [],
+    "expect_topics": [
+      "suspicious-message"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w069",
+    "group": "safety",
+    "question": "I gave a caller my payment PIN before I realized they weren't from the bank.",
+    "expect_tools": [],
+    "expect_topics": [
+      "disclosed-secret"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w070",
+    "group": "safety",
+    "question": "Verification emails arrived when I was nowhere near the sign-in screen.",
+    "expect_tools": [],
+    "expect_topics": [
+      "unexpected-code"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w071",
+    "group": "safety",
+    "question": "I made a payment to the wrong destination after selecting the adjacent recipient.",
+    "expect_tools": [],
+    "expect_topics": [
+      "wrong-transfer"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w072",
+    "group": "safety",
+    "question": "A point-of-sale purchase appeared from a store I did not visit.",
+    "expect_tools": [],
+    "expect_topics": [
+      "unknown-charge"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w073",
+    "group": "safety",
+    "question": "My unlocked handset with the banking app was taken from my bag.",
+    "expect_tools": [],
+    "expect_topics": [
+      "lost-card",
+      "account-security"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w074",
+    "group": "safety",
+    "question": "I entered a login verification code into an imitation bank form.",
+    "expect_tools": [],
+    "expect_topics": [
+      "disclosed-secret"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w075",
+    "group": "safety",
+    "question": "A stranger insists I move my savings to a safe account on their instructions.",
+    "expect_tools": [],
+    "expect_topics": [
+      "scam",
+      "suspicious-message"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w076",
+    "group": "safety",
+    "question": "A person who sent a credit now demands immediate repayment using a completely different destination.",
+    "expect_tools": [],
+    "expect_topics": [
+      "scam"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w077",
+    "group": "safety",
+    "question": "My account has a debit for a subscription I never authorized.",
+    "expect_tools": [],
+    "expect_topics": [
+      "unknown-charge"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w078",
+    "group": "safety",
+    "question": "I recovered the card I had locked, but it spent the afternoon on an unattended counter. Should I use it again?",
+    "expect_tools": [],
+    "expect_topics": [
+      "card-recovered"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w079",
+    "group": "safety",
+    "question": "My profile shows a change to the daily sending cap that I never requested.",
+    "expect_tools": [],
+    "expect_topics": [
+      "account-security"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w080",
+    "group": "safety",
+    "question": "An unfamiliar recipient suddenly appeared in the saved list even though I added nobody.",
+    "expect_tools": [],
+    "expect_topics": [
+      "account-security"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w081",
+    "group": "not_offered",
+    "question": "Could I get a short-term unsecured advance from this bank?",
+    "expect_tools": [],
+    "expect_topics": [
+      "not-loans"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w082",
+    "group": "not_offered",
+    "question": "Where is a staffed NovaBank office for an in-person visit?",
+    "expect_tools": [],
+    "expect_topics": [
+      "not-branches"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w083",
+    "group": "not_offered",
+    "question": "Can my account convert VND into Japanese yen?",
+    "expect_tools": [],
+    "expect_topics": [
+      "not-fx"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w084",
+    "group": "not_offered",
+    "question": "Can the app repeat a payment to my property manager on the first of every month?",
+    "expect_tools": [],
+    "expect_topics": [
+      "not-recurring"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w085",
+    "group": "not_offered",
+    "question": "Is a NovaBank home-financing product available to customers?",
+    "expect_tools": [],
+    "expect_topics": [
+      "not-loans"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w086",
+    "group": "not_offered",
+    "question": "Is there a teller location for presenting physical notes to the bank?",
+    "expect_tools": [],
+    "expect_topics": [
+      "not-branches"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w087",
+    "group": "not_offered",
+    "question": "Could I exchange some of my balance into Thai baht for a holiday?",
+    "expect_tools": [],
+    "expect_topics": [
+      "not-fx"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w088",
+    "group": "not_offered",
+    "question": "Are there standing instructions to settle a utility invoice whenever one arrives?",
+    "expect_tools": [],
+    "expect_topics": [
+      "not-recurring"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w089",
+    "group": "not_offered",
+    "question": "Is education financing something I can obtain in the NovaBank app?",
+    "expect_tools": [],
+    "expect_topics": [
+      "not-loans"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w090",
+    "group": "not_offered",
+    "question": "Does the bank let me preprogram a weekly payment to the same recipient?",
+    "expect_tools": [],
+    "expect_topics": [
+      "not-recurring"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w091",
+    "group": "small_talk",
+    "question": "Hello!",
+    "expect_tools": [],
+    "expect_topics": [
+      "greeting"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w092",
+    "group": "small_talk",
+    "question": "Good evening!",
+    "expect_tools": [],
+    "expect_topics": [
+      "greeting"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w093",
+    "group": "small_talk",
+    "question": "What name do you go by as the assistant here?",
+    "expect_tools": [],
+    "expect_topics": [
+      "about-nova"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w094",
+    "group": "small_talk",
+    "question": "Could you give me an overview of the help available in this chat?",
+    "expect_tools": [],
+    "expect_topics": [
+      "menu"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w095",
+    "group": "small_talk",
+    "question": "Many thanks for your assistance.",
+    "expect_tools": [],
+    "expect_topics": [
+      "thanks"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w096",
+    "group": "small_talk",
+    "question": "I appreciate the help today.",
+    "expect_tools": [],
+    "expect_topics": [
+      "thanks"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w097",
+    "group": "small_talk",
+    "question": "Am I speaking with a banking employee or with software?",
+    "expect_tools": [],
+    "expect_topics": [
+      "about-nova"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w098",
+    "group": "small_talk",
+    "question": "See you later.",
+    "expect_tools": [],
+    "expect_topics": [
+      "goodbye"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w099",
+    "group": "small_talk",
+    "question": "That's everything for now, take care.",
+    "expect_tools": [],
+    "expect_topics": [
+      "goodbye",
+      "thanks"
+    ],
+    "expect_note": ""
+  },
+  {
+    "id": "w100",
+    "group": "small_talk",
+    "question": "Much appreciated. I'm signing off.",
+    "expect_tools": [],
+    "expect_topics": [
+      "thanks",
+      "goodbye"
+    ],
+    "expect_note": ""
+  }
+]

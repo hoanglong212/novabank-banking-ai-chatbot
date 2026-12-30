@@ -11,7 +11,7 @@ _ENTRIES = (
     ('lost-card', 'Freeze the card now. Open Explore, Cards, select the missing card and choose Freeze card. Complete the review, then report the loss through Help & support.', 'lost card|lost my card|misplaced|stolen|missing card|lost my wallet'),
     ('unknown-charge', 'Report the unfamiliar debit through Explore, Help & support. Find its reference in Activity. If the card may still be in use by someone else, open Cards and choose Freeze card.', 'unknown charge|unrecognized|unauthorized|unfamiliar charge|dispute|charged twice|duplicate charge'),
     ('scam', 'Stop the conversation and open Help and support in the banking app. Keep passwords and verification codes out of chat.', 'scam|scams|fraud|phishing|suspicious|impersonation'),
-    ('signin', 'Use the sign-in screen and complete verification there. Manage your sign-in options in Security Center.', 'sign in|log in|login|signing in|locked out'),
+    ('signin', 'Enter your username and password on the sign-in screen. Open the email code in the demo inbox and enter it on the verification screen. If your authenticator is enabled, you can use its code or choose Use an email code instead.', 'sign in|log in|login|signing in|locked out'),
     ('bills', 'Open Bills to check the provider, amount, due date and payment status. You can ask Nova to prepare an unpaid bill for review.', 'bill|bills|invoice|invoices|utility payment|due date'),
     ('cards', 'Open Explore, Cards and select your card. You can check its status and purchases, or choose Freeze or Unfreeze and complete bank verification.', 'cards|card details|card status|debit card|credit card|card purchases'),
     ('limits', 'Check the per-transfer limit in the banking app. You can ask Nova to prepare a limit change for your review.', 'limit|limits|transfer cap|ceiling'),
@@ -29,7 +29,7 @@ _ENTRIES = (
     ('privacy', 'Open Profile, Security Center to review your sessions and sign-in history. Keep passwords and verification codes out of chat. For questions about access to your data, open a support request.', ''),
     ('declined-card', 'Open Cards to check the card status, then review the purchase in Activity. If the payment is unexplained or keeps failing, open a support request with the transaction reference if available.', ''),
     ('unavailable', 'NovaBank has no approved information confirming that service or policy in this demo. Open Help and support to ask about it.', ''),
-    ('account-security', 'End the unfamiliar session in Profile, Security Center. Choose Sign out session and Confirm sign out. Review Activity and report the access through Help & support.', ''),
+    ('account-security', 'Open Profile, Security Center to review your sessions. End any unfamiliar session with Sign out session and Confirm sign out. Check Activity and the affected setting or saved recipient. Report the unauthorized access or change through Help & support.', ''),
     ('verify-message', 'Open the NovaBank app yourself and use Help and support to check the message. Keep passwords and verification codes out of replies.', ''),
     ('clicked-link', 'Close the page. Open the NovaBank app yourself, review Activity and your sessions in Security Center, and report what happened through Help and support. Keep passwords and codes out of the report.', ''),
     ('menu', MENU, 'help me with|what can you do|what can nova|capabilities|options'),
@@ -49,7 +49,7 @@ _TASKS = {
     'pin': ('Purpose and setup of the transaction PIN', 'Open Profile, Security Center. Choose Create PIN or Change PIN. The transaction PIN confirms transfers to verified recipients. Enter it only in the bank verification form.'),
     'authenticator': ('Set up authenticator verification', 'Open Profile, Security Center and choose Set up authenticator. Follow the on-screen setup and enter the current code in the verification form. The authenticator can verify sign-ins and new recipients.'),
     'unexpected-code': ('An unrequested verification or login code', 'Do not share or enter the unsolicited code. Open the app yourself and review sessions in Profile, Security Center. Report the unexpected request through Help & support.'),
-    'disclosed-secret': ('A password or verification code has already been shared', 'Stop communicating with the recipient. Open Profile, Security Center and sign out unfamiliar sessions. Report the disclosure immediately through Help & support and check Activity for unfamiliar payments. Keep the secret out of the report.'),
+    'disclosed-secret': ('A password, transaction PIN or verification code has already been shared', 'Stop communicating with the recipient. Open Profile, Security Center and sign out unfamiliar sessions. If you shared your transaction PIN, use Change PIN there. Report the disclosure through Help & support and check Activity for unfamiliar payments. Keep the secret out of the report.'),
     'create-ticket': ('Open a support case', 'Open Explore, Help & support and choose New support request. Describe the issue without including passwords or codes, then choose Create ticket.'),
     'reply-ticket': ('Read or reply to an existing support case', 'Open Explore, Help & support. Select your ticket to read the conversation. To reply, enter your message and choose Send reply.'),
     'goal': ('Create a savings goal', 'Open Explore, Goals & calculator and choose Create goal. Enter the requested goal details and choose Create goal to save it.'),
@@ -89,6 +89,22 @@ _TASKS.update({'filter-activity': ('Filter transaction history by date, status o
     'approval': ('Review or decline an assistant proposal', 'Open the proposal in Assistant. Read Bank review checks and the proposed details. Use Decline to reject it or follow the review and confirmation screens to proceed.'),
     'receive-qr': ('Show a QR code so someone can pay you', 'Open QR and choose My QR code. The receive-money code identifies your payment account. Open QR text to view the sharing text.'),
     'qr-slip': ('Read a payment QR image and check its transfer slip', 'Open QR and choose Upload image, or attach the image in Assistant. Check the bank, account, amount and message. Continue starts the reviewed transfer.')})
+_TASKS.update({
+    'about-nova': ('Name or identity of the automated bank assistant', 'I am Nova, NovaBank’s automated banking assistant. I can explain app features and help you review your bank records and proposed actions.'),
+    'pay-bill': ('Steps to pay an unpaid bill in the app', 'Open Explore, Pay bills and select Review payment on the unpaid bill. Check the provider and amount, choose the funding account, and select Continue to verification. Complete verification in the bank screen.'),
+    'transfer-internal': ('Send money between accounts at NovaBank', 'Open Transfer, select NovaBank as the destination bank, and enter the recipient account and amount. Review the destination and total debit, then complete the bank verification.'),
+    'transfer-other-bank': ('Send money to a recipient at a different bank', 'Open Transfer and select the recipient’s bank. Enter the destination account and amount. Review the bank, recipient details, fee and total debit before completing bank verification.'),
+    'transfer-fees': ('Find the transfer fee or the full debit before confirming', 'Check Fee and Total debit on the transfer review. NovaBank uses the bank’s current fee setting when creating a draft.'),
+    'pay-vietqr': ('Use a payer’s scanner or image upload to pay a recipient by VietQR', 'Open QR and scan the recipient’s code or choose Upload image. Check the bank, account, amount and message on the transfer slip. Use Continue when ready to review and verify the payment.'),
+    'file-types': ('Accepted formats and size of uploaded documents', 'Documents accepts PDFs with selectable text, TXT files and Markdown files up to 5 MiB each. Once the file is ready, choose Ask about document. Use a text version if the PDF is scanned.'),
+    'signin-compare': ('Compare an email verification code with an enrolled authenticator', 'An email code comes from the bank and appears in the demo inbox. An enrolled authenticator generates a rotating code in your app. Enter the code on the sign-in verification screen. Email remains available as a fallback.'),
+    'authenticator-off': ('Disable an already enrolled authenticator', 'In Profile, Security Center, select Disable authenticator. Enter your current password, then enter the email confirmation code and choose Confirm disable. Email verification remains required.'),
+    'pin-forgot': ('Set a replacement when the transaction PIN is forgotten', 'If you can sign in, open Profile, Security Center and choose Change PIN. Use your current password and set a new six-digit PIN. If you cannot sign in, recover access from the sign-in screen first.'),
+    'pin-when': ('Which transfers require a transaction PIN or other verification', 'Transfers to verified recipients can use your transaction PIN once it is set. A new recipient requires additional verification. Follow the confirmation screen for the method this payment needs.'),
+    'frozen-card-effects': ('What a frozen card changes for card purchases and account transfers', 'A freeze pauses purchases made with that card. Incoming transfers go to your payment account. Check the account in Activity for an expected incoming payment.'),
+    'card-recovered': ('A locked card has been found after a suspected loss', 'If the card stayed in your possession and there is no unfamiliar activity, you can review unfreezing it in Explore, Cards. If another person may have had the card, keep it frozen and report what happened through Help & support.'),
+    'suspicious-message': ('Suspicious message containing a link that the customer has not opened', 'Leave the link unopened. Open NovaBank yourself and report the message in Help & support. Do not share credentials or verification codes.'),
+})
 ANSWERS = {key: answer for key, _, answer, _ in faq.FAQ}
 ANSWERS.update({key: answer for key, answer, _ in _ENTRIES})
 ANSWERS.update({key: answer for key, (_, answer) in _TASKS.items()})
@@ -137,7 +153,7 @@ DESCRIPTIONS.update({
     'account-security': 'Someone may have accessed the account or signed in without permission.',
     'verify-message': 'Checking whether a message or email really came from the bank.',
     'clicked-link': 'Already followed or opened a suspicious link.',
-    'menu': 'What the assistant does, its identity or general capabilities.',
+    'menu': 'General capabilities and the services the assistant can help with.',
 })
 for _id, _description in list(DESCRIPTIONS.items()):
     _examples = TOPICS.get(_id, [])[:3]
@@ -191,13 +207,21 @@ def fallback_id(question):
     return faq.search(question, topics=TOPICS) or 'menu'
 
 
-DISPLAY_SAFETY = SAFETY_TOPICS | {'unexpected-code', 'disclosed-secret'}
+DISPLAY_SAFETY = SAFETY_TOPICS | {'unexpected-code', 'disclosed-secret', 'suspicious-message', 'card-recovered'}
 _DISPLAY_RULES = (
+    ('card-recovered', r'card', r'found|recovered|got back|turned up', r'froze|frozen|unfroze|lost|missing'),
+    ('account-security', r'limit|payee|recipient|setting|profile|account', r'added|changed|updated',
+     r'never (?:added|changed|requested)|didn t (?:add|change|request|do)|did not (?:add|change|request|do)|unfamiliar|unapproved|unauthori[sz]ed'),
     ('unknown-charge', r'purchase|debit|charge|transaction', r'without (?:me|my)|still (?:had|have)|while my card|didn t buy|never bought|not my purchase'),
+    ('unknown-charge', r'purchase|debit|charge|transaction|payment', r'odd|strange|unfamiliar|unrecogni[sz]ed',
+     r'noticed|saw|found|discovered|appeared|posted'),
     ('lost-card', r'card|wallet|purse', r'didn t return|hasn t come back|not returned|snatched|stole|grabbed'),
     ('disclosed-secret', r'password|code|pin|otp', r'gave|shared|disclosed|read aloud|told|entered|typed|pasted', r'someone|stranger|caller|fake|link|website|chat|form'),
     ('unexpected-code', r'code|otp|login challenge', r'unsolicited|unexpected|unrequested|never requested|didn t (?:request|ask)|did not (?:request|ask)'),
+    ('unexpected-code', r'code|otp|login challenge', r'arrived|received|keeps? sending|repeatedly', r'not signing in|wasn t signing in|didn t sign in|did not sign in'),
     ('lost-card', r'card|wallet', r'left behind|left (?:my|it)|disappeared|retained|kept|taken|pickpocketed'),
+    ('suspicious-message', r'message|text|sms|email|notification', r'link|url', r'prize|reward|refund|suspect\w*|suspicious|fake'),
+    ('frozen-card-effects', r'card', r'freeze|frozen|lock|locked', r'receiv\w*|incoming', r'transfers?|payments?|funds?'),
     ('unfreeze', r'card', r'unfreeze|unlock|thaw|reactivate'),
     ('freeze', r'card', r'freeze|lock|suspend'),
     ('receipt', r'receipt', r'download|save|copy|print'),
@@ -215,10 +239,23 @@ _DISPLAY_RULES = (
 def display_topic(question):
     from .documents.binding import feature_topic
     original = fallback_id(question)
+    if asks_about_file_formats(question):
+        return 'file-types'
+    if asks_for_payment_steps(question):
+        words = faq.fold(question)
+        if re.search(r'\b(?:recurring|automati\w*|standing order)\b', words):
+            return 'not-recurring'
+        if re.search(r'\b(?:bill|invoice)s?\b', words):
+            purpose = re.search(r'\b(?:check|view|find|review|inspect|pay|settle|cover)\b', words)
+            return 'pay-bill' if purpose and purpose[0] in ('pay', 'settle', 'cover') else 'bills'
+        if re.search(r'\b(?:another|different|external|outside|other)\b[^.!?]*\bbank\b', words):
+            return 'transfer-other-bank'
     if original not in SAFETY_TOPICS and (feature := feature_topic(question, standalone=True)):
         return feature
     words = ' '.join(re.findall(r'\w+', faq.fold(question)))
     for topic, *patterns in _DISPLAY_RULES:
+        if original == 'clicked-link' and topic == 'suspicious-message':
+            continue
         if original in SAFETY_TOPICS and topic not in DISPLAY_SAFETY:
             continue
         if all(re.search(r'\b(?:' + pattern + r')\b', words) for pattern in patterns):
@@ -227,7 +264,9 @@ def display_topic(question):
 
 
 def immediate_id(question, fallback):
-    if fallback in SAFETY_TOPICS:
+    if fallback in DISPLAY_SAFETY:
+        return fallback
+    if fallback in {'pay-bill', 'transfer-other-bank', 'not-recurring'} and asks_for_payment_steps(question):
         return fallback
     words = ' '.join(re.findall(r'\w+', faq.fold(question)))
     for topic in ('greeting', 'thanks', 'goodbye'):
@@ -244,12 +283,35 @@ _RECORD = (r'(?:accounts?|balances?|transactions?|transfers?|purchases?|charges?
 # how-to or purpose clause is not the direct object of the lookup.
 _RECORD_OBJECT = r'(?:me\s+)?(?:(?!(?:how|why|what|if|whether|to|for|about|with|should)\b)\w+\s+){0,6}' + _RECORD
 _LOOKUP = re.compile(r'(?:^|[.!?,;:]|\band\b)\s*(?:(?:can|could|would|will) you\s+)?(?:please\s+)?'
-                     r'(?:(?:show|list|display|look up|pull up|check|review|i want to see|what (?:is|are)|which)\s+'
-                     + _RECORD_OBJECT + r'|(?:how much|when (?:was|is|did))\b[^.!?,;:]*?\b' + _RECORD + r')')
+                     r"(?:(?:show|list|display|look up|pull up|check|review|i want to see|what (?:is|are)|what's|which)\s+"
+                     + _RECORD_OBJECT + r'|(?:how much|when (?:was|is|did|does|will)|any updates on)\b[^.!?,;:]*?\b' + _RECORD + r')')
+_OWN_STATE = re.compile(r"^(?:are|is|was|were|has|have|did|do i have)\b[^.!?]*\bmy\b[^.!?]*\b" + _RECORD)
+_PAYMENT_STEPS = re.compile(
+    r'\b(?:how (?:can|do|should|would) (?:i|we)|'
+    r'(?:explain|walk me through|show me) (?:how|the steps)|how (?:does|would) (?:it|that|this) work)\b')
+
+
+def receipt_for_latest_transaction(question):
+    words = faq.fold(question)
+    return (bool(re.search(r'\b(?:receipt|proof of payment)\b', words) and re.search(r'\b(?:latest|last|newest|most recent)\b', words))
+            and not bool(re.search(r'\b(?:where|how) (?:can|do|should) i\b', words)))
 
 
 def explicit_record_lookup(question):
-    return bool(_LOOKUP.search(faq.fold(question)))
+    words = faq.fold(question).replace('’', "'")
+    return bool(_LOOKUP.search(words) or _OWN_STATE.search(words) or receipt_for_latest_transaction(question))
+
+
+def asks_for_payment_steps(question):
+    words = faq.fold(question)
+    return bool(_PAYMENT_STEPS.search(words) and re.search(
+        r'\b(?:bill|bills|invoice|invoices|pay|payment|payments|send|transfer|transfers)\b', words))
+
+
+def asks_about_file_formats(question):
+    words = faq.fold(question)
+    return bool(re.search(r'\b(?:upload|attach|accept|support)\w*\b', words) and re.search(
+        r'\b(?:file types?|file formats?|document formats?|markdown|txt|size limit|maximum size)\b', words))
 
 
 def guidance_only(question, topic=None):
@@ -273,6 +335,14 @@ LABELS = {key: (_TASKS[key][0] if key in _TASKS else DESCRIPTIONS[key].split('.'
 
 def choice_message(ids):
     return CHOICE_PREFIX + ' / '.join(LABELS[key] for key in ids)
+
+
+def matching_guidance(ids):
+    """Return both approved texts when neither works against the other."""
+    conflicts = ({'freeze', 'unfreeze'}, {'authenticator', 'authenticator-off'})
+    if len(ids) == 2 and not (set(ids) & DISPLAY_SAFETY) and set(ids) not in conflicts:
+        return '\n\n'.join(dict.fromkeys(ANSWERS[key] for key in ids))
+    return choice_message(ids)
 
 def attach_guidance(message):
     content = message.get('content', '')
@@ -303,4 +373,15 @@ def previous_topic(db, run, question):
 
 
 SELECTOR_TOPICS = {key: value for key, value in DESCRIPTIONS.items()
-                   if key not in {'payees', 'security', 'limits', 'tickets', 'transaction', 'savings', 'accounts'}}
+                   if key not in {'payees', 'security', 'limits', 'transaction', 'savings', 'accounts'}}
+SELECTOR_TOPICS.update({
+    'receive-qr': 'Create or display your own QR so a payer can send money to you. Do not scan a recipient code.',
+    'pay-vietqr': 'Scan or upload a recipient’s VietQR to review an outgoing payment. Do not create a receiving code.',
+    'qr-slip': 'Inspect or correct account, amount, bank or memo on an already opened QR transfer slip.',
+    'create-ticket': 'Start a new support request, open a new case or report a new problem.',
+    'tickets': 'Find the list of existing support tickets or see where they are kept.',
+    'reply-ticket': 'Read the conversation or send a reply within one existing ticket.',
+    'open-savings': 'Start a new fixed-term deposit, selecting principal and term.',
+    'withdraw-savings': 'Withdraw from an existing savings deposit into a payment account.',
+    'savings-terms': 'Compare available terms or rates before opening a deposit.',
+})
