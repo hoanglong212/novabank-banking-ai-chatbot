@@ -505,7 +505,7 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, 
         has_record = conn.execute("SELECT 1 FROM agent_calls WHERE run_id=? AND decision='ALLOW' "
                                   "AND name NOT IN ('search_knowledge','search_banking_faq') LIMIT 1", (run['id'],)).fetchone()
         if selected and not has_record and not reason:
-            answer, path, topic = bank_reply(conn, db, user, run, intent, vault, '', selected, None,
+            answer, path, topic = bank_reply(conn, db, user, run, intent, vault, restored, selected, None,
                                               instructions_only=True)
         elif has_record:
             answer = 'The assistant could not finish this request. Please retry or use the banking screens.'
@@ -552,7 +552,7 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal, 
     answer, verified = customer_records.render(conn, run, intent, vault, instructions_only=instructions_only)
     path, topic = 'record', None
     if answer is None:
-        if refusal and not selected:
+        if refusal:
             return refusal, 'fallback', None
         fixed = intent.get('clarification')
         if not fixed and not intent.get('bill_guidance'):
@@ -566,7 +566,7 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal, 
             answer = customer_records.article_answer(conn, run, vault)
         if answer:
             path, topic = 'record', None
-        elif not topic and (FALSE_DONE.search(restored) or claims_status(restored) or opens_topic(intent['text'], restored)):
+        elif FALSE_DONE.search(restored) or claims_status(restored) or opens_topic(intent['text'], restored):
             facts = status_facts(conn, run, single_lookup_only=True)
             if facts and USER_TOPIC.search(intent['text']):
                 return render_status(facts), 'record', None
