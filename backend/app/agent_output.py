@@ -538,7 +538,8 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal, 
     selected = customer_answers.aligned_topic(intent['text'], selected)
     if prompt_topic in customer_answers.DISPLAY_SAFETY or selected in customer_answers.DISPLAY_SAFETY:
         topic = prompt_topic if prompt_topic in customer_answers.DISPLAY_SAFETY else selected
-        if (not refusal and customer_answers.explicit_record_lookup(intent['text'])
+        if (not refusal and not customer_answers.qr_safety_report(intent['text'])
+                and customer_answers.explicit_record_lookup(intent['text'])
                 and conn.execute("""SELECT 1 FROM agent_calls WHERE run_id=? AND decision='ALLOW'
                     AND name IN ('get_cards','get_recent_transactions','get_accounts','get_bills','get_support_tickets')
                     LIMIT 1""", (run['id'],)).fetchone()):
@@ -560,6 +561,8 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal, 
         if fixed and not agent_access.safety_guidance(intent, agent_access.permitted_tools(intent, user.role)):
             return fixed, 'fallback', None
         fallback = customer_answers.aligned_topic(intent['text'], prompt_topic)
+        if fallback == 'pay-bill' and customer_answers.asks_for_payment_steps(intent['text']):
+            return customer_answers.ANSWERS[fallback], 'fallback', fallback
         topic = fallback if fallback in customer_answers.DISPLAY_SAFETY else selected
         path = 'selector' if topic and topic == selected else 'fallback'
         if topic == 'policy' or (topic is None and customer_records.asks_for_guidance_source(intent['text'])):

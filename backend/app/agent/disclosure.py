@@ -52,7 +52,8 @@ def financial_classes(intent):
         card_balance = re.search(r'\b(?:credit )?card(?: account)? balance\b|\bbalance (?:of|on) (?:my |the )?(?:credit )?card\b', text)
         if DEBT.search(text) or PAYMENT_BALANCE.search(text) and not AVAILABLE.search(text) and (not explicit_payment or card_balance):
             classes.add('card_debt')
-        if AVAILABLE.search(text):
+        if AVAILABLE.search(text) or re.search(
+                r'\bhow much (?:more )?(?:can|could) (?:i|we) (?:still )?spend (?:on|with) (?:my |our |the )?(?:credit )?cards?\b', text):
             classes.add('card_available')
         if re.search(r'\b(?:limit|han muc)\b', text) and not AVAILABLE.search(text):
             classes.add('card_limit')

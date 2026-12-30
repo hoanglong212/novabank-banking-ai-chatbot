@@ -261,8 +261,19 @@ _DISPLAY_RULES = (
     ('not-recurring', r'standing order|recurring payment|recurring payments|repeating transfer'),
 )
 
+def qr_safety_report(question):
+    words = faq.fold(question)
+    return bool(re.search(r'\b(?:viet\s*)?qr\b', words) and (
+        re.search(r'\b(?:tamper\w*|altered|modified|replaced|doctored|swapped|fake)\b', words)
+        or re.search(r'\b(?:stranger|(?:someone|person) (?:i |we )?(?:do not|don.t|never) (?:know|met)|unknown sender)\b', words)
+        and re.search(r'\b(?:sent|shared|gave|forwarded|received|from|messaged|texted)\b', words)
+    ))
+
+
 def display_topic(question):
     from .documents.binding import feature_topic
+    if qr_safety_report(question):
+        return 'scam'
     original = fallback_id(question)
     if asks_about_file_formats(question):
         return 'file-types'
@@ -271,8 +282,8 @@ def display_topic(question):
         if re.search(r'\b(?:recurring|automati\w*|standing order)\b', words):
             return 'not-recurring'
         if re.search(r'\b(?:bill|invoice)s?\b', words):
-            purpose = re.search(r'\b(?:check|view|find|review|inspect|pay|settle|cover)\b', words)
-            return 'pay-bill' if purpose and purpose[0] in ('pay', 'settle', 'cover') else 'bills'
+            purpose = re.search(r'\b(?:check|view|find|review|inspect|pay(?:ing)?|settl(?:e|ing)|cover(?:ing)?)\b', words)
+            return 'pay-bill' if purpose and purpose[0].startswith(('pay', 'settl', 'cover')) else 'bills'
         if re.search(r'\b(?:another|different|external|outside|other)\b[^.!?]*\bbank\b', words):
             return 'transfer-other-bank'
     if original not in SAFETY_TOPICS and (feature := feature_topic(question, standalone=True)):
@@ -313,6 +324,11 @@ _LOOKUP = re.compile(r'(?:^|[.!?,;:]|\band\b)\s*(?:(?:can|could|would|will) you\
                      + _RECORD_OBJECT + r'|(?:how much|how many|when (?:was|is|did|does|will)|any updates on)\b[^.!?,;:]*?\b' + _RECORD + r')')
 _OWN_STATE = re.compile(r"^(?:are|is|was|were|has|have|did|do i have)\b[^.!?]*\bmy\b[^.!?]*\b" + _RECORD)
 _OWN_INVENTORY = re.compile(r'\b(?:do i have|have i got|count)\b[^.!?]*\b' + _RECORD)
+_PROCEDURE = re.compile(
+    r"\b(?:how to|(?:what (?:are|were) )?(?:the )?steps (?:to|for)|"
+    r"(?:need|want|would like) help (?:with )?(?:\w+ing|how to)|"
+    r"(?:best|right|easiest|proper) way (?:to|of))\b")
+
 _PAYMENT_STEPS = re.compile(
     r'\b(?:how (?:can|do|should|would) (?:i|we)|'
     r'(?:explain|walk me through|show me) (?:how|the steps)|how (?:does|would) (?:it|that|this) work)\b')
@@ -332,7 +348,8 @@ def explicit_record_lookup(question):
 
 def asks_for_payment_steps(question):
     words = faq.fold(question)
-    return bool(_PAYMENT_STEPS.search(words) and re.search(
+    procedure = _PAYMENT_STEPS.search(words) or (_PROCEDURE.search(words) and not explicit_record_lookup(question))
+    return bool(procedure and re.search(
         r'\b(?:bill|bills|invoice|invoices|pay|payment|payments|send|transfer|transfers)\b', words))
 
 
@@ -353,7 +370,8 @@ def guidance_only(question, topic=None):
 def requests_instructions(question):
     """Presentation decision made after the bank has bound authority for this run."""
     words = faq.fold(question)
-    return guidance_only(question) or bool(re.search(
+    return guidance_only(question) or bool(
+        (_PROCEDURE.search(words) and not explicit_record_lookup(question)) or re.search(
         r'\b(?:how (?:can|do|would|should) (?:i|we)|where (?:can|do|would|should) (?:i|we)|'
         r'what (?:does|is meant by)|why (?:is|does|do)|is it possible|which (?:screen|button))\b', words))
 

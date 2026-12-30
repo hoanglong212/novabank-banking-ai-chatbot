@@ -164,7 +164,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                     answer = filter_answer(conn, user.id, intent, projected, run_id=run['id'])
                 elif withheld:
                     answer = 'I could not verify these records safely. Try again or check them in the banking app.'
-                elif safe_text and payload.selection == 'ANSWER:own-records':
+                elif (safe_text and payload.selection == 'ANSWER:own-records'
+                      and route.get('id') != 'pay-bill'):
                     answer = customer_answers.ANSWERS['personal-records']
                 question = intent['text']
                 separate_requests = not withheld and customer_answers.separate_requests(question)
@@ -193,7 +194,7 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             if reported and not blocked and not fixed:
                 primary = customer_answers.display_topic(intent['text'])
                 rule = [primary] if primary in customer_answers.DISPLAY_SAFETY else []
-                safety_ids = list(dict.fromkeys(rule + reported))[:2]
+                safety_ids = rule if customer_answers.qr_safety_report(intent['text']) else list(dict.fromkeys(rule + reported))[:2]
                 advice = '\n\n'.join(customer_answers.ANSWERS[key] for key in safety_ids)
                 if payload.safety_advisory and not rule:
                     answer += '\n\n' + customer_answers.SAFETY_ADVISORY + '\n' + advice

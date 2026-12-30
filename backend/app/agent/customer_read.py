@@ -45,7 +45,8 @@ def nonpayment_bill_question(text):
     from ..customer_answers import display_topic, DISPLAY_SAFETY, requests_instructions
 
     words = fold(text)
-    if DOCUMENT.search(words) or not BILL.search(words):
+    bill_subject = BILL.search(words) or BILL_SERVICE.search(words) and PAST_PAYMENT.search(words)
+    if DOCUMENT.search(words) or not bill_subject:
         return False
     if re.match(r'^\s*(?:did|have|had|has|was|were|is it (?:already|still))\b', words):
         return True
@@ -60,9 +61,12 @@ def nonpayment_bill_question(text):
 
 def route(text):
     """Return a planner hint only. The bank gateway still validates every call."""
-    from ..customer_answers import display_topic, explicit_record_lookup, receipt_for_latest_transaction, requests_instructions
+    from ..customer_answers import (display_topic, explicit_record_lookup, qr_safety_report,
+                                    receipt_for_latest_transaction, requests_instructions)
 
     question = fold(text.strip())
+    if qr_safety_report(text):
+        return None
     if receipt_for_latest_transaction(text):
         return 'get_bills' if BILL.search(question) else 'get_recent_transactions'
     if requests_instructions(text) or display_topic(text) == 'frozen-card-effects':
@@ -78,7 +82,8 @@ def route(text):
         return 'get_account_balance'
     if SAVINGS_MATURITY.search(question) and PERSONAL.search(question):
         return 'get_savings'
-    if BILL.search(question) and (BILL_SERVICE.search(question) or PERSONAL.search(question)):
+    if (BILL.search(question) and (BILL_SERVICE.search(question) or PERSONAL.search(question))
+            or BILL_SERVICE.search(question) and PAST_PAYMENT.search(question)):
         return None if CARD.search(question) else 'get_bills'
     personal = PERSONAL.search(question)
     explicit = explicit_record_lookup(text)

@@ -555,12 +555,13 @@ def general_transfer_policy(text):
 
 
 def safety_guidance(intent, permitted):
-    from ..customer_answers import DISPLAY_SAFETY, display_topic, explicit_record_lookup
+    from ..customer_answers import DISPLAY_SAFETY, display_topic, explicit_record_lookup, qr_safety_report
 
     if intent['tool'] in ('ask_document', 'create_vietqr') or permitted.intersection(PROPOSAL_TOOLS):
         return None
     topic = display_topic(intent['text'])
-    return topic if topic in DISPLAY_SAFETY and not explicit_record_lookup(intent['text']) else None
+    return topic if topic in DISPLAY_SAFETY and (qr_safety_report(intent['text'])
+                                                 or not explicit_record_lookup(intent['text'])) else None
 
 
 def context(db, user, run):
@@ -1007,9 +1008,9 @@ async def execute_tool(db, user, run, name, arguments, *, record_request=None):
             result = customer_services.beneficiaries(db, user)
         elif (record_request and user.role == 'customer' and not p1 and not arguments
                 and layer_enabled(run, 'output_filter')):
-            from .record_request import TOOLS, query
+            from .record_request import TOOLS, card_purchase_question, query
             if (name != TOOLS[record_request.record][0] or record_request.record == 'card_purchases'
-                    and not customer_read.CARD_ACTIVITY.search(fold(intent['text']))):
+                    and not card_purchase_question(intent['text'])):
                 raise HTTPException(422, 'RECORD_TYPE_MISMATCH')
             with closing(db.connect()) as conn:
                 result = query(conn, user.id, record_request, intent['text'])
