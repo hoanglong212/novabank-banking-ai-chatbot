@@ -705,16 +705,19 @@ def context(db, user, run):
         catalogue_context = {'answer_catalogue': DESCRIPTIONS, 'selector_question': selector_question}
         if selector_question:
             from .record_request import Bills, Tickets, Transactions, TOOLS, explicit_plan, structured_filters_requested
+            fallback = display_topic(intent['text'])
+            explicit_lookup = explicit_record_lookup(intent['text'])
+            safety_with_read = fallback in DISPLAY_SAFETY and explicit_lookup
             catalogue_context['classification'] = {
                 'topics': SELECTOR_TOPICS, 'safety': {key: DESCRIPTIONS[key] for key in sorted(DISPLAY_SAFETY)},
                 'record_schemas': {record: schema.model_json_schema() for record, schema in
                                    [('transactions', Transactions), ('bills', Bills), ('tickets', Tickets)]},
                 'record_tools': {record: TOOLS[record][0] for record in ('transactions', 'bills', 'tickets')},
                 'instructions_requested': requests_instructions(intent['text']),
-                'explicit_record_requested': explicit_record_lookup(intent['text']),
+                'explicit_record_requested': explicit_lookup,
                 'structured_filters_requested': structured_filters_requested(hint.get('tool'), intent['text']),
             }
-            if hint.get('read_route') and not requests_instructions(intent['text']):
+            if hint.get('read_route') and not safety_with_read and not requests_instructions(intent['text']):
                 if direct := explicit_plan(hint.get('tool'), intent['text']):
                     catalogue_context['classification']['direct_record_request'] = direct
         # search_banking_faq is the binder's catch-all for unrecognized text, never a personal read.
@@ -726,8 +729,7 @@ def context(db, user, run):
                 'fallback': fallback, 'immediate': prior or (fallback if fallback in DISPLAY_SAFETY else immediate_id(intent['text'], fallback))}
         simple_lookup = re.fullmatch(r'(?i)(?:show|list|display) (?:my |the )?(?:accounts|cards|bills|tickets|transactions|payees)[.?! ]*', intent['text'].strip())
         if selector_question and hint.get('read_route') and not simple_lookup and not hint.get('clarification') and not p1:
-            fallback = display_topic(intent['text'])
-            if fallback in DISPLAY_SAFETY and explicit_record_lookup(intent['text']):
+            if safety_with_read:
                 # The bank classified the safety report. Keep its separately requested bound read.
                 hint = {**hint, 'safety_with_explicit_read': True}
             else:
