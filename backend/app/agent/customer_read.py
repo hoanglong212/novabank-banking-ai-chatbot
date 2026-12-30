@@ -23,7 +23,7 @@ RECENT_CARD_ACTIVITY = re.compile(r'\b(?:last|latest|recent)\b.{0,40}\b(?:purcha
 ACCOUNT = re.compile(r'\baccounts?\b')
 ACCOUNT_NAME = re.compile(r'\b(?:names?|named|nicknames?|labels?|called)\b')
 POLICY = re.compile(r'\b(?:polic(?:y|ies)|rules?|(?:help |knowledge )?articles?|guide|recommend)\b')
-TRANSACTIONS = re.compile(r'\b(?:transactions?|transfers?|payments?|debits?|credits|bank activity)\b')
+TRANSACTIONS = re.compile(r'\b(?:transactions?|transfers?|payments?|debits?|credits|receipts?|bank activity)\b')
 PAST_PAYMENT = re.compile(r'\b(?:did i(?: (?:already|ever|just))? (?:pay|send)'
                           r'|i(?: (?:have|already|just|previously)){0,2} (?:paid|sent))\b')
 TICKETS = r'(?:tickets?|support cases?|help (?:desk|requests?)|case i (?:filed|opened)|(?:my|open|closed|resolved|unresolved) cases?)'
@@ -64,7 +64,7 @@ def route(text):
 
     question = fold(text.strip())
     if receipt_for_latest_transaction(text):
-        return 'get_recent_transactions'
+        return 'get_bills' if BILL.search(question) else 'get_recent_transactions'
     if requests_instructions(text) or display_topic(text) == 'frozen-card-effects':
         return None
     if (DOCUMENT.search(question) or affirmative_action(question, ACTIONS)

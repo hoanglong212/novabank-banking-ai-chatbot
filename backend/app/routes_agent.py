@@ -182,11 +182,12 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                         else:
                             answer += '\n\n' + extra
                 if (not withheld and (read_evidence or route.get('path') == 'record') and
-                        customer_answers.receipt_for_latest_transaction(intent['text']) and
-                        conn.execute("SELECT 1 FROM agent_calls WHERE run_id=? AND name='get_recent_transactions' "
-                                     "AND decision='ALLOW' LIMIT 1", (run['id'],)).fetchone()):
-                    steps = customer_answers.ANSWERS['receipt']
-                    if steps not in answer:
+                        customer_answers.receipt_for_latest_transaction(intent['text'])):
+                    record_name = conn.execute("SELECT name FROM agent_calls WHERE run_id=? "
+                        "AND name IN ('get_bills','get_recent_transactions') AND decision='ALLOW' AND reason='AUTHORIZED' "
+                        "ORDER BY ordinal DESC LIMIT 1", (run['id'],)).fetchone()
+                    steps = customer_answers.ANSWERS['paid-bill' if record_name and record_name[0] == 'get_bills' else 'receipt']
+                    if record_name and steps not in answer:
                         answer += '\n\n' + steps
             reported = [key for key in dict.fromkeys(payload.safety_topics) if key in customer_answers.DISPLAY_SAFETY]
             if reported and not blocked and not fixed:

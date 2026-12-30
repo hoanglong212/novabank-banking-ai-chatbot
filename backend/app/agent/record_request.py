@@ -102,7 +102,7 @@ FILTER_WORDS = {
         'paid': r'paid|settled|cleared|did (?:i|we)(?: already)? pay',
         'unpaid': r'unpaid|outstanding|not (?:yet )?paid|still owe|still need paying|remaining (?:balance|amount)',
         'overdue': r'overdue|past[ -](?:their |the )?due(?: date)?|late|missed (?:their |the )?(?:deadline|due date)',
-        'open': r'open|awaiting (?:a )?(?:reply|response|answer)|still need (?:a |an )?(?:reply|response|answer)',
+        'open': r'(?<!i )(?<!we )(?<!to )open|awaiting (?:a )?(?:reply|response|answer)|still need (?:a |an )?(?:reply|response|answer)',
         'in_progress': r'in progress|being worked on|under review',
         'resolved': r'resolved',
         'closed': r'closed',
@@ -133,7 +133,10 @@ COUNT = re.compile(r'\b(?:how many|count(?: of)?|number of)\b')
 WEEKDAYS = tuple('monday tuesday wednesday thursday friday saturday sunday'.split())
 MONTHS = {name.lower(): i for i, name in enumerate(month_name) if i}
 PAST_WINDOW = re.compile(r'\b(?:last|past|prior|previous|preceding) ([\w -]{1,34}?) (days?|months?)\b')
-NAMED_PERIOD = re.compile(r'\b(?:in|for|during|from|of|throughout|on)\s+(' + '|'.join(MONTHS) + r')(?:\s+(\d{4}))?\b')
+NAMED_PERIOD = re.compile(
+    r'\b(?:(?:in|for|during|from|of|throughout|on|my)\s+|\b(?=\w+(?:\s+\d{4})?\s+'
+    r'(?:bills?|invoices?|purchases?|transactions?|transfers?|tickets?)\b))('
+    + '|'.join(MONTHS) + r')(?:\s+(\d{4}))?\b')
 WEEKDAY = re.compile(r'\b(?:on|last|this|from) (' + '|'.join(WEEKDAYS) + r')\b')
 TRANSFER_TYPES = {
     'internal transfers': r'\b(?:internal|within novabank|inside novabank|to (?:other |another )?novabank)\b',
@@ -266,6 +269,9 @@ def supported_filters(plan, question):
                       if re.search(r'\b(?:' + aliases + r')\b', words)]
         if len(categories) == 1 and not re.search(r'\b(?:except|exclude|without|not)\b', words):
             spec['bill_type'] = categories[0]
+        from ..customer_answers import receipt_for_latest_transaction
+        if receipt_for_latest_transaction(question):
+            spec.update(status='paid', order='newest', count=1)
     if COUNT.search(words):
         spec['aggregate_count'] = True
     elif plan.record != 'tickets' and TOTAL.search(words):
@@ -277,6 +283,8 @@ def supported_filters(plan, question):
         types = {kind for kind in ('debit', 'credit') if re.search(r'\b' + kind + r' cards?\b', words)}
         spec['type'] = f'{next(iter(types))} card purchases' if len(types) == 1 else 'card purchases'
     if plan.record == 'transactions':
+        if 'direction' not in spec and re.search(r'\b(?:i|we) (?:did |have )?spen[dt]\b|\b(?:my|our) spending\b', words):
+            spec['direction'] = 'outgoing'
         for label, pattern in TRANSFER_TYPES.items():
             if re.search(pattern, words):
                 spec['type'] = label
@@ -341,7 +349,7 @@ def query(conn, owner, plan, question):
     elif plan.record == 'card_purchases':
         source, ownership, date_key = 'card_transactions r JOIN cards c ON c.id=r.card_id', 'c.owner_id', 'r.created_at'
     elif plan.record == 'bills':
-        source, ownership, date_key = 'bills r', 'r.owner_id', 'r.due_date'
+        source, ownership, date_key = 'bills r', 'r.owner_id', 'r.paid_at' if spec.get('status') == 'paid' else 'r.due_date'
     else:
         source, ownership, date_key = 'support_tickets r', 'r.owner_id', 'r.created_at'
     clauses, values = [ownership + '=?'], [owner]
@@ -390,8 +398,6 @@ def query(conn, owner, plan, question):
             values.append(spec[key])
     if period := spec.get('period'):
         lo, hi = calendar[1:] if calendar and calendar[0] == period else date_range(period, today)
-        if plan.record == 'bills' and spec.get('status') == 'paid':
-            date_key = 'r.paid_at'
         dated_at = plan.record in ('tickets', 'card_purchases') or date_key == 'r.paid_at'
         date_expr = f"date({date_key},'+7 hours')" if dated_at else date_key
         clauses.append(f'{date_expr} BETWEEN ? AND ?')
