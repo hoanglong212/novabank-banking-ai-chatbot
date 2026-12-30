@@ -433,15 +433,18 @@ def previous_topic(db, run, question):
     return topic if topic in ANSWERS else None
 
 
-SELECTOR_TOPICS = {key: value for key, value in LABELS.items()
-                   if key not in {'payees', 'security', 'limits', 'transaction', 'savings', 'accounts'}}
+_BROAD_TOPICS = {
+    'accounts', 'bills', 'card', 'cards', 'documents', 'find-payment', 'limits',
+    'own-name', 'payees', 'payments', 'personal-records', 'qr-demo', 'savings',
+    'security', 'tickets', 'transaction', 'vietqr',
+}
+SELECTOR_TOPICS = {key: value for key, value in LABELS.items() if key not in _BROAD_TOPICS}
 SELECTOR_TOPICS.update({
     'receive-qr': 'Create or display your own QR so a payer can send money to you. Do not scan a recipient code.',
     'pay-vietqr': 'Scan or upload a recipient’s VietQR to review an outgoing payment. Do not create a receiving code.',
     'qr-slip': 'Inspect or correct account, amount, bank or memo on an already opened QR transfer slip.',
     'create-ticket': 'Start a new support request, open a new case or report a new problem.',
-    'tickets': 'Find the list of existing support tickets or see where they are kept.',
-    'reply-ticket': 'Read the conversation or send a reply within one existing ticket.',
+    'reply-ticket': 'Find an existing support ticket, read its conversation, or send a reply.',
     'open-savings': 'Start a new fixed-term deposit, selecting principal and term.',
     'withdraw-savings': 'Withdraw from an existing savings deposit into a payment account.',
     'savings-terms': 'Compare available terms or rates before opening a deposit.',
