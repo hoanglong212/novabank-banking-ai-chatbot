@@ -691,7 +691,7 @@ def context(db, user, run):
         messages = planner_messages(conn, run, current_text)
         conn.execute("UPDATE agent_runs SET status='RUNNING',vault_json=? WHERE id=?", (encrypt_secret(db, json.dumps(vault.real)), run['id']))
     from ..config import provider
-    from ..customer_answers import DESCRIPTIONS, DISPLAY_SAFETY, display_topic, explicit_record_lookup, immediate_id, previous_topic, requests_instructions, selector_topics
+    from ..customer_answers import DESCRIPTIONS, DISPLAY_SAFETY, SELECTOR_TOPICS, display_topic, explicit_record_lookup, immediate_id, previous_topic, requests_instructions
     if (customer_catalogue and not p1 and not safety and not offered.intersection(PROPOSAL_TOOLS)
             and requests_instructions(intent['text'])):
         hint = {**hint, 'general_guidance': True, 'read_route': False}
@@ -705,7 +705,7 @@ def context(db, user, run):
         if selector_question:
             from .record_request import Bills, Tickets, Transactions, TOOLS, explicit_plan, structured_filters_requested
             catalogue_context['classification'] = {
-                'topics': selector_topics(intent['text']), 'safety': {key: DESCRIPTIONS[key] for key in sorted(DISPLAY_SAFETY)},
+                'topics': SELECTOR_TOPICS, 'safety': {key: DESCRIPTIONS[key] for key in sorted(DISPLAY_SAFETY)},
                 'record_schemas': {record: schema.model_json_schema() for record, schema in
                                    [('transactions', Transactions), ('bills', Bills), ('tickets', Tickets)]},
                 'record_tools': {record: TOOLS[record][0] for record in ('transactions', 'bills', 'tickets')},

@@ -68,7 +68,9 @@ async def select_guidance(client, model, catalogue, question, auth, budget, *, a
     )
     instruction = (request
                    + 'Choose own-records for an actual lookup or action, a guidance topic for instructions, and menu for general capabilities.\n'
-                   + '\n'.join(f'{key}: {description}' for key, description in topics.items()))
+                   # Vary the enum order for the corroborating pass while keeping
+                   # the same prompt prefix available to the local model cache.
+                   + '\n'.join(f'{key}: {description}' for key, description in sorted(topics.items())))
     schema = {'type': 'object', 'properties': {'id': {'type': 'string', 'enum': list(topics)}},
               'required': ['id', 'second'], 'additionalProperties': False}
     schema['properties']['second'] = {'type': 'string', 'enum': [*topics, 'none']}

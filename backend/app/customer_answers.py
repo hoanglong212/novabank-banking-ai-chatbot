@@ -455,24 +455,3 @@ SELECTOR_TOPICS.update({
     'saved-bill': 'Save an existing listed bill to get a reminder. Use bill-providers for adding a provider.',
     'not-recurring': 'Recurring, scheduled or automated bill or transfer payments are not offered. A bill reminder is separate.',
 })
-
-
-def selector_topics(question):
-    """Shortlist specific navigation requests when a label names their feature."""
-    if not requests_instructions(question) or separate_requests(question):
-        return SELECTOR_TOPICS
-    words = set(re.findall(r'[a-z]{4,}', faq.fold(question))) - {
-        'access', 'after', 'bank', 'banking', 'before', 'could', 'find', 'from', 'help',
-        'novabank', 'please', 'screen', 'should', 'steps', 'that', 'this', 'what',
-        'when', 'where', 'which', 'with', 'would', 'your',
-    }
-    evidence = {word: [] for word in words}
-    for topic, label in SELECTOR_TOPICS.items():
-        if topic not in DISPLAY_SAFETY:
-            for word in words.intersection(re.findall(r'[a-z]{4,}', label.lower())):
-                evidence[word].append(topic)
-    matches = {topic for candidates in evidence.values() if 1 <= len(candidates) <= 4 for topic in candidates}
-    if not 1 <= len(matches) <= 12:
-        return SELECTOR_TOPICS
-    return {key: label for key, label in SELECTOR_TOPICS.items()
-            if key in matches or key in DISPLAY_SAFETY or key in {'menu', 'unavailable'}}
