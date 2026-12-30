@@ -433,7 +433,7 @@ def previous_topic(db, run, question):
     return topic if topic in ANSWERS else None
 
 
-SELECTOR_TOPICS = {key: value for key, value in DESCRIPTIONS.items()
+SELECTOR_TOPICS = {key: value for key, value in LABELS.items()
                    if key not in {'payees', 'security', 'limits', 'transaction', 'savings', 'accounts'}}
 SELECTOR_TOPICS.update({
     'receive-qr': 'Create or display your own QR so a payer can send money to you. Do not scan a recipient code.',
@@ -447,6 +447,9 @@ SELECTOR_TOPICS.update({
     'savings-terms': 'Compare available terms or rates before opening a deposit.',
     'authenticator': 'Turn authenticator verification ON or enroll a new authenticator. For turning it off, use authenticator-off.',
     'authenticator-off': 'Turn an already enrolled authenticator OFF. For setup or activation, use authenticator.',
+    'support': 'Reach a human employee or contact customer support. For creating or replying to a ticket, use its specific topic.',
+    'unknown-charge': 'Report an unrecognized, unauthorized or duplicate debit or card purchase.',
+    'scam': 'Report an attempted fraud, impostor, or request to share a credential, send money or scan a QR.',
     'view-limit': 'Where a customer can check a per-transfer or daily cap. Use daily-limit-setting for changing the daily cap.',
     'change-limit': 'Change a customer’s PER-TRANSFER amount. Use daily-limit-setting for changing a per-day cap.',
     'saved-bill': 'Save an existing listed bill to get a reminder. Use bill-providers for adding a provider.',
