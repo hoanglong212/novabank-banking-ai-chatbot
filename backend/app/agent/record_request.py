@@ -188,8 +188,11 @@ def named_counterparty(question):
         name = match[1].strip('"“”')
         if name.casefold() not in {'novabank', 'vnd'} and name.casefold() not in MONTHS and name.casefold() not in WEEKDAYS:
             return name
-    category = re.search(r'\b(?:at|with|on)\s+(?:the )?(coffee shops?|supermarkets?)\b', question, re.I)
-    return category[1] if category else None
+    entered = re.search(
+        r'\b(?:at|with|(?:to|from) (?:my |the )?(?:payee|recipient))\s+'
+        r'((?!(?:my|the|a|an|your|a debit|debit|credit|least|most)\b)[\w&-]+(?: [\w&-]+){0,4}?)'
+        r'(?=\s+(?:in|on|during|over|for|last|this)\b|[?.!]|$)', question, re.I)
+    return entered[1] if entered else None
 
 
 def date_range(period, today):
@@ -335,6 +338,10 @@ def query(conn, owner, plan, question):
         unapplied.append('date range requested')
     if re.search(r'\b(?:compare|compared with|higher than|lower than|versus)\b', words):
         unapplied.append('comparison with another period or amount')
+    if (plan.record in ('transactions', 'card_purchases') and not spec.get('merchant or payee')
+            and re.search(r'\b(?:at|spent on)\s+\w', words)
+            and not re.search(r'\b(?:at least|at most|at \d|at the start|at the end|at midnight)\b', words)):
+        unapplied.append('merchant or category requested')
     excluded_overdue = (plan.record == 'bills' and spec.get('status') == 'unpaid'
                        and re.search(r'\b(?:except|excluding|without) (?:the )?(?:overdue|past.due)\b', words))
     if excluded_overdue:

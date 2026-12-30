@@ -393,7 +393,7 @@ def separate_requests(question):
     """Require a second request clause before displaying another subject."""
     words = faq.fold(question)
     return bool(re.search(
-        r'\S+(?:[?;.!]\s+|\b(?:and|also|then)\s+)(?:also[,\s]+)?(?:please\s+)?'
+        r'\S+(?:[?;.!]\s+|\s+(?:and|also|then)\s+)(?:also[,\s]+)?(?:please\s+)?'
         r'(?:how|where|what|which|when|can (?:i|you)|could (?:i|you)|show|list|explain|tell me|'
         r'find|set up|turn (?:on|off)|remove|add|download|export|view|change|check|compare)\b', words))
 
