@@ -170,10 +170,13 @@ def render(conn, run, intent, vault, *, instructions_only=False):
         return 'A historical closing balance is not available in chat. Open Activity and export a statement for that period.', False
     if re.search(r'\bmonthly (?:transfer|sending) (?:limit|cap|allowance)\b', question):
         return 'The bank does not provide a monthly transfer limit. Ask about your daily allowance or per-transfer limit.', False
-    if re.search(r'\b(?:credit card|card payment)\b', question) and re.search(r'\b(?:payment due|due date|billing date)\b', question):
+    if re.search(r'\b(?:credit card|card payment)\b', question) and re.search(r'\b(?:payment due|statement due|due date|billing date)\b', question):
         return 'A credit card payment due date is not available in this demo. Open Explore, Cards to check the outstanding balance.', False
     if re.search(r'\bwhen\b.{0,48}\b(?:update|edit|rename)\w*\b.{0,40}\b(?:payees?|recipients?)\b', question):
         return 'The last edit date for a saved recipient is not available. Open Explore, Accounts & recipients to check the current entry.', False
+    if re.search(r'\bpin\b', question) and re.search(r'\b(?:when|date)\b', question) and re.search(r'\bchang\w*\b', question):
+        from ..customer_answers import ANSWERS
+        return ANSWERS['pin-updated-date'], False
     if instructions_only or requests_instructions(question):
         return None, False
     if tool in ('create_transfer', 'create_support_ticket', 'prepare_bill_payment', 'request_card_freeze', 'prepare_transfer_limit'):
@@ -222,6 +225,8 @@ def render(conn, run, intent, vault, *, instructions_only=False):
             label = 'Account ' + account + ' balance' if account else 'Total payment account balance'
             return f'{label}: **{row["balance_vnd"]:,} VND**.', True
         return 'I have not verified your current balance. Please check the dashboard or ask me to check again.', False
+    if tool == 'get_cards' and re.search(r'\bdebit card\b', question) and 'credit' not in question and re.search(r'\b(?:cap|limit)\b', question):
+        return 'A debit card spending limit is not shown in Cards. Open Explore, Cards to check the debit card.', False
     if tool in ('get_cards', 'get_savings') and disclosure.financial_classes(intent):
         return product_financial_answer(conn, run, {**intent, 'tool': tool})
     if tool not in calls:
@@ -237,6 +242,19 @@ def render(conn, run, intent, vault, *, instructions_only=False):
         return None, False
     row = calls[tool]
     rows = row.get('items', [])
+    if tool == 'get_authenticator_status' and type(row.get('enabled')) is bool:
+        return ('Your authenticator is enabled.' if row['enabled'] else 'Your authenticator is not enabled.'), False
+    if tool == 'get_upload_inventory':
+        if not isinstance(row.get('items'), list):
+            return 'The upload list is unavailable here. Open Explore, Documents to check your files.', False
+        kinds = {'application/pdf': 'PDF', 'text/markdown': 'Markdown', 'text/plain': 'text'}
+        lines = [f'Matching uploaded documents: {len(rows)}.']
+        if not re.search(r'\bhow many\b', question):
+            for entry in rows:
+                status = entry.get('status')
+                if status in ('processing', 'ready', 'quarantined', 'scan_failed', 'rejected'):
+                    lines.append(fields(kinds.get(entry.get('mime'), 'Document'), [date(entry.get('created_at')), status]))
+        return '\n'.join(lines), False
     if tool in ('get_transaction_status', 'get_recent_transactions', 'get_support_tickets'):
         if tool == 'get_support_tickets' and not rows:
             return 'No support tickets were returned.', False
@@ -313,6 +331,10 @@ def render(conn, run, intent, vault, *, instructions_only=False):
     if tool in ('get_accounts', 'get_beneficiaries'):
         label, prefix, names = {'get_accounts': ('Account', 'ACC', ('nickname',)),
                                 'get_beneficiaries': ('Payee', '(?:BEN|PAYEE)', ('holder_name', 'nickname', 'bank'))}[tool]
+        if tool == 'get_beneficiaries' and not isinstance(row.get('items'), list):
+            return 'The saved recipient list is unavailable here. Check Explore, Accounts & recipients.', False
+        if tool == 'get_beneficiaries' and customer_read.payee_search(question) and not rows:
+            return 'No matching saved recipient was found.', False
         if tool == 'get_beneficiaries' and re.search(r'\b(?:how many|count|number of)\b', question):
             return f'Saved recipients: {len(rows)}.', False
         lines = [fields(label, [identifier(vault.restore(str(r.get('id', ''))), prefix),

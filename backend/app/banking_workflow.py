@@ -362,6 +362,9 @@ def bind_request(messages: list[dict]) -> BankingRequest:
     if limit_topic:
         return BankingRequest('get_transfer_limit', {})
 
+    from .agent.customer_read import profile_lookup
+    if lookup := profile_lookup(question):
+        return BankingRequest(lookup, {})
     if document_requested(question):
         return BankingRequest('ask_document', document_arguments(question))
     ids = re.findall(r'\bTX-[A-Z0-9-]+\b', question, re.I)

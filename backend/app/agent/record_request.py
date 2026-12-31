@@ -1,7 +1,7 @@
 """Validated customer projections for existing read tools."""
 import json
 import re
-from calendar import month_name
+from calendar import month_abbr, month_name
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from typing import Annotated, Literal
@@ -98,8 +98,8 @@ FILTER_WORDS = {
     },
     'status': {
         'pending': r'pending|unsettled|waiting to settle|still processing|not yet completed',
-        'completed': r'completed|settled|finished processing|cleared successfully|processed successfully',
-        'failed': r'failed|unsuccessful|rejected|did not complete',
+        'completed': r'completed|settled|posted|finished processing|cleared successfully|processed successfully',
+        'failed': r'fail(?:ed)?|unsuccessful|rejected|did not complete',
         'paid': r'paid|settled|cleared|did (?:i|we)(?: already)? pay',
         'unpaid': r'unpaid|outstanding|not (?:yet )?paid|still owe|owe|still need paying|remaining (?:balance|amount)',
         'overdue': r'overdue|past[ -](?:their |the )?due(?: date)?|late|missed (?:their |the )?(?:deadline|due date)',
@@ -109,8 +109,8 @@ FILTER_WORDS = {
         'closed': r'closed',
     },
     'direction': {
-        'incoming': r'incoming|inbound|credits?(?! card)|credited|deposits? (?:arrived|credited|from|over)|(?:salary|payroll) (?:hit|arrived|posted)|(?:money|funds?) (?:in|received|came in|came into|went into)|receive[ds]?|(?:came|come|went) into',
-        'outgoing': r'outgoing|outbound|debits?|debited|money[ -]out|going out of|payment out of|funds? left|left my account|payments? out|withdrawals?|(?:i|we) (?:already )?(?:sent|paid)|did (?:i|we) (?:send|pay|make)|(?:i|we) made|(?:sent|paid) (?:out|to)',
+        'incoming': r'came in|incoming|inbound|credits?(?! card)|credited|deposits? (?:arrived|credited|from|over)|(?:salary|payroll) (?:hit|arrived|posted)|(?:money|funds?) (?:in|received|came in|came into|went into)|receive[ds]?|(?:came|come|went) into',
+        'outgoing': r'(?:i|we) (?:transferred|moved)|spending(?= transactions?)|outgoing|outbound|debits?|debited|money[ -]out|(?:money|funds?) went out|going out of|payment out of|funds? left|left my account|payments? out|withdrawals?|(?:i|we) (?:already )?(?:sent|paid)|did (?:i|we) (?:send|pay|make)|(?:i|we) made|(?:sent|paid) (?:out|to)',
     },
     'order': {
         'newest': r'latest|newest|most recent(?:ly)?|recent first|last(?= (?:[\w-]+ )?(?:transactions?|transfers?|payments?|entries|receipts?|tickets?|purchases?))',
@@ -130,10 +130,10 @@ BILL_TYPES = {'electricity': r'electric(?:ity)?|power|energy', 'water': 'water',
               'internet': r'internet|broadband|fiber|fibre', 'mobile': r'mobile|phone'}
 TOTAL = re.compile(r"\b(?:total(?: value| amount)?|sum|add(?:ed)? (?:up|together)|combined amount|full (?:value|amount)|"
                    r"how much)\b")
-COUNT = re.compile(r'\b(?:how many|count(?: of)?|number of)\b')
+COUNT = re.compile(r'\b(?:how many(?: times)?|count(?: of)?|number of)\b')
 WEEKDAYS = tuple('monday tuesday wednesday thursday friday saturday sunday'.split())
-MONTHS = {name.lower(): i for i, name in enumerate(month_name) if i}
-PAST_WINDOW = re.compile(r'\b(?:last|past|prior|previous|preceding) ([\w -]{1,34}?) (days?|months?)\b')
+MONTHS = {name.lower(): i for names in (month_name, month_abbr) for i, name in enumerate(names) if i}
+PAST_WINDOW = re.compile(r'\b(?:last|past|prior|previous|preceding) ([\w -]{1,34}?) (days?|weeks?|months?)\b')
 NAMED_PERIOD = re.compile(
     r'\b(?:(?:in|for|during|from|of|throughout|on|my)\s+|\b(?=\w+(?:\s+\d{4})?\s+'
     r'(?:bills?|invoices?|purchases?|transactions?|transfers?|tickets?)\b))('
@@ -155,6 +155,34 @@ _NEXT_WEEKDAY = re.compile(r'\s+(?:and|or)\s+(?:on )?(' + '|'.join(WEEKDAYS) + r
 
 def _calendar_periods(words, today):
     monday = today - timedelta(days=today.weekday())
+    for match in re.finditer(r'\b(this|current|last|previous|prior) (?:calendar )?(year|quarter)\b', words):
+        previous = match[1] in ('last', 'previous', 'prior')
+        if match[2] == 'year':
+            start = date(today.year - previous, 1, 1)
+            end = date(start.year, 12, 31) if previous else today
+        else:
+            start = date(today.year, 1 + 3 * ((today.month - 1) // 3), 1)
+            end = start - timedelta(days=1) if previous else today
+            if previous:
+                start = end.replace(month=end.month - 2, day=1)
+        yield match, match[0], start, end
+    for match in re.finditer(r'\b\d{4}-\d{2}-\d{2}\b', words):
+        try:
+            day = date.fromisoformat(match[0])
+        except ValueError:
+            continue
+        yield match, match[0], day, day
+    for match in re.finditer(r'\b(?:on |in |from )?(' + '|'.join(MONTHS)
+                             + r') (\d{1,2})(?:st|nd|rd|th)?(?:,? (\d{4}))?\b', words):
+        month = MONTHS[match[1]]
+        try:
+            day = date(int(match[3]) if match[3] else today.year - (month > today.month), month, int(match[2]))
+        except ValueError:
+            continue
+        yield match, match[0], day, day
+    for match in re.finditer(r'\b(?:the )?day before yesterday\b', words):
+        day = today - timedelta(days=2)
+        yield match, match[0], day, day
     for match in _WEEK.finditer(words):
         yield match, 'last week', monday - timedelta(days=7), monday - timedelta(days=1)
     for match in PAST_WINDOW.finditer(words):
@@ -167,9 +195,15 @@ def _calendar_periods(words, today):
         number = numbers.pop()
         if unit.startswith('day') and 1 <= number <= 3660:
             yield match, f'last {number} days', today - timedelta(days=number-1), today
+        elif unit.startswith('week') and 1 <= number <= 520:
+            yield match, f'last {number} weeks', today - timedelta(weeks=number) + timedelta(days=1), today
         elif unit.startswith('month') and 1 <= number <= 120:
             month = today.year * 12 + today.month - number
             yield match, f'last {number} months', today.replace(year=(month-1)//12, month=(month-1)%12+1, day=1), today
+    for match in re.finditer(r'\b(\d{1,3}|' + '|'.join(SMALL) + r') (days?|weeks?) ago\b', words):
+        n = next(iter(mentioned_numbers(match[1])), 0)
+        day = today - timedelta(days=n * (7 if match[2].startswith('week') else 1))
+        yield match, match[0], day, day
     for pattern, continuation in ((NAMED_PERIOD, _NEXT_MONTH), (WEEKDAY, _NEXT_WEEKDAY)):
         for initial in pattern.finditer(words):
             following = continuation.match(words, initial.end())
@@ -261,6 +295,67 @@ class FilterEvidence:
     periods: list[tuple[date, date]]
     missing: list[str]
     preview_count: bool
+    spans: list[tuple[int, int]]
+
+
+def _unapplied_conditions(words, record, covered, figure):
+    missing = []
+    # Remove only spans with actual query evidence. A list warns on restrictions
+    # (arguments of prepositions/operators or modifiers of a record noun).
+    # Aggregates also fail closed on unclassified content in the record clause.
+    masked = list(words)
+    for lo, hi in covered:
+        masked[lo:hi] = ' ' * (hi - lo)
+    residual = ''.join(masked)
+    residual = re.sub(r'\b(?:where|whose|that|with)\s+(?=$|[?!.;])', ' ', residual)
+    clauses = re.split(r'[!?;]+|(?<!\d)\.|\.(?!\d)', residual)
+    for clause in clauses:
+        clause = re.sub(r"\b(?:what|who|it|that|there)'s\b", ' ', clause)
+        # Modal / infinitive wrappers express a request to inspect records.
+        # Strip the wrapper but leave its object (including any qualifiers).
+        clause = re.sub(r"^\s*(?:i(?:'m| am| was) (?:trying|hoping|looking) to|"
+                        r"i (?:want|need|would like) to)\s+(?:check|see|find|review|know)\b", ' ', clause)
+        clause = re.sub(r"\bi'm\b", ' ', clause)
+        # Discourse before an independent request does not select records.
+        clause = re.sub(r'^\s*(?:please\s+)?(?:can|could|would) you\s+(?:kindly\s+)?', '', clause)
+        clause = re.sub(r'^\s*(?:i (?:want|need|would like) (?:to (?:see|know|check) )?|please )', '', clause)
+        clause = re.sub(r'\b(?:right now|so far|by now)\b', '', clause)
+        nouns = _RECORD_NOUNS[record]
+        tokens = [m for m in _WORD.finditer(clause)
+                  if m[0] not in _NEUTRAL and not re.fullmatch(nouns, m[0])]
+        if not tokens:
+            continue
+        # Prefer a contiguous unsupported noun phrase over the surrounding
+        # request. A matched bank field is a boundary, even after masking.
+        predicate = re.search(r'\b(?:except|excluding|without|omit|exclude|not|between|compared?|versus|minus|difference|'
+                              r'since|before|after|under|above|below|over|by|from|to|at|on|with|for|in|where|whose|tagged|marked|labeled|labelled|matching)\s+\S', clause)
+        modifier = re.search(r'\b[\w-]+\s+(?:' + nouns + r')\b', clause)
+        if not (figure or predicate or modifier or re.search(r'\b(?:refunds?|qr)\b', clause)):
+            continue
+        if not figure and not any(
+                (predicate and m.end() > predicate.start()) or
+                (modifier and modifier.start() <= m.start() < modifier.end()) or m[0] in ('qr', 'refund', 'refunds')
+                for m in tokens):
+            continue
+        if re.search(r'\b(?:except|excluding|without|omit|exclude)\b', clause):
+            missing.append('exclusion requested')
+        if not figure:
+            if predicate:
+                tokens = [m for m in tokens if m.end() > predicate.end() - 1
+                          or m.start() >= predicate.start() and m[0] in ('except', 'without', 'excluding')] or tokens
+            elif modifier:
+                # Include adjacent modifiers ("coffee shop"), but exclude
+                # words outside the noun phrase and unrelated trailing prose.
+                last = next((i for i, m in enumerate(tokens)
+                             if modifier.start() <= m.start() < modifier.end()), None)
+                if last is not None:
+                    first = last
+                    while first and clause[tokens[first-1].end():tokens[first].start()] == ' ':
+                        first -= 1
+                    tokens = tokens[first:last+1]
+        detail = ' '.join(m[0] for m in tokens)
+        missing.append(detail)
+    return missing
 
 
 def _filter_evidence(plan, question):
@@ -273,22 +368,38 @@ def _filter_evidence(plan, question):
                 if not _NEGATED.search(words[:m.start()])]
 
     def cover(found):
-        covered.extend(m.span() for m in found)
+        for m in found:
+            # Possessive suffixes on a matched noun or period carry no new predicate.
+            end = m.end() + (2 if words[m.end():].startswith("'s") else 0)
+            covered.append((m.start(), end))
 
     def choose(field, supported):
         evidence = {value: found for value, pattern in supported.items() if (found := matches(pattern))}
+        # A longer phrase such as "not yet paid" or "unpaid" has priority
+        # over a shorter positive cue entirely contained in it.
+        evidence = {key: [m for m in hits if not any(
+            other.start() <= m.start() and other.end() >= m.end() and other.span() != m.span()
+            for k, others in evidence.items() if k != key for other in others)]
+                    for key, hits in evidence.items()}
+        evidence = {key: hits for key, hits in evidence.items() if hits}
         if len(evidence) == 1:
             value, found = next(iter(evidence.items()))
             spec[field] = value
             cover(found)
         elif evidence:
-            missing.append(f'more than one {field} requested')
+            missing.append(' / '.join(hits[0][0] for hits in evidence.values()))
 
     totals = list(TOTAL.finditer(words))
     counts = list(COUNT.finditer(words))
     total, count = bool(totals), bool(counts)
     figure = count or total
-    if len(totals) + len(counts) > 1:
+    # "How much ... in total" is a single amount; repeated questions or an
+    # amount plus a count ask for separate figures.
+    aggregate_kinds = [m[0] for m in totals]
+    single_amount = len(totals) == 2 and 'how much' in aggregate_kinds and any(
+        token.startswith('total') for token in aggregate_kinds
+    ) and not re.search(r'\b(?:and|versus|minus|compared)\b|[;?!]', words[totals[0].end():totals[1].start()])
+    if (total and count) or len(counts) > 1 or (len(totals) > 1 and not single_amount):
         missing.append('separate figures requested')
     if count:
         spec['aggregate_count'] = True
@@ -305,6 +416,7 @@ def _filter_evidence(plan, question):
         if field == 'status':
             options = {key: options[key] for key in STATUSES[record]}
             if record == 'bills':
+                options['paid'] += r'|(?:i|we) (?:last |already )?paid|(?:i|we) (?:last )?pay|(?:i|we) spen[dt] on'
                 options['unpaid'] += r'|amount (?:still )?due|balance (?:still )?due'
         elif field == 'direction':
             options = {**options, 'outgoing': options['outgoing'] + '|' + _SPENDING}
@@ -318,6 +430,13 @@ def _filter_evidence(plan, question):
             continue
         choose(field, options)
 
+    if record == 'tickets':
+        cover(matches(r'(?:contact(?:ed)?|reach(?:ed)? out to) support (?:via|through|using)'))
+    if record == 'tickets' and (filing := matches(r'(?:did (?:i|we) (?:open|file|raise|create)|(?:i|we) (?:opened|filed|raised|created))')):
+        cover(filing)
+    if not figure and not spec.get('order') and (recent := matches(r'recent(?:ly)?')):
+        spec['order'] = 'newest'
+        cover(recent)
     if record == 'tickets' and spec.get('fields') == 'amount':
         del spec['fields']
         missing.append('fields')
@@ -375,6 +494,34 @@ def _filter_evidence(plan, question):
         if not chosen or edge[0].start() >= chosen[-1][0].end():
             chosen.append(edge)
     if chosen:
+        cover([m for m, _, _, _ in chosen])
+        # Directional date bounds and inclusive ranges must be resolved before
+        # treating several independently named periods as a union.
+        ranges = []
+        for match, label, lo, hi in chosen:
+            prefix = words[:match.start()]
+            if ranges:
+                previous, prior_label, start, end = ranges[-1]
+                connector = words[previous.end():match.start()].strip()
+                between = re.search(r'\bbetween\s*$', words[:previous.start()])
+                if connector in ('through', 'to', 'until') or connector == 'and' and between:
+                    if start > hi:
+                        missing.append(words[previous.start():match.end()])
+                    covered.append((between.start() if between else previous.start(), match.end()))
+                    ranges[-1] = (match, prior_label + ' through ' + label, start, hi)
+                    continue
+            if bound := re.search(r'\b(before|after|since|through|until)\s*$', prefix):
+                operator = bound[1]
+                covered.append(bound.span())
+                if operator in ('before', 'until', 'through'):
+                    hi = lo - timedelta(days=1) if operator == 'before' and lo > date.min else hi
+                    lo = date.min
+                else:
+                    lo = hi + timedelta(days=1) if operator == 'after' and hi < date.max else lo
+                    hi = date.max
+                label = operator + ' ' + label
+            ranges.append((match, label, lo, hi))
+        chosen = ranges
         labels = list(dict.fromkeys(name for _, name, _, _ in chosen))
         spec['period'] = ' and '.join(labels)
         cover([m for m, _, _, _ in chosen])
@@ -406,13 +553,55 @@ def _filter_evidence(plan, question):
         cover(spending)
         if figure and not spending and not matches('purchases?'):
             missing.append('card activity other than purchases')
-    if record == 'transactions' and (transfers := matches(r'transfers?|(?:i|we) (?:did |have )?sen[dt]')):
+    if record == 'transactions':
+        from ..insights import CATEGORIES
+        category = matches(r'(?:in (?:the )?('+ '|'.join(CATEGORIES) + r') category|(?:spen[dt] on|categorized as) ('
+                           + '|'.join(CATEGORIES) + r'))')
+        if len(category) == 1:
+            spec['category'] = next(value for value in category[0].groups() if value)
+            cover(category)
+    transfer_terms = [m for m in matches(r'transfers?|transferred|transferring|(?:i|we) (?:did |have )?(?:sen[dt]|moved?)')
+                      if not any(lo <= m.start() and m.end() <= hi for lo, hi in covered)
+                      or m[0].endswith(('sent', 'transferred', 'moved'))]
+    if record == 'transactions' and (transfers := transfer_terms or matches('|'.join(TRANSFER_TYPES.values()))):
         found = {label: hits for label, alias in TRANSFER_TYPES.items() if (hits := matches(alias))}
         spec['type'] = ' and '.join(found) or 'transfers'
+        if re.search(r'\b(?:sent|moved|transferred) to\b', words):
+            spec.setdefault('direction', 'outgoing')
         cover(transfers)
         for hits in found.values():
             cover(hits)
 
+    if record == 'tickets':
+        for role, actor in (('customer', 'i|customer|me'), ('staff', 'staff|support|agent')):
+            replies = matches(r'(?:' + actor + r') (?:last replied|replied last)|(?:last|latest|most recent) (?:reply|response|message) (?:was |came )?from (?:the )?(?:' + actor + ')')
+            if replies:
+                if 'last reply' in spec:
+                    missing.append('multiple last reply authors')
+                spec['last reply'] = role
+                cover(replies)
+    if record == 'tickets' and 'last reply' not in spec:
+        staff_reply = matches(r'(?:has |did )?(?:support|staff|an agent) (?:ever |already )?(?:replied|responded|reply|respond)')
+        if staff_reply:
+            spec['staff reply'] = True
+            cover(staff_reply)
+    if record == 'transactions' and (qr := matches(r'(?:viet)?qr(?:[ -]codes?)?')):
+        spec['origin'] = 'qr'
+        cover(qr)
+    if record == 'transactions' and (refunds := matches('refunds?')):
+        spec['refund'] = True
+        cover(refunds)
+    if record == 'bills':
+        if ordered_paid := matches(r'(?:i|we) last (?:paid|settled|pay)|(?:last|latest|newest) (?:\w+ ){0,2}bill (?:that )?(?:i|we) paid'):
+            spec.update(order='newest', count=1, status='paid')
+            cover(matches(r'(?:i|we) last (?:paid|settled|pay)'))
+        latest = matches(r'(?:last|latest|newest|most recent) (?:\w+ ){0,2}(?:bill|invoice)(?: (?:that )?i (?:paid|settled))?')
+        if latest:
+            spec.update(order='newest', count=1)
+            cover(matches(r'last|latest|most recent|newest'))
+            if matches('paid|settled'):
+                spec['status'] = 'paid'
+            # Leave any qualifier between the order and the record noun visible.
     if record in ('bills', 'transactions') and not figure:
         from ..customer_answers import receipt_for_latest_transaction
         if receipt_for_latest_transaction(question):
@@ -420,21 +609,8 @@ def _filter_evidence(plan, question):
             if record == 'bills':
                 spec['status'] = 'paid'
 
-    leftover = [m[0] for m in _WORD.finditer(words)
-                if m[0] not in _NEUTRAL and not re.fullmatch(_RECORD_NOUNS[record], m[0])
-                and not any(lo <= m.start() and m.end() <= hi for lo, hi in covered)]
-    if leftover:
-        if {'between', 'compare', 'compared', 'versus', 'minus', 'difference'} & set(leftover):
-            missing.append('comparison with another period or amount')
-        elif {'except', 'excluding', 'exclude', 'without', 'omit'} & set(leftover):
-            missing.append('exclusion requested')
-        elif re.search(r'\b(?:spend|spent|spending) on\b', words) and record in ('transactions', 'card_purchases'):
-            missing.append('the spending category or card qualifier')
-        elif re.search(r'\b(?:at|for|with)\b', words):
-            missing.append('the requested merchant, recipient or category')
-        else:
-            missing.append('part of the requested scope')
-    return FilterEvidence(spec, [(lo, hi) for _, _, lo, hi in chosen], missing, preview_count)
+    missing.extend(_unapplied_conditions(words, record, covered, figure))
+    return FilterEvidence(spec, [(lo, hi) for _, _, lo, hi in chosen], missing, preview_count, sorted(set(covered)))
 
 
 def supported_filters(plan, question):
@@ -450,12 +626,6 @@ def card_purchase_question(question):
                 'card_available' not in financial_classes({'text': question}))
 
 
-def _requested_scope(question):
-    return re.search(r'\b(?:except|without|excluding|compare|between|(?:spent|spend) on)\b|'
-                     r'\b(?:transactions?|purchases?|payments?|bills?|tickets?) (?:for|from|at|with|in|during|since|on)\b',
-                     question.casefold())
-
-
 def structured_filters_requested(tool, question):
     """Decide whether an otherwise empty structured plan has bank-owned filters."""
     record = next((key for key, (name, _) in TOOLS.items() if name == tool), None)
@@ -466,21 +636,22 @@ def structured_filters_requested(tool, question):
     schema = SCHEMAS[record]
     plan = schema(record=record, **dict.fromkeys(key for key in schema.model_fields if key != 'record'))
     evidence = _filter_evidence(plan, question)
-    return bool(evidence.spec or (evidence.missing and _requested_scope(question)))
+    return bool(evidence.spec or evidence.missing)
 
 
 def explicit_plan(tool, question):
     """Offer a model-free plan only for a read with a bank-verifiable projection."""
     record = next((key for key, (name, _) in TOOLS.items() if name == tool), None)
-    if record is None or not structured_filters_requested(tool, question):
+    if record is None or record == 'card_purchases' and not card_purchase_question(question):
         return None
     schema = SCHEMAS[record]
     plan = schema(record=record, **dict.fromkeys(key for key in schema.model_fields if key != 'record'))
-    requested = supported_filters(plan, question)
-    if record == 'card_purchases' or {'aggregate_count', 'total', 'type', 'merchant or payee'} & requested.keys() or (
-            record in ('tickets', 'bills') and {'status', 'bill_type'} & requested.keys()) or (
-            'period' in requested and requested['period'] not in FILTER_WORDS['period']) or (
-            _filter_evidence(plan, question).missing):
+    evidence = _filter_evidence(plan, question)
+    requested = evidence.spec
+    direct = {'status', 'order', 'last reply', 'staff reply', 'origin', 'category', 'refund', 'aggregate_count',
+              'total', 'type', 'merchant or payee', 'bill_type'}
+    if (direct.intersection(requested) or evidence.missing
+            or 'period' in requested and requested['period'] not in FILTER_WORDS['period']):
         return plan.model_dump()
     return None
 
@@ -489,8 +660,11 @@ def query(conn, owner, plan, question):
     evidence = _filter_evidence(plan, question)
     spec, unapplied = evidence.spec, evidence.missing
     today = bank_day()
+    if 'category' in spec and not conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='transaction_categories'").fetchone():
+        unapplied.append(spec.pop('category'))
     if unapplied and (spec.get('total') or spec.get('aggregate_count')):
-        return {'items': [], 'record_filter': {'record': plan.record, 'applied': spec, 'unapplied': unapplied}}
+        return {'items': [], 'record_filter': {'record': plan.record, 'applied': spec, 'unapplied': unapplied, 'evidence_spans': evidence.spans}}
     if plan.record == 'transactions':
         source, ownership, date_key = 'transactions r JOIN accounts a ON a.id=r.account_id', 'a.owner_id', 'r.date'
     elif plan.record == 'card_purchases':
@@ -508,9 +682,12 @@ def query(conn, owner, plan, question):
         if len(kinds) == 1:
             clauses.append('c.kind=?')
             values.append(kinds.pop())
-    elif plan.record == 'transactions' and (transfer_type := spec.get('type')):
+    elif plan.record == 'transactions' and (spec.get('type') or spec.get('origin')):
+        transfer_type = spec.get('type')
         kind = {'internal transfers': 1, 'external transfers': 0}.get(transfer_type)
         type_check = ' AND t.internal=?' if kind is not None else ''
+        if spec.get('origin') == 'qr':
+            type_check += " AND EXISTS (SELECT 1 FROM transfer_sources s WHERE s.transfer_id=t.id AND s.origin='qr')"
         clauses.append('''EXISTS (SELECT 1 FROM transfers t
             WHERE ((t.transaction_id=r.id AND t.from_account=r.account_id)
             OR EXISTS (SELECT 1 FROM transaction_details d WHERE d.transaction_id=r.id AND d.transfer_id=t.id))
@@ -528,6 +705,21 @@ def query(conn, owner, plan, question):
                 OR EXISTS (SELECT 1 FROM product_transaction_details p WHERE p.transaction_id=r.id
                            AND instr(lower(p.counterparty_name),?)>0))''')
             values.extend((party.lower(),)*3)
+    if category := spec.get('category'):
+        from ..insights import category as spending_category
+        conn.create_function('spending_category', 2, lambda description, assigned: spending_category(
+            {'description': description or '', 'category': assigned}), deterministic=True)
+        clauses.append('spending_category(r.description,(SELECT category FROM transaction_categories '
+                       'WHERE transaction_id=r.id))=?')
+        values.append(category)
+    if spec.get('refund'):
+        clauses.append("EXISTS (SELECT 1 FROM product_transaction_details p WHERE p.transaction_id=r.id AND p.kind='TRANSFER_REFUND')")
+    if spec.get('staff reply'):
+        clauses.append('EXISTS (SELECT 1 FROM ticket_messages m WHERE m.ticket_id=r.id AND m.author_id<>r.owner_id)')
+    if author := spec.get('last reply'):
+        relation = '=' if author == 'customer' else '<>'
+        clauses.append('(SELECT m.author_id FROM ticket_messages m WHERE m.ticket_id=r.id '
+                       'ORDER BY m.created_at DESC,m.rowid DESC LIMIT 1) ' + relation + ' r.owner_id')
     if status := spec.get('status'):
         if status == 'overdue':
             clauses.extend(("r.status='UNPAID'", 'r.due_date<?'))
@@ -565,7 +757,7 @@ def query(conn, owner, plan, question):
     where = f'FROM {source} WHERE {" AND ".join(clauses)}'
     items = conn.execute(f'SELECT r.id,{status_column} AS status,{date_key} AS date{amount_column} {where} ORDER BY {order_by},r.id LIMIT ?',
                          (*values, spec.get('count', 5))).fetchall()
-    result = {'items': [dict(row) for row in items], 'record_filter': {'record': plan.record, 'applied': spec, 'unapplied': unapplied}}
+    result = {'items': [dict(row) for row in items], 'record_filter': {'record': plan.record, 'applied': spec, 'unapplied': unapplied, 'evidence_spans': evidence.spans}}
     if spec.get('total') or spec.get('aggregate_count'):
         amount_field = 'r.amount_vnd' if spec.get('total') else '1'
         scope = f'SELECT {amount_field} AS amount {where}'
@@ -579,7 +771,7 @@ def query(conn, owner, plan, question):
     return result
 
 
-def render(conn, run, plan, vault, *, unfiltered=False):
+def render(conn, run, plan, vault, *, unfiltered=False, question=''):
     from .customer_records import amount, date, identifier, quote
     tool, screen = TOOLS[plan.record]
     row = conn.execute("""SELECT result_json FROM agent_calls WHERE run_id=? AND name=?
@@ -593,10 +785,26 @@ def render(conn, run, plan, vault, *, unfiltered=False):
     labels = ', '.join(f'{key.replace("_", " ")} = {quote(value, vault) if key == "merchant or payee" else value}'
                        for key, value in applied.items() if key not in ('aggregate_count', 'total'))
     lines = [f'Your {plan.record.replace("_", " ")}.' + (f' Filter: {labels}.' if labels else '')]
+    if question and applied:
+        from .customer_quotes import display
+        words = question.casefold().replace('’', "'")
+        phrases = []
+        for left, right in observed.get('evidence_spans', []):
+            if 0 <= left < right <= len(words) and right - left <= 64:
+                phrase = display(words[left:right])
+                if phrase not in phrases:
+                    phrases.append(phrase)
+        if phrases:
+            lines.append('Matched wording: ' + ', '.join(f'“{phrase}”' for phrase in phrases) + '.')
     if unfiltered and not applied:
         lines.append('No filter was applied.')
     if observed['unapplied']:
-        lines.append('Not applied: ' + ', '.join(observed['unapplied']) + '.')
+        from .customer_quotes import display
+        for condition in observed['unapplied']:
+            if condition == 'exclusion requested':
+                lines.append('Not applied: exclusion requested.')
+            else:
+                lines.append(f'I could not filter by "{display(vault.restore(condition))}".')
         if applied.get('total') or applied.get('aggregate_count'):
             lines.append(f'I could not calculate the requested figure. Check {screen}.')
             return '\n'.join(lines)

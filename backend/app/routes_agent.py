@@ -160,7 +160,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                 if read_evidence:
                     from .agent.record_request import render
                     from .agent.disclosure import filter_answer
-                    projected = render(conn, run, payload.record_request, vault, unfiltered=payload.record_unfiltered)
+                    projected = render(conn, run, payload.record_request, vault, unfiltered=payload.record_unfiltered,
+                                       question=intent['text'])
                     answer = filter_answer(conn, user.id, intent, projected, run_id=run['id'])
                 elif withheld:
                     answer = 'I could not verify these records safely. Try again or check them in the banking app.'

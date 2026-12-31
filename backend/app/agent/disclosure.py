@@ -36,7 +36,7 @@ MONEY = re.compile(r'\d[\d,._\s]*\s*(?:vnd\b|dong\b|d\b|₫)|\d[\d,._]*\s*(?:[km
 BARE_FINANCIAL_NUMBER = re.compile(r'\b(?:balance|balances|debt|owe|owed|owing|principal|outstanding|available credit|du no|no the|tien goc|so du)\b\s*(?:(?:is|are|equals|of|your|my|la|cua|ban|toi|value)\s+|[:=*`_~]\s*){0,8}\d')
 
 
-def financial_classes(intent):
+def financial_classes(intent, *, claim=False):
     """Consent is field-specific; a card-status read is not a debt disclosure."""
     text = fold(intent['text'])
     if intent.get('tool') == 'ask_document':
@@ -57,6 +57,8 @@ def financial_classes(intent):
             classes.add('card_available')
         if re.search(r'\b(?:limit|han muc)\b', text) and not AVAILABLE.search(text):
             classes.add('card_limit')
+    if not claim and re.search(r'\bdebit cards?\b', text) and not re.search(r'\bcredit\b', text):
+        classes.difference_update(('card_limit', 'card_debt', 'card_available'))
     if savings:
         savings_balance = re.search(r'\bsavings? (?:balance|principal|value|total)\b|\b(?:so du tiet kiem|tien goc)\b', text)
         if re.search(r'\b(?:principal|balance|balances|value|total|saved|so du|tien goc|tong tien)\b', text) and (not explicit_payment or savings_balance):
@@ -159,12 +161,12 @@ def filter_answer(conn, user_id, intent, answer, *, verified_balance=False, run_
     if role and role[0] == 'support':
         allowed = set()
     wants_balances = 'payment_balance' in allowed
-    mentions_balance = 'payment_balance' in financial_classes({'text': answer})
+    mentions_balance = 'payment_balance' in financial_classes({'text': answer}, claim=True)
     # Numbers in an operational transfer/purchase are not account/debt balances.
     # Conversely, a private monetary claim is blocked even if the model spells
     # the number out or its value is absent from the payment-account table.
     for fragment in re.split(r'(?<=[.!?;])\s+', fold(answer)):
-        claimed = financial_classes({'text': fragment})
+        claimed = financial_classes({'text': fragment}, claim=True)
         if DEBT.search(fragment) and not claimed:
             # Dropping "card" from a debt claim must not bypass disclosure checks.
             claimed.add('card_debt')

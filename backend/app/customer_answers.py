@@ -124,9 +124,99 @@ _TASKS.update({
     'unsafe-download': ('Already downloaded an unexpected file from a suspicious message or source', 'Do not open the file or follow any prompts it displays. If you opened it or entered credentials, use another device you trust to review NovaBank sessions and Activity. Report what happened through Help & support.'),
     'fx-account': ('Open a payment account in a currency other than VND', 'NovaBank does not offer foreign-currency accounts. The demo payment accounts use VND.'),
 })
+# Keep stable wire IDs for saved conversations and narrow their labels to one decision.
+_TASKS.update({
+    'card': ('Unavailable card reactivation or disabled card controls', 'Check the card status in Explore, Cards. If it is frozen and you recognize its activity, review Unfreeze and complete verification. If the action is unavailable or the activity looks unfamiliar, contact Help & support.'),
+    'tickets': ('Locate previously filed cases and read their status', 'Existing support requests appear in Explore, Help & support. Select a case to read its status and replies.'),
+    'transaction': ('Check the result of a transfer prepared in chat', 'A transfer prepared in Assistant shows its bank status in the conversation. Ask whether it went through, or check the reference in Activity. Pending means an interbank transfer is still processing.'),
+    'password-exposed': ('Password entered on a fake site or exposed to a fake app', 'Use a trusted device to change the exposed password in Profile, or use Forgot password on the sign-in screen. In Security Center, end unfamiliar sessions. Check Activity and report the exposure through Help & support.'),
+    'card-details-copied': ('Card skimmed, copied or used by someone else while still in hand', 'Freeze the affected card in Explore, Cards and complete the review. Check Activity for unfamiliar purchases and report their references in Help & support. Keep the card frozen while support reviews the issue.'),
+    'paid-altered-qr': ('Payment already sent using a substituted QR code', 'Check the payment in Activity and copy its transaction reference. Report the reference and the incorrect QR destination through Help & support. A reversal is not guaranteed.'),
+    'forwarded-funds': ('Pressure to forward or return an unexpected incoming payment', 'Leave the money in your account and do not forward or return it to the person contacting you. Open NovaBank yourself and contact Help & support with the incoming payment reference.'),
+    'email-compromised': ('Someone else controls the mailbox used for bank sign-in', 'Secure your email account with the email provider from a trusted device. Change your contact email in Profile and complete bank verification. Review bank sessions in Security Center and contact Help & support if you cannot complete the change.'),
+    'details-misused': ('Bank account details used at another service without permission', 'Report the misuse through Help & support in the bank app and contact the other service through its official channel. Review Activity for unfamiliar debits and report their references.'),
+    'not-international': ('International wires or transfers to overseas bank accounts', 'International transfers are unavailable in this demo. The transfer form supports the listed domestic banks.'),
+    'password-recovery': ('Recover access after forgetting a sign-in password', 'Choose Forgot password on the sign-in screen and enter the registered email address. Open the reset message in the demo inbox and choose a new password. The reset link is single-use and expires after 15 minutes.'),
+    'register': ('Create a demo login and verify an email address', 'Register from the sign-in screen with a username, display name, email and password. Confirm the password and open the verification message in the demo inbox.'),
+    'change-password': ('Change a known login password while signed in', 'You can change your password from Profile. Select Password, enter the new password and your current one, then continue to verification.'),
+    'case-closed-reply': ('Continue a support issue after the case has closed', 'A closed ticket cannot accept replies or attachments. Open a new support request if you need further help.'),
+    'pin-updated-date': ('Availability of the date a transaction PIN was changed', 'The PIN change date is not available in chat. Profile, Security Center shows whether a transaction PIN is set. Contact Help & support if you need to check a previous change.'),
+})
+_TASKS.update({
+    'payments': ('Prepare a transfer through Assistant and review it at the bank', 'Ask Nova to prepare a transfer with the amount and recipient account. Open Review transfer to check the destination, fee and total debit. A new recipient requires fresh authenticator and email codes. Set your transaction PIN during this flow if needed. Later transfers to verified recipients can use your PIN.'),
+    'document-status': ('Understand processing, interrupted or unavailable uploads', 'Wait for Ready before asking about a document. If it is processing, refresh the list shortly. If the check was interrupted, upload the same file to try again. An unavailable or unsupported file cannot be used for chat.'),
+    'document-count-limit': ('Document storage full when uploading another file', 'You can keep up to 20 documents. Open Explore, Documents and delete a file you no longer need before trying another upload.'),
+    'statement-range': ('Statement export rejected for date range or too many transactions', 'Select an ordered date range of at most one year. An export can contain at most 10,000 transactions. Shorten the range and download again if the statement is too large.'),
+    'payee-duplicate': ('Recipient already saved or duplicate destination', 'The same bank and account cannot be saved twice for one customer. Search People you pay for the existing recipient. You can edit its nickname.'),
+    'phone-format': ('Registered phone number format rejected', 'Enter 9 to 15 digits, optionally preceded by a plus sign. Enter the replacement in Profile and complete verification there.'),
+    'transfer-burst': ('Transfer blocked after several recent completed transfers', 'NovaBank checks how many transfers you completed in the previous ten minutes. After five, wait until an earlier transfer falls outside that window before retrying. Check Activity first to see which transfers completed.'),
+    'recipient-entry': ("Recipient details rejected during saving", "Choose a supported bank, enter the account and give the recipient a nickname. For another bank the account number must contain 6 to 19 digits. For NovaBank, choose an active destination account."),
+    'recipient-lookup-wait': ("Wait after too many recipient lookups", "The bank temporarily limits repeated recipient lookups. Wait for the retry time shown before trying again."),
+    'confirmation-expired': ("Expired, exhausted or already used bank confirmation", "A confirmation can expire or be exhausted and cannot be used twice. Check the action status before retrying. Request a new confirmation if it is still needed."),
+    'transfer-funding': ("Insufficient funds or inactive funding account", "Choose an active payment account and check that it covers the total debit, including the fee. Review the amount and destination again before confirming. You cannot transfer back to the same account."),
+    'pin-format': ("Rejected transaction PIN format", "Choose a six-digit transaction PIN. The bank rejects a single digit repeated six times and sequences of consecutive digits in either direction. Enter it only in the bank form."),
+    'replace-authenticator': ("Replace an enrolled authenticator", "Disable the existing authenticator in Profile, Security Center before enrolling a replacement. Complete the disable verification, then set up and verify the new authenticator."),
+    'signin-resend-wait': ("Sign-in code resend cooldown and exhausted challenge", "Wait at least 30 seconds before requesting another sign-in code. If the app says the challenge has no resends left, start sign-in again."),
+    'invalid-auth-link': ("Expired or invalid recovery or verification link", "Request a new link on the sign-in screen if the existing link is invalid or expired. Use the new message in the demo inbox."),
+    'password-requirements': ("New or replacement sign-in password rejected", "Choose a stronger password between 15 and 128 characters. Enter it in the bank form and confirm it where requested."),
+    'session-ended': ("Bank session expired or revoked", "Sign in again when a session has expired or been revoked. After signing in, use Security Center to review your active sessions."),
+    'goal-fields': ("Invalid goal amount, name, date or linked deposit", "Enter a goal name, a valid target date if provided, and a target between 1,000 and 1,000,000,000 VND. If you link a savings deposit, choose an active one."),
+    'unreadable-document': ("PDF rejected because content cannot be extracted", "Use a readable PDF with selectable text or upload a supported text file. An encrypted, invalid or image-only PDF cannot be read as document text. Shorten a document if the reader reports too many pages or too much content."),
+    'qr-image-rejected': ("Invalid simulator QR image, oversized or from another server", "Use the original NovaBank demo PNG or paste its QR text. The demo QR image decoder accepts images up to 2 MB. A code signed by another server cannot be used as a local demo code."),
+    'qr-mismatch': ("Signed QR recipient or amount mismatch", "The destination must match the signed QR, and an amount fixed by the signed code must match as well. Check the original slip. Get verified payment details from the recipient before starting a different transfer."),
+    'unsafe-qr': ("QR rejected because payment fields contain unsafe content", "Leave the rejected code unused. Obtain verified payment details independently and review them in the app. Report a suspicious code through Help & support."),
+    'activity-range': ("Invalid activity date range or empty search", "Set the start date on or before the end date. Apply the filters again, or reset them to see the full list."),
+    'card-state-changed': ("Card action rejected after state changes", "Refresh the card and check its current status before starting a new review. A frozen card cannot make a simulated purchase. A credit purchase cannot exceed the credit limit."),
+    'per-transfer-bank-cap': ("Requested per-transfer cap above bank maximum", "Your individual cap cannot exceed the bank maximum. Ask Nova to check your current limit, then request an amount within the bank limit for review."),
+    'savings-minimum': ('Minimum initial deposit and supported savings terms', 'A new savings deposit requires at least 100,000 VND. Choose a term of 3, 6 or 12 months in Explore, Savings, then review the annual rate and funding account.'),
+    'savings-closed': ('Withdrawal rejected because a savings deposit is closed', 'A closed savings deposit cannot be withdrawn again. Check its status under Explore, Savings.'),
+    'bill-already-paid': ('An unpaid-bill review says the invoice is already paid', 'An invoice that is already paid cannot be paid again. Open Paid bills and choose View payment to check the linked transaction.'),
+    'credit-repayment-amount': ('Credit repayment amount rejected or above debt', 'A repayment must be positive and cannot exceed the outstanding credit balance. Select the credit card in Explore, Cards and review the repayment amount.'),
+    'ticket-file-limit': ('Support attachment rejected because of size, type or quantity', 'An open ticket accepts up to five attachments. Each file must be a nonempty PNG, JPEG, PDF or UTF-8 text file of at most 2 MB. Check that the contents match the file type.'),
+    'new-recipient-cap': ('Transfer above the bank limit for a first-time recipient', 'A transfer to a new recipient is limited to 10,000,000 VND. Check the destination and amount before submitting it for verification.'),
+    'transfer-expiry': ('Lifetime of an unconfirmed transfer draft', 'A transfer draft expires five minutes after creation. If it expires, review the transaction status before preparing a fresh transfer.'),
+    'signin-lockout': ('Temporary sign-in lock after repeated failed attempts', 'Repeated failed sign-in attempts can temporarily lock sign-in. Wait for the retry time shown, then sign in with the correct credentials.'),
+    'services-search': ('Locate a service from the Explore directory', 'Explore lists the banking services. Enter a service name in Search services. Try a shorter term if the search has no matches.'),
+    'spending-overview': ('Monthly income, spending and net flow charts', 'Explore, Spending & budgets shows income, spending and net flow for the selected month. Choose the month to review its spending by category and monthly budgets.'),
+    'help-topics': ('Browse published help articles in the app', 'Open the help topics in Explore and search for a subject. Choose Read on the matching article. If no article answers the question, create a support request.'),
+    'read-account-image': ('Read account details from an image without a payment QR', 'In QR choose Read account details from an image and select the picture. Check the bank and account number before continuing. If the details are unclear, stop and enter them manually.'),
+    'document-summary': ('Summarize a selected uploaded document', 'Open Explore, Documents and choose a ready file. Select Summarize this document to ask Nova for a summary based on that file.'),
+    'demo-inbox': ('Browse messages in the local demo verification inbox', 'Open the demo inbox from the verification screen. Select the relevant message and enter its code only in the bank verification form.'),
+    'profile-display-name': ('Change the display name shown on a banking profile', 'Choose Display name under Profile, Personal details. Enter the new value and current password, then continue to verification.'),
+})
+# Old wire IDs can appear in stored conversations and approved FAQ references.
+# They resolve to the same approved text as their replacement, and introduce
+# no additional choice in new conversations.
+REPLACED_TOPICS = {
+    'limits': 'view-limit',
+    'payees': 'review-payee',
+    'cards': 'card-list',
+    'support': 'create-ticket',
+    'bills': 'pay-bill',
+    'own-name': 'accounts',
+    'savings': 'savings-interest-detail',
+    'security': 'pin-when',
+    'qr-demo': 'pay-vietqr', 'qr-slip': 'pay-vietqr',
+    'filter-activity': 'find-payment',
+    'upload-file': 'documents',
+}
+_TASKS.update({
+    'view-limit': ('Understand or check the ceilings on transfers', 'A transfer must fit both your per-transfer cap and the remaining daily allowance. Ask Nova to check either limit. You can request a change to the per-transfer cap. The bank sets the daily limit.'),
+    'review-payee': ('Find a saved payee and check the stored destination', 'Saved recipients are listed in Explore, Accounts & recipients under People you pay. Search by name, bank or account number. Check the destination account and bank before confirming a payment.'),
+    'card-list': ('Find debit and credit cards, their status and purchase history', 'Explore, Cards lists the debit and credit cards on your profile. Select a card to check its status and Card history. Purchases and controls belong to the selected card.'),
+    'create-ticket': ('Contact staff by opening a new support case', 'Contact the bank through Explore, Help & support. Choose New support request, describe what happened and include the transaction reference for a payment issue. Choose Create ticket and check the case for replies. Keep passwords and codes out of the request.'),
+    'pay-bill': ('Inspect and pay an unpaid invoice', 'Open Explore, Pay bills to check the provider, due date, amount and payment status. Select Review payment on an unpaid bill and choose the funding account. Continue to verification and confirm on the bank screen. You can also ask Nova to prepare an unpaid bill for review.'),
+    'accounts': ('Find a payment account number and registered holder name', 'Your registered name and payment account number are in Profile. Open Profile and check Accounts for the number to give a payer. The dashboard shows the balance.'),
+    'savings-interest-detail': ('Review terms, principal and earnings on existing deposits', 'Explore, Savings lists your deposits. Select an existing deposit to see its term, annual rate, maturity and projected or paid interest. Ask Nova for active savings principal. Early withdrawal returns the principal without interest.'),
+    'pin-when': ('Which credentials confirm a new recipient or a repeat transfer', 'A transaction PIN can confirm transfers to verified recipients after setup. A new recipient requires authenticator and email verification. Manage the authenticator and PIN in Profile, Security Center. Enter credentials only in the bank verification form.'),
+    'pay-vietqr': ('Scan or upload a payment QR and check the resulting transfer slip', 'Open QR to scan the recipient code or upload its image. Assistant also accepts PNG, JPEG or WebP images of simulator QR codes. Check the bank, account, amount and message on the slip. If a transfer slip is available, continue to review and verify only if the details match your intended payment. A details-only preview does not start a payment.'),
+    'find-payment': ('Search and filter transaction history to locate a particular payment', 'Open Activity and choose Filter transactions. Search by reference, account or description, set the dates and status, then choose Apply filters. Open the matching transaction for its status and reference. Reset all restores the full list.'),
+    'documents': ('Attach or upload a file and ask about its contents', 'Upload one file in Explore, Documents or use the paperclip in Assistant. Use a PDF with selectable text, TXT or Markdown, up to 5 MiB and at most 50 PDF pages. Wait for Ready, choose Ask about document and enter a specific question. Nova cites the selected file.'),
+})
 ANSWERS = {key: answer for key, _, answer, _ in faq.FAQ}
 ANSWERS.update({key: answer for key, answer, _ in _ENTRIES})
 ANSWERS.update({key: answer for key, (_, answer) in _TASKS.items()})
+ANSWERS.update({old: ANSWERS[new] for old, new in REPLACED_TOPICS.items()})
 TOPICS = {key: phrases.split('|') for key, _, phrases in _ENTRIES if phrases}
 TOPICS.update({key: [faq.fold(p) for p in phrases] for key, _, _, phrases in faq.FAQ})
 TOPICS['payments'] += ['transfer', 'transfers', 'send money', 'chuyen tien']
@@ -226,9 +316,17 @@ def fallback_id(question):
     return faq.search(question, topics=TOPICS) or 'menu'
 
 
-DISPLAY_SAFETY = SAFETY_TOPICS | {'unexpected-code', 'disclosed-secret', 'suspicious-message', 'card-recovered',
+DISPLAY_SAFETY = SAFETY_TOPICS | {'password-exposed', 'card-details-copied', 'paid-altered-qr', 'forwarded-funds',
+                                  'email-compromised', 'details-misused', 'unexpected-code', 'disclosed-secret', 'suspicious-message', 'card-recovered',
                                   'lost-device', 'unsafe-download'}
 _DISPLAY_RULES = (
+    ('password-exposed', r'password', r'typed|entered|exposed|saw|captured|used|pasted', r'fake|phishing|bogus|malicious|impostor'),
+    ('card-details-copied', r'card', r'skimmed|cloned|copied'),
+    ('card-details-copied', r'card', r'charge|charged|used|purchase', r'possession|still have|still holding|in my wallet|in my pocket'),
+    ('forwarded-funds', r'money|funds|deposit|payment|transfer', r'unexpected|unexpectedly|stranger|mistake|unknown', r'forward|send.{0,15}(?:on|back)|return'),
+    ('email-compromised', r'email|mailbox|inbox', r'hacked|taken over|compromised|broke into|got into'),
+    ('details-misused', r'bank|account', r'details|number|information', r'elsewhere|another service|different service'),
+    ('unsafe-download', r'opened|ran|executed', r'attachment|installer|file', r'suspic\w*|fake|strange|unknown|unexpected'),
     ('scam', r'stranger|messag\w*|caller|social media', r'ask\w*|want\w*|tell\w*|told|sent',
      r'(?:viet)?qr|payment code', r'refund|rebate|prize|reward|cashback'),
     ('lost-device', r'phone|laptop|device|computer', r'novabank|banking app|bank account',
@@ -273,10 +371,18 @@ def qr_safety_report(question):
 def display_topic(question):
     from .documents.binding import feature_topic
     if qr_safety_report(question):
+        if re.search(r"\b(?:already (?:sent|paid)|i paid|i sent|payment went through)\b", faq.fold(question)):
+            return 'paid-altered-qr'
         return 'scam'
     original = fallback_id(question)
     if asks_about_file_formats(question):
         return 'file-types'
+    if original not in SAFETY_TOPICS:
+        words = faq.fold(question)
+        if re.search(r'\b(?:international|overseas|abroad|cross.border)\b', words) and re.search(r'\b(?:transfers?|wire|send)\b', words):
+            return 'not-international'
+        if re.search(r'\bauto[ -]?pay\b', words):
+            return 'not-recurring'
     if asks_for_payment_steps(question):
         words = faq.fold(question)
         if re.search(r'\b(?:recurring|automati\w*|standing order)\b', words):
@@ -302,7 +408,7 @@ def display_topic(question):
 def immediate_id(question, fallback):
     if fallback in DISPLAY_SAFETY:
         return fallback
-    if fallback in {'pay-bill', 'transfer-other-bank', 'not-recurring'} and asks_for_payment_steps(question):
+    if fallback in {'pay-bill', 'transfer-other-bank', 'not-recurring', 'not-international'} and asks_for_payment_steps(question):
         return fallback
     words = ' '.join(re.findall(r'\w+', faq.fold(question)))
     for topic in ('greeting', 'thanks', 'goodbye'):
@@ -336,7 +442,9 @@ _PAYMENT_STEPS = re.compile(
 
 def receipt_for_latest_transaction(question):
     words = faq.fold(question)
-    return (bool(re.search(r'\b(?:receipt|proof of payment)\b', words) and re.search(r'\b(?:latest|last|newest|most recent)\b', words))
+    return (bool(re.search(r'\b(?:receipt|proof of payment)\b', words) and re.search(
+                r'\b(?:latest|last|newest|most recent)\s+(?:(?:card|bank|bill|water|phone|electricity|internet|mobile|payment) )?'
+                r'(?:payment|purchase|bill|transfer|transaction|receipt)\b', words))
             and not bool(re.search(r'\b(?:where|how) (?:can|do|should) i\b', words)))
 
 
@@ -348,7 +456,7 @@ def explicit_record_lookup(question):
 
 def asks_for_payment_steps(question):
     words = faq.fold(question)
-    procedure = _PAYMENT_STEPS.search(words) or (_PROCEDURE.search(words) and not explicit_record_lookup(question))
+    procedure = (re.match(r'^(?:can i|do i need|what happens if)\b', words) and requests_instructions(question)) or _PAYMENT_STEPS.search(words) or (_PROCEDURE.search(words) and not explicit_record_lookup(question))
     return bool(procedure and re.search(
         r'\b(?:bill|bills|invoice|invoices|pay|payment|payments|send|transfer|transfers)\b', words))
 
@@ -370,6 +478,12 @@ def guidance_only(question, topic=None):
 def requests_instructions(question):
     """Presentation decision made after the bank has bound authority for this run."""
     words = faq.fold(question)
+    if re.match(r'^(?:do i need|what happens if)\b', words):
+        return True
+    if re.match(r'^(?:please[, ]+)?can (?:i|we)\b', words):
+        # Capacity and personal inventory are reads, while feature availability is guidance.
+        return not bool(re.search(r'\b(?:my (?:remaining |daily )?(?:limit|allowance)|afford)\b', words)
+                        or explicit_record_lookup(question) and re.search(r'\b(?:my|today.s|yesterday.s)\b', words))
     return guidance_only(question) or bool(
         (_PROCEDURE.search(words) and not explicit_record_lookup(question)) or re.search(
         r'\b(?:how (?:can|do|would|should) (?:i|we)|where (?:can|do|would|should) (?:i|we)|'
@@ -451,16 +565,10 @@ def previous_topic(db, run, question):
     return topic if topic in ANSWERS else None
 
 
-_BROAD_TOPICS = {
-    'accounts', 'bills', 'card', 'cards', 'documents', 'find-payment', 'limits',
-    'own-name', 'payees', 'payments', 'personal-records', 'qr-demo', 'savings',
-    'security', 'tickets', 'transaction', 'vietqr',
-}
-SELECTOR_TOPICS = {key: value for key, value in LABELS.items() if key not in _BROAD_TOPICS}
+SELECTOR_TOPICS = {key: label for key, label in LABELS.items() if key not in REPLACED_TOPICS}
 SELECTOR_TOPICS.update({
     'receive-qr': 'Create or display your own QR so a payer can send money to you. Do not scan a recipient code.',
     'pay-vietqr': 'Scan or upload a recipient’s VietQR to review an outgoing payment. Do not create a receiving code.',
-    'qr-slip': 'Inspect or correct account, amount, bank or memo on an already opened QR transfer slip.',
     'create-ticket': 'Start a new support request, open a new case or report a new problem.',
     'reply-ticket': 'Find an existing support ticket, read its conversation, or send a reply.',
     'open-savings': 'Start a new fixed-term deposit, selecting principal and term.',
@@ -468,7 +576,6 @@ SELECTOR_TOPICS.update({
     'savings-terms': 'Compare available terms or rates before opening a deposit.',
     'authenticator': 'Turn authenticator verification ON or enroll a new authenticator. For turning it off, use authenticator-off.',
     'authenticator-off': 'Turn an already enrolled authenticator OFF. For setup or activation, use authenticator.',
-    'support': 'Reach a human employee or contact customer support. For creating or replying to a ticket, use its specific topic.',
     'unknown-charge': 'Report an unrecognized, unauthorized or duplicate debit or card purchase.',
     'scam': 'Report an attempted fraud, impostor, or request to share a credential, send money or scan a QR.',
     'view-limit': 'Where a customer can check a per-transfer or daily cap. Use daily-limit-setting for changing the daily cap.',
