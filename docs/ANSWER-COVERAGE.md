@@ -159,6 +159,12 @@
 | activity/TransactionFilters | Why did my transaction date filter return an error? | `activity-range` | [TransactionFilters.tsx](../frontend/src/components/activity/TransactionFilters.tsx), [banking_queries.py](../backend/app/banking_queries.py) |
 | explore/Cards | The card changed while I was reviewing an action. What now? | `card-state-changed` | [Cards.tsx](../frontend/src/components/explore/Cards.tsx), [products.py](../backend/app/products.py) |
 | chat/Assistant | Why was my proposed new per-transfer amount refused? | `per-transfer-bank-cap` | [Assistant.tsx](../frontend/src/components/chat/Assistant.tsx), [customer_limits.py](../backend/app/customer_limits.py) |
+| qr/QrCamera | My browser won’t let me use the camera to scan a payment code. What can I do? | `qr-camera-access` | [QrCamera.tsx](../frontend/src/components/qr/QrCamera.tsx), [vietqr.py](../backend/app/vietqr.py) |
+| qr/BankPicker | Where do I look up the bank if I only have its short code? | `choose-bank` | [BankPicker.tsx](../frontend/src/components/qr/BankPicker.tsx), [vietqr.py](../backend/app/vietqr.py) |
+| insights/ToolActivity | Where can I see which actions Nova tried in this conversation? | `chat-security-log` | [ToolActivity.tsx](../frontend/src/components/insights/ToolActivity.tsx), [security_events.py](../backend/app/security_events.py) |
+| activity/Activity | How is the net cash flow on Activity calculated? | `activity-cash-flow` | [Activity.tsx](../frontend/src/components/activity/Activity.tsx), [banking_queries.py](../backend/app/banking_queries.py) |
+| profile/SecurityGate | I just signed in for the first time. Why is the app asking me to create a PIN? | `pin` | [SecurityGate.tsx](../frontend/src/components/profile/SecurityGate.tsx), [TransactionPin.tsx](../frontend/src/components/profile/TransactionPin.tsx) |
+| chat/ApprovalEvidence | Where do I see the reason for the verification wait and when I can continue? | `approval` | [ApprovalEvidence.tsx](../frontend/src/components/chat/ApprovalEvidence.tsx), [approval_view.py](../backend/app/approval_view.py) |
 
 ## Replaced topic IDs
 

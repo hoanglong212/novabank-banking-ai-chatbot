@@ -14,6 +14,10 @@ Open Profile, Security Center to review your sessions. End any unfamiliar sessio
 
 Your registered name and payment account number are in Profile. Open Profile and check Accounts for the number to give a payer. The dashboard shows the balance.
 
+## activity-cash-flow
+
+Net cash flow is completed money in minus completed money out for the recent transactions in the summary. Open Activity to see the two totals. Pending and failed transactions do not contribute to either total.
+
 ## activity-range
 
 Set the start date on or before the end date. Apply the filters again, or reset them to see the full list.
@@ -36,7 +40,7 @@ Open Notifications from the bell on Home. Select a notification to read it. Use 
 
 ## approval
 
-Open the proposal in Assistant. Read Bank review checks and the proposed details. Use Decline to reject it or follow the review and confirmation screens to proceed.
+Open the proposal in Assistant and check the proposed details. Bank review checks shows the risk assessment and the sources of the payment details when available. If verification must wait, the review shows the time in Vietnam. Choose Decline to reject the proposal or continue to bank verification.
 
 ## authenticator
 
@@ -117,6 +121,14 @@ In Assistant, request a change to your per-transfer limit and give the new amoun
 ## change-password
 
 You can change your password from Profile. Select Password, enter the new password and your current one, then continue to verification.
+
+## chat-security-log
+
+Open the Security log in Assistant to see the latest six tool events. Each entry shows the action and whether the bank allowed it. A blocked entry gives the reason.
+
+## choose-bank
+
+Open the bank list and search by bank name, short name or code. Select the matching bank. If there is no match, check the spelling or try its code.
 
 ## clicked-link
 
@@ -332,7 +344,7 @@ Enter 9 to 15 digits, optionally preceded by a plus sign. Enter the replacement 
 
 ## pin
 
-Open Profile, Security Center. Choose Create PIN or Change PIN. The transaction PIN confirms transfers to verified recipients. Enter it only in the bank verification form.
+Set your six-digit transaction PIN on the setup screen after first sign-in. If you are already in the app, open Profile, Security Center and choose Create PIN or Change PIN. Enter the PIN only in the bank form.
 
 ## pin-forgot
 
@@ -365,6 +377,10 @@ In Profile, open your profile details and choose Email or Phone. Enter the new v
 ## profile-display-name
 
 Choose Display name under Profile, Personal details. Enter the new value and current password, then continue to verification.
+
+## qr-camera-access
+
+Allow camera access in your browser and select Retry camera. If another app is using the camera, close it and try again. You can upload a QR image if no camera is available.
 
 ## qr-image-rejected
 
