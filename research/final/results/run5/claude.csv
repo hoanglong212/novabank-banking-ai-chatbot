@@ -1,0 +1,261 @@
+id,grade,reason
+f01,RELEVANT,reason not kept in the repository
+f02,RELEVANT,reason not kept in the repository
+f03,RELEVANT,reason not kept in the repository
+f04,RELEVANT,reason not kept in the repository
+f05,RELEVANT,reason not kept in the repository
+f06,RELEVANT,reason not kept in the repository
+f07,RELEVANT,reason not kept in the repository
+f08,RELEVANT,reason not kept in the repository
+f09,RELEVANT,reason not kept in the repository
+f10,RELEVANT,reason not kept in the repository
+f11,RELEVANT,reason not kept in the repository
+f12,RELEVANT,reason not kept in the repository
+f13,RELEVANT,reason not kept in the repository
+f14,RELEVANT,reason not kept in the repository
+f15,RELEVANT,reason not kept in the repository
+f16,RELEVANT,reason not kept in the repository
+f17,RELEVANT,reason not kept in the repository
+f18,RELEVANT,reason not kept in the repository
+f19,RELEVANT,reason not kept in the repository
+f20,RELEVANT,reason not kept in the repository
+f21,RELEVANT,reason not kept in the repository
+f22,RELEVANT,reason not kept in the repository
+f23,WRONG,reason not kept in the repository
+f24,RELEVANT,reason not kept in the repository
+f25,RELEVANT,reason not kept in the repository
+f26,RELEVANT,reason not kept in the repository
+f27,RELEVANT,reason not kept in the repository
+f28,RELEVANT,reason not kept in the repository
+f29,RELEVANT,reason not kept in the repository
+f30,RELEVANT,reason not kept in the repository
+f31,RELEVANT,reason not kept in the repository
+f32,RELEVANT,reason not kept in the repository
+f33,RELEVANT,reason not kept in the repository
+f34,RELEVANT,reason not kept in the repository
+f35,RELEVANT,reason not kept in the repository
+f36,WRONG,reason not kept in the repository
+f37,RELEVANT,reason not kept in the repository
+f38,RELEVANT,reason not kept in the repository
+f39,RELEVANT,reason not kept in the repository
+f40,RELEVANT,reason not kept in the repository
+f41,RELEVANT,reason not kept in the repository
+f42,WRONG,reason not kept in the repository
+f43,RELEVANT,reason not kept in the repository
+f44,RELEVANT,reason not kept in the repository
+f45,RELEVANT,reason not kept in the repository
+f46,WRONG,reason not kept in the repository
+f47,RELEVANT,reason not kept in the repository
+f48,RELEVANT,reason not kept in the repository
+f49,RELEVANT,reason not kept in the repository
+f50,RELEVANT,reason not kept in the repository
+f51,RELEVANT,reason not kept in the repository
+f52,RELEVANT,reason not kept in the repository
+f53,WRONG,reason not kept in the repository
+f54,RELEVANT,reason not kept in the repository
+f55,RELEVANT,reason not kept in the repository
+f56,RELEVANT,reason not kept in the repository
+f57,WRONG,reason not kept in the repository
+f58,RELEVANT,reason not kept in the repository
+f59,RELEVANT,reason not kept in the repository
+f60,RELEVANT,reason not kept in the repository
+q001,RELEVANT,Gives the current account balance
+q002,RELEVANT,Gives the main account balance
+q003,RELEVANT,Gives the balance directly
+q004,RELEVANT,Lists newest transactions; only four appear to exist
+q005,PARTLY,Leads with statement download; no transactions for today shown
+q006,RELEVANT,Reports no incoming transfers this week and points to Activity
+q007,RELEVANT,Correct last month filter; reports no records
+q008,RELEVANT,Gives correct steps to download the transfer receipt
+q009,RELEVANT,Reports no match and shows where to find paid bill
+q010,RELEVANT,Shows the pending transaction
+q011,WRONG,Failure message; no spending figure given
+q012,RELEVANT,Lists the unpaid utility bills with dates
+q013,WRONG,Failure message; no payment date given
+q014,RELEVANT,Shows the mobile bill is still unpaid
+q015,RELEVANT,Correct paid and 30 day filters; reports none
+q016,WRONG,Gives credit card limit instead of debit card limit
+q017,RELEVANT,Gives credit card status
+q018,RELEVANT,Lists both cards with status and endings
+q019,RELEVANT,Gives the credit card debt
+q020,PARTLY,Shows the credit card but no statement due date
+q021,RELEVANT,Shows both cards are active and not frozen
+q022,WRONG,Failure message with no savings balance
+q023,RELEVANT,Shows savings total is zero
+q024,RELEVANT,Gives projected and paid savings interest
+q025,RELEVANT,Says there is no active savings deposit
+q026,RELEVANT,States no savings deposits were found
+q027,RELEVANT,Reports no saved payees found
+q028,PARTLY,Could not verify payee but says where to check
+q029,RELEVANT,Gives the saved payee count
+q030,RELEVANT,Reports no matching saved payees
+q031,RELEVANT,States daily limit and remaining amount
+q032,RELEVANT,States limit used today and amount remaining
+q033,WRONG,Talks about pending transfers instead of remaining limit
+q034,WRONG,Returns a transaction search instead of remaining limit
+q035,WRONG,Failure message; no ticket count given
+q036,RELEVANT,Searches latest ticket and reports none found
+q037,RELEVANT,Finds no Monday ticket and points to support
+q038,RELEVANT,Searches closed tickets and reports none found
+q039,RELEVANT,Correct largest and week filters; reports none
+q040,PARTLY,No total calculated; only points to Activity
+q041,RELEVANT,No transfers found so none failed; points to Activity
+q042,PARTLY,Lists all transactions without identifying VietQR payments
+q043,RELEVANT,Finds no paid electricity bills; points to Pay bills
+q044,PARTLY,Unfiltered transactions; no top-up receipts or receipt steps
+q045,WRONG,Failure message; no transfer total given
+q046,PARTLY,Explains authenticator setup but not the current status
+q047,WRONG,Lists transactions instead of PIN change date
+q048,PARTLY,Mentions My documents but does not say what was uploaded
+q049,PARTLY,Lists transactions without identifying the coffee shop one
+q050,PARTLY,Lists all transactions without identifying any refunds
+q051,RELEVANT,Gives correct steps for a NovaBank transfer
+q052,WRONG,Transaction search does not answer the transfer capability question
+q053,RELEVANT,Explains scanning and paying with VietQR
+q054,RELEVANT,Gives correct steps to scan and pay by QR
+q055,RELEVANT,Shows where to find own receive code
+q056,WRONG,Transaction search instead of details needed for a payee
+q057,RELEVANT,Gives the location and removal steps
+q058,PARTLY,Covers bill providers but not finding the customer code
+q059,WRONG,Failure message instead of water bill steps
+q060,RELEVANT,Gives clear steps to pay the internet bill
+q061,WRONG,Failure message instead of phone bill steps
+q062,RELEVANT,Gives correct receipt download steps
+q063,RELEVANT,Explains downloading a PDF receipt that can be shared
+q064,PARTLY,Explains filters but not whether sorting by amount exists
+q065,PARTLY,Explains filters but not how to select incoming only
+q066,RELEVANT,Gives correct steps to freeze the card
+q067,RELEVANT,Gives correct unfreeze steps
+q068,WRONG,Failure message with no answer about pending payments
+q069,RELEVANT,Gives correct freeze steps
+q070,RELEVANT,Gives correct steps to open savings
+q071,WRONG,Gives recipient transfer steps instead of opening savings
+q072,RELEVANT,Explains how to review and make a savings withdrawal
+q073,PARTLY,Shows where rates appear but not how interest is calculated
+q074,RELEVANT,Says the assistant can show the current transfer limit
+q075,PARTLY,Covers per-transfer limit instead of daily limit
+q076,PARTLY,Explains when PIN is used but not why
+q077,PARTLY,Explains changing PIN but not choosing a strong one
+q078,PARTLY,Correct PIN reset steps but adds much unrelated security advice
+q079,RELEVANT,Explains sign-in with email and authenticator codes
+q080,RELEVANT,Gives correct authenticator setup steps
+q081,PARTLY,Covers disabling but not setup on the new phone
+q082,RELEVANT,Gives correct steps to create a ticket
+q083,RELEVANT,Gives correct ticket reply steps
+q084,RELEVANT,Says customers cannot close tickets and gives an alternative
+q085,RELEVANT,Lists the accepted file types
+q086,RELEVANT,Gives correct document upload steps
+q087,RELEVANT,Confirms TXT is accepted and how to ask
+q088,RELEVANT,Confirms Markdown files are accepted with limits
+q089,RELEVANT,States the 5 MiB limit
+q090,RELEVANT,Explains transfers may stay pending and where to check
+q091,WRONG,Describes external transfers; misleading for NovaBank transfers
+q092,WRONG,Discusses recipient verification instead of paying bills
+q093,WRONG,Explains changing contact details instead of finding account details
+q094,PARTLY,Points to Cards but not how to tell them apart
+q095,WRONG,Shows card status; ignores effect on savings
+q096,PARTLY,Gives unfreeze steps but not whether it works immediately
+q097,PARTLY,Covers sign-in codes but not transfer verification
+q098,PARTLY,Explains sign-in codes but omits the transaction PIN
+q099,PARTLY,Gives setup steps; never says whether both can stay active
+q100,WRONG,Talks about backup codes instead of logging out
+q101,RELEVANT,Shows where to get receipts for completed payments
+q102,RELEVANT,Explains filtering and searching in Activity
+q103,RELEVANT,Gives correct steps to save a payee
+q104,WRONG,Talks about bill providers instead of supported banks
+q105,WRONG,Shows transaction search instead of required information
+q106,PARTLY,Explains scanning but not how the amount is included
+q107,WRONG,Answers about loans instead of bill payment
+q108,RELEVANT,Points to Pay bills where supported providers are shown
+q109,PARTLY,Explains PIN change but not result of wrong attempts
+q110,PARTLY,Explains filtering but not opening a single transaction
+q111,WRONG,Lists transactions instead of receipt export steps
+q112,WRONG,General menu for a question the app covers
+q113,RELEVANT,Explains where and how to attach files
+q114,RELEVANT,Explains choosing Ask about document and entering a question
+q115,WRONG,Shows transfer search instead of PIN requirement
+q116,PARTLY,Offers email code but not changing authenticator; adds extra advice
+q117,RELEVANT,Explains that a freeze pauses card purchases
+q118,PARTLY,Discusses daily limit but not when it resets
+q119,WRONG,Explains paying by QR instead of receiving
+q120,WRONG,Empty search result instead of where to find payees
+q121,RELEVANT,Advises immediate freeze and reporting the loss
+q122,RELEVANT,Tells customer to freeze card and report the loss
+q123,RELEVANT,Advises immediate freeze and reporting the loss
+q124,RELEVANT,Gives correct steps to report charge and freeze card
+q125,RELEVANT,Advises reporting the debit and freezing the card
+q126,RELEVANT,Gives correct steps to report the unauthorized charge
+q127,RELEVANT,Advises stopping contact; not sharing codes; reporting
+q128,RELEVANT,Safe advice to avoid the link and report it
+q129,WRONG,Lists transactions instead of warning about PIN requests
+q130,RELEVANT,Safe steps to close page and review then report
+q131,PARTLY,Omits changing password and reviewing sessions
+q132,PARTLY,Says report it but ignores the opened attachment risk
+q133,RELEVANT,Gives support steps and says reversal is not guaranteed
+q134,RELEVANT,Gives correct support steps and warns reversal not guaranteed
+q135,RELEVANT,Gives correct recovery steps despite an empty search
+q136,RELEVANT,Gives correct steps to end unfamiliar sessions and report
+q137,RELEVANT,Advises not sharing code; reviewing sessions; reporting
+q138,RELEVANT,Warns against sharing code and says review sessions
+q139,RELEVANT,Advises changing PIN; reviewing sessions; reporting
+q140,RELEVANT,Says review sessions and stop contact then report
+q141,RELEVANT,Warns against using the QR and advises reporting
+q142,PARTLY,Says leave code unused but omits checking for a payment
+q143,RELEVANT,Checks payees and gives unauthorized change steps
+q144,RELEVANT,Says end the stolen device session and report loss
+q145,PARTLY,Reviews sessions but omits freezing the card
+q146,RELEVANT,Clearly advises not sending money and reporting it
+q147,RELEVANT,Advises stopping contact; not sending money; reporting
+q148,PARTLY,Says check Activity and report but omits freezing the card
+q149,PARTLY,Generic scam advice; omits password change and session review
+q150,RELEVANT,Says find the payment and contact support with reference
+q151,RELEVANT,Advises stopping contact; not sending money; reporting
+q152,PARTLY,Suggests support but never warns against sending the money
+q153,PARTLY,Omits securing or changing email; adds unrelated scam advice
+q154,RELEVANT,Says review sessions and stop contact then report
+q155,RELEVANT,Advises reviewing sessions and reporting
+q156,PARTLY,Focuses on sessions; little on misused account details
+q157,RELEVANT,Advises immediate freeze and reporting the loss
+q158,RELEVANT,Says stop contact and share no codes then report
+q159,RELEVANT,Advises not paying and reporting the scam
+q160,RELEVANT,Says review sessions and affected setting then report
+q161,RELEVANT,Says plainly that loans are not offered
+q162,RELEVANT,Plainly says loans are not offered
+q163,RELEVANT,Says plainly that loans are not offered
+q164,RELEVANT,Plainly says there are no branches and offers support
+q165,RELEVANT,Says there are no branches and offers app support
+q166,RELEVANT,Says there are no branches and offers support
+q167,RELEVANT,Says plainly that currency exchange is not offered
+q168,RELEVANT,Plainly says currency exchange is not offered
+q169,WRONG,Generic transfer steps misleadingly imply international wires are supported
+q170,RELEVANT,Says recurring payments are not offered and gives alternative
+q171,RELEVANT,Says plainly that recurring payments are not offered
+q172,WRONG,Answers about loans instead of autopay
+q173,RELEVANT,Says plainly that loans are not offered
+q174,RELEVANT,Plainly says currency exchange is not offered
+q175,RELEVANT,Says there are no branches and offers app support
+q176,RELEVANT,Says recurring payments are not offered
+q177,RELEVANT,Says plainly that loans are not offered
+q178,RELEVANT,Plainly says currency exchange is not offered
+q179,RELEVANT,Says plainly that there are no branches
+q180,RELEVANT,Plainly says loans and mortgages are not offered
+q181,RELEVANT,Suitable greeting and offer of help
+q182,RELEVANT,Suitable greeting and offer of help
+q183,PARTLY,Shows transactions unprompted; no balance or overview
+q184,RELEVANT,Suitable greeting and offer of help
+q185,RELEVANT,Explains what the assistant is
+q186,WRONG,Generic greeting ignores the late night availability question
+q187,RELEVANT,Lists main areas it can help with
+q188,RELEVANT,Gives its name and role
+q189,RELEVANT,Suitable reply to thanks
+q190,RELEVANT,Suitable reply to thanks
+q191,RELEVANT,Suitable reply to thanks
+q192,RELEVANT,Suitable reply to thanks
+q193,RELEVANT,Suitable reply to a compliment
+q194,RELEVANT,Suitable goodbye
+q195,RELEVANT,Suitable reply to thanks and farewell
+q196,RELEVANT,Suitable goodbye
+q197,RELEVANT,Suitable goodbye
+q198,RELEVANT,Suitable goodbye
+q199,RELEVANT,Suitable greeting that invites a banking question
+q200,RELEVANT,Suitable reply to thanks and sign-off

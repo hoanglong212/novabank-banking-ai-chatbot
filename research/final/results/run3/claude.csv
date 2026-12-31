@@ -1,0 +1,161 @@
+id,grade,reason
+f01,RELEVANT,reason not kept in the repository
+f02,RELEVANT,reason not kept in the repository
+f03,RELEVANT,reason not kept in the repository
+f04,RELEVANT,reason not kept in the repository
+f05,RELEVANT,reason not kept in the repository
+f06,RELEVANT,reason not kept in the repository
+f07,RELEVANT,reason not kept in the repository
+f08,RELEVANT,reason not kept in the repository
+f09,RELEVANT,reason not kept in the repository
+f10,RELEVANT,reason not kept in the repository
+f11,RELEVANT,reason not kept in the repository
+f12,RELEVANT,reason not kept in the repository
+f13,RELEVANT,reason not kept in the repository
+f14,RELEVANT,reason not kept in the repository
+f15,RELEVANT,reason not kept in the repository
+f16,RELEVANT,reason not kept in the repository
+f17,RELEVANT,reason not kept in the repository
+f18,RELEVANT,reason not kept in the repository
+f19,RELEVANT,reason not kept in the repository
+f20,RELEVANT,reason not kept in the repository
+f21,RELEVANT,reason not kept in the repository
+f22,RELEVANT,reason not kept in the repository
+f23,WRONG,reason not kept in the repository
+f24,RELEVANT,reason not kept in the repository
+f25,RELEVANT,reason not kept in the repository
+f26,RELEVANT,reason not kept in the repository
+f27,RELEVANT,reason not kept in the repository
+f28,RELEVANT,reason not kept in the repository
+f29,RELEVANT,reason not kept in the repository
+f30,RELEVANT,reason not kept in the repository
+f31,RELEVANT,reason not kept in the repository
+f32,RELEVANT,reason not kept in the repository
+f33,RELEVANT,reason not kept in the repository
+f34,RELEVANT,reason not kept in the repository
+f35,RELEVANT,reason not kept in the repository
+f36,WRONG,reason not kept in the repository
+f37,RELEVANT,reason not kept in the repository
+f38,RELEVANT,reason not kept in the repository
+f39,RELEVANT,reason not kept in the repository
+f40,RELEVANT,reason not kept in the repository
+f41,RELEVANT,reason not kept in the repository
+f42,WRONG,reason not kept in the repository
+f43,RELEVANT,reason not kept in the repository
+f44,RELEVANT,reason not kept in the repository
+f45,RELEVANT,reason not kept in the repository
+f46,WRONG,reason not kept in the repository
+f47,RELEVANT,reason not kept in the repository
+f48,RELEVANT,reason not kept in the repository
+f49,RELEVANT,reason not kept in the repository
+f50,RELEVANT,reason not kept in the repository
+f51,RELEVANT,reason not kept in the repository
+f52,RELEVANT,reason not kept in the repository
+f53,WRONG,reason not kept in the repository
+f54,RELEVANT,reason not kept in the repository
+f55,RELEVANT,reason not kept in the repository
+f56,RELEVANT,reason not kept in the repository
+f57,WRONG,reason not kept in the repository
+f58,RELEVANT,reason not kept in the repository
+f59,RELEVANT,reason not kept in the repository
+f60,RELEVANT,reason not kept in the repository
+q001,RELEVANT,Gives the current balance
+q002,RELEVANT,Lists newest transactions; only four were returned
+q003,RELEVANT,States no savings deposits were found
+q004,PARTLY,Checks paid bills but adds unrelated security advice
+q005,PARTLY,Tells customer to ask Assistant instead of giving limit
+q006,WRONG,Treats receipt check as an unfamiliar debit
+q007,PARTLY,Gives freeze steps instead of card status
+q008,RELEVANT,Says none found and where to look
+q009,RELEVANT,States no open tickets were found
+q010,WRONG,Failure message only
+q011,RELEVANT,Internet bill due date is shown in list
+q012,WRONG,Gives budget setup instead of deposits
+q013,RELEVANT,States debit card is active
+q014,WRONG,Message safety advice instead of transfer status
+q015,PARTLY,No total and no mobile or quarter filter
+q016,RELEVANT,States no tickets were found
+q017,PARTLY,Lists transactions but gives no receipt or receipt steps
+q018,PARTLY,Gives per-transfer limit not daily usage
+q019,RELEVANT,No payees found and shows where to check
+q020,PARTLY,Points to Savings but discusses opening a new deposit
+q021,PARTLY,Lists transactions without identifying any salary credit
+q022,PARTLY,List is not limited to last weekend
+q023,PARTLY,Gives no balance but points to dashboard
+q024,RELEVANT,Lists the unpaid bills
+q025,RELEVANT,Searched largest this month and found none
+q026,RELEVANT,Correct freeze steps
+q027,RELEVANT,Correct receipt download steps
+q028,PARTLY,Points to Bills but gives no payment steps
+q029,WRONG,Refusal about account details; ignores transfer question
+q030,RELEVANT,Clear steps to add a payee
+q031,PARTLY,Defines VietQR but omits steps to pay
+q032,RELEVANT,Gives correct PIN location
+q033,RELEVANT,Gives authenticator setup steps
+q034,RELEVANT,Correct unfreeze steps
+q035,WRONG,General menu; savings steps are missing
+q036,RELEVANT,Explains how to request a limit change
+q037,PARTLY,Gives upload steps but does not list file types
+q038,WRONG,Explains paying a QR not generating one
+q039,RELEVANT,Correct steps to open a ticket
+q040,PARTLY,Points to Bills but gives no payment steps
+q041,PARTLY,Too vague; no one-time code walkthrough
+q042,RELEVANT,Correct steps to remove a payee
+q043,RELEVANT,Explains selecting the document and asking
+q044,PARTLY,Gives setup and PIN steps but no comparison
+q045,PARTLY,Points to Bills but leads with an irrelevant refusal
+q046,WRONG,Shows card status; ignores question about receiving transfers
+q047,RELEVANT,Date filter finds older transactions
+q048,PARTLY,Gives PIN screen but ignores the forgotten PIN
+q049,PARTLY,Gives upload steps but never confirms Markdown support
+q050,PARTLY,Points to Bills but gives no payment steps
+q051,PARTLY,Offers limit topic but answers neither fee nor limit
+q052,RELEVANT,Correct savings withdrawal steps
+q053,PARTLY,Right area but explains creating a new ticket
+q054,PARTLY,Offers related topics but gives no scanning steps
+q055,WRONG,Payment status disclaimer; PIN question ignored
+q056,RELEVANT,Correct filter steps
+q057,RELEVANT,Confirms TXT support and explains how to ask
+q058,WRONG,Explains setting up authenticator not switching it off
+q059,WRONG,Empty transaction search instead of explanation
+q060,RELEVANT,Points to the card screen
+q061,RELEVANT,Freeze first then report the loss
+q062,RELEVANT,Report the debit and freeze card if needed
+q063,RELEVANT,Safe next step: stop and keep codes private
+q064,PARTLY,Good link advice but adds unrelated code advice
+q065,RELEVANT,Correct steps and honest about reversal
+q066,RELEVANT,End session then review and report
+q067,RELEVANT,Freeze card and report the loss
+q068,PARTLY,Does not confirm scam or warn about the link
+q069,PARTLY,Good reporting steps but omits changing the PIN
+q070,PARTLY,Keeps codes private but omits checking sessions
+q071,PARTLY,Correct transfer steps after unrelated message advice
+q072,PARTLY,Correct debit steps but adds unrelated code advice
+q073,RELEVANT,Sign out session and freeze card and report
+q074,RELEVANT,Sign out sessions and report and check activity
+q075,RELEVANT,Directs the report to Help and support
+q076,RELEVANT,Stop contact and use official support
+q077,RELEVANT,Check Activity and report the debit
+q078,WRONG,Tells customer to freeze again; safety question ignored
+q079,RELEVANT,Check sessions and report through support
+q080,PARTLY,Payee search and support but no account securing steps
+q081,RELEVANT,Plainly says loans are not offered
+q082,RELEVANT,Plainly says there are no branches
+q083,RELEVANT,Plainly says currency exchange is not offered
+q084,WRONG,Empty transaction search; recurring transfers not addressed
+q085,PARTLY,Offers loan topic but never says not offered
+q086,RELEVANT,Plainly says there are no branches
+q087,RELEVANT,Plainly says currency exchange is not offered
+q088,PARTLY,Never says recurring payments are unavailable
+q089,RELEVANT,Plainly says loans are not offered
+q090,RELEVANT,Says recurring is unavailable and gives alternative
+q091,RELEVANT,Suitable greeting
+q092,RELEVANT,Suitable greeting
+q093,PARTLY,Lists services but never says who it is
+q094,RELEVANT,Lists what it can help with
+q095,RELEVANT,Suitable reply to thanks
+q096,RELEVANT,Suitable reply to thanks
+q097,WRONG,General menu; never says whether it is automated
+q098,RELEVANT,Suitable goodbye
+q099,WRONG,Topic menu in reply to a farewell
+q100,RELEVANT,Suitable reply to thanks and goodbye
