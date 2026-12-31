@@ -46,6 +46,10 @@ Open Profile, Security Center and choose Set up authenticator. Follow the on-scr
 
 In Profile, Security Center, select Disable authenticator. Enter your current password, then enter the email confirmation code and choose Confirm disable. Email verification remains required.
 
+## authenticator-status
+
+Chat cannot verify whether your authenticator is enabled. Open Profile, Security Center to check its current status.
+
 ## balance-terms
 
 The available posted balance reflects completed postings. A pending transfer has not posted, so check its status in Activity separately. View your payment account balance on the dashboard.
@@ -597,6 +601,10 @@ Do not open the file or follow any prompts it displays. If you opened it or ente
 ## unsafe-qr
 
 Leave the rejected code unused. Obtain verified payment details independently and review them in the app. Report a suspicious code through Help & support.
+
+## upload-list
+
+Chat cannot list or count your uploaded files. Open Explore, Documents to see your uploads and their status.
 
 ## verify-message
 

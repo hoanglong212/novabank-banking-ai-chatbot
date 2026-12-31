@@ -1,4 +1,5 @@
 """Choose a planner lookup for ordinary English questions about bank records."""
+from difflib import get_close_matches
 import re
 
 from ..banking_workflow import affirmative_action
@@ -33,6 +34,15 @@ CARD_ACTIVITY = re.compile(r'\bcards?\b.{0,45}\b(?:purchases?|charges?|transacti
 MULTI_TASK = re.compile(r'\b(?:if|unless|then)\b|[\r\n;]|[.!?]\s+\S|'
                         r'\band (?:please )?(?:pay|send|transfer|close|freeze|lock|create|open|change|update|remove)\b')
 ACTIONS = r'pay|send|transfer|close|freeze|lock|create|open|change|update|remove|cancel'
+
+
+def daily_transfer_position(text):
+    if DAILY_TRANSFER.search(text) and re.search(r'\b(?:limit|ceiling|cap|allowed|allowance|left|remaining)\b', text):
+        return True
+    # In a quantity question, a period + transfer + limit noun also tolerates
+    # small spelling errors. Never normalize the customer's action or arguments.
+    noun = re.search(r'\b(?:remaining|daily) (?:transfer|sending) ([a-z]+)\b', text)
+    return bool(noun and get_close_matches(noun[1], ['limit', 'allowance', 'ceiling'], n=1, cutoff=0.84))
 
 
 def asks_for_bill_details(text):
@@ -72,39 +82,20 @@ def payee_search(text):
     return None
 
 
-def profile_lookup(text):
-    """Recognize a standalone first-person status/inventory read, never document contents."""
-    words = fold(text).strip().rstrip('?.!')
-    if not PERSONAL.search(words) or MULTI_TASK.search(words):
-        return None
-    if re.fullmatch(r"(?:is my authenticator(?: app)? (?:enabled|on|active|set up)|"
-                    r"(?:do i have|am i using) (?:an? |my )?authenticator(?: app)?"
-                    r"(?: (?:enabled|enrolled|turned on|set up))?)(?: (?:currently|right now))?", words):
-        return 'get_authenticator_status'
-    if re.fullmatch(r"(?:(?:which|what|how many) (?:pdf |text |markdown )?(?:documents?|files?|pdfs?) "
-                    r"(?:did i upload|have i uploaded)|(?:list|show)(?: me)? my (?:uploaded |saved )?(?:documents|files|pdfs)|"
-                    r"(?:did i|have i) upload(?:ed)? any (?:pdf |text |markdown )?(?:documents?|files?|pdfs?))"
-                    r"(?: (?:here|in the app))?", words):
-        return 'get_upload_inventory'
-    return None
-
-
 def route(text):
     """Return a planner hint only. The bank gateway still validates every call."""
     from ..customer_answers import (display_topic, explicit_record_lookup, qr_safety_report,
-                                    receipt_for_latest_transaction, requests_instructions)
+                                    receipt_for_latest_transaction, requests_instructions, unavailable_profile_topic)
 
     question = fold(text.strip())
-    if lookup := profile_lookup(text):
-        return lookup
+    if unavailable_profile_topic(text):
+        return None
     if qr_safety_report(text):
         return None
     if receipt_for_latest_transaction(text):
         return 'get_bills' if BILL.search(question) else 'get_recent_transactions'
     if requests_instructions(text) or display_topic(text) == 'frozen-card-effects':
         return None
-    if re.search(r'\b(?:remaining|daily)\s+(?:transfer|sending)\s+(?:limit|cap|allowance)\b', question):
-        return 'get_transfer_limit'
     clauses = re.split(r'[.!?]+\s+', question)
     repeated_read = len(clauses) > 1 and all(
         re.match(r'^(?:did|have|any|show|list|which|what|when)\b', part)
@@ -115,7 +106,7 @@ def route(text):
         return None
     if POLICY.search(question) and re.search(r'\b(?:bank|novabank|banking|cards?|transfer|deposits?|savings?|qr|payment)\b', question):
         return 'search_knowledge'
-    if not CARD.search(question) and DAILY_TRANSFER.search(question) and re.search(r'\b(?:limit|ceiling|cap|allowed|allowance|left|remaining)\b', question):
+    if not CARD.search(question) and daily_transfer_position(question):
         return 'get_transfer_limit'
     if re.search(r'\b(?:remaining|daily|per.transfer|single.transfer|current) (?:transfer|sending) (?:limit|cap|allowance)\b', question):
         return 'get_transfer_limit'

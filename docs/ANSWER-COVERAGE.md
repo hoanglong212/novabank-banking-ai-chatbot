@@ -34,6 +34,7 @@
 | profile/SecurityCenter | My signed-in tablet is missing. How can I protect my account? | `lost-device` | [SecurityCenter.tsx](../frontend/src/components/profile/SecurityCenter.tsx), [routes_sessions.py](../backend/app/routes_sessions.py) |
 | profile/SecurityCenter | I followed a suspicious link. What should I check? | `clicked-link` | [SecurityCenter.tsx](../frontend/src/components/profile/SecurityCenter.tsx), [routes_sessions.py](../backend/app/routes_sessions.py) |
 | profile/SecurityCenter | What should I do about a suspicious attachment that I already opened? | `unsafe-download` | [SecurityCenter.tsx](../frontend/src/components/profile/SecurityCenter.tsx), [routes_sessions.py](../backend/app/routes_sessions.py) |
+| profile/AuthenticatorSettings | Is my authenticator enabled on this account? | `authenticator-status` | [AuthenticatorSettings.tsx](../frontend/src/components/profile/AuthenticatorSettings.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | profile/AuthenticatorSettings | How do I enroll my authenticator? | `authenticator` | [AuthenticatorSettings.tsx](../frontend/src/components/profile/AuthenticatorSettings.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | profile/AuthenticatorSettings | How can I disable my enrolled authenticator? | `authenticator-off` | [AuthenticatorSettings.tsx](../frontend/src/components/profile/AuthenticatorSettings.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | profile/TransactionPin | Where can I set a PIN for transfers? | `pin` | [TransactionPin.tsx](../frontend/src/components/profile/TransactionPin.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
@@ -79,6 +80,7 @@
 | explore/Cards | How do I report an unexplained card debit? | `unknown-charge` | [Cards.tsx](../frontend/src/components/explore/Cards.tsx), [products.py](../backend/app/products.py) |
 | explore/Documents | What format and size does the document reader accept? | `file-types` | [Documents.tsx](../frontend/src/components/explore/Documents.tsx), [extract.py](../backend/app/documents/extract.py) |
 | explore/Documents | How do I get a summary of a ready document? | `document-summary` | [Documents.tsx](../frontend/src/components/explore/Documents.tsx), [extract.py](../backend/app/documents/extract.py) |
+| explore/Documents | Where can I see the files I uploaded? | `upload-list` | [Documents.tsx](../frontend/src/components/explore/Documents.tsx), [extract.py](../backend/app/documents/extract.py) |
 | explore/Documents | Where can I delete an upload? | `delete-file` | [Documents.tsx](../frontend/src/components/explore/Documents.tsx), [extract.py](../backend/app/documents/extract.py) |
 | explore/Explore | How can I find a service from the app directory? | `services-search` | [Explore.tsx](../frontend/src/components/explore/Explore.tsx), [router.ts](../frontend/src/router.ts) |
 | explore/Goals | Where do I start a new savings goal? | `goal` | [Goals.tsx](../frontend/src/components/explore/Goals.tsx), [insights.py](../backend/app/insights.py) |

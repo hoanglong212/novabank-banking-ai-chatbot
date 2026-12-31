@@ -140,6 +140,8 @@ _TASKS.update({
     'register': ('Create a demo login and verify an email address', 'Register from the sign-in screen with a username, display name, email and password. Confirm the password and open the verification message in the demo inbox.'),
     'change-password': ('Change a known login password while signed in', 'You can change your password from Profile. Select Password, enter the new password and your current one, then continue to verification.'),
     'case-closed-reply': ('Continue a support issue after the case has closed', 'A closed ticket cannot accept replies or attachments. Open a new support request if you need further help.'),
+    'authenticator-status': ('Check whether an authenticator is enrolled for this account', 'Chat cannot verify whether your authenticator is enabled. Open Profile, Security Center to check its current status.'),
+    'upload-list': ('Find your own uploaded documents and their status', 'Chat cannot list or count your uploaded files. Open Explore, Documents to see your uploads and their status.'),
     'pin-updated-date': ('Availability of the date a transaction PIN was changed', 'The PIN change date is not available in chat. Profile, Security Center shows whether a transaction PIN is set. Contact Help & support if you need to check a previous change.'),
 })
 _TASKS.update({
@@ -368,12 +370,40 @@ def qr_safety_report(question):
     ))
 
 
+def unavailable_profile_topic(text):
+    """Match a standalone question about a personal field the chat cannot read."""
+    words = faq.fold(text).strip().rstrip('?.!')
+    if not re.search(r'\b(?:i|my|me)\b', words) or re.search(r'[;?!\n]|\.\s', words):
+        return None
+    # Keep field availability separate from setup instructions, document questions
+    # and reports of suspicious activity. Only standalone status/inventory requests apply.
+    words = re.sub(r'^(?:can|could|would) you (?:please )?(?:check|tell me|see) (?:if|whether) ', '', words)
+    words = re.sub(r'\b(?:currently|recently|right now|here|in the app|on my account)\b', ' ', words)
+    words = ' '.join(words.split())
+    enrollment = r'(?:an? |my )?authenticator(?: app)?'
+    if re.fullmatch(r'(?:is my authenticator(?: app)? (?:enabled|on|active|set up)|'
+                    r'(?:do i have|am i using) ' + enrollment +
+                    r'(?: (?:enabled|enrolled|turned on|set up)| or (?:email|sign.in|verification) codes?)?)', words):
+        return 'authenticator-status'
+    files = r'(?:pdf |text |markdown )?(?:documents?|files?|pdfs?)'
+    if re.fullmatch(r'(?:(?:which|what|how many) ' + files + r' (?:did i upload|have i uploaded)|'
+                    r'(?:list|show)(?: me)? my (?:uploaded |saved )?' + files +
+                    r'|(?:i|did i|have i) upload(?:ed)? (?:any |some )?' + files + ')', words):
+        return 'upload-list'
+    if re.fullmatch(r"(?:when (?:did i|was my)|what (?:was|is) the date (?:i|my)) "
+                    r"(?:last )?(?:change(?:d)? my (?:transaction )?pin|(?:transaction )?pin (?:was )?(?:last )?changed)", words):
+        return 'pin-updated-date'
+    return None
+
+
 def display_topic(question):
     from .documents.binding import feature_topic
     if qr_safety_report(question):
         if re.search(r"\b(?:already (?:sent|paid)|i paid|i sent|payment went through)\b", faq.fold(question)):
             return 'paid-altered-qr'
         return 'scam'
+    if unavailable := unavailable_profile_topic(question):
+        return unavailable
     original = fallback_id(question)
     if asks_about_file_formats(question):
         return 'file-types'
@@ -406,7 +436,7 @@ def display_topic(question):
 
 
 def immediate_id(question, fallback):
-    if fallback in DISPLAY_SAFETY:
+    if fallback in DISPLAY_SAFETY or fallback in {'authenticator-status', 'upload-list', 'pin-updated-date'}:
         return fallback
     if fallback in {'pay-bill', 'transfer-other-bank', 'not-recurring', 'not-international'} and asks_for_payment_steps(question):
         return fallback
@@ -450,7 +480,11 @@ def receipt_for_latest_transaction(question):
 
 def explicit_record_lookup(question):
     words = faq.fold(question).replace('’', "'")
-    return bool(_LOOKUP.search(words) or _OWN_STATE.search(words) or _OWN_INVENTORY.search(words)
+    # A direct request to see owned rows can follow a sentence explaining why.
+    # The possessive or date scopes the object to a specific set of records.
+    view = re.search(r"(?:^|[.!?]\s+)(?:can|could|may) i (?:see|view) "
+                     r"(?:my|our|today's|yesterday's) (?:\w+ ){0,3}" + _RECORD, words)
+    return bool(view or _LOOKUP.search(words) or _OWN_STATE.search(words) or _OWN_INVENTORY.search(words)
                 or receipt_for_latest_transaction(question))
 
 

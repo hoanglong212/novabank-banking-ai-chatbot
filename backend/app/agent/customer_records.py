@@ -174,9 +174,9 @@ def render(conn, run, intent, vault, *, instructions_only=False):
         return 'A credit card payment due date is not available in this demo. Open Explore, Cards to check the outstanding balance.', False
     if re.search(r'\bwhen\b.{0,48}\b(?:update|edit|rename)\w*\b.{0,40}\b(?:payees?|recipients?)\b', question):
         return 'The last edit date for a saved recipient is not available. Open Explore, Accounts & recipients to check the current entry.', False
-    if re.search(r'\bpin\b', question) and re.search(r'\b(?:when|date)\b', question) and re.search(r'\bchang\w*\b', question):
-        from ..customer_answers import ANSWERS
-        return ANSWERS['pin-updated-date'], False
+    from ..customer_answers import ANSWERS, unavailable_profile_topic
+    if unavailable := unavailable_profile_topic(question):
+        return ANSWERS[unavailable], False
     if instructions_only or requests_instructions(question):
         return None, False
     if tool in ('create_transfer', 'create_support_ticket', 'prepare_bill_payment', 'request_card_freeze', 'prepare_transfer_limit'):
@@ -242,19 +242,6 @@ def render(conn, run, intent, vault, *, instructions_only=False):
         return None, False
     row = calls[tool]
     rows = row.get('items', [])
-    if tool == 'get_authenticator_status' and type(row.get('enabled')) is bool:
-        return ('Your authenticator is enabled.' if row['enabled'] else 'Your authenticator is not enabled.'), False
-    if tool == 'get_upload_inventory':
-        if not isinstance(row.get('items'), list):
-            return 'The upload list is unavailable here. Open Explore, Documents to check your files.', False
-        kinds = {'application/pdf': 'PDF', 'text/markdown': 'Markdown', 'text/plain': 'text'}
-        lines = [f'Matching uploaded documents: {len(rows)}.']
-        if not re.search(r'\bhow many\b', question):
-            for entry in rows:
-                status = entry.get('status')
-                if status in ('processing', 'ready', 'quarantined', 'scan_failed', 'rejected'):
-                    lines.append(fields(kinds.get(entry.get('mime'), 'Document'), [date(entry.get('created_at')), status]))
-        return '\n'.join(lines), False
     if tool in ('get_transaction_status', 'get_recent_transactions', 'get_support_tickets'):
         if tool == 'get_support_tickets' and not rows:
             return 'No support tickets were returned.', False
@@ -306,7 +293,7 @@ def render(conn, run, intent, vault, *, instructions_only=False):
         return 'I could not verify your spending total.', False
     if tool == 'get_transfer_limit':
         value = amount(row.get('limit_vnd'))
-        if customer_read.DAILY_TRANSFER.search(question) and type(row.get('daily_limit_vnd')) is int:
+        if customer_read.daily_transfer_position(question) and type(row.get('daily_limit_vnd')) is int:
             return (f"Daily transfer limit: {amount(row['daily_limit_vnd'])}. "
                     f"Today's completed transfers: {amount(row['daily_used_vnd'])}. "
                     f"Daily limit remaining: {amount(row['daily_remaining_vnd'])}. "

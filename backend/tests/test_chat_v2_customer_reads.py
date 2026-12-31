@@ -1,13 +1,9 @@
 """Synthetic checks for owned metadata and filter explanations on customer turns."""
-import json
-
 import pytest
 
 from app import customer_answers
 from app.agent import customer_read, record_request
-from app.dependencies import get_db
 from tests.test_chat_shared_causes import complete
-from tests.test_tier5_status import read
 from tests.test_week7 import grant_for
 
 
@@ -22,43 +18,26 @@ def test_catalogue_has_no_hidden_answers():
 @pytest.mark.parametrize('question,tool', [
     ('What is my current credit card limit?', 'get_cards'),
     ('How much is my total savings balance?', 'get_savings'),
+    ('Could you tell me my remaining sending alowance?', 'get_transfer_limit'),
     ('What is my daily sending allowance?', 'get_transfer_limit'),
     ('Please check if my ceramics tutor is saved in my recipients.', 'get_beneficiaries'),
+    ("I have a query about the bus fare. May I view yesterday's transactions?", 'get_recent_transactions'),
     ('Which transactions are in my savings account history?', 'get_recent_transactions'),
 ])
 def test_record_class(question, tool):
     assert customer_read.route(question) == tool
 
 
-@pytest.mark.parametrize('question,tool', [
-    ('Is my authenticator enabled?', 'get_authenticator_status'),
-    ('How many PDF files have I uploaded?', 'get_upload_inventory'),
+@pytest.mark.parametrize('question,topic', [
+    ('Is my authenticator enabled?', 'authenticator-status'),
+    ('How many PDF files have I uploaded?', 'upload-list'),
+    ('When did I last change my transaction PIN?', 'pin-updated-date'),
 ])
-def test_metadata_read_uses_bound_capability_and_audit(client, alice, question, tool):
-    _, grant, token = grant_for(client, alice, question)
-    if tool == 'get_upload_inventory':
-        db = get_db()
-        from app.documents.repository import Repository
-        with db.connect() as conn:
-            owners = conn.execute("SELECT owner_id FROM accounts WHERE id IN ('ACC-ALICE-001','ACC-BOB-001')").fetchall()
-        assert len(owners) == 2
-        for (owner,) in owners:
-            Repository(db, owner).reserve('synthetic.pdf', 'application/pdf', 14, '0'*64)
+def test_unavailable_profile_field_has_specific_screen(client, alice, question, topic):
+    _, _, token = grant_for(client, alice, question)
     context = client.get('/api/agent/context', headers=token).json()
-    assert context['bound_hint']['tool'] == tool
-    result = read(client, token, tool)
-    answer = complete(client, token, 'own-records')
-    if tool == 'get_upload_inventory':
-        assert len(result['items']) == 1
-        assert set(result['items'][0]) == {'status', 'mime', 'created_at'}
-        assert 'Matching uploaded documents: 1.' in answer
-    else:
-        assert type(result['enabled']) is bool
-        assert answer == ('Your authenticator is enabled.' if result['enabled'] else 'Your authenticator is not enabled.')
-    with get_db().connect() as conn:
-        rows = conn.execute('SELECT decision,result_json FROM agent_calls WHERE run_id=? AND name=?', (grant['run_id'], tool)).fetchall()
-        assert len(rows) == 1 and rows[0][0] == 'ALLOW'
-        assert json.loads(rows[0][1]) == result
+    assert context['guidance_route']['immediate'] == topic
+    assert complete(client, token, topic) == customer_answers.ANSWERS[topic]
 
 
 def test_list_warning_names_condition_and_ignores_request_prose():
