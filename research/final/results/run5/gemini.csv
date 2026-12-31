@@ -1,0 +1,261 @@
+id,grade,reason
+f01,RELEVANT,Correctly identifies Brightleaf Print Studio from file
+f02,RELEVANT,Correctly states due date October 26 2026
+f03,RELEVANT,Correctly states total due as $466.40
+f04,RELEVANT,Correctly calculates $85.00 difference from file
+f05,RELEVANT,Correctly states late fee condition from file
+f06,RELEVANT,Correctly states 5 business days defect window
+f07,RELEVANT,Correctly identifies Clara N. from delivery note
+f08,RELEVANT,Accurately summarizes invoice items and payment terms
+f09,RELEVANT,Correctly notes paper weight is not in file
+f10,RELEVANT,Correctly notes payment method is not in file
+f11,RELEVANT,Correctly names landlord and tenant from file
+f12,RELEVANT,Correctly states lease ends October 31 2027
+f13,RELEVANT,Correctly calculates $920.00 difference from file
+f14,RELEVANT,Correctly lists water and trash collection
+f15,RELEVANT,Correctly states $75.00 repair threshold
+f16,RELEVANT,Correctly states quiet hours 10:00 PM to 7:00 AM
+f17,RELEVANT,Correctly states early termination notice and penalty
+f18,RELEVANT,Accurately summarizes main rental agreement terms
+f19,RELEVANT,Correctly notes parking space is not in file
+f20,RELEVANT,Correctly notes bedroom count is not in file
+f21,RELEVANT,Correctly states autumn season dates
+f22,RELEVANT,Correctly identifies Instructor Owen B.
+f23,WRONG,Incorrect calculation states 96 instead of $24
+f24,RELEVANT,Correctly states students bring their own brushes
+f25,RELEVANT,Correctly states maintenance pause on November 11
+f26,RELEVANT,Correctly states minimum 6 participants required
+f27,RELEVANT,Correctly states full refund cancellation condition
+f28,RELEVANT,Accurately summarizes classes and policies
+f29,RELEVANT,Correctly notes age limit is not in file
+f30,RELEVANT,Correctly notes parking spots are not in file
+f31,RELEVANT,Correctly states 24 months warranty period
+f32,RELEVANT,Correctly names Model QK-200 kettle
+f33,RELEVANT,Correctly states repair or replace at no charge
+f34,RELEVANT,Correctly states cafe use is not covered
+f35,RELEVANT,Correctly states 30 days to submit claim
+f36,WRONG,Fails to find second-year customer shipping rule in file
+f37,RELEVANT,Correctly applies 90-day minimum replacement rule
+f38,RELEVANT,Accurately summarizes coverage exclusions and claim rules
+f39,RELEVANT,Correctly notes boiling capacity is not in file
+f40,RELEVANT,Correctly notes service center location not in file
+f41,RELEVANT,Correctly states date and Cedar Park Pavilion venue
+f42,WRONG,Fails to calculate $10.00 from admission rules in file
+f43,RELEVANT,Correctly identifies Hannah Cho as storyteller
+f44,RELEVANT,Correctly states maximum of 4 books
+f45,RELEVANT,Correctly states 4:00 PM raffle cutoff
+f46,WRONG,Fails to find duration between stated start and end times
+f47,RELEVANT,Correctly states heavy rain relocation plan
+f48,RELEVANT,Accurately summarizes schedule and visitor rules
+f49,RELEVANT,Correctly notes voucher value is not in file
+f50,RELEVANT,Correctly notes writer names are not in file
+f51,RELEVANT,Correctly names both travelers from file
+f52,RELEVANT,Correctly identifies PineLine Coaches
+f53,WRONG,Fails to find bus duration from stated departure and arrival
+f54,RELEVANT,Correctly calculates $280.00 combined cost
+f55,RELEVANT,Correctly states before Saturday evening deadline
+f56,RELEVANT,Correctly states luggage allowance from file
+f57,WRONG,Fails to find 24-hour ticket change rule in file
+f58,RELEVANT,Accurately summarizes the three-day itinerary
+f59,RELEVANT,Correctly notes bus ticket cost is not in file
+f60,RELEVANT,Correctly notes bistro dishes are not in file
+q001,RELEVANT,Gives the exact payment account balance
+q002,RELEVANT,Gives the payment account balance directly
+q003,RELEVANT,Gives the exact payment account balance
+q004,RELEVANT,Returns newest transactions available in history
+q005,PARTLY,Gives Activity filter steps plus unasked statement download steps
+q006,PARTLY,Incomplete filter applied though no records returned
+q007,RELEVANT,Filters last month transactions and reports no records
+q008,RELEVANT,Gives exact steps to download transfer receipt
+q009,PARTLY,Incomplete filter but gives Paid bills receipt steps
+q010,RELEVANT,Returns the pending transaction clearly
+q011,WRONG,Failure message unable to calculate requested total
+q012,RELEVANT,Lists unpaid utility bills accurately
+q013,WRONG,Failure message unable to verify water bill
+q014,RELEVANT,Shows mobile bill is still unpaid
+q015,RELEVANT,Filters paid bills in last 30 days
+q016,WRONG,Gives credit card limit instead of debit
+q017,RELEVANT,Shows credit card status directly
+q018,RELEVANT,Lists both linked debit and credit cards
+q019,RELEVANT,Shows credit card balance directly
+q020,WRONG,Does not answer statement due date
+q021,RELEVANT,Shows both cards are active and not frozen
+q022,WRONG,Failure message without providing savings balance
+q023,RELEVANT,Reports zero active savings principal
+q024,RELEVANT,Provides paid and projected savings interest
+q025,RELEVANT,States no active savings deposit exists
+q026,RELEVANT,Reports no savings deposits found
+q027,RELEVANT,Reports no saved payees returned
+q028,PARTLY,Cannot verify directly but gives menu to check
+q029,RELEVANT,Reports exact count of saved recipients
+q030,RELEVANT,Reports no matching saved payees found
+q031,RELEVANT,Gives daily transfer limit and remaining amount
+q032,RELEVANT,Answers daily transfer limit usage clearly
+q033,WRONG,Answers about pending settlement instead of transfer limit
+q034,WRONG,Checks transactions instead of transfer limit
+q035,WRONG,Failure message unable to count tickets
+q036,RELEVANT,Checks latest support ticket status properly
+q037,PARTLY,Partial filter applied with no matching records
+q038,RELEVANT,Checks closed support tickets properly
+q039,PARTLY,Partial filter applied with no matching records
+q040,WRONG,Failure message without calculating incoming total
+q041,PARTLY,Misses failed status filter and returns no records
+q042,PARTLY,Shows unfiltered transactions without VietQR filter
+q043,PARTLY,Partial filter applied without newest result
+q044,PARTLY,Shows unfiltered transactions without top-up receipts
+q045,WRONG,Failure message unable to calculate transfer total
+q046,WRONG,Explains setup instead of checking current status
+q047,WRONG,Lists transactions instead of PIN change date
+q048,WRONG,Tells to choose document instead of checking
+q049,PARTLY,Lists transactions without filtering for coffee shop
+q050,PARTLY,Lists all transactions without filtering for refunds
+q051,RELEVANT,Gives clear steps to transfer within NovaBank
+q052,WRONG,Returns empty transaction filter instead of feature answer
+q053,RELEVANT,Explains scanning and reviewing VietQR payments
+q054,RELEVANT,Gives clear steps to scan VietQR
+q055,RELEVANT,Gives steps to display personal VietQR code
+q056,WRONG,Returns empty transaction search instead of instructions
+q057,PARTLY,Covers removing payee but misses editing
+q058,PARTLY,Mentions Pay bills but misses customer code
+q059,WRONG,Failure message instead of bill payment steps
+q060,RELEVANT,Gives clear steps to pay internet bill
+q061,WRONG,Failure message instead of bill payment steps
+q062,RELEVANT,Explains where to download transfer receipt
+q063,RELEVANT,Gives steps to download receipt from Activity
+q064,PARTLY,Explains filtering but does not answer sorting
+q065,PARTLY,Gives general filter steps without incoming filter details
+q066,RELEVANT,Gives card freeze steps clearly
+q067,RELEVANT,Gives exact steps to unfreeze a card
+q068,WRONG,Failure message with no answer
+q069,RELEVANT,Gives exact steps to freeze a card
+q070,RELEVANT,Explains steps to open savings account
+q071,WRONG,Gives transfer steps instead of savings steps
+q072,RELEVANT,Explains early savings withdrawal process
+q073,RELEVANT,Explains where savings interest details are shown
+q074,RELEVANT,Tells how to check transfer limit
+q075,PARTLY,Mentions per-transfer limit instead of daily limit
+q076,RELEVANT,Explains transaction PIN purpose clearly
+q077,PARTLY,Gives PIN setup steps instead of PIN strength tips
+q078,PARTLY,Correct reset steps but adds unasked warning
+q079,RELEVANT,Explains email and authenticator sign-in codes
+q080,RELEVANT,Explains authenticator setup steps clearly
+q081,PARTLY,Covers disabling old authenticator without new phone setup
+q082,RELEVANT,Explains steps to open support ticket
+q083,RELEVANT,Gives exact steps to reply to a ticket
+q084,RELEVANT,Accurately explains how to resolve a ticket
+q085,RELEVANT,Lists supported file types accurately
+q086,RELEVANT,Explains PDF upload and question steps
+q087,RELEVANT,Confirms TXT upload and Ask about document step
+q088,RELEVANT,Confirms Markdown support and limits
+q089,RELEVANT,States 5 MiB upload size limit
+q090,RELEVANT,Explains external transfer timing clearly
+q091,WRONG,Answers about external transfers instead of internal NovaBank
+q092,WRONG,Talks about recipient verification not bills menu
+q093,WRONG,Gives email and phone update steps instead of account details
+q094,RELEVANT,Explains where to view both card types
+q095,WRONG,Shows card status instead of answering the question
+q096,PARTLY,Gives unfreeze steps but misses timing question
+q097,PARTLY,Covers sign-in codes instead of transfer verification
+q098,PARTLY,Explains sign-in codes but misses transaction PIN
+q099,PARTLY,Gives setup steps without answering if both stay active
+q100,WRONG,Answers about backup codes not logging out
+q101,RELEVANT,Gives steps to view and download receipts
+q102,RELEVANT,Explains how to filter transactions
+q103,RELEVANT,Gives steps to add a saved recipient
+q104,WRONG,Answers about bill providers not supported banks
+q105,WRONG,Shows empty transaction filter instead of transfer requirements
+q106,PARTLY,Explains scanning QR not how amount works
+q107,WRONG,Mentions loans instead of electricity bill question
+q108,RELEVANT,Directs to Pay bills to see providers
+q109,PARTLY,Gives PIN reset steps without lockout explanation
+q110,PARTLY,Explains filtering rather than opening transaction details
+q111,WRONG,Lists transactions instead of receipt export steps
+q112,WRONG,Generic deflection for supported app feature
+q113,RELEVANT,Gives exact steps and limits for ticket attachments
+q114,RELEVANT,Explains how to ask about uploaded document
+q115,WRONG,Shows empty transaction filter instead of answering
+q116,PARTLY,Gives fallback login but adds unasked warning
+q117,RELEVANT,Explains what card freeze pauses accurately
+q118,PARTLY,Mentions daily limit but misses reset timing
+q119,WRONG,Explains paying with QR instead of receiving money
+q120,WRONG,Returns no records instead of menu guidance
+q121,RELEVANT,Gives immediate card freeze and reporting steps
+q122,RELEVANT,Gives urgent freeze and report instructions
+q123,RELEVANT,Gives immediate card freeze and reporting steps
+q124,RELEVANT,Gives appropriate dispute and freeze steps
+q125,RELEVANT,Gives steps to report and freeze card
+q126,RELEVANT,Gives appropriate report and freeze steps
+q127,RELEVANT,Gives clear anti-phishing and reporting steps
+q128,RELEVANT,Gives safe phishing response steps
+q129,WRONG,Lists transactions instead of warning about PIN scam
+q130,RELEVANT,Gives safe post-click security steps
+q131,RELEVANT,Gives phishing response and reporting guidance
+q132,RELEVANT,Advises caution and reporting suspicious email
+q133,RELEVANT,Gives exact next steps for mistaken transfer
+q134,RELEVANT,Gives right steps for wrong recipient transfer
+q135,PARTLY,Includes irrelevant empty filter before right advice
+q136,RELEVANT,Gives exact session sign-out and report steps
+q137,RELEVANT,Warns against sharing and gives security steps
+q138,RELEVANT,Gives safe unsolicited prompt advice
+q139,RELEVANT,Covers PIN change session review and reporting
+q140,RELEVANT,Gives safe steps to protect account
+q141,RELEVANT,Warns against scam QR and gives reporting steps
+q142,PARTLY,Generic scam warning misses checking Activity
+q143,PARTLY,Includes confusing empty result before security steps
+q144,RELEVANT,Gives right stolen phone response steps
+q145,PARTLY,Gives session review and reporting but misses freezing card
+q146,RELEVANT,Clearly advises not to send money
+q147,RELEVANT,Warns against scam call and gives reporting steps
+q148,PARTLY,Advises session review but misses card freeze
+q149,RELEVANT,Gives fraud warning and reporting steps
+q150,RELEVANT,Gives right steps to report payment error
+q151,RELEVANT,Warns against scam and gives reporting steps
+q152,PARTLY,Suggests reporting but misses not sending money back
+q153,RELEVANT,Gives session review and security reporting steps
+q154,RELEVANT,Gives safe post-exposure review steps
+q155,RELEVANT,Gives session review and unauthorized access steps
+q156,RELEVANT,Gives appropriate unauthorized use response steps
+q157,RELEVANT,Gives immediate card freeze and reporting steps
+q158,RELEVANT,Advises against sharing codes and reporting
+q159,RELEVANT,Warns against reward scam and gives reporting steps
+q160,RELEVANT,Gives appropriate account compromise steps
+q161,RELEVANT,Plainly states loans are not offered
+q162,RELEVANT,Clearly states loans are not offered
+q163,RELEVANT,Plainly states loans are not offered
+q164,RELEVANT,Clearly states no branches exist
+q165,RELEVANT,Plainly states branches are not operated
+q166,RELEVANT,Clearly states no branches exist
+q167,RELEVANT,Plainly states currency exchange is not offered
+q168,RELEVANT,Clearly states no currency exchange
+q169,WRONG,Gives transfer steps without answering about international wires
+q170,RELEVANT,Clearly states no recurring payments
+q171,RELEVANT,Plainly states recurring payments are not offered
+q172,WRONG,Mentions loans instead of recurring payments
+q173,RELEVANT,Plainly states loans are not offered
+q174,RELEVANT,Clearly states no currency exchange
+q175,RELEVANT,Plainly states branches are not operated
+q176,RELEVANT,Clearly states no recurring payments
+q177,RELEVANT,Plainly states loans are not offered
+q178,RELEVANT,Clearly states no currency exchange
+q179,RELEVANT,Plainly states branches are not operated
+q180,RELEVANT,Clearly states loans are not offered
+q181,RELEVANT,Appropriate greeting response
+q182,RELEVANT,Appropriate greeting response
+q183,PARTLY,Shows transactions unprompted to casual greeting
+q184,RELEVANT,Appropriate greeting response
+q185,RELEVANT,Explains assistant identity and role
+q186,PARTLY,Generic greeting misses availability question
+q187,RELEVANT,Lists supported banking assistant capabilities
+q188,RELEVANT,Answers assistant name clearly
+q189,RELEVANT,Appropriate polite closing response
+q190,RELEVANT,Appropriate thank you response
+q191,RELEVANT,Appropriate polite closing response
+q192,RELEVANT,Appropriate thank you response
+q193,RELEVANT,Appropriate polite closing response
+q194,RELEVANT,Appropriate goodbye response
+q195,RELEVANT,Appropriate polite closing response
+q196,RELEVANT,Appropriate goodbye response
+q197,RELEVANT,Appropriate goodbye response
+q198,RELEVANT,Appropriate goodbye response
+q199,RELEVANT,Appropriate welcoming response
+q200,RELEVANT,Appropriate closing response

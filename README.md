@@ -94,6 +94,7 @@ On Linux or macOS with PowerShell installed, use `pwsh -File tools/check_compose
 | `frontend/` | React UI, component tests and browser tests. [Frontend development](docs/frontend.md) |
 | `deploy/`, `tools/` | Inference gateway, model pins, provisioning and stack verification |
 | `research/`, `verify/` | Versioned experiments and verification tooling. Historical results apply to the revision and conditions recorded with each run. [P1.1 notes](research/layer0_p11/README.md) |
+| `research/final/` | [Final verdict on `demo-layer0.15`](research/final/FINAL-VERDICT.md) |
 | `docs/` | [Sprint 3 backlog from the Layer 1 verdict](docs/SPRINT3-BACKLOG-L1.md) |
 | `docs/release/` | Team handover, architecture, requirements and operator guides. [Handover index](docs/release/HANDOVER.md) |
 

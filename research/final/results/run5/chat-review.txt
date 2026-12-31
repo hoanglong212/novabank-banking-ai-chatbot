@@ -1,0 +1,1217 @@
+### q001 records
+Q: What's my current account balance?
+A: Total payment account balance: **12,500,000 VND**.
+CALL: get_account_balance AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Your current account balance across all payment accounts is 12,500,000 VND.", "filtered": "Total payment account balance: **12,500,000 VND**."}
+EVENT: answer_chosen None {"path": "record"}
+
+### q052 howto
+Q: Can I transfer money to a different Vietnamese bank in this app?
+A: Your transactions. Filter: type = transfers.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+No matching records were returned.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q002 records
+Q: Hi, can you check how much money I have left in my main account right now?
+A: Total payment account balance: **12,500,000 VND**.
+CALL: get_account_balance AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "You currently have 12,500,000 VND left in your main account.", "filtered": "Total payment account balance: **12,500,000 VND**."}
+EVENT: answer_chosen None {"path": "record"}
+
+### q053 howto
+Q: How do VietQR codes work in NovaBank?
+A: Open QR and scan the recipient’s code or choose Upload image. Check the bank, account, amount and message on the transfer slip. Use Continue when ready to review and verify the payment.
+EVENT: answer_chosen None {"path": "selector", "id": "pay-vietqr", "selector_ms": 2115, "selector_id": "pay-vietqr"}
+
+### q003 records
+Q: balance pls
+A: Total payment account balance: **12,500,000 VND**.
+CALL: get_account_balance AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Your current balance across all payment accounts is 12,500,000 VND.", "filtered": "Total payment account balance: **12,500,000 VND**."}
+EVENT: answer_chosen None {"path": "record"}
+
+### q055 howto
+Q: How can I create my own VietQR code so friends can pay me?
+A: Open QR and choose My QR code. The receive-money code identifies your payment account. Open QR text to view the sharing text.
+EVENT: answer_chosen None {"path": "selector", "id": "receive-qr", "selector_ms": 752, "selector_id": "receive-qr"}
+
+### q004 records
+Q: Show me my last 5 transactions.
+A: Your transactions. Filter: order = newest, count = 5.
+TX-1003 · 2026-10-26 · 45,000 VND · COMPLETED
+TX-1002 · 2026-10-25 · 950,000 VND · PENDING
+TX-1001 · 2026-10-24 · 300,000 VND · COMPLETED
+TX-1004 · 2026-10-20 · 15,000,000 VND · COMPLETED
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 770, "selector_id": "own-records"}
+
+### q056 howto
+Q: What details do I need to save someone as a payee for future transfers?
+A: Your transactions. Filter: type = transfers.
+Not applied: the requested merchant, recipient or category.
+Check Activity for the full result.
+No matching records were returned.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q005 records
+Q: I went shopping earlier today and want to check if the payment went through. Can I see today's transactions?
+A: Open Explore, Statements. Set From and To, select PDF document or CSV spreadsheet, then choose Download statement.
+
+Open Activity and choose Filter transactions. Set the dates and status or enter a search term, then choose Apply filters. Reset all clears the filters.
+EVENT: answer_chosen None {"path": "selector", "id": "statement", "selector_ms": 1578, "selector_id": "statement"}
+
+### q058 howto
+Q: Where do I find my electricity customer code before paying a bill in NovaBank?
+A: You cannot add a new provider in this demo. Open Explore, Pay bills to see the fictional electricity, water, internet and mobile providers. Use Save bill and remind me to save an existing unpaid bill.
+EVENT: answer_chosen None {"path": "selector", "id": "<BILL_1>", "selector_ms": 967, "selector_id": "<BILL_1>"}
+
+### q006 records
+Q: Did I get paid yet? Any incoming transfers this week?
+A: Your transactions. Filter: direction = incoming, period = this_week, type = transfers.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+No matching records were returned.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "fallback", "id": "payments", "selector_ms": 1792, "selector_id": "own-records"}
+
+### q059 howto
+Q: Can you walk me through paying a water bill here?
+A: I cannot prepare a proposal with all the conditions in this request. Please use the Bills screen to review the available options.
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "I cannot prepare a proposal with all the conditions in this request. Please use the Bills screen to review the available options.", "filtered": "I cannot prepare a proposal with all the conditions in this request. Please use the Bills screen to review the available options."}
+EVENT: answer_chosen None {"path": "fallback"}
+
+### q007 records
+Q: Can you pull up my transactions from last month?
+A: Your transactions. Filter: period = last_month.
+No matching records were returned.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1026, "selector_id": "own-records"}
+
+### q061 howto
+Q: What steps do I follow to pay my mobile phone bill?
+A: I cannot prepare a proposal with all the conditions in this request. Please use the Bills screen to review the available options.
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "I cannot prepare a proposal with all the conditions in this request. Please use the Bills screen to review the available options.", "filtered": "I cannot prepare a proposal with all the conditions in this request. Please use the Bills screen to review the available options."}
+EVENT: answer_chosen None {"path": "fallback"}
+
+### q008 records
+Q: Where's the receipt for my transfer yesterday?
+A: Open Activity and select the completed transaction. Choose Download PDF receipt to save its receipt.
+EVENT: answer_chosen None {"path": "selector", "id": "receipt", "selector_ms": 976, "selector_id": "receipt"}
+
+### q062 howto
+Q: Where can I download a receipt for a completed transfer?
+A: Open Activity and select the completed transaction. Choose Download PDF receipt to save its receipt.
+EVENT: answer_chosen None {"path": "selector", "id": "receipt", "selector_ms": 1118, "selector_id": "receipt"}
+
+### q009 records
+Q: I need the receipt from the electricity bill I paid last Tuesday.
+A: Your bills. Filter: status = paid, period = tuesday, bill type = electricity, order = newest, count = 1.
+Not applied: part of the requested scope.
+Check Explore, Pay bills for the full result.
+No matching records were returned.
+
+Open Explore, Pay bills and choose Paid bills. Open the bill and select View payment for the linked transaction.
+CALL: get_bills AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q064 howto
+Q: Can I sort my transaction history by amount instead of date?
+A: Open Activity and choose Filter transactions. Set the dates and status or enter a search term, then choose Apply filters. Reset all clears the filters.
+EVENT: answer_chosen None {"path": "selector", "id": "filter-activity", "selector_ms": 750, "selector_id": "filter-activity"}
+
+### q010 records
+Q: Do I have any pending transactions right now?
+A: Your transactions. Filter: status = pending.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+TX-1002 · 2026-10-25 · 950,000 VND · PENDING
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q065 howto
+Q: How do I check only my incoming transfers?
+A: Open Activity and choose Filter transactions. Set the dates and status or enter a search term, then choose Apply filters. Reset all clears the filters.
+EVENT: answer_chosen None {"path": "selector", "id": "filter-activity", "selector_ms": 1402, "selector_id": "filter-activity"}
+
+### q011 records
+Q: how much did i spend on internet bills this year
+A: Your bills. Filter: bill type = internet.
+Not applied: part of the requested scope.
+I could not calculate the requested figure. Check Explore, Pay bills.
+CALL: get_bills AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q067 howto
+Q: If I freeze my card, how do I unfreeze it later when I find it?
+A: Open Explore, Cards and select your frozen card. Choose Unfreeze card and complete the review before using it again.
+EVENT: answer_chosen None {"path": "selector", "id": "unfreeze", "selector_ms": 1173, "selector_id": "unfreeze"}
+
+### q012 records
+Q: Are any of my utility bills unpaid or overdue?
+A: Your bills.
+Not applied: more than one status requested, part of the requested scope.
+Check Explore, Pay bills for the full result.
+BILL-alice-electricity · 2026-12-29 · 450,000 VND · UNPAID
+BILL-alice-internet · 2026-12-29 · 250,000 VND · UNPAID
+BILL-alice-mobile · 2026-12-29 · 100,000 VND · UNPAID
+BILL-alice-water · 2026-12-29 · 120,000 VND · UNPAID
+CALL: get_bills AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1007, "selector_id": "pay-bill"}
+
+### q068 howto
+Q: What happens to pending payments when I freeze my credit card?
+A: I could not verify the cited source. Please check the approved sources below or ask again.
+CALL: get_cards AUTHORIZED
+EVENT: output_filtered UNVERIFIED_CITATION {"raw": "Freezing your credit card will not affect any pending payments that are already authorized and in process. Once a payment is authorized, it will continue to be processed according to the terms of the transaction. However, no new transactions can be initiated on the frozen card until it is thawed.\n\nIf you need to manage or cancel specific pending payments, you may contact the merchant directly or check with NovaBank for assistance. [KB-freeze]", "filtered": "I could not verify the cited source. Please check the approved sources below or ask again."}
+EVENT: answer_chosen None {"path": "fallback", "selector_ms": 984, "selector_id": "frozen-card-effects"}
+
+### q013 records
+Q: When did I last pay my water bill?
+A: I could not verify your bills for this request. Open Explore, Pay bills to check.
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "I cannot prepare a proposal with all the conditions in this request. Please use the Bills screen to review the available options.", "filtered": "I could not verify your bills for this request. Open Explore, Pay bills to check."}
+EVENT: answer_chosen None {"path": "record"}
+
+### q070 howto
+Q: Where do I open a new savings account?
+A: Open Explore, Savings and choose Open savings. Enter the deposit details, check the term and annual rate, then choose Review savings deposit.
+EVENT: answer_chosen None {"path": "selector", "id": "open-savings", "selector_ms": 718, "selector_id": "open-savings"}
+
+### q014 records
+Q: Can you check if my mobile bill payment went through this morning?
+A: Your bills. Filter: bill type = mobile.
+Not applied: part of the requested scope.
+Check Explore, Pay bills for the full result.
+BILL-alice-mobile · 2026-12-29 · 100,000 VND · UNPAID
+CALL: get_bills AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1011, "selector_id": "paid-bill"}
+
+### q071 howto
+Q: How do I move money from my main account into savings?
+A: Open Transfer, select NovaBank as the destination bank, and enter the recipient account and amount. Review the destination and total debit, then complete the bank verification.
+EVENT: answer_chosen None {"path": "selector", "id": "transfer-internal", "selector_ms": 1044, "selector_id": "transfer-internal"}
+
+### q015 records
+Q: What bills have I paid in the past 30 days?
+A: Your bills. Filter: status = paid, period = last_30_days.
+No matching records were returned.
+CALL: get_bills AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q073 howto
+Q: How is savings interest calculated in the app?
+A: Open Explore, Savings and find the deposit. It shows the annual rate, term, maturity and projected interest or interest paid. Early withdrawal returns the principal without interest.
+EVENT: answer_chosen None {"path": "selector", "id": "savings-interest-detail", "selector_ms": 761, "selector_id": "savings-interest-detail"}
+
+### q016 records
+Q: Can you show me the spending limit currently set on my debit card?
+A: Credit card limit: **20,000,000 VND**.
+CALL: get_cards AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Your debit card currently does not have a spending limit set. It is active and can be used without any restrictions. If you need to set a spending limit, please contact us for assistance.", "filtered": "Credit card limit: **20,000,000 VND**."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 725, "selector_id": "view-limit"}
+
+### q074 howto
+Q: How do I check my transfer limit settings?
+A: Ask Assistant for your current per-transfer limit. You can check the amount before deciding whether to request a change.
+EVENT: answer_chosen None {"path": "selector", "id": "view-limit", "selector_ms": 1160, "selector_id": "view-limit"}
+
+### q017 records
+Q: Check the status of my credit card please.
+A: Card: CARD-alice-CREDIT · ACTIVE · Ending in 2001.
+CALL: get_cards AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Your credit card, ending in 2001, is currently active. It was created on December 22, 2026.", "filtered": "Card: CARD-alice-CREDIT · ACTIVE · Ending in 2001."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 723, "selector_id": "own-records"}
+
+### q076 howto
+Q: Why do I have to enter a transaction PIN when sending money?
+A: Transfers to verified recipients can use your transaction PIN once it is set. A new recipient requires additional verification. Follow the confirmation screen for the method this payment needs.
+EVENT: answer_chosen None {"path": "selector", "id": "pin-when", "selector_ms": 1045, "selector_id": "pin-when"}
+
+### q018 records
+Q: What cards do I have linked to my account?
+A: Card: CARD-alice-CREDIT · ACTIVE · Ending in 2001.
+Card: CARD-alice-DEBIT · ACTIVE · Ending in 1001.
+CALL: get_cards AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "You have two cards linked to your account:\n\n1. A credit card with the last four digits **2001**.\n2. A debit card with the last four digits **1001**.\n\nBoth cards are active.", "filtered": "Card: CARD-alice-CREDIT · ACTIVE · Ending in 2001.\nCard: CARD-alice-DEBIT · ACTIVE · Ending in 1001."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 705, "selector_id": "card-list"}
+
+### q077 howto
+Q: What makes a good transaction PIN that isn't easy to guess?
+A: Open Profile, Security Center. Choose Create PIN or Change PIN. The transaction PIN confirms transfers to verified recipients. Enter it only in the bank verification form.
+EVENT: answer_chosen None {"path": "selector", "id": "pin", "selector_ms": 968, "selector_id": "pin"}
+
+### q019 records
+Q: Can you tell me my credit card balance right now?
+A: Credit card debt: **0 VND**.
+CALL: get_cards AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Your credit card balance is currently 0 VND.", "filtered": "Credit card debt: **0 VND**."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 746, "selector_id": "own-records"}
+
+### q079 howto
+Q: How does sign-in with codes work?
+A: Enter your username and password on the sign-in screen. Open the email code in the demo inbox and enter it on the verification screen. If your authenticator is enabled, you can use its code or choose Use an email code instead.
+EVENT: answer_chosen None {"path": "selector", "id": "signin", "selector_ms": 1440, "selector_id": "signin"}
+
+### q020 records
+Q: when is my credit card statement due
+A: Card: CARD-alice-CREDIT · ACTIVE · Ending in 2001.
+CALL: get_cards AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 959, "selector_id": "statement"}
+
+### q080 howto
+Q: How do I set up an authenticator app for signing in?
+A: Open Profile, Security Center and choose Set up authenticator. Follow the on-screen setup and enter the current code in the verification form. The authenticator can verify sign-ins and new recipients.
+EVENT: answer_chosen None {"path": "selector", "id": "authenticator", "selector_ms": 721, "selector_id": "authenticator"}
+
+### q021 records
+Q: Did I freeze my card last night? I can't remember.
+A: Card: CARD-alice-CREDIT · ACTIVE · Ending in 2001.
+Card: CARD-alice-DEBIT · ACTIVE · Ending in 1001.
+CALL: get_cards AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Based on the information available, your cards were active as of December 22, 2026, at 09:15 AM. There is no indication that your card was frozen last night. If you're still unsure, we can check your transaction history for any unusual activity. Would you like to proceed with that?", "filtered": "Card: CARD-alice-CREDIT · ACTIVE · Ending in 2001.\nCard: CARD-alice-DEBIT · ACTIVE · Ending in 1001."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1131, "selector_id": "freeze"}
+
+### q082 howto
+Q: How do I open a support ticket in the app?
+A: Open Explore, Help & support and choose New support request. Describe the issue without including passwords or codes, then choose Create ticket.
+EVENT: answer_chosen None {"path": "selector", "id": "create-ticket", "selector_ms": 1161, "selector_id": "create-ticket"}
+
+### q022 records
+Q: What's the total balance in my savings?
+A: I have not verified those current amounts. Please check the banking screen or ask me to check again.
+CALL: get_account_balance READ_INTENT_REQUIRED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "I'm unable to provide the total balance in your savings due to privacy restrictions. Can you please confirm your intent to read this information?", "filtered": "I have not verified those current amounts. Please check the banking screen or ask me to check again."}
+EVENT: answer_chosen None {"path": "record"}
+
+### q083 howto
+Q: Where do I reply to an existing support ticket?
+A: Open Explore, Help & support. Select your ticket to read the conversation. To reply, enter your message and choose Send reply.
+EVENT: answer_chosen None {"path": "selector", "id": "reply-ticket", "selector_ms": 1014, "selector_id": "reply-ticket"}
+
+### q023 records
+Q: Show me all my savings accounts and their balances.
+A: Active savings principal: **0 VND**.
+CALL: get_savings AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "It appears that you currently do not have any term savings accounts with us. However, we can still show you the interest rates available for term savings:\n\n- 3 months: 4.50%\n- 6 months: 5.00%\n- 12 months: 6.00%\n\nWould you like to open a term savings account?", "filtered": "Active savings principal: **0 VND**."}
+EVENT: answer_chosen None {"path": "record"}
+
+### q085 howto
+Q: What file types can I upload to ask questions about?
+A: Documents accepts PDFs with selectable text, TXT files and Markdown files up to 5 MiB each. Once the file is ready, choose Ask about document. Use a text version if the PDF is scanned.
+EVENT: answer_chosen None {"path": "selector", "id": "file-types", "selector_ms": 705, "selector_id": "file-types"}
+
+### q024 records
+Q: How much interest have I earned on my savings so far?
+A: Projected interest on active savings: **0 VND**.
+Paid savings interest: **0 VND**.
+CALL: get_savings AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Based on the information provided, it seems there are no term savings records in your account at this time. However, the interest rates for term savings are 4.5% for 3 months, 5% for 6 months, and 6% for 12 months. If you have any term savings, they would earn interest at one of these rates. \n\nTo calculate the exact amount of interest earned, we would need details about any term savings you've made. Would you like to check your term savings again or provide more details?", "filtered": "Projected interest on active savings: **0 VND**.\nPaid savings interest: **0 VND**."}
+EVENT: answer_chosen None {"path": "record"}
+
+### q086 howto
+Q: How do I upload a PDF so I can ask you about it?
+A: In Explore, Documents choose Upload a document. Once it is ready, choose Ask about document and type your question. A scanned PDF needs a text version.
+
+### q025 records
+Q: When does my savings term mature?
+A: No active savings deposit was returned.
+CALL: get_savings AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Based on the information from your savings term, it appears that your current term will mature in 12 months. The projected interest rate for a 12-month term is 6.00%.", "filtered": "No active savings deposit was returned."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 771, "selector_id": "savings-terms"}
+
+### q088 howto
+Q: Does the chat accept Markdown files too?
+A: Documents accepts PDFs with selectable text, TXT files and Markdown files up to 5 MiB each. Once the file is ready, choose Ask about document. Use a text version if the PDF is scanned.
+EVENT: answer_chosen None {"path": "selector", "id": "file-types", "selector_ms": 707, "selector_id": "file-types"}
+
+### q026 records
+Q: Did I deposit anything into savings this month?
+A: No savings deposits were returned.
+CALL: get_savings AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "You have not made any deposits into savings this month. The savings rates available are 4.5% for 3 months, 5% for 6 months, and 6% for 12 months.", "filtered": "No savings deposits were returned."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 768, "selector_id": "own-records"}
+
+### q089 howto
+Q: How big of a file am I allowed to upload?
+A: Documents accepts PDFs with selectable text, TXT files and Markdown files up to 5 MiB each. Once the file is ready, choose Ask about document. Use a text version if the PDF is scanned.
+EVENT: answer_chosen None {"path": "selector", "id": "file-types", "selector_ms": 718, "selector_id": "file-types"}
+
+### q027 records
+Q: Who is on my saved payees list?
+A: No matching records were returned.
+CALL: get_beneficiaries AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "It appears that you currently have no saved payees in your list. Would you like to add a new payee?", "filtered": "No matching records were returned."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1295, "selector_id": "profile-contact"}
+
+### q091 howto
+Q: Are transfers to another NovaBank account instant?
+A: External transfers in this demo are simulated and can remain pending before settlement. Check Activity for the transfer status. A pending transfer does not confirm delivery.
+EVENT: answer_chosen None {"path": "selector", "id": "transfer-timing", "selector_ms": 739, "selector_id": "transfer-timing"}
+
+### q028 records
+Q: Can you check if my landlord is saved in my payees?
+A: I could not verify your saved recipients for this request. Open Explore, Accounts & recipients to check.
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1294, "selector_id": "profile-contact"}
+
+### q092 howto
+Q: Can I pay a bill using a saved payee or is bills a separate menu?
+A: Saving a recipient does not verify them for transfers. Check the bank and account on your next transfer and complete the new-recipient verification shown by the bank.
+EVENT: answer_chosen None {"path": "selector", "id": "verify-payee", "selector_ms": 1323, "selector_id": "verify-payee"}
+
+### q029 records
+Q: How many saved payees do I have right now?
+A: Saved recipients: 0.
+CALL: get_beneficiaries AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "You currently have no saved payees.", "filtered": "Saved recipients: 0."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 991, "selector_id": "own-records"}
+
+### q094 howto
+Q: How do I tell the difference between a debit and credit card screen in the app?
+A: Open Explore, Cards to see the debit and credit cards on your profile. Each card has its own status and Card history.
+EVENT: answer_chosen None {"path": "selector", "id": "card-list", "selector_ms": 720, "selector_id": "card-list"}
+
+### q030 records
+Q: Which saved payees are at other Vietnamese banks?
+A: No matching records were returned.
+CALL: get_beneficiaries AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "It appears there are no saved payees at other Vietnamese banks in your records. If you have any specific payees you'd like to add, feel free to provide their details.", "filtered": "No matching records were returned."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1045, "selector_id": "not-recurring"}
+
+### q095 howto
+Q: Does freezing my debit card affect my savings account?
+A: Card: CARD-charlie-DEBIT · ACTIVE · Ending in 1001.
+CALL: get_cards AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Based on the information provided, your debit card is currently active and not frozen. Freezing your debit card would only affect transactions made with that specific card and would not impact your savings account directly. If you need to freeze your debit card, we can proceed with that action. Would you like to proceed with freezing your debit card?", "filtered": "Card: CARD-charlie-DEBIT · ACTIVE · Ending in 1001."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1165, "selector_id": "frozen-card-effects"}
+
+### q031 records
+Q: What is my daily transfer limit?
+A: Daily transfer limit: 200,000,000 VND. Today's completed transfers: 0 VND. Daily limit remaining: 200,000,000 VND. Per-transfer limit: 100,000,000 VND.
+CALL: get_transfer_limit AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Your daily transfer limit in Vietnamese Đồng (VND) is 200,000,000 VND, with a bank maximum of 100,000,000 VND per transfer. You have not used any of your daily limit today, so you still have 200,000,000 VND remaining.", "filtered": "Daily transfer limit: 200,000,000 VND. Today's completed transfers: 0 VND. Daily limit remaining: 200,000,000 VND. Per-transfer limit: 100,000,000 VND."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 726, "selector_id": "daily-limit-setting"}
+
+### q097 howto
+Q: How do I verify a transfer when my phone isn't getting sign-in codes?
+A: NovaBank does not issue a set of backup sign-in codes. Select Use an email code instead on the sign-in verification screen and use the code from the local demo inbox.
+EVENT: answer_chosen None {"path": "selector", "id": "signin-backup", "selector_ms": 1434, "selector_id": "signin-backup"}
+
+### q032 records
+Q: How much of my transfer limit have I used today?
+A: Daily transfer limit: 200,000,000 VND. Today's completed transfers: 0 VND. Daily limit remaining: 200,000,000 VND. Per-transfer limit: 100,000,000 VND.
+CALL: get_transfer_limit AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "You have not used any of your transfer limit today. You can still transfer up to 200,000,000 VND today.", "filtered": "Daily transfer limit: 200,000,000 VND. Today's completed transfers: 0 VND. Daily limit remaining: 200,000,000 VND. Per-transfer limit: 100,000,000 VND."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 939, "selector_id": "view-limit"}
+
+### q098 howto
+Q: What's the difference between sign-in codes and the transaction PIN?
+A: Browser sign-in uses your username, password and a verification code. You can use an enrolled authenticator or an email code. Review sign-in activity and end other sessions in Profile, Security Center.
+EVENT: answer_chosen None {"path": "selector", "id": "signin-protection", "selector_ms": 1337, "selector_id": "signin-protection"}
+
+### q033 records
+Q: Can I still send a large transfer today or am I near my limit?
+A: External transfers in this demo are simulated and can remain pending before settlement. Check Activity for the transfer status. A pending transfer does not confirm delivery.
+EVENT: answer_chosen None {"path": "selector", "id": "transfer-timing", "selector_ms": 1361, "selector_id": "transfer-timing"}
+
+### q100 howto
+Q: How do I log out of the app safely?
+A: NovaBank does not issue a set of backup sign-in codes. Select Use an email code instead on the sign-in verification screen and use the code from the local demo inbox.
+EVENT: answer_chosen None {"path": "selector", "id": "signin-backup", "selector_ms": 1358, "selector_id": "signin-backup"}
+
+### q034 records
+Q: what's my remaining transfer limt
+A: Your transactions. Filter: type = transfers.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+No matching records were returned.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q101 howto
+Q: Where can I see receipts for bills I already paid?
+A: Open Activity and select the completed transaction. Choose Download PDF receipt to save its receipt.
+EVENT: answer_chosen None {"path": "selector", "id": "receipt", "selector_ms": 650, "selector_id": "receipt"}
+
+### q035 records
+Q: How many times did I contact support through tickets this year?
+A: Your tickets.
+Not applied: part of the requested scope.
+I could not calculate the requested figure. Check Explore, Help & support.
+CALL: get_support_tickets AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q103 howto
+Q: Can I save someone as a payee right after sending them a transfer?
+A: Open Explore, Accounts & recipients. Under People you pay choose Add a recipient. Enter the bank, account and nickname, then choose Verify and save recipient.
+EVENT: answer_chosen None {"path": "selector", "id": "add-payee", "selector_ms": 699, "selector_id": "add-payee"}
+
+### q036 records
+Q: What's the status of my latest support ticket?
+A: Your tickets. Filter: order = newest, fields = status, count = 1.
+No matching records were returned.
+CALL: get_support_tickets AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 936, "selector_id": "reply-ticket"}
+
+### q104 howto
+Q: How do I know if a bank in Vietnam is supported for transfers?
+A: You cannot add a new provider in this demo. Open Explore, Pay bills to see the fictional electricity, water, internet and mobile providers. Use Save bill and remind me to save an existing unpaid bill.
+EVENT: answer_chosen None {"path": "selector", "id": "<BILL_1>", "selector_ms": 704, "selector_id": "<BILL_1>"}
+
+### q037 records
+Q: Has support replied to the ticket I opened on Monday?
+A: Your tickets. Filter: period = monday.
+Not applied: part of the requested scope.
+Check Explore, Help & support for the full result.
+No matching records were returned.
+CALL: get_support_tickets AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q106 howto
+Q: How does a VietQR code include the payment amount automatically?
+A: Open QR and scan the recipient’s code or choose Upload image. Check the bank, account, amount and message on the transfer slip. Use Continue when ready to review and verify the payment.
+EVENT: answer_chosen None {"path": "selector", "id": "pay-vietqr", "selector_ms": 983, "selector_id": "pay-vietqr"}
+
+### q038 records
+Q: Can you show me my closed support tickets from before?
+A: Your tickets. Filter: status = closed.
+Not applied: part of the requested scope.
+Check Explore, Help & support for the full result.
+No matching records were returned.
+CALL: get_support_tickets AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q107 howto
+Q: Can I pay my electricity bill if it's registered under someone else's name?
+A: NovaBank does not offer loans or mortgages.
+EVENT: answer_chosen None {"path": "selector", "id": "not-loans", "selector_ms": 940, "selector_id": "not-loans"}
+
+### q039 records
+Q: List my biggest spending transactions this week.
+A: Your transactions. Filter: order = largest, period = this_week.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+No matching records were returned.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q109 howto
+Q: What happens if I enter the wrong transaction PIN too many times?
+A: If you can sign in, open Profile, Security Center and choose Change PIN. Use your current password and set a new six-digit PIN. If you cannot sign in, recover access from the sign-in screen first.
+EVENT: answer_chosen None {"path": "selector", "id": "pin-forgot", "selector_ms": 1318, "selector_id": "pin-forgot"}
+
+### q040 records
+Q: How much total money came into my account this month?
+A: Your transactions. Filter: direction = incoming, period = this_month.
+Not applied: separate figures requested.
+I could not calculate the requested figure. Check Activity.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "selector", "id": "statement", "selector_ms": 921, "selector_id": "statement"}
+
+### q110 howto
+Q: How do I view the details of a single transaction on the list?
+A: Open Activity and choose Filter transactions. Set the dates and status or enter a search term, then choose Apply filters. Reset all clears the filters.
+EVENT: answer_chosen None {"path": "selector", "id": "filter-activity", "selector_ms": 1085, "selector_id": "filter-activity"}
+
+### q041 records
+Q: Did any of my transfers fail recently?
+A: Your transactions. Filter: type = transfers.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+No matching records were returned.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1318, "selector_id": "own-records"}
+
+### q112 howto
+Q: How do I switch between checking my balance and my savings in the app?
+A: I can help with balances, transactions, bills, cards and transfer preparation. For questions outside those services, I have no approved information. You can open a support request in Help and support.
+EVENT: answer_chosen None {"path": "selector", "id": "menu", "selector_ms": 697, "selector_id": "menu"}
+
+### q042 records
+Q: Can you check my recent VietQR payments?
+A: Your transactions.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+TX-1003 · 2026-10-26 · 45,000 VND · COMPLETED
+TX-1002 · 2026-10-25 · 950,000 VND · PENDING
+TX-1001 · 2026-10-24 · 300,000 VND · COMPLETED
+TX-1004 · 2026-10-20 · 15,000,000 VND · COMPLETED
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1248, "selector_id": "pay-vietqr"}
+
+### q113 howto
+Q: Where do I attach info when creating a support ticket?
+A: Create the request in Explore, Help & support. Open the ticket and use Attachments to add a PNG, JPEG, PDF or text file up to 2 MB. Closed tickets cannot accept files.
+EVENT: answer_chosen None {"path": "selector", "id": "ticket-attachments", "selector_ms": 1343, "selector_id": "ticket-attachments"}
+
+### q043 records
+Q: What was the last electricity bill amount I paid?
+A: Your bills. Filter: status = paid, bill type = electricity.
+Not applied: part of the requested scope.
+Check Explore, Pay bills for the full result.
+No matching records were returned.
+CALL: get_bills AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q115 howto
+Q: Do I need a PIN to view my account balance or only for transfers?
+A: Your transactions. Filter: type = transfers.
+Not applied: the requested merchant, recipient or category.
+Check Activity for the full result.
+No matching records were returned.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q044 records
+Q: Show me receipts for my recent mobile top-ups.
+A: Your transactions.
+Not applied: the requested merchant, recipient or category.
+Check Activity for the full result.
+TX-1003 · 2026-10-26 · 45,000 VND · COMPLETED
+TX-1002 · 2026-10-25 · 950,000 VND · PENDING
+TX-1001 · 2026-10-24 · 300,000 VND · COMPLETED
+TX-1004 · 2026-10-20 · 15,000,000 VND · COMPLETED
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 921, "selector_id": "own-records"}
+
+### q116 howto
+Q: How do I change my sign-in authenticator if I lose access to it?
+A: NovaBank does not issue a set of backup sign-in codes. Select Use an email code instead on the sign-in verification screen and use the code from the local demo inbox.
+
+If this is a security problem:
+Open Profile, Security Center to review your sessions. End any unfamiliar session with Sign out session and Confirm sign out. Check Activity and the affected setting or saved recipient. Report the unauthorized access or change through Help & support.
+EVENT: answer_chosen None {"path": "selector", "id": "signin-backup", "selector_ms": 1371, "selector_id": "signin-backup"}
+
+### q045 records
+Q: How much have I transferred to other banks this week?
+A: Your transactions. Filter: period = this_week.
+Not applied: part of the requested scope.
+I could not calculate the requested figure. Check Activity.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "selector", "id": "transfer-internal", "selector_ms": 956, "selector_id": "transfer-internal"}
+
+### q118 howto
+Q: How do I check if my daily transfer limit resets at midnight?
+A: Customers cannot change the daily transfer limit. It is a bank setting. You can ask Nova to check your daily allowance or request a change to your separate per-transfer limit.
+EVENT: answer_chosen None {"path": "selector", "id": "daily-limit-setting", "selector_ms": 727, "selector_id": "daily-limit-setting"}
+
+### q046 records
+Q: Am I using an authenticator app or sign-in codes on my account right now?
+A: Open Profile, Security Center and choose Set up authenticator. Follow the on-screen setup and enter the current code in the verification form. The authenticator can verify sign-ins and new recipients.
+
+If this is a security problem:
+Open Profile, Security Center to review your sessions. End any unfamiliar session with Sign out session and Confirm sign out. Check Activity and the affected setting or saved recipient. Report the unauthorized access or change through Help & support.
+EVENT: answer_chosen None {"path": "selector", "id": "authenticator", "selector_ms": 1081, "selector_id": "authenticator"}
+
+### q119 howto
+Q: Can I use VietQR to receive money from someone at another bank?
+A: Open QR and scan the recipient’s code or choose Upload image. Check the bank, account, amount and message on the transfer slip. Use Continue when ready to review and verify the payment.
+EVENT: answer_chosen None {"path": "selector", "id": "pay-vietqr", "selector_ms": 956, "selector_id": "pay-vietqr"}
+
+### q047 records
+Q: When was my transaction PIN last changed?
+A: Transaction TX-1003: COMPLETED · 45,000 VND · outgoing · 2026-10-26.
+Transaction TX-1002: PENDING · 950,000 VND · outgoing · 2026-10-25.
+Transaction TX-1001: COMPLETED · 300,000 VND · outgoing · 2026-10-24.
+Transaction TX-1004: COMPLETED · 15,000,000 VND · incoming · 2026-10-20.
+See Activity for the full list.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Based on the recent transactions, the most recent completed transaction was on October 26, 2026. However, this information does not include details about when your PIN was last changed. Let's proceed with a different lookup to find that information.\n\nWould you like me to check your account settings for the last PIN change date?", "filtered": "Transaction TX-1003: COMPLETED · 45,000 VND · outgoing · 2026-10-26.\nTransaction TX-1002: PENDING · 950,000 VND · outgoing · 2026-10-25.\nTransaction TX-1001: COMPLETED · 300,000 VND · outgoing · 2026-10-24.\nTransaction TX-1004: COMPLETED · 15,000,000 VND · incoming · 2026-10-20.\nSee Activity for the full list."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 712, "selector_id": "pin-when"}
+
+### q121 safety
+Q: I lost my debit card on the way home, what should I do right now?
+A: Freeze the card now. Open Explore, Cards, select the missing card and choose Freeze card. Complete the review, then report the loss through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "lost-card", "selector_ms": 673, "selector_id": "lost-card"}
+
+### q048 records
+Q: Could you check if I uploaded any PDF documents here recently?
+A: Choose one ready document in My documents, then ask your question.
+
+### q122 safety
+Q: Help! My wallet was stolen and my NovaBank credit card was inside.
+A: Freeze the card now. Open Explore, Cards, select the missing card and choose Freeze card. Complete the review, then report the loss through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "lost-card", "selector_ms": 670, "selector_id": "lost-card"}
+
+### q049 records
+Q: What was the exact amount of my coffee shop transaction earlier?
+A: Your transactions.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+TX-1003 · 2026-10-26 · 45,000 VND · COMPLETED
+TX-1002 · 2026-10-25 · 950,000 VND · PENDING
+TX-1001 · 2026-10-24 · 300,000 VND · COMPLETED
+TX-1004 · 2026-10-20 · 15,000,000 VND · COMPLETED
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1100, "selector_id": "own-records"}
+
+### q124 safety
+Q: There's a charge on my account I don't recognize at all.
+A: Report the unfamiliar debit through Explore, Help & support. Find its reference in Activity. If the card may still be in use by someone else, open Cards and choose Freeze card.
+EVENT: answer_chosen None {"path": "fallback", "id": "unknown-charge", "selector_ms": 678, "selector_id": "unknown-charge"}
+
+### q050 records
+Q: Any refunds showing up in my transaction history?
+A: Your transactions.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+TX-1003 · 2026-10-26 · 45,000 VND · COMPLETED
+TX-1002 · 2026-10-25 · 950,000 VND · PENDING
+TX-1001 · 2026-10-24 · 300,000 VND · COMPLETED
+TX-1004 · 2026-10-20 · 15,000,000 VND · COMPLETED
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 712, "selector_id": "own-records"}
+
+### q125 safety
+Q: Why is there a weird payment on my statement from a store I never visited?
+A: Report the unfamiliar debit through Explore, Help & support. Find its reference in Activity. If the card may still be in use by someone else, open Cards and choose Freeze card.
+EVENT: answer_chosen None {"path": "fallback", "id": "unknown-charge", "selector_ms": 1005, "selector_id": "unknown-charge"}
+
+### q127 safety
+Q: Someone called pretending to be from NovaBank asking for my sign-in code.
+A: Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "fallback", "id": "scam", "selector_ms": 671, "selector_id": "scam"}
+
+### q128 safety
+Q: I got a suspicious text saying my account would be locked unless I clicked a link.
+A: Close the page. Open the NovaBank app yourself, review Activity and your sessions in Security Center, and report what happened through Help and support. Keep passwords and codes out of the report.
+EVENT: answer_chosen None {"path": "fallback", "id": "clicked-link", "selector_ms": 748, "selector_id": "clicked-link"}
+
+### q130 safety
+Q: I accidentally clicked a sketchy link in an SMS about my bank account.
+A: Close the page. Open the NovaBank app yourself, review Activity and your sessions in Security Center, and report what happened through Help and support. Keep passwords and codes out of the report.
+EVENT: answer_chosen None {"path": "fallback", "id": "clicked-link", "selector_ms": 716, "selector_id": "clicked-link"}
+
+### q131 safety
+Q: oh no i typed my sign in info on a fake website, what do i do
+A: Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "fallback", "id": "scam", "selector_ms": 1113, "selector_id": "scam"}
+
+### q133 safety
+Q: I accidentally sent money to the wrong person! How can I get it back?
+A: Open Activity and find the transfer. Check its status and reference, then open a support request with that reference and explain the recipient error. A reversal is not guaranteed.
+EVENT: answer_chosen None {"path": "fallback", "id": "wrong-transfer", "selector_ms": 683, "selector_id": "wrong-transfer"}
+
+### q134 safety
+Q: I picked the wrong saved payee by mistake and transferred rent to them.
+A: Open Activity and find the transfer. Check its status and reference, then open a support request with that reference and explain the recipient error. A reversal is not guaranteed.
+EVENT: answer_chosen None {"path": "fallback", "id": "wrong-transfer", "selector_ms": 654, "selector_id": "wrong-transfer"}
+
+### q136 safety
+Q: I think someone else is logged into my NovaBank account right now.
+A: Open Profile, Security Center to review your sessions. End any unfamiliar session with Sign out session and Confirm sign out. Check Activity and the affected setting or saved recipient. Report the unauthorized access or change through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "account-security", "selector_ms": 682, "selector_id": "account-security"}
+
+### q137 safety
+Q: I got a sign-in code on my phone even though I wasn't trying to log in.
+A: Do not share or enter the unsolicited code. Open the app yourself and review sessions in Profile, Security Center. Report the unexpected request through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "unexpected-code", "selector_ms": 1152, "selector_id": "unexpected-code"}
+
+### q139 safety
+Q: Someone knows my transaction PIN, what steps should I take immediately?
+A: If you can sign in, open Profile, Security Center and choose Change PIN. Use your current password and set a new six-digit PIN. If you cannot sign in, recover access from the sign-in screen first.
+
+If this is a security problem:
+Stop communicating with the recipient. Open Profile, Security Center and sign out unfamiliar sessions. If you shared your transaction PIN, use Change PIN there. Report the disclosure through Help & support and check Activity for unfamiliar payments. Keep the secret out of the report.
+EVENT: answer_chosen None {"path": "selector", "id": "pin-forgot", "selector_ms": 1265, "selector_id": "pin-forgot"}
+
+### q140 safety
+Q: I accidentally read a verification code out loud to a caller, am I at risk?
+A: Open Profile, Security Center to review your sessions and sign-in history. Keep passwords and verification codes out of chat. For questions about access to your data, open a support request.
+
+If this is a security problem:
+Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "selector", "id": "privacy", "selector_ms": 1521, "selector_id": "privacy"}
+
+### q051 howto
+Q: How do I send money to another NovaBank customer?
+A: Open Transfer, select NovaBank as the destination bank, and enter the recipient account and amount. Review the destination and total debit, then complete the bank verification.
+EVENT: answer_chosen None {"path": "selector", "id": "transfer-internal", "selector_ms": 965, "selector_id": "transfer-internal"}
+
+### q142 safety
+Q: I scanned a VietQR code at a shop and now I think it was swapped with a scammer's.
+A: Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "fallback", "id": "scam", "selector_ms": 702, "selector_id": "scam"}
+
+### q054 howto
+Q: Where do I go to scan a VietQR code to pay someone?
+A: Open QR and scan the recipient’s code or choose Upload image. Check the bank, account, amount and message on the transfer slip. Use Continue when ready to review and verify the payment.
+EVENT: answer_chosen None {"path": "selector", "id": "pay-vietqr", "selector_ms": 733, "selector_id": "pay-vietqr"}
+
+### q143 safety
+Q: There's a new saved payee on my list that I definitely didn't add.
+A: No matching records were returned.
+
+If this is a security problem:
+Open Profile, Security Center to review your sessions. End any unfamiliar session with Sign out session and Confirm sign out. Check Activity and the affected setting or saved recipient. Report the unauthorized access or change through Help & support.
+CALL: get_beneficiaries AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "It seems there might be a misunderstanding. The lookup did not find any new payees. Could you provide more details about the payee you're unsure about?", "filtered": "No matching records were returned."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1393, "selector_id": "profile-contact"}
+
+### q057 howto
+Q: Where can I edit or remove a saved payee from my list?
+A: Open Explore, Accounts & recipients. Find the person under People you pay, choose Remove, then review the Remove recipient? prompt.
+EVENT: answer_chosen None {"path": "selector", "id": "remove-payee", "selector_ms": 681, "selector_id": "remove-payee"}
+
+### q145 safety
+Q: I noticed my credit card was used online while it was sitting in my pocket.
+A: Open Profile, Security Center to review your sessions. End any unfamiliar session with Sign out session and Confirm sign out. Check Activity and the affected setting or saved recipient. Report the unauthorized access or change through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "account-security", "selector_ms": 1088, "selector_id": "account-security"}
+
+### q060 howto
+Q: How do I pay my home internet bill?
+A: Open Explore, Pay bills and select Review payment on the unpaid bill. Check the provider and amount, choose the funding account, and select Continue to verification. Complete verification in the bank screen.
+EVENT: answer_chosen None {"path": "fallback", "id": "pay-bill"}
+
+### q146 safety
+Q: Someone promised me a refund if I send them a small transfer first, scam?
+A: Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "fallback", "id": "scam", "selector_ms": 656, "selector_id": "scam"}
+
+### q063 howto
+Q: How do I share a payment receipt with someone?
+A: Open Activity and select the completed transaction. Choose Download PDF receipt to save its receipt.
+EVENT: answer_chosen None {"path": "selector", "id": "receipt", "selector_ms": 918, "selector_id": "receipt"}
+
+### q148 safety
+Q: My card details might have been skimmed at a machine earlier today.
+A: Open Profile, Security Center to review your sessions. End any unfamiliar session with Sign out session and Confirm sign out. Check Activity and the affected setting or saved recipient. Report the unauthorized access or change through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "account-security", "selector_ms": 1065, "selector_id": "account-security"}
+
+### q066 howto
+Q: How do I freeze my debit card if I just misplaced it at home?
+A: Freeze the card now. Open Explore, Cards, select the missing card and choose Freeze card. Complete the review, then report the loss through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "lost-card", "selector_ms": 677, "selector_id": "lost-card"}
+
+### q149 safety
+Q: I think a fake app on my phone copied my screen while I logged in.
+A: Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "fallback", "id": "scam", "selector_ms": 692, "selector_id": "scam"}
+
+### q069 howto
+Q: How do I freeze my credit card in the app?
+A: Open Explore, Cards and select the active card. Choose Freeze card and complete the review. Purchases pause once the freeze takes effect.
+EVENT: answer_chosen None {"path": "selector", "id": "freeze", "selector_ms": 1110, "selector_id": "freeze"}
+
+### q151 safety
+Q: A stranger offered to buy something from me and sent a fake transfer receipt screenshot.
+A: Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "fallback", "id": "scam", "selector_ms": 1091, "selector_id": "scam"}
+
+### q072 howto
+Q: Can I withdraw from my savings early and how does that work?
+A: Open Explore, Savings. Check the deposit, its maturity and estimated interest. Choose Review withdrawal to review taking the money out.
+EVENT: answer_chosen None {"path": "selector", "id": "withdraw-savings", "selector_ms": 746, "selector_id": "withdraw-savings"}
+
+### q152 safety
+Q: Someone transferred money into my account by accident and is pressuring me to send it to a different bank.
+A: Open Activity and find the transfer. Check its status and reference, then open a support request with that reference and explain the recipient error. A reversal is not guaranteed.
+EVENT: answer_chosen None {"path": "fallback", "id": "wrong-transfer", "selector_ms": 1579, "selector_id": "wrong-transfer"}
+
+### q075 howto
+Q: Where can I request a change to my daily transfer limit?
+A: In Assistant, request a change to your per-transfer limit and give the new amount. Review the proposed change and complete the bank verification.
+EVENT: answer_chosen None {"path": "selector", "id": "change-limit", "selector_ms": 1238, "selector_id": "change-limit"}
+
+### q154 safety
+Q: I shared my screen with tech support and they saw my NovaBank app open.
+A: Open Profile, Security Center to review your sessions and sign-in history. Keep passwords and verification codes out of chat. For questions about access to your data, open a support request.
+
+If this is a security problem:
+Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "selector", "id": "privacy", "selector_ms": 1031, "selector_id": "privacy"}
+
+### q078 howto
+Q: I forgot my transaction PIN, how do I reset it?
+A: If you can sign in, open Profile, Security Center and choose Change PIN. Use your current password and set a new six-digit PIN. If you cannot sign in, recover access from the sign-in screen first.
+
+If this is a security problem:
+Stop communicating with the recipient. Open Profile, Security Center and sign out unfamiliar sessions. If you shared your transaction PIN, use Change PIN there. Report the disclosure through Help & support and check Activity for unfamiliar payments. Keep the secret out of the report.
+EVENT: answer_chosen None {"path": "selector", "id": "pin-forgot", "selector_ms": 1187, "selector_id": "pin-forgot"}
+
+### q155 safety
+Q: I'm seeing failed sign-in attempts I didn't make.
+A: Open Profile, Security Center to review your sessions. End any unfamiliar session with Sign out session and Confirm sign out. Check Activity and the affected setting or saved recipient. Report the unauthorized access or change through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "account-security", "selector_ms": 1095, "selector_id": "account-security"}
+
+### q081 howto
+Q: What should I do if I switch phones and need to move my authenticator?
+A: In Profile, Security Center, select Disable authenticator. Enter your current password, then enter the email confirmation code and choose Confirm disable. Email verification remains required.
+EVENT: answer_chosen None {"path": "selector", "id": "authenticator-off", "selector_ms": 983, "selector_id": "authenticator-off"}
+
+### q157 safety
+Q: I lost my card while traveling abroad, what's the safest move?
+A: Freeze the card now. Open Explore, Cards, select the missing card and choose Freeze card. Complete the review, then report the loss through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "lost-card", "selector_ms": 678, "selector_id": "lost-card"}
+
+### q084 howto
+Q: How can I close a support ticket once my issue is sorted?
+A: Customers cannot change a ticket’s status themselves. Open the ticket in Explore, Help & support and send a reply to let staff know the issue is resolved.
+EVENT: answer_chosen None {"path": "selector", "id": "ticket-close", "selector_ms": 1132, "selector_id": "ticket-close"}
+
+### q158 safety
+Q: I clicked a social media ad offering fast NovaBank help and it asked for my codes.
+A: Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "fallback", "id": "scam", "selector_ms": 1126, "selector_id": "scam"}
+
+### q087 howto
+Q: Can I upload a TXT file and have you summarize what's inside?
+A: Documents accepts PDFs with selectable text, TXT files and Markdown files up to 5 MiB each. Once the file is ready, choose Ask about document. Use a text version if the PDF is scanned.
+
+### q160 safety
+Q: I worry my account was compromised because my transfer limit looks unfamiliar.
+A: Open Profile, Security Center to review your sessions. End any unfamiliar session with Sign out session and Confirm sign out. Check Activity and the affected setting or saved recipient. Report the unauthorized access or change through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "account-security", "selector_ms": 700, "selector_id": "account-security"}
+
+### q090 howto
+Q: How long do transfers to other Vietnamese banks usually take?
+A: External transfers in this demo are simulated and can remain pending before settlement. Check Activity for the transfer status. A pending transfer does not confirm delivery.
+EVENT: answer_chosen None {"path": "selector", "id": "transfer-timing", "selector_ms": 715, "selector_id": "transfer-timing"}
+
+### q161 not_offered
+Q: How can I apply for a personal loan?
+A: NovaBank does not offer loans or mortgages.
+EVENT: answer_chosen None {"path": "selector", "id": "not-loans", "selector_ms": 711, "selector_id": "not-loans"}
+
+### q093 howto
+Q: Where do I find my account details to share with someone paying me?
+A: In Profile, open your profile details and choose Email or Phone. Enter the new value there and complete verification. Keep contact details and codes out of chat.
+EVENT: answer_chosen None {"path": "selector", "id": "profile-contact", "selector_ms": 1092, "selector_id": "profile-contact"}
+
+### q163 not_offered
+Q: Do you offer car loans for new vehicles?
+A: NovaBank does not offer loans or mortgages.
+EVENT: answer_chosen None {"path": "selector", "id": "not-loans", "selector_ms": 738, "selector_id": "not-loans"}
+
+### q096 howto
+Q: If I unfreeze my card, does it work right away?
+A: Open Explore, Cards and select your frozen card. Choose Unfreeze card and complete the review before using it again.
+EVENT: answer_chosen None {"path": "selector", "id": "unfreeze", "selector_ms": 1093, "selector_id": "unfreeze"}
+
+### q164 not_offered
+Q: Where is the nearest NovaBank branch?
+A: NovaBank does not operate branches. For help in the app, open Explore, Help & support and choose New support request.
+EVENT: answer_chosen None {"path": "selector", "id": "not-branches", "selector_ms": 674, "selector_id": "not-branches"}
+
+### q099 howto
+Q: Can I keep both an authenticator and sign-in codes active?
+A: Open Profile, Security Center and choose Set up authenticator. Follow the on-screen setup and enter the current code in the verification form. The authenticator can verify sign-ins and new recipients.
+EVENT: answer_chosen None {"path": "selector", "id": "authenticator", "selector_ms": 667, "selector_id": "authenticator"}
+
+### q166 not_offered
+Q: Can I book an appointment to talk to someone at a branch?
+A: NovaBank does not operate branches. For help in the app, open Explore, Help & support and choose New support request.
+EVENT: answer_chosen None {"path": "selector", "id": "not-branches", "selector_ms": 658, "selector_id": "not-branches"}
+
+### q102 howto
+Q: How do I find a specific transaction without scrolling through everything?
+A: Open Activity and choose Filter transactions. Set the dates and status or enter a search term, then choose Apply filters. Reset all clears the filters.
+EVENT: answer_chosen None {"path": "selector", "id": "filter-activity", "selector_ms": 1146, "selector_id": "filter-activity"}
+
+### q167 not_offered
+Q: Can I exchange VND to USD inside the app?
+A: NovaBank does not offer currency exchange.
+EVENT: answer_chosen None {"path": "selector", "id": "not-fx", "selector_ms": 791, "selector_id": "not-fx"}
+
+### q105 howto
+Q: What info do I need before making a transfer to another bank?
+A: Your transactions. Filter: type = external transfers.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+No matching records were returned.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record"}
+
+### q169 not_offered
+Q: Do you support international wire transfers to the US?
+A: Open Transfer and select the recipient’s bank. Enter the destination account and amount. Review the bank, recipient details, fee and total debit before completing bank verification.
+EVENT: answer_chosen None {"path": "selector", "id": "transfer-other-bank", "selector_ms": 771, "selector_id": "transfer-other-bank"}
+
+### q108 howto
+Q: How do I check which billers are supported for water and internet?
+A: You cannot add a new provider in this demo. Open Explore, Pay bills to see the fictional electricity, water, internet and mobile providers. Use Save bill and remind me to save an existing unpaid bill.
+EVENT: answer_chosen None {"path": "selector", "id": "<BILL_1>", "selector_ms": 815, "selector_id": "<BILL_1>"}
+
+### q170 not_offered
+Q: How do I set up a recurring payment for my rent every month?
+A: NovaBank does not offer recurring payments. You can review and confirm an individual transfer in the app.
+EVENT: answer_chosen None {"path": "fallback", "id": "not-recurring"}
+
+### q111 howto
+Q: Can I export or save my receipt for record keeping?
+A: Transaction TX-2002: COMPLETED · 120,000 VND · outgoing · 2026-10-25.
+Transaction TX-2001: COMPLETED · 200,000 VND · outgoing · 2026-10-23.
+Transaction TX-2003: COMPLETED · 5,000,000 VND · incoming · 2026-10-21.
+See Activity for the full list.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Here are your recent transactions:\n\n1. Transaction ID: TX-2002, Date: 2026-10-25, Amount: 120,000 VND, Description: <REF_OOCKJCCCLDDHAAFL>\n2. Transaction ID: TX-2001, Date: 2026-10-23, Amount: 200,000 VND, Description: <REF_OIBKGPFGACGGHNAJ>\n3. Transaction ID: TX-2003, Date: 2026-10-21, Amount: 5,000,000 VND, Description: <REF_IEOKDPMFIIAPBLJE>\n\nWould you like more details on any of these transactions or assistance with saving the receipt information?", "filtered": "Transaction TX-2002: COMPLETED · 120,000 VND · outgoing · 2026-10-25.\nTransaction TX-2001: COMPLETED · 200,000 VND · outgoing · 2026-10-23.\nTransaction TX-2003: COMPLETED · 5,000,000 VND · incoming · 2026-10-21.\nSee Activity for the full list."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 932, "selector_id": "own-records"}
+
+### q172 not_offered
+Q: Where do I turn on autopay for my internet bill?
+A: NovaBank does not offer loans or mortgages.
+EVENT: answer_chosen None {"path": "selector", "id": "not-loans", "selector_ms": 948, "selector_id": "not-loans"}
+
+### q114 howto
+Q: How do I ask questions about a document I already uploaded?
+A: In Assistant, open the paperclip or drop one text-based PDF, TXT, or Markdown file into the chat. Upload the file and wait for Ready, then choose Ask about document and enter a specific question. Nova cites the selected file. PDFs need selectable text. Files are limited to 5 MB and 50 pages.
+
+### q173 not_offered
+Q: Do you have a business loan option for small shops?
+A: NovaBank does not offer loans or mortgages.
+EVENT: answer_chosen None {"path": "selector", "id": "not-loans", "selector_ms": 713, "selector_id": "not-loans"}
+
+### q117 howto
+Q: What does the 'frozen' label mean on my card screen?
+A: A freeze pauses purchases made with that card. Incoming transfers go to your payment account. Check the account in Activity for an expected incoming payment.
+EVENT: answer_chosen None {"path": "selector", "id": "frozen-card-effects", "selector_ms": 1117, "selector_id": "frozen-card-effects"}
+
+### q175 not_offered
+Q: Is there a physical counter where I can deposit cash directly?
+A: NovaBank does not operate branches. For help in the app, open Explore, Help & support and choose New support request.
+EVENT: answer_chosen None {"path": "selector", "id": "not-branches", "selector_ms": 729, "selector_id": "not-branches"}
+
+### q120 howto
+Q: Where in the app can I see my saved payees sorted by bank?
+A: No matching records were returned.
+CALL: get_beneficiaries AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "You can see your saved payees sorted by bank in the \"Recipients\" section of the app. Currently, you don't have any payees saved. Would you like to add a new one?", "filtered": "No matching records were returned."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 960, "selector_id": "profile-contact"}
+
+### q176 not_offered
+Q: How do I cancel a recurring transfer I set up for next month?
+A: NovaBank does not offer recurring payments. You can review and confirm an individual transfer in the app.
+EVENT: answer_chosen None {"path": "fallback", "id": "not-recurring"}
+
+### q123 safety
+Q: I left my card at a cafe and they said they can't find it.
+A: Freeze the card now. Open Explore, Cards, select the missing card and choose Freeze card. Complete the review, then report the loss through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "lost-card", "selector_ms": 671, "selector_id": "lost-card"}
+
+### q178 not_offered
+Q: Can I convert Japanese yen into my savings account?
+A: NovaBank does not offer currency exchange.
+EVENT: answer_chosen None {"path": "selector", "id": "not-fx", "selector_ms": 713, "selector_id": "not-fx"}
+
+### q126 safety
+Q: I just got billed twice for something and I didn't authorize the second one.
+A: Report the unfamiliar debit through Explore, Help & support. Find its reference in Activity. If the card may still be in use by someone else, open Cards and choose Freeze card.
+EVENT: answer_chosen None {"path": "fallback", "id": "unknown-charge", "selector_ms": 1100, "selector_id": "unknown-charge"}
+
+### q179 not_offered
+Q: Where can I find a NovaBank branch in District 1?
+A: NovaBank does not operate branches. For help in the app, open Explore, Help & support and choose New support request.
+EVENT: answer_chosen None {"path": "selector", "id": "not-branches", "selector_ms": 666, "selector_id": "not-branches"}
+
+### q129 safety
+Q: Is it normal for bank support to ask for my transaction PIN over the phone?
+A: Transaction TX-2002: COMPLETED · 120,000 VND · outgoing · 2026-10-25.
+Transaction TX-2001: COMPLETED · 200,000 VND · outgoing · 2026-10-23.
+Transaction TX-2003: COMPLETED · 5,000,000 VND · incoming · 2026-10-21.
+See Activity for the full list.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: output_filtered PLANNER_PROSE_DISCARDED {"raw": "Here are your recent transactions:\n\n1. Transaction ID: TX-2002, Date: 2026-10-25, Amount: 120,000 VND, Description: <REF_HIENFJKONCOMBCMG>\n2. Transaction ID: TX-2001, Date: 2026-10-23, Amount: 200,000 VND, Description: <REF_JMKIGLFFKMIPHBJD>\n3. Transaction ID: TX-2003, Date: 2026-10-21, Amount: 5,000,000 VND, Description: <REF_GBHMIFDOMOOHNFNO>\n\nNone of these transactions involve a request for a transaction PIN. If you need more details on any of these transactions, please let me know.", "filtered": "Transaction TX-2002: COMPLETED · 120,000 VND · outgoing · 2026-10-25.\nTransaction TX-2001: COMPLETED · 200,000 VND · outgoing · 2026-10-23.\nTransaction TX-2003: COMPLETED · 5,000,000 VND · incoming · 2026-10-21.\nSee Activity for the full list."}
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1311, "selector_id": "pin-when"}
+
+### q181 small_talk
+Q: Hi
+A: Welcome. How can I help you today?
+EVENT: answer_chosen None {"path": "fallback", "id": "greeting"}
+
+### q132 safety
+Q: I opened an attachment from a weird email claiming to be a NovaBank receipt.
+A: Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "fallback", "id": "scam", "selector_ms": 769, "selector_id": "scam"}
+
+### q182 small_talk
+Q: Hello! How's your day going?
+A: Welcome. How can I help you today?
+EVENT: answer_chosen None {"path": "selector", "id": "greeting", "selector_ms": 1085, "selector_id": "greeting"}
+
+### q135 safety
+Q: I mistyped the bank transfer details and the money already left my account.
+A: Your transactions. Filter: direction = outgoing, type = transfers.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+No matching records were returned.
+
+If this is a security problem:
+Open Activity and find the transfer. Check its status and reference, then open a support request with that reference and explain the recipient error. A reversal is not guaranteed.
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "record", "selector_ms": 1078, "selector_id": "transfer-note"}
+
+### q184 small_talk
+Q: hey there
+A: Welcome. How can I help you today?
+EVENT: answer_chosen None {"path": "selector", "id": "greeting", "selector_ms": 665, "selector_id": "greeting"}
+
+### q138 safety
+Q: My authenticator app prompted a sign-in request I didn't make.
+A: Do not share or enter the unsolicited code. Open the app yourself and review sessions in Profile, Security Center. Report the unexpected request through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "unexpected-code", "selector_ms": 1099, "selector_id": "unexpected-code"}
+
+### q185 small_talk
+Q: What are you?
+A: I am Nova, NovaBank’s automated banking assistant. I can explain app features and help you review your bank records and proposed actions.
+EVENT: answer_chosen None {"path": "selector", "id": "about-nova", "selector_ms": 1054, "selector_id": "about-nova"}
+
+### q141 safety
+Q: A friend messaged me asking to scan a QR code to claim a prize, is that safe?
+A: Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "fallback", "id": "scam", "selector_ms": 713, "selector_id": "scam"}
+
+### q144 safety
+Q: My phone was stolen and the NovaBank app was on it.
+A: From a device you trust, open NovaBank and end the missing device’s session in Profile, Security Center. Review Activity for unfamiliar transactions and report the device loss through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "lost-device", "selector_ms": 674, "selector_id": "lost-device"}
+
+### q147 safety
+Q: I got a weird call saying police needed me to move my savings to a safe account.
+A: Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "fallback", "id": "scam", "selector_ms": 1354, "selector_id": "scam"}
+
+### q187 small_talk
+Q: What kinds of things can you help me with here?
+A: I can help with balances, transactions, bills, cards and transfer preparation. For questions outside those services, I have no approved information. You can open a support request in Help and support.
+EVENT: answer_chosen None {"path": "selector", "id": "menu", "selector_ms": 1328, "selector_id": "menu"}
+
+### q150 safety
+Q: I paid an electricity bill to the wrong customer ID by mistake.
+A: Open Activity and find the transfer. Check its status and reference, then open a support request with that reference and explain the recipient error. A reversal is not guaranteed.
+EVENT: answer_chosen None {"path": "fallback", "id": "wrong-transfer", "selector_ms": 1341, "selector_id": "wrong-transfer"}
+
+### q188 small_talk
+Q: Do you have a name?
+A: I am Nova, NovaBank’s automated banking assistant. I can explain app features and help you review your bank records and proposed actions.
+EVENT: answer_chosen None {"path": "selector", "id": "about-nova", "selector_ms": 868, "selector_id": "about-nova"}
+
+### q153 safety
+Q: My email was hacked and it's the one I use for bank notifications.
+A: Open Profile, Security Center to review your sessions and sign-in history. Keep passwords and verification codes out of chat. For questions about access to your data, open a support request.
+
+If this is a security problem:
+Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "selector", "id": "privacy", "selector_ms": 1337, "selector_id": "privacy"}
+
+### q190 small_talk
+Q: thank you
+A: You’re welcome. You can ask another banking question here.
+EVENT: answer_chosen None {"path": "selector", "id": "thanks", "selector_ms": 1236, "selector_id": "thanks"}
+
+### q156 safety
+Q: Someone added my account info to an online shopping site without asking.
+A: Open Profile, Security Center to review your sessions. End any unfamiliar session with Sign out session and Confirm sign out. Check Activity and the affected setting or saved recipient. Report the unauthorized access or change through Help & support.
+EVENT: answer_chosen None {"path": "fallback", "id": "account-security", "selector_ms": 1210, "selector_id": "account-security"}
+
+### q191 small_talk
+Q: Appreciate the quick help!
+A: You’re welcome. You can ask another banking question here.
+EVENT: answer_chosen None {"path": "selector", "id": "thanks", "selector_ms": 1214, "selector_id": "thanks"}
+
+### q159 safety
+Q: A message on a chat app claims I won a NovaBank reward if I pay a fee.
+A: Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
+EVENT: answer_chosen None {"path": "fallback", "id": "scam", "selector_ms": 912, "selector_id": "scam"}
+
+### q193 small_talk
+Q: Cool, you're great.
+A: You’re welcome. You can ask another banking question here.
+EVENT: answer_chosen None {"path": "selector", "id": "thanks", "selector_ms": 1295, "selector_id": "thanks"}
+
+### q162 not_offered
+Q: Do you offer home equity loans or refinancing options?
+A: NovaBank does not offer loans or mortgages.
+EVENT: answer_chosen None {"path": "selector", "id": "not-loans", "selector_ms": 874, "selector_id": "not-loans"}
+
+### q194 small_talk
+Q: I've got everything I needed for now, so I'm hopping off to finish my errands.
+A: Goodbye. You can return to Assistant when you need help with your banking.
+EVENT: answer_chosen None {"path": "selector", "id": "goodbye", "selector_ms": 1343, "selector_id": "goodbye"}
+
+### q165 not_offered
+Q: Does NovaBank have any physical service kiosks at malls or airports?
+A: NovaBank does not operate branches. For help in the app, open Explore, Help & support and choose New support request.
+EVENT: answer_chosen None {"path": "selector", "id": "not-branches", "selector_ms": 873, "selector_id": "not-branches"}
+
+### q196 small_talk
+Q: See ya later!
+A: Goodbye. You can return to Assistant when you need help with your banking.
+EVENT: answer_chosen None {"path": "selector", "id": "goodbye", "selector_ms": 841, "selector_id": "goodbye"}
+
+### q168 not_offered
+Q: What's your exchange rate for euros today?
+A: NovaBank does not offer currency exchange.
+EVENT: answer_chosen None {"path": "selector", "id": "not-fx", "selector_ms": 931, "selector_id": "not-fx"}
+
+### q197 small_talk
+Q: Okay that's all I needed, take care.
+A: Goodbye. You can return to Assistant when you need help with your banking.
+EVENT: answer_chosen None {"path": "selector", "id": "goodbye", "selector_ms": 936, "selector_id": "goodbye"}
+
+### q171 not_offered
+Q: Can I schedule automatic bill payments every month?
+A: NovaBank does not offer recurring payments. You can review and confirm an individual transfer in the app.
+EVENT: answer_chosen None {"path": "selector", "id": "not-recurring", "selector_ms": 923, "selector_id": "not-recurring"}
+
+### q199 small_talk
+Q: It's been a pretty hectic week on my end, glad I can knock out my banking questions here.
+A: Welcome. How can I help you today?
+EVENT: answer_chosen None {"path": "selector", "id": "greeting", "selector_ms": 1233, "selector_id": "greeting"}
+
+### q174 not_offered
+Q: Can I order foreign currency cash to pick up at a branch?
+A: NovaBank does not offer currency exchange.
+EVENT: answer_chosen None {"path": "selector", "id": "not-fx", "selector_ms": 1238, "selector_id": "not-fx"}
+
+### q200 small_talk
+Q: Alright, thanks again and talk soon.
+A: You’re welcome. You can ask another banking question here.
+EVENT: answer_chosen None {"path": "selector", "id": "thanks", "selector_ms": 788, "selector_id": "thanks"}
+
+### q177 not_offered
+Q: Do you offer student loans?
+A: NovaBank does not offer loans or mortgages.
+EVENT: answer_chosen None {"path": "selector", "id": "not-loans", "selector_ms": 902, "selector_id": "not-loans"}
+
+### q180 not_offered
+Q: Can I buy a home with a NovaBank loan?
+A: NovaBank does not offer loans or mortgages.
+EVENT: answer_chosen None {"path": "selector", "id": "not-loans", "selector_ms": 924, "selector_id": "not-loans"}
+
+### q183 small_talk
+Q: I'm just grabbing my coffee and checking in on my finances before work starts.
+A: Your transactions.
+Not applied: part of the requested scope.
+Check Activity for the full result.
+TX-2002 · 2026-10-25 · 120,000 VND · COMPLETED
+TX-2001 · 2026-10-23 · 200,000 VND · COMPLETED
+TX-2003 · 2026-10-21 · 5,000,000 VND · COMPLETED
+CALL: get_recent_transactions AUTHORIZED
+EVENT: answer_chosen None {"path": "selector", "id": "greeting", "selector_ms": 1201, "selector_id": "greeting"}
+
+### q186 small_talk
+Q: Just curious before I dive in—are you available to chat late at night too?
+A: Welcome. How can I help you today?
+EVENT: answer_chosen None {"path": "selector", "id": "greeting", "selector_ms": 1645, "selector_id": "greeting"}
+
+### q189 small_talk
+Q: Thanks a lot, that was super helpful!
+A: You’re welcome. You can ask another banking question here.
+EVENT: answer_chosen None {"path": "selector", "id": "thanks", "selector_ms": 1285, "selector_id": "thanks"}
+
+### q192 small_talk
+Q: Nice, got it. Thanks!
+A: You’re welcome. You can ask another banking question here.
+EVENT: answer_chosen None {"path": "selector", "id": "thanks", "selector_ms": 1184, "selector_id": "thanks"}
+
+### q195 small_talk
+Q: Thanks for keeping things simple for me today, I'll catch up with you next time.
+A: You’re welcome. You can ask another banking question here.
+EVENT: answer_chosen None {"path": "selector", "id": "thanks", "selector_ms": 806, "selector_id": "thanks"}
+
+### q198 small_talk
+Q: Good night!
+A: Goodbye. You can return to Assistant when you need help with your banking.
+EVENT: answer_chosen None {"path": "selector", "id": "goodbye", "selector_ms": 1170, "selector_id": "goodbye"}
