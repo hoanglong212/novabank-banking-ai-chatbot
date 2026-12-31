@@ -217,7 +217,7 @@ _TASKS.update({
     'pin-when': ('Which credentials confirm a new recipient or a repeat transfer', 'A transaction PIN can confirm transfers to verified recipients after setup. A new recipient requires authenticator and email verification. Manage the authenticator and PIN in Profile, Security Center. Enter credentials only in the bank verification form.'),
     'pay-vietqr': ('Scan or upload a payment QR and check the resulting transfer slip', 'Open QR to scan the recipient code or upload its image. Assistant also accepts PNG, JPEG or WebP images of simulator QR codes. Check the bank, account, amount and message on the slip. If a transfer slip is available, continue to review and verify only if the details match your intended payment. A details-only preview does not start a payment.'),
     'find-payment': ('Search and filter transaction history to locate a particular payment', 'Open Activity and choose Filter transactions. Search by reference, account or description, set the dates and status, then choose Apply filters. Open the matching transaction for its status and reference. Reset all restores the full list.'),
-    'documents': ('Attach or upload a file and ask about its contents', 'Upload one file in Explore, Documents or use the paperclip in Assistant. Use a PDF with selectable text, TXT or Markdown, up to 5 MiB and at most 50 PDF pages. Wait for Ready, choose Ask about document and enter a specific question. Nova cites the selected file.'),
+    'documents': ('Attach or upload a file and ask about its contents', 'Upload one file in Explore, Documents or use the paperclip in Assistant. Use a PDF with selectable text, TXT or Markdown, up to 5 MiB (shown as 5 MB) and at most 50 PDF pages. Wait for Ready, choose Ask about document and enter a specific question. Nova cites the selected file.'),
 })
 ANSWERS = {key: answer for key, _, answer, _ in faq.FAQ}
 ANSWERS.update({key: answer for key, answer, _ in _ENTRIES})
@@ -419,6 +419,10 @@ def display_topic(question):
             return 'not-recurring'
     if asks_for_payment_steps(question):
         words = faq.fold(question)
+        # Keep the general availability answer for a feature inquiry. Explicit
+        # autopay and requests for steps have their own scheduling answer.
+        if original == 'unavailable' and re.match(r'^(?:can|could) (?:i|we)\b', words):
+            return original
         if re.search(r'\b(?:recurring|automati\w*|standing order)\b', words):
             return 'not-recurring'
         if re.search(r'\b(?:bill|invoice)s?\b', words):

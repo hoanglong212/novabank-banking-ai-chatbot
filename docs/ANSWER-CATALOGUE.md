@@ -184,7 +184,7 @@ Open Explore, Documents and choose a ready file. Select Summarize this document 
 
 ## documents
 
-Upload one file in Explore, Documents or use the paperclip in Assistant. Use a PDF with selectable text, TXT or Markdown, up to 5 MiB and at most 50 PDF pages. Wait for Ready, choose Ask about document and enter a specific question. Nova cites the selected file.
+Upload one file in Explore, Documents or use the paperclip in Assistant. Use a PDF with selectable text, TXT or Markdown, up to 5 MiB (shown as 5 MB) and at most 50 PDF pages. Wait for Ready, choose Ask about document and enter a specific question. Nova cites the selected file.
 
 ## edit-goal
 

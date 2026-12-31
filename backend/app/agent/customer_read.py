@@ -74,7 +74,7 @@ def payee_search(text):
     words = fold(text).strip().rstrip('?.!')
     name = r'(?P<name>[\w&-]+(?: [\w&-]+){0,5}?)'
     for pattern in (
-        r'(?:is|was|whether|if) (?:my )?' + name + r' (?:already )?(?:saved|listed|stored|in my (?:list of )?(?:saved )?(?:payees|recipients))\b',
+        r'(?:^(?:is|was) |\b(?:whether|if) )(?:my )?' + name + r' (?:(?:is|was) )?(?:already )?(?:saved|listed|stored|in my (?:list of )?(?:saved )?(?:payees|recipients))\b',
         r'(?:payee|recipient) (?:named|called) ' + name + r'$',
     ):
         if found := re.search(r'\b' + pattern, words):

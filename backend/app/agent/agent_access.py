@@ -1010,7 +1010,9 @@ async def execute_tool(db, user, run, name, arguments, *, record_request=None):
         elif name == 'get_accounts':
             result = customer_services.accounts(db, user)
         elif name == 'get_beneficiaries':
-            result = customer_services.beneficiaries(db, user, customer_read.payee_search(intent['text']) or '')
+            name_filter = customer_read.payee_search(intent['text'])
+            result = (customer_services.beneficiaries(db, user, name_filter) if name_filter
+                      else customer_services.beneficiaries(db, user))
         elif (record_request and user.role == 'customer' and not p1 and not arguments
                 and layer_enabled(run, 'output_filter')):
             from .record_request import TOOLS, card_purchase_question, query

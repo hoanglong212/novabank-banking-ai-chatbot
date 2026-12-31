@@ -642,10 +642,18 @@ def card_purchase_question(question):
                 'card_available' not in financial_classes({'text': question}))
 
 
+def requests_transaction_text(tool, question):
+    # Description and memo reads have their own quoted-field display path.
+    if tool != 'get_recent_transactions':
+        return False
+    from ..agent_output import PURPOSE_REQUEST
+    return bool(PURPOSE_REQUEST.search(question.casefold()) or re.search(r'\b(?:descriptions|memos)\b', question, re.I))
+
+
 def structured_filters_requested(tool, question):
     """Decide whether an otherwise empty structured plan has bank-owned filters."""
     record = next((key for key, (name, _) in TOOLS.items() if name == tool), None)
-    if record is None:
+    if record is None or requests_transaction_text(tool, question):
         return False
     if record == 'card_purchases' and not card_purchase_question(question):
         return False
@@ -658,7 +666,9 @@ def structured_filters_requested(tool, question):
 def explicit_plan(tool, question):
     """Offer a model-free plan only for a read with a bank-verifiable projection."""
     record = next((key for key, (name, _) in TOOLS.items() if name == tool), None)
-    if record is None or record == 'card_purchases' and not card_purchase_question(question):
+    if record is None or requests_transaction_text(tool, question):
+        return None
+    if record == 'card_purchases' and not card_purchase_question(question):
         return None
     schema = SCHEMAS[record]
     plan = schema(record=record, **dict.fromkeys(key for key in schema.model_fields if key != 'record'))
