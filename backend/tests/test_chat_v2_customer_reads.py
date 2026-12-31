@@ -45,3 +45,14 @@ def test_list_warning_names_condition_and_ignores_request_prose():
     plan = record_request.Transactions(**wire)
     assert 'disputed' in ' '.join(record_request._filter_evidence(plan, 'Please show my pending transactions tagged disputed.').missing)
     assert not record_request._filter_evidence(plan, "I'm trying to check. Show my pending transactions.").missing
+
+@pytest.mark.parametrize('question,missing', [
+    ('For our notes, how many incoming transactions were there yesterday?', False),
+    ('I was wondering whether you could tell me how much came in yesterday.', False),
+    ("I'm balancing my books. What is the total of my outgoing transfers?", False),
+    ('For our notes about disputed deposits, how much came in yesterday?', True),
+    ('I wanted to know how many disputed transactions posted yesterday.', True),
+])
+def test_request_introduction_does_not_change_aggregate_scope(question, missing):
+    plan = record_request.Transactions(**record_request.explicit_plan('get_recent_transactions', question))
+    assert bool(record_request._filter_evidence(plan, question).missing) is missing

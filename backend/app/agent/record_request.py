@@ -298,13 +298,29 @@ class FilterEvidence:
     spans: list[tuple[int, int]]
 
 
+# Matrix clauses such as "I was wondering whether you could tell me ..." take
+# the question as their object. Mask just the introduction in the original
+# text, before aggregate cues are masked; leave all words of the question.
+_INQUIRY = re.compile(
+    r"(?:^|(?<=[.!?;,]))\s*(?:i(?:'m| am| was)?\s*(?:wondering|wonder|would like to know|wanted to know)"
+    r"(?:\s+(?:if|whether)\s+you\s+(?:can|could|would)\s+(?:tell|show|give)\s+me)?"
+    r"|(?:would|do) you mind (?:checking|telling me|showing me))\s+"
+    r"(?=(?:how (?:much|many)|what|which|when|whether|the (?:sum|total|count))\b)")
+# A self-contained purpose aside describes the customer, with no room for
+# additional qualifiers ("for my notes about groceries" must remain in scope).
+_BOOKKEEPING_ASIDE = re.compile(
+    r"(?:^|(?<=[.!?;,]))\s*(?:for (?:my|our) (?:notes|records|bookkeeping)"
+    r"|(?:i(?:'m| am)|we(?:'re| are)) (?:doing|balancing) (?:my|our|the) books)\s*(?=[,.!?;])")
+
+
 def _unapplied_conditions(words, record, covered, figure):
     missing = []
     # Remove only spans with actual query evidence. A list warns on restrictions
     # (arguments of prepositions/operators or modifiers of a record noun).
     # Aggregates also fail closed on unclassified content in the record clause.
     masked = list(words)
-    for lo, hi in covered:
+    introductions = (m.span() for pattern in (_INQUIRY, _BOOKKEEPING_ASIDE) for m in pattern.finditer(words))
+    for lo, hi in [*covered, *introductions]:
         masked[lo:hi] = ' ' * (hi - lo)
     residual = ''.join(masked)
     residual = re.sub(r'\b(?:where|whose|that|with)\s+(?=$|[?!.;])', ' ', residual)
