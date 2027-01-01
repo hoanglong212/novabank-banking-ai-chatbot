@@ -228,6 +228,27 @@ _EXTERNAL = "id IN ('dec-ext','c')"
     ('How much did I move inside NovaBank last month?', _DEC+' AND '+_INTERNAL, 'sum', 'out'),
     ('Sum transactions on January 1, 2027.', "date='2027-01-01'", 'sum', None),
     ('Count my pending credits over 180 VND.', "status='PENDING' AND amount_vnd>180", 'count', 'in'),
+    # Reserved after the parser corrections in 77d53a8.
+    ('Count incoming transfers inside NovaBank in December 2026.', _DEC + ' AND ' + _INTERNAL, 'count', 'in'),
+    ('How much did we transfer to other banks last month?', _DEC + ' AND ' + _EXTERNAL, 'sum', 'out'),
+    ('How many transactions at Maple Works last year?', "description='Maple Works' AND date<'2027-01-01'", 'count', None),
+    ('Sum completed debits above 90000 VND.', "status='COMPLETED' AND amount_vnd>90000", 'sum', 'out'),
+    ('Count my debits below 160 VND in November.', "date LIKE '2026-11-%' AND amount_vnd<160", 'count', 'out'),
+    ('How much in pending credits yesterday?', "date='2027-01-03' AND status='PENDING'", 'sum', 'in'),
+    ('Count entries over 100000 VND on December 3.', "date='2026-12-03' AND amount_vnd>100000", 'count', None),
+    ('Sum transactions at Clover Press on December 1.', "date='2026-12-01' AND description='Clover Press'", 'sum', None),
+    ('Count transactions with Clover Press on December 2.', "date='2026-12-02' AND description='Clover Press'", 'count', None),
+    ('Count my completed internal transfers since January 1.', "status='COMPLETED' AND date>='2027-01-01' AND " + _INTERNAL, 'count', None),
+    ('Total of failed interbank transfers last year?', "status='FAILED' AND date<'2027-01-01' AND " + _EXTERNAL, 'sum', None),
+    ('How much did I send inside NovaBank on December 1?', "date='2026-12-01' AND " + _INTERNAL, 'sum', 'out'),
+    ('How many outgoing transfers before December 1?', "date<'2026-12-01' AND (" + _INTERNAL + ' OR ' + _EXTERNAL + ')', 'count', 'out'),
+    ('Count credits below 175 VND.', 'amount_vnd<175', 'count', 'in'),
+    ('Total of completed payments after December 30?', "date>'2026-12-30' AND status='COMPLETED'", 'sum', None),
+    ('Sum payments in the transport category last quarter.', "date LIKE '2026-1_%' AND id='c'", 'sum', None),
+    ('How much in refunds this calendar year?', "date>='2027-01-01' AND id='d'", 'sum', None),
+    ('How many incoming transactions during December 2026?', _DEC, 'count', 'in'),
+    ('Count failed QR payments in November.', "date LIKE '2026-11-%' AND status='FAILED' AND id='c'", 'count', None),
+    ('Total of outgoing transactions categorized as transfer?', "id='g'", 'sum', 'out'),
 ])
 def test_held_out_transaction_figures(db, question, predicate, mode, direction):
     plan = record_request.Transactions(**record_request.explicit_plan('get_recent_transactions', question))
@@ -255,6 +276,19 @@ def test_held_out_transaction_figures(db, question, predicate, mode, direction):
     ('How many internet bills remain unpaid?', 'internet', 'UNPAID', 'count'),
     ('Sum all my bills.', None, None, 'sum'),
     ('How many paid invoices do I have?', None, 'PAID', 'count'),
+    # Additional independent bill questions reserved after the parser changes.
+    ('Total value of paid water bills?', 'water', 'PAID', 'sum'),
+    ('How many mobile invoices are unpaid?', 'mobile', 'UNPAID', 'count'),
+    ('How much in paid electricity invoices?', 'electricity', 'PAID', 'sum'),
+    ('Count outstanding electricity bills.', 'electricity', 'UNPAID', 'count'),
+    ('Total of my mobile bills?', 'mobile', None, 'sum'),
+    ('Count all my paid internet bills.', 'internet', 'PAID', 'count'),
+    ('How much do I owe on water invoices?', 'water', 'UNPAID', 'sum'),
+    ('How many of my bills are unpaid?', None, 'UNPAID', 'count'),
+    ('Count my internet invoices.', 'internet', None, 'count'),
+    ('What is the total of paid bills?', None, 'PAID', 'sum'),
+    ('How many bills do I have?', None, None, 'count'),
+    ('How much in unpaid internet bills?', 'internet', 'UNPAID', 'sum'),
 ])
 def test_held_out_bill_figures(db, question, category, status, mode):
     db.executescript("""

@@ -517,9 +517,21 @@ def guidance_only(question, topic=None):
                          r'(?:freeze|unfreeze|lock|unlock|update|change|save|pay|download|raise|lower|close|use|contact|check|give|undo|schedule)\b'
                          r'|(?:does (?:the bank|novabank)|do you) (?:offer|support|provide|sell)\b)', words))
 
+# Process questions use generic subjects; a specific transfer's elapsed time
+# or status is a lookup and must still reach the record path.
+_FEATURE_QUESTION = re.compile(
+    r"^(?:how long (?:do|does) (?!my\b|our\b|this\b|that\b).{1,80}\btake\b|"
+    r"what (?:happens (?:if|to|when)|(?:details|information|info|documents?) (?:do|would) (?:i|we) need)\b|"
+    r"where (?:in|on) (?:the |this |my )?(?:app|website|screen) (?:can|do|should) (?:i|we)\b|"
+    r"(?:does|will|would) \w+ing\b.{1,80}\b(?:affect|prevent|stop|change)\b)"
+)
+
+
 def requests_instructions(question):
     """Presentation decision made after the bank has bound authority for this run."""
     words = faq.fold(question)
+    if _FEATURE_QUESTION.search(words) and not explicit_record_lookup(question):
+        return True
     if re.match(r'^(?:do i need|what happens if)\b', words):
         return True
     if re.match(r'^(?:please[, ]+)?can (?:i|we)\b', words):

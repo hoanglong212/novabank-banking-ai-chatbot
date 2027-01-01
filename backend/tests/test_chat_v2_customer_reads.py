@@ -56,3 +56,22 @@ def test_list_warning_names_condition_and_ignores_request_prose():
 def test_request_introduction_does_not_change_aggregate_scope(question, missing):
     plan = record_request.Transactions(**record_request.explicit_plan('get_recent_transactions', question))
     assert bool(record_request._filter_evidence(plan, question).missing) is missing
+
+
+def test_feature_questions_and_specific_record_timing():
+    from app.customer_answers import requests_instructions
+
+    for question in (
+        'How long do bill payments take to settle?',
+        'What happens to an invoice when I settle it?',
+        'What information would we need to add a recipient?',
+        'Will pausing a card stop my payments?',
+        'Where on the website can we find our receipts?',
+    ):
+        assert requests_instructions(question), question
+    for question in (
+        'How long did my last payment take?',
+        'How long does this transfer take?',
+        'Show yesterday’s transfers.',
+    ):
+        assert not requests_instructions(question), question
