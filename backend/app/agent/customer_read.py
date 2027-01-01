@@ -47,7 +47,7 @@ def daily_transfer_position(text):
 
 def single_transfer_position(text):
     scope = r'(?:per[ -]transfer|(?:one|single|individual) (?:payment|transfer)|at (?:once|a time))'
-    limit = r'(?:maximum|limit|cap|ceiling|allowance|most)'
+    limit = r'(?:maximum|limit|cap|ceiling|allowance|most|how much (?:can|could|may) (?:i|we) (?:send|transfer|move|pay))'
     return bool(re.search(r'\b' + scope + r'\b.{0,40}\b' + limit + r'\b|\b' +
                           limit + r'\b.{0,40}\b' + scope + r'\b', text))
 

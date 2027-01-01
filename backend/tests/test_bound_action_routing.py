@@ -41,8 +41,7 @@ def run_scripted_turn(client, alice, monkeypatch, question, *, proposal=None, re
             elif 'ids' in properties or 'id' in properties:
                 model_calls.append('selector')
                 allowed = properties['ids']['items']['enum'] if 'ids' in properties else properties['id']['enum']
-                choice = ('freeze' if record == 'guidance' and 'freeze' in allowed else
-                          'own-records' if 'own-records' in allowed else 'unknown-charge')
+                choice = 'own-records' if 'own-records' in allowed else 'freeze' if 'freeze' in allowed else 'unknown-charge'
                 answer = chooser_reply(properties, choice)
             elif 'needs_advice' in properties:
                 answer = {'needs_advice': False, 'topic': 'none'}

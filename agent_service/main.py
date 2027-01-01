@@ -586,7 +586,7 @@ async def run_events(authorization, context):
                                 # The customer asked for instructions. Reuse the available
                                 # catalogue fallback without starting a fresh selector deadline.
                                 selected = route.get('fallback') if route.get('fallback') in topics else 'menu'
-                            selector_finish.pop('second_topic')
+                            selector_finish.pop('second_topic', None)
                             topic = selected if selected in topics else 'menu'
                             selector_finish.update(selection='ANSWER:' + topic, instructions_only=True)
                         elif identified == 'guidance' and topic and topic != RECORD_ROUTE:

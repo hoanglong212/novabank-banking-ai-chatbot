@@ -46,3 +46,8 @@ def test_saved_recipient_bank_is_a_filter_only_when_named():
     assert customer_read.recipient_bank_predicate('Which payees use Rowan Bank?') == ('named', 'rowan bank')
     assert customer_read.recipient_bank_predicate('List payees at other banks.') == ('external', '')
     assert customer_read.recipient_bank_predicate('Show my saved payees with their bank names.') is None
+
+
+
+def test_single_transfer_capacity_question_routes_to_cap():
+    assert customer_read.route('How much could we move in a single payment?') == 'get_transfer_limit'
