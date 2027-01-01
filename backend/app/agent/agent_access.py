@@ -737,8 +737,12 @@ def context(db, user, run):
             catalogue_context['guidance_route'] = {
                 'fallback': fallback, 'immediate': prior or (fallback if fallback in DISPLAY_SAFETY else immediate_id(intent['text'], fallback))}
         simple_lookup = re.fullmatch(r'(?i)(?:show|list|display) (?:my |the )?(?:accounts|cards|bills|tickets|transactions|payees)[.?! ]*', intent['text'].strip())
+        from .record_request import requests_transaction_text
+        # A quoted memo is a field of the already-authorized transaction read.
+        # The structured filter path intentionally does not interpret its contents.
         explicit_owned_set = (explicit_record_lookup(intent['text']) and customer_read.PERSONAL.search(fold(intent['text']))
-                              and hint.get('tool') == 'get_support_tickets')
+                              and (hint.get('tool') == 'get_support_tickets'
+                                   or requests_transaction_text(hint.get('tool'), intent['text'])))
         simple_lookup = simple_lookup or explicit_owned_set or hint.get('tool') in (
             'get_beneficiaries', 'get_savings', 'get_transfer_limit')
         if selector_question and hint.get('read_route') and not simple_lookup and not hint.get('clarification') and not p1:
