@@ -202,7 +202,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                 rule = [primary] if primary in customer_answers.DISPLAY_SAFETY else []
                 refined = primary in {'scam', 'clicked-link', 'lost-card'} and reported[0] in (candidates or ())
                 if rule and refined:
-                    safety_ids = reported[:1]
+                    # Keep the bank's incident when the independent shortlist ranks it first.
+                    safety_ids = rule if candidates[0] == primary else reported[:1]
                 elif customer_answers.qr_safety_report(intent['text']):
                     safety_ids = rule
                 else:
