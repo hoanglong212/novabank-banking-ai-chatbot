@@ -1,6 +1,8 @@
 """Customer-scoped evidence for numeric predicates and item-level deposit answers."""
 import json
 
+import pytest
+
 from app.agent import customer_read, customer_records, record_request
 from tests.test_chat_v2_figures import Vault, db, grouped_oracle  # noqa: F401
 
@@ -51,3 +53,28 @@ def test_saved_recipient_bank_is_a_filter_only_when_named():
 
 def test_single_transfer_capacity_question_routes_to_cap():
     assert customer_read.route('How much could we move in a single payment?') == 'get_transfer_limit'
+
+
+@pytest.mark.parametrize('question,expected_first', [
+    ('List my biggest spending in December.', 'dec-ext'),
+    ('List my oldest expenses in December.', 'dec-out'),
+    ('Show my newest purchases in December.', 'b'),
+])
+def test_spending_lists_exclude_larger_incoming_transfer(db, question, expected_first):
+    # The December fixture contains an incoming transfer of 7,000,000 VND.
+    plan = record_request.Transactions(**record_request.explicit_plan('get_recent_transactions', question))
+    result = record_request.query(db, 'customer', plan, question)
+    assert result['record_filter']['applied']['direction'] == 'outgoing'
+    assert not result['record_filter']['unapplied']
+    ids = [row['id'] for row in result['items']]
+    assert ids[0] == expected_first
+    assert set(ids) <= {'dec-out', 'dec-ext', 'b'}
+
+
+@pytest.mark.parametrize('noun', ['spending', 'expenses', 'purchases'])
+def test_spending_total_sums_only_december_outflows(db, noun):
+    question = f'Total {noun} in December?'
+    plan = record_request.Transactions(**record_request.explicit_plan('get_recent_transactions', question))
+    result = record_request.query(db, 'customer', plan, question)
+    assert not result['record_filter']['unapplied']
+    assert result['matching_records'] == 3 and result['total_vnd'] == 300_140

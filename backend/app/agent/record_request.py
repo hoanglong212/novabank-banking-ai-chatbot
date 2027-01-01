@@ -111,7 +111,7 @@ FILTER_WORDS = {
     },
     'direction': {
         'incoming': r'came in|incoming|inbound|credits?(?! card)|credited|deposits? (?:arrived|credited|from|over)|(?:salary|payroll) (?:hit|arrived|posted)|(?:money|funds?) (?:in|received|came in|came into|went into)|receive[ds]?|(?:came|come|went) into',
-        'outgoing': r'(?:i|we) (?:transferred|moved)|spending(?= transactions?)|outgoing|outbound|debits?|debited|money[ -]out|(?:money|funds?) went out|(?:going|went) out of (?:my |our |the )?accounts?|going out of|(?:sent|transferred|paid|moved) out|payment out of|funds? left|left my account|payments? out|withdrawals?|(?:i|we) (?:already )?(?:sent|paid)|did (?:i|we) (?:send|pay|make)|(?:i|we) made|(?:sent|paid) (?:out|to)',
+        'outgoing': r'(?:i|we) (?:transferred|moved)|outgoing|outbound|debits?|debited|money[ -]out|(?:money|funds?) went out|(?:going|went) out of (?:my |our |the )?accounts?|going out of|(?:sent|transferred|paid|moved) out|payment out of|funds? left|left my account|payments? out|withdrawals?|(?:i|we) (?:already )?(?:sent|paid)|did (?:i|we) (?:send|pay|make)|(?:i|we) made|(?:sent|paid) (?:out|to)',
     },
     'order': {
         'newest': r'latest|newest|most recent(?:ly)?|recent first|last(?= (?:[\w-]+ )?(?:transactions?|transfers?|payments?|entries|receipts?|tickets?|purchases?))',
@@ -314,7 +314,7 @@ _ONE = re.compile(r'\b(?:the|my) (?:single |top |biggest |largest |smallest |lat
 _ACTOR_TRANSFER = (r'(?:(?:did|have|had) (?:i|we)|(?:i|we)(?: have| had| did|\'ve|\'d)?) '
                    r'(?:already |just |ever )?(?:transfer(?:red)?|sen[dt]|move[d]?|wire[d]?)')
 _PASSIVE_RECEIPT = r'(?:(?:was i|were we)|(?:i was|we were)) (?:sent|wired|transferred)'
-_SPENDING = r'(?:i|we) (?:did |have )?spen[dt]|(?:my|our) spending'
+_SPENDING = r'(?:i|we) (?:did |have )?spen[dt]|(?:(?:my|our) )?(?:spending|expenses?|purchases?)'
 _EXCEPT_OVERDUE = re.compile(r'\b(?:except|excluding|without) (?:the )?(?:overdue|past.due)(?: ones)?\b')
 _CARD_TYPES = re.compile(r'\b(debit|credit)(?= (?:and|or) (?:my )?(?:debit|credit) cards?\b| cards?\b)')
 

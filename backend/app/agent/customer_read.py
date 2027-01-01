@@ -166,6 +166,6 @@ def route(text):
     payroll_posting = (re.search(r'\b(?:salary|payroll|wages)\b', question)
                        and re.search(r'\b(?:hit|arrived|posted|credited)\b', question))
     if (TRANSACTIONS.search(question) or PAST_PAYMENT.search(question) or payroll_posting
-            or re.search(r'\b(?:came (?:in|into)|went into|came out of|spen[dt]|spending|refund(?:s|ed)?|transferred|moved)\b', question)):
+            or re.search(r'\b(?:came (?:in|into)|went into|came out of|spen[dt]|spending|expenses?|purchases?|refund(?:s|ed)?|transferred|moved)\b', question)):
         return 'get_recent_transactions'
     return None

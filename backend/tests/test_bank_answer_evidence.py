@@ -99,8 +99,10 @@ def test_interrupted_stream_stores_only_bank_text(client, alice, monkeypatch):
             raise httpx.ReadError('Interrupted synthetic stream')
     async def transport(request):
         if request.url.path == '/api/chat':
-            if json.loads(request.content).get('format'):
-                return httpx.Response(200, json={'message': {'content': '{"id":"own-records"}'}})
+            if schema := json.loads(request.content).get('format'):
+                from tests.agent_acceptance_helpers import chooser_reply
+                reply = chooser_reply(schema['properties'], 'own-records')
+                return httpx.Response(200, json={'message': {'content': json.dumps(reply)}})
             return httpx.Response(200, stream=Interrupted())
         response = client.post(request.url.path, headers=token, json=json.loads(request.content))
         return httpx.Response(response.status_code, json=response.json())
