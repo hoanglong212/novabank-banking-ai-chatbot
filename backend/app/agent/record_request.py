@@ -110,7 +110,7 @@ FILTER_WORDS = {
     },
     'direction': {
         'incoming': r'came in|incoming|inbound|credits?(?! card)|credited|deposits? (?:arrived|credited|from|over)|(?:salary|payroll) (?:hit|arrived|posted)|(?:money|funds?) (?:in|received|came in|came into|went into)|receive[ds]?|(?:came|come|went) into',
-        'outgoing': r'(?:i|we) (?:transferred|moved)|spending(?= transactions?)|outgoing|outbound|debits?|debited|money[ -]out|(?:money|funds?) went out|going out of|payment out of|funds? left|left my account|payments? out|withdrawals?|(?:i|we) (?:already )?(?:sent|paid)|did (?:i|we) (?:send|pay|make)|(?:i|we) made|(?:sent|paid) (?:out|to)',
+        'outgoing': r'(?:i|we) (?:transferred|moved)|spending(?= transactions?)|outgoing|outbound|debits?|debited|money[ -]out|(?:money|funds?) went out|(?:going|went) out of (?:my |our |the )?accounts?|going out of|payment out of|funds? left|left my account|payments? out|withdrawals?|(?:i|we) (?:already )?(?:sent|paid)|did (?:i|we) (?:send|pay|make)|(?:i|we) made|(?:sent|paid) (?:out|to)',
     },
     'order': {
         'newest': r'latest|newest|most recent(?:ly)?|recent first|last(?= (?:[\w-]+ )?(?:transactions?|transfers?|payments?|entries|receipts?|tickets?|purchases?))',
@@ -230,9 +230,10 @@ def _calendar_periods(words, today):
 
 def named_counterparty(question):
     # Treat named merchants and recipients as search text, never as a transfer destination or SQL.
+    boundary = r'(?i:in|on|during|over|for|last|this|today|yesterday|tomorrow|before|after|since|between)'
     match = re.search(r'\b(?:at|with|from|to)\s+(?:my saved payee\s+)?'
-                      r'(["“][^"”]{2,60}["”]|[A-Z][\w&-]+(?:\s+(?!(?:During|Last|This|On|In)\b)[A-Z][\w&-]+){0,4})'
-                      r'(?=\s+(?:in|on|during|over|for|last|this)\b|[?.!]|$)', question)
+                      rf'(["“][^"”]{{2,60}}["”]|[A-Z][\w&-]+(?:\s+(?!{boundary}\b)[A-Z][\w&-]+){{0,4}})'
+                      rf'(?=\s+{boundary}\b|[?.!]|$)', question)
     if match:
         name = match[1].strip('"“”')
         if name.casefold() not in {'novabank', 'vnd'} and name.casefold() not in MONTHS and name.casefold() not in WEEKDAYS:
@@ -240,7 +241,7 @@ def named_counterparty(question):
     entered = re.search(
         r'\b(?:at|with|(?:to|from) (?:my |the )?(?:payee|recipient))\s+'
         r'((?!(?:my|the|a|an|your|a debit|debit|credit|least|most)\b)[\w&-]+(?: [\w&-]+){0,4}?)'
-        r'(?=\s+(?:in|on|during|over|for|last|this)\b|[?.!]|$)', question, re.I)
+        rf'(?=\s+{boundary}\b|[?.!]|$)', question, re.I)
     return entered[1] if entered else None
 
 
@@ -447,7 +448,7 @@ def _filter_evidence(plan, question):
             options = {key: options[key] for key in STATUSES[record]}
             if record == 'bills':
                 options['paid'] += r'|(?:i|we) (?:last |already )?paid|(?:i|we) (?:last )?pay|(?:i|we) spen[dt] on'
-                options['unpaid'] += r'|amount (?:still )?due|balance (?:still )?due'
+                options['unpaid'] += r'|amount (?:still )?due|balance (?:still )?due|(?:remain(?:s|ed)?|(?:is|are|were) still) unpaid'
         elif field == 'direction':
             options = {**options, 'incoming': options['incoming'] + '|' + _PASSIVE_RECEIPT,
                        'outgoing': '|'.join((options['outgoing'], _SPENDING, _ACTOR_TRANSFER))}

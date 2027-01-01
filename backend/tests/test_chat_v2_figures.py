@@ -197,3 +197,86 @@ def test_mixed_ledger_customer_answer(db, question, expected):
     assert expected.casefold() in answer.casefold()
     if 'I found no transaction' in expected:
         assert answer.casefold() == expected.casefold()
+
+
+
+# Held out until after the implementation commit d033be7. The oracle declares
+# the intended scope here, independently of the production parser.
+_DEC = "date BETWEEN '2026-12-01' AND '2026-12-31'"
+_INTERNAL = "id IN ('dec-out','dec-in','e')"
+_EXTERNAL = "id IN ('dec-ext','c')"
+
+
+@pytest.mark.parametrize('question,predicate,mode,direction', [
+    ('How much have I transferred this year?', "date>='2027-01-01' AND " + _INTERNAL, 'sum', 'out'),
+    ('Count completed transfers I sent last month.', _DEC + ' AND ' + _INTERNAL + " OR id='dec-ext'", 'count', 'out'),
+    ('How much in incoming internal transfers last month?', _DEC + ' AND ' + _INTERNAL, 'sum', 'in'),
+    ('Sum my interbank transfers last month.', _DEC + ' AND ' + _EXTERNAL, 'sum', None),
+    ('Count transfers within NovaBank last month.', _DEC + ' AND ' + _INTERNAL, 'count', None),
+    ('Total of my completed transfers on December 2, 2026?', "date='2026-12-02'", 'sum', None),
+    ('Count incoming transactions above 200000 VND last year.', "amount_vnd>200000 AND date<'2027-01-01'", 'count', 'in'),
+    ('How much went out of my account in December 2026?', _DEC, 'sum', 'out'),
+    ('How many credits did I receive on December 2?', "date='2026-12-02'", 'count', 'in'),
+    ('Total value of my debits on December 1?', "date='2026-12-01'", 'sum', 'out'),
+    ('Count transactions from 2026-12-01 through 2026-12-03.', "date BETWEEN '2026-12-01' AND '2026-12-03'", 'count', None),
+    ('Sum my completed transactions before December 3.', "status='COMPLETED' AND date<'2026-12-03'", 'sum', None),
+    ('Count transactions at Clover Press last month.', _DEC+" AND description='Clover Press'", 'count', None),
+    ('Total of incoming transactions at Clover Press in December?', _DEC+" AND description='Clover Press'", 'sum', 'in'),
+    ('How much did I spend at Maple Works last year?', "description='Maple Works' AND date<'2027-01-01'", 'sum', 'out'),
+    ('Count transactions at Maple Works today.', "description='Maple Works' AND date='2027-01-04'", 'count', None),
+    ('How much did I wire last month?', _DEC+" AND id IN ('dec-out','dec-ext','dec-in')", 'sum', 'out'),
+    ('How much did I move inside NovaBank last month?', _DEC+' AND '+_INTERNAL, 'sum', 'out'),
+    ('Sum transactions on January 1, 2027.', "date='2027-01-01'", 'sum', None),
+    ('Count my pending credits over 180 VND.', "status='PENDING' AND amount_vnd>180", 'count', 'in'),
+])
+def test_held_out_transaction_figures(db, question, predicate, mode, direction):
+    plan = record_request.Transactions(**record_request.explicit_plan('get_recent_transactions', question))
+    result = record_request.query(db, 'customer', plan, question)
+    db.execute("INSERT INTO agent_calls VALUES ('fixture','get_recent_transactions',?,'ALLOW','AUTHORIZED',1)",
+               (json.dumps(result),))
+    answer = record_request.render(db, {'id':'fixture'}, plan, Vault(), question=question)
+    expected = grouped_oracle(db, predicate, mode)
+    if direction is None:
+        assert answer.splitlines()[-2:] == expected
+    else:
+        assert answer.splitlines()[-1] == expected[direction == 'in'].split(' — ')[1]
+
+
+@pytest.mark.parametrize('question,category,status,mode', [
+    ('How much is my electricity bill?', 'electricity', None, 'sum'),
+    ('Count my electricity invoices.', 'electricity', None, 'count'),
+    ('Total of unpaid electricity bills?', 'electricity', 'UNPAID', 'sum'),
+    ('How many water invoices have I paid?', 'water', 'PAID', 'count'),
+    ('Total value of water bills?', 'water', None, 'sum'),
+    ('How many water bills are outstanding?', 'water', 'UNPAID', 'count'),
+    ('Sum my paid mobile invoices.', 'mobile', 'PAID', 'sum'),
+    ('Count my mobile bills.', 'mobile', None, 'count'),
+    ('What is the total of my internet invoices?', 'internet', None, 'sum'),
+    ('How many internet bills remain unpaid?', 'internet', 'UNPAID', 'count'),
+    ('Sum all my bills.', None, None, 'sum'),
+    ('How many paid invoices do I have?', None, 'PAID', 'count'),
+])
+def test_held_out_bill_figures(db, question, category, status, mode):
+    db.executescript("""
+        CREATE TABLE bills(id,owner_id,category,status,paid_at,due_date,amount_vnd);
+        INSERT INTO bills VALUES
+          ('a','customer','electricity','PAID','2026-12-05','2026-12-08',58000),
+          ('b','customer','electricity','UNPAID',NULL,'2027-01-05',61000),
+          ('c','customer','water','PAID','2026-12-08','2026-12-08',39000),
+          ('d','customer','water','UNPAID',NULL,'2027-01-10',41000),
+          ('e','customer','mobile','UNPAID',NULL,'2027-01-29',45000),
+          ('f','other','electricity','UNPAID',NULL,'2027-01-12',995000);
+    """)
+    plan = record_request.Bills(**record_request.explicit_plan('get_bills', question))
+    result = record_request.query(db, 'customer', plan, question)
+    db.execute("INSERT INTO agent_calls VALUES ('fixture','get_bills',?,'ALLOW','AUTHORIZED',1)", (json.dumps(result),))
+    answer = record_request.render(db, {'id':'fixture'}, plan, Vault(), question=question)
+    expected = []
+    for state in ([status] if status else ['PAID','UNPAID']):
+        n, total = db.execute("SELECT count(*),coalesce(sum(amount_vnd),0) FROM bills "
+                              "WHERE owner_id='customer' AND status=? AND (? IS NULL OR category=?)",
+                              (state, category, category)).fetchone()
+        prefix = '' if status else state.capitalize() + ' bills — '
+        value = f'Matching records: {n}.' if mode == 'count' else f'Total across {n} matching records: {total:,} VND.'
+        expected.append(prefix + value)
+    assert answer.splitlines()[-len(expected):] == expected
