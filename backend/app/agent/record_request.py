@@ -284,6 +284,9 @@ _DISPLAY_COUNT = re.compile(r'\b(?:show|list|give me|which)\s+(?:(?:me|the) )?(\
                             + r')\b(?!\s+(?:days?|months?|weeks?|vnd|dong)\b)')
 _ONE = re.compile(r'\b(?:the|my) (?:single |top |biggest |largest |smallest |latest |newest |oldest |most recent |last |first )+'
                   r'(?:\w+ )?(?:transaction|transfer|payment|bill|purchase|charge|receipt|ticket)\b')
+_ACTOR_TRANSFER = (r'(?:(?:did|have|had) (?:i|we)|(?:i|we)(?: have| had| did|\'ve|\'d)?) '
+                   r'(?:already |just |ever )?(?:transfer(?:red)?|sen[dt]|move[d]?|wire[d]?)')
+_PASSIVE_RECEIPT = r'(?:(?:was i|were we)|(?:i was|we were)) (?:sent|wired|transferred)'
 _SPENDING = r'(?:i|we) (?:did |have )?spen[dt]|(?:my|our) spending'
 _EXCEPT_OVERDUE = re.compile(r'\b(?:except|excluding|without) (?:the )?(?:overdue|past.due)(?: ones)?\b')
 _CARD_TYPES = re.compile(r'\b(debit|credit)(?= (?:and|or) (?:my )?(?:debit|credit) cards?\b| cards?\b)')
@@ -322,6 +325,17 @@ def _unapplied_conditions(words, record, covered, figure):
     introductions = (m.span() for pattern in (_INQUIRY, _BOOKKEEPING_ASIDE) for m in pattern.finditer(words))
     for lo, hi in [*covered, *introductions]:
         masked[lo:hi] = ' ' * (hi - lo)
+    # Find the syntactic attachment before hiding matched transfer/bill nouns.
+    # Analyze only the residual words after the relative pronoun.
+    nouns = _RECORD_NOUNS[record]
+    heads = nouns + (r'|transfers?|debits?|credits?' if record == 'transactions' else '')
+    for found in re.finditer(r'\b(?:' + heads + r')\s+((?:that|which|whose|where)\s+[^.!?;,]+)', words):
+        start, end = found.span(1)
+        residual_words = ''.join(masked[start:end])
+        if any(m[0] not in _NEUTRAL and m[0] not in ('which', 'whose', 'where')
+               for m in _WORD.finditer(residual_words)):
+            missing.append(' '.join(residual_words.split()))
+            masked[start:end] = ' ' * (end - start)
     residual = ''.join(masked)
     residual = re.sub(r'\b(?:where|whose|that|with)\s+(?=$|[?!.;])', ' ', residual)
     clauses = re.split(r'[!?;]+|(?<!\d)\.|\.(?!\d)', residual)
@@ -435,7 +449,8 @@ def _filter_evidence(plan, question):
                 options['paid'] += r'|(?:i|we) (?:last |already )?paid|(?:i|we) (?:last )?pay|(?:i|we) spen[dt] on'
                 options['unpaid'] += r'|amount (?:still )?due|balance (?:still )?due'
         elif field == 'direction':
-            options = {**options, 'outgoing': options['outgoing'] + '|' + _SPENDING}
+            options = {**options, 'incoming': options['incoming'] + '|' + _PASSIVE_RECEIPT,
+                       'outgoing': '|'.join((options['outgoing'], _SPENDING, _ACTOR_TRANSFER))}
         elif field == 'order':
             allowed = {'tickets': {'newest', 'oldest'}, 'bills': options.keys()}.get(
                 record, {'newest', 'oldest', 'largest', 'smallest'})
@@ -579,7 +594,8 @@ def _filter_evidence(plan, question):
     transfer_terms = [m for m in matches(r'transfers?|transferred|transferring|(?:i|we) (?:did |have )?(?:sen[dt]|moved?)')
                       if not any(lo <= m.start() and m.end() <= hi for lo, hi in covered)
                       or m[0].endswith(('sent', 'transferred', 'moved'))]
-    if record == 'transactions' and (transfers := transfer_terms or matches('|'.join(TRANSFER_TYPES.values()))):
+    if record == 'transactions' and (transfers := transfer_terms or matches(_ACTOR_TRANSFER + '|' + _PASSIVE_RECEIPT)
+                                     or matches('|'.join(TRANSFER_TYPES.values()))):
         found = {label: hits for label, alias in TRANSFER_TYPES.items() if (hits := matches(alias))}
         spec['type'] = ' and '.join(found) or 'transfers'
         if re.search(r'\b(?:sent|moved|transferred) to\b', words):
@@ -721,6 +737,7 @@ def query(conn, owner, plan, question):
         if kind is not None:
             values.append(kind)
     if party := spec.get('merchant or payee'):
+        party_start = len(values)
         if plan.record == 'card_purchases':
             clauses.append('instr(lower(r.merchant),?)>0')
             values.append(party.lower())
@@ -731,6 +748,13 @@ def query(conn, owner, plan, question):
                 OR EXISTS (SELECT 1 FROM product_transaction_details p WHERE p.transaction_id=r.id
                            AND instr(lower(p.counterparty_name),?)>0))''')
             values.extend((party.lower(),)*3)
+        # An unknown phrase is not evidence that the customer spent zero.
+        # Check name existence separately from date, direction and other limits.
+        exists = conn.execute(f'SELECT 1 FROM {source} WHERE {ownership}=? AND {clauses[-1]} LIMIT 1',
+                              (owner, *values[party_start:])).fetchone()
+        if not exists:
+            return {'items': [], 'unknown_counterparty': True,
+                    'record_filter': {'record': plan.record, 'applied': spec, 'unapplied': unapplied}}
     if category := spec.get('category'):
         from ..insights import category as spending_category
         conn.create_function('spending_category', 2, lambda description, assigned: spending_category(
@@ -786,11 +810,27 @@ def query(conn, owner, plan, question):
     result = {'items': [dict(row) for row in items], 'record_filter': {'record': plan.record, 'applied': spec, 'unapplied': unapplied, 'evidence_spans': evidence.spans}}
     if spec.get('total') or spec.get('aggregate_count'):
         amount_field = 'r.amount_vnd' if spec.get('total') else '1'
-        scope = f'SELECT {amount_field} AS amount {where}'
+        group_column = None
+        if plan.record == 'transactions' and 'direction' not in spec:
+            group_column = 'r.direction'
+        elif plan.record == 'bills' and 'status' not in spec:
+            group_column = 'r.status'
+        grouping = f', {group_column} AS bucket' if group_column else ''
+        scope = f'SELECT {amount_field} AS amount{grouping} {where}'
         if 'count' in spec and not evidence.preview_count:
             scope += f' ORDER BY {order_by},r.id LIMIT ?'
             values.append(spec['count'])
-        count, total = conn.execute(f'SELECT COUNT(*),COALESCE(SUM(amount),0) FROM ({scope})', values).fetchone()
+        aggregate = 'COUNT(*),COALESCE(SUM(amount),0)'
+        if group_column:
+            groups = conn.execute(f'SELECT bucket,{aggregate} FROM ({scope}) GROUP BY bucket', values).fetchall()
+            result['groups'] = {key: ({'count': count, 'total_vnd': value} if spec.get('total') else {'count': count})
+                                for key, count, value in groups}
+            if len(groups) != 1:
+                return result
+            # Legacy consumers can still read a scalar for a single populated group.
+            _, count, total = groups[0]
+        else:
+            count, total = conn.execute(f'SELECT {aggregate} FROM ({scope})', values).fetchone()
         result['matching_records'] = count
         if spec.get('total'):
             result['total_vnd'] = total
@@ -808,6 +848,13 @@ def render(conn, run, plan, vault, *, unfiltered=False, question=''):
     if not isinstance(observed, dict) or observed.get('record') != plan.record:
         return f'I could not verify your {plan.record}. Open {screen} to check.'
     applied = observed['applied']
+    if result.get('unknown_counterparty'):
+        from .customer_quotes import display
+        name = display(vault.restore(applied['merchant or payee']))
+        lines = [f'I found no transaction with "{name}".']
+        for condition in observed['unapplied']:
+            lines.append(f'I could not filter by "{display(vault.restore(condition))}".')
+        return '\n'.join(lines)
     labels = ', '.join(f'{key.replace("_", " ")} = {quote(value, vault) if key == "merchant or payee" else value}'
                        for key, value in applied.items() if key not in ('aggregate_count', 'total'))
     lines = [f'Your {plan.record.replace("_", " ")}.' + (f' Filter: {labels}.' if labels else '')]
@@ -835,6 +882,16 @@ def render(conn, run, plan, vault, *, unfiltered=False, question=''):
             lines.append(f'I could not calculate the requested figure. Check {screen}.')
             return '\n'.join(lines)
         lines.append(f'Check {screen} for the full result.')
+    if 'groups' in result:
+        buckets = (('out', 'Money out'), ('in', 'Money in')) if plan.record == 'transactions' else (
+            ('PAID', 'Paid bills'), ('UNPAID', 'Unpaid bills'))
+        for key, label in buckets:
+            group = result['groups'].get(key, {'count': 0, 'total_vnd': 0})
+            count = group['count']
+            value = (f"Total across {count} matching records: {amount(group['total_vnd'])}." if applied.get('total')
+                     else f'Matching records: {count}.')
+            lines.append(f'{label} — {value}')
+        return '\n'.join(lines)
     if applied.get('total') and type(result.get('total_vnd')) is int and type(result.get('matching_records')) is int:
         lines.append(f"Total across {result['matching_records']} matching records: {amount(result['total_vnd'])}.")
         return '\n'.join(lines)

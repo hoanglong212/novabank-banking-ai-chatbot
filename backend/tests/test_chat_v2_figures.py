@@ -21,9 +21,9 @@ CASES = [
     ("Count this month's transactions.", "Total value of my transactions this month.", "date BETWEEN '2027-01-01' AND '2027-01-04'"),
     ("Count last month's transactions.", "Sum all transactions for the previous month.", "date BETWEEN '2026-12-01' AND '2026-12-31'"),
     ("How many transactions in December 2026?", "Total value for Dec 2026?", "date BETWEEN '2026-12-01' AND '2026-12-31'"),
-    ("How many transfers did I receive?", "Total of incoming transfers?", "direction='in' AND id IN (SELECT transaction_id FROM transfers)"),
-    ("Count external transfers.", "Total value of interbank transfers?", "id IN (SELECT transaction_id FROM transfers WHERE internal=0)"),
-    ("Count my internal transfers.", "Sum the transfers inside NovaBank.", "id IN (SELECT transaction_id FROM transfers WHERE internal=1)"),
+    ("How many transfers did I receive?", "Total of incoming transfers?", "direction='in' AND id IN (SELECT transaction_id FROM transfers UNION SELECT transaction_id FROM transaction_details)"),
+    ("Count external transfers.", "Total value of interbank transfers?", "id IN (SELECT transaction_id FROM transfers WHERE internal=0 UNION SELECT d.transaction_id FROM transaction_details d JOIN transfers t ON t.id=d.transfer_id WHERE t.internal=0)"),
+    ("Count my internal transfers.", "Sum the transfers inside NovaBank.", "id IN (SELECT transaction_id FROM transfers WHERE internal=1 UNION SELECT d.transaction_id FROM transaction_details d JOIN transfers t ON t.id=d.transfer_id WHERE t.internal=1)"),
     ("Count payments made from QR codes.", "Total of QR payments?", "id IN (SELECT t.transaction_id FROM transfers t JOIN transfer_sources s ON s.transfer_id=t.id WHERE s.origin='qr')"),
     ("Count the refunds.", "Total value of refunds?", "id IN (SELECT transaction_id FROM product_transaction_details WHERE kind='TRANSFER_REFUND')"),
     ("Count my failed transactions.", "How much in failed transactions?", "status='FAILED'"),
@@ -65,13 +65,23 @@ def db(monkeypatch):
             INSERT INTO transactions VALUES
                 ('a','fixture','2026-01-15','in','COMPLETED',10,'fixture'),
                 ('b','fixture','2026-12-30','out','COMPLETED',140,'fixture'),
-                ('c','fixture','2026-12-31','out','FAILED',150,'fixture'),
+                ('c','fixture','2026-11-30','out','FAILED',150,'fixture'),
                 ('d','fixture','2027-01-01','in','COMPLETED',170,'fixture'),
                 ('e','fixture','2027-01-02','out','COMPLETED',180,'fixture'),
                 ('f','fixture','2027-01-03','in','PENDING',200,'fixture'),
                 ('g','fixture','2027-01-04','out','COMPLETED',230,'fixture'),
-                ('h','elsewhere','2027-01-04','out','COMPLETED',99999,'fixture');
-            INSERT INTO transfers VALUES ('s','b','fixture',0,''),('t','e','fixture',1,'');
+                ('h','elsewhere','2027-01-04','out','COMPLETED',99999,'fixture'),
+                ('dec-out','fixture','2026-12-01','out','COMPLETED',100000,'Clover Press'),
+                ('dec-in','fixture','2026-12-02','in','COMPLETED',7000000,'Clover Press'),
+                ('dec-ext','fixture','2026-12-03','out','COMPLETED',200000,'Maple Works'),
+                ('oth-in','elsewhere','2026-12-01','in','COMPLETED',100000,'Clover Press'),
+                ('oth-out','elsewhere','2026-12-02','out','COMPLETED',7000000,'Clover Press'),
+                ('oth-ext','elsewhere','2026-12-03','out','COMPLETED',200000,'Islet');
+            INSERT INTO transaction_details VALUES ('dec-in','other-sent'),('oth-in','own-sent');
+            INSERT INTO transfers VALUES ('own-sent','dec-out','fixture',1,'other'),
+                ('other-sent','oth-out','elsewhere',1,'customer'),('ext','dec-ext','fixture',0,'Maple Works'),
+                ('else-ext','oth-ext','elsewhere',0,'Islet');
+            INSERT INTO transfers VALUES ('s','c','fixture',0,''),('t','e','fixture',1,'');
             INSERT INTO transfer_sources VALUES ('s','qr'),('t','manual');
             INSERT INTO product_transaction_details VALUES ('d','TRANSFER_REFUND','fixture');
             INSERT INTO transaction_categories VALUES ('g','transfer'),('c','transport');
@@ -82,6 +92,17 @@ def db(monkeypatch):
 class Vault:
     def restore(self, value):
         return value
+
+
+def grouped_oracle(db, predicate, mode):
+    lines = []
+    for direction, label in [('out', 'Money out'), ('in', 'Money in')]:
+        count, total = db.execute(
+            "SELECT COUNT(*), COALESCE(SUM(amount_vnd),0) FROM transactions "
+            "WHERE account_id='fixture' AND direction=? AND (" + predicate + ")", (direction,)).fetchone()
+        value = f'Matching records: {count}.' if mode == 'count' else f'Total across {count} matching records: {total:,} VND.'
+        lines.append(f'{label} — {value}')
+    return lines
 
 
 @pytest.mark.parametrize('mode', ['count', 'sum'])
@@ -101,7 +122,10 @@ def test_displayed_figure(db, count_text, sum_text, predicate, mode):
                                   "WHERE account_id='fixture' AND " + predicate).fetchone()
         assert not result['record_filter']['unapplied'], shown
         expected = f'Matching records: {count}.' if mode == 'count' else f'Total across {count} matching records: {total:,} VND.'
-        assert shown.splitlines()[-1] == expected
+        if "direction=" in predicate:
+            assert shown.splitlines()[-1] == expected
+        else:
+            assert shown.splitlines()[-2:] == grouped_oracle(db, predicate, mode)
 
 @pytest.mark.parametrize('question,record,sql', [
     ('Total of paid electricity bills last year?', 'bills',
@@ -150,3 +174,26 @@ def test_bill_and_case_figures(db, question, record, sql):
         assert answer.endswith(f'Matching records: {oracle}.')
     else:
         assert answer.endswith(f': {oracle:,} VND.')
+
+
+@pytest.mark.parametrize('question,expected', [
+    ('How much did I transfer in December?', 'Total across 2 matching records: 300,000 VND.'),
+    ('How much did I transfer inside NovaBank in December?', 'Total across 1 matching records: 100,000 VND.'),
+    ('How much was I wired in December?', 'Total across 1 matching records: 7,000,000 VND.'),
+    ('List transfers that look unusual.', 'I could not filter by "that look unusual".'),
+    ('How much were my transfers in December?', 'Money out — Total across 2 matching records: 300,000 VND.\n'
+                                                'Money in — Total across 1 matching records: 7,000,000 VND.'),
+    ('How much did I spend at night in October?', 'I found no transaction with "night".'),
+    ('How much did I spend at home in October?', 'I found no transaction with "home".'),
+    ('How much did I spend at Islet?', 'I found no transaction with "islet".'),
+    ('Show me December transactions that look odd', 'I could not filter by "that look odd".'),
+])
+def test_mixed_ledger_customer_answer(db, question, expected):
+    plan = record_request.Transactions(**record_request.explicit_plan('get_recent_transactions', question))
+    result = record_request.query(db, 'customer', plan, question)
+    db.execute("INSERT INTO agent_calls VALUES ('fixture','get_recent_transactions',?,'ALLOW','AUTHORIZED',1)",
+               (json.dumps(result),))
+    answer = record_request.render(db, {'id':'fixture'}, plan, Vault(), question=question)
+    assert expected.casefold() in answer.casefold()
+    if 'I found no transaction' in expected:
+        assert answer.casefold() == expected.casefold()
