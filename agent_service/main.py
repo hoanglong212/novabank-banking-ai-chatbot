@@ -102,7 +102,8 @@ _RULE = ('Choose own-records for an actual lookup or action, a guidance topic fo
          'and menu for general capabilities.\n')
 _NEED = ('First write in need, in at most 15 words, what the customer wants to know or do. '
          'Then choose the id that gives exactly that. ')
-_ALWAYS_SELECTABLE = ('own-records', 'menu', 'greeting', 'thanks', 'goodbye')
+_SOCIAL_TOPICS = ('greeting', 'thanks', 'goodbye')
+_ALWAYS_SELECTABLE = ('own-records', 'menu', *_SOCIAL_TOPICS)
 
 
 async def select_guidance(client, model, stage, question, auth, budget):
@@ -523,6 +524,9 @@ async def run_events(authorization, context):
                             picked, shortlist, input_tokens, output_tokens = await read_five(
                                 client, context['model'], labels, readings, question, model_auth, budget,
                                 two_tasks=classification.get('two_tasks', False) and not rule, safety_fallback=rule)
+                            if (len(picked) == 1 and picked[0] in _SOCIAL_TOPICS and shortlist
+                                    and shortlist[0] in _SOCIAL_TOPICS and shortlist[0] == route.get('fallback')):
+                                picked = (shortlist[0],)
                             selector_finish['candidates'] = [key for key in shortlist if key in labels]
                         selector_finish['selector_ms'] = round((time.perf_counter() - tick) * 1000)
                         selected = picked[0] if picked else None
@@ -539,6 +543,11 @@ async def run_events(authorization, context):
                         elif confirmed and selected in safety_catalogue:
                             topic = confirmed
                             selector_finish.update(selection='ANSWER:' + topic, safety_topics=[topic])
+                        elif not confirmed and not route and hint.get('read_route') and hint_tool in allowed:
+                            # Only the provisional safety signal opened the chooser. With
+                            # that concern unconfirmed, resume the bank's authorized lookup.
+                            topic = None
+                            selector_finish['selection'] = 'ANSWER:' + RECORD_ROUTE
                         else:
                             if confirmed and (hint.get('read_route') or classification.get('explicit_record_requested')):
                                 selector_finish.update(safety_topics=[confirmed], safety_advisory=True)

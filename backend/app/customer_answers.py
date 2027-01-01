@@ -414,6 +414,13 @@ def unavailable_profile_topic(text):
     return None
 
 
+def matched_display_topics(question):
+    words = ' '.join(re.findall(r'\w+', faq.fold(question)))
+    for topic, *patterns in _DISPLAY_RULES:
+        if all(re.search(r'\b(?:' + pattern + r')\b', words) for pattern in patterns):
+            yield topic
+
+
 def display_topic(question):
     from .documents.binding import feature_topic
     if qr_safety_report(question):
@@ -451,14 +458,12 @@ def display_topic(question):
             return 'transfer-other-bank'
     if original not in SAFETY_TOPICS and (feature := feature_topic(question, standalone=True)):
         return feature
-    words = ' '.join(re.findall(r'\w+', faq.fold(question)))
-    for topic, *patterns in _DISPLAY_RULES:
+    for topic in matched_display_topics(question):
         if original == 'clicked-link' and topic == 'suspicious-message':
             continue
         if original in SAFETY_TOPICS and topic not in DISPLAY_SAFETY:
             continue
-        if all(re.search(r'\b(?:' + pattern + r')\b', words) for pattern in patterns):
-            return topic
+        return topic
     return original
 
 

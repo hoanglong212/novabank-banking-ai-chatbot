@@ -201,11 +201,13 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                 primary = customer_answers.display_topic(intent['text'])
                 rule = [primary] if primary in customer_answers.DISPLAY_SAFETY else []
                 refined = primary in {'scam', 'clicked-link', 'lost-card'} and reported[0] in (candidates or ())
-                if rule and refined:
-                    # Keep the bank's incident when the independent shortlist ranks it first.
-                    safety_ids = rule if candidates[0] == primary else reported[:1]
-                elif customer_answers.qr_safety_report(intent['text']):
+                if customer_answers.qr_safety_report(intent['text']):
                     safety_ids = rule
+                elif rule and refined:
+                    # Refine a broad fallback only. A matched incident or an
+                    # independently first-ranked bank answer retains precedence.
+                    keep_rule = candidates[0] == primary or primary in customer_answers.matched_display_topics(intent['text'])
+                    safety_ids = rule if keep_rule else reported[:1]
                 else:
                     safety_ids = list(dict.fromkeys(rule + reported))[:2]
                 advice = '\n\n'.join(customer_answers.ANSWERS[key] for key in safety_ids)
