@@ -33,6 +33,55 @@ def fields(label, values):
     return label + ': ' + ' · '.join(str(v) for v in values if v) + '.'
 
 
+def deposit_details(rows, question, vault, requested):
+    """Use only the current run's already-screened savings fields."""
+    from ..posting import business_day
+
+    opening = re.search(r'\b(?:open(?:ed|ing)?|start(?:ed|ing)?|set up)\b', question)
+    individual = re.search(r'\b(?:each|individual|separate|per deposit|one by one)\b', question)
+    if not opening and not individual:
+        return None
+    if re.search(r'\b(?:active|current|still open)\b', question):
+        rows = [item for item in rows if item.get('status') == 'ACTIVE']
+    def opened(item):
+        stamp = item.get('opened_at')
+        return (business_day(stamp) if 'T' in stamp else stamp) if date(stamp) else ''
+
+    if opening:
+        from .record_request import calendar_windows
+        missing = []
+        windows = calendar_windows(question, [], missing)
+        if missing:
+            return 'I could not verify that opening-date range.', False
+        if windows:
+            rows = [row for row in rows if any(start.isoformat() <= opened(row) <= end.isoformat()
+                                               for _, _, start, end in windows)]
+    if re.search(r'\b(?:earliest|oldest|latest|newest|first|most recent)\b', question):
+        dated = [item for item in rows if date(item.get('opened_at'))]
+        if dated:
+            latest = bool(re.search(r'\b(?:latest|newest|most recent)\b', question))
+            rows = sorted(dated, key=lambda item: (item['opened_at'], item.get('id', '')), reverse=latest)[:1]
+        else:
+            rows = []
+    lines = []
+    verified = False
+    for index, item in enumerate(rows, 1):
+        values = [identifier(vault.restore(str(item.get('id', ''))), 'SAV'), quote(item.get('label'), vault)]
+        if opening:
+            day = opened(item)
+            values.append('Opened ' + day if day else 'Opening date unavailable')
+        if 'savings_balance' in requested:
+            state = item.get('status')
+            principal = amount(item.get('principal_vnd'))
+            values.append(('Original principal ' if state == 'CLOSED' else 'Principal ') + principal
+                          if principal else 'Principal unavailable')
+            verified |= bool(principal)
+        if item.get('status') in ('ACTIVE', 'CLOSED'):
+            values.append(item['status'])
+        lines.append(fields(f'Deposit {index}', values))
+    return '\n'.join(lines) or 'No matching savings deposits were returned.', verified
+
+
 def bill_rows(rows, question, vault):
     # Prefer an explicit category or ID in the question; otherwise list the returned bills.
     named = [r for r in rows if any(isinstance(v, str) and v and re.search(r'(?<!\w)' + re.escape(fold(v)) + r'(?!\w)', question)
@@ -227,6 +276,10 @@ def render(conn, run, intent, vault, *, instructions_only=False):
         return 'I have not verified your current balance. Please check the dashboard or ask me to check again.', False
     if tool == 'get_cards' and re.search(r'\bdebit card\b', question) and 'credit' not in question and re.search(r'\b(?:cap|limit)\b', question):
         return 'A debit card spending limit is not shown in Cards. Open Explore, Cards to check the debit card.', False
+    if tool == 'get_savings' and tool in calls:
+        details = deposit_details(calls[tool].get('items', []), question, vault, disclosure.financial_classes(intent))
+        if details is not None:
+            return details
     if tool in ('get_cards', 'get_savings') and disclosure.financial_classes(intent):
         return product_financial_answer(conn, run, {**intent, 'tool': tool})
     if tool not in calls:
@@ -324,7 +377,8 @@ def render(conn, run, intent, vault, *, instructions_only=False):
             return 'No matching saved recipient was found.', False
         if tool == 'get_beneficiaries' and re.search(r'\b(?:how many|count|number of)\b', question):
             return f'Saved recipients: {len(rows)}.', False
-        lines = [fields(label, [identifier(vault.restore(str(r.get('id', ''))), prefix),
-                                *(quote(r.get(k), vault) for k in names)]) for r in rows]
+        lines = [fields(f'Saved recipient {i}' if tool == 'get_beneficiaries' else label,
+                        [identifier(vault.restore(str(r.get('id', ''))), prefix),
+                                *(quote(r.get(k), vault) for k in names)]) for i, r in enumerate(rows, 1)]
         return '\n'.join(lines) or 'No matching records were returned.', False
     return None, False

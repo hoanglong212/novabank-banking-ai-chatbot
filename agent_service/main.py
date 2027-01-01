@@ -56,7 +56,7 @@ def selector_budget(remaining):
     return min(int(os.environ.get('SELECTOR_TIMEOUT_SECONDS', '15')), remaining)
 
 
-async def select_guidance(client, model, catalogue, question, auth, budget, *, allow_records=True, ordered=False):
+async def select_confirmation_topic(client, model, catalogue, question, auth, budget, *, allow_records=True, ordered=False):
     """The selector sees two messages. Both are built independently of the planner loop."""
     topics = {**catalogue, RECORD_ROUTE: RECORD_DESCRIPTION} if allow_records else catalogue
     request = (
@@ -96,6 +96,78 @@ async def select_guidance(client, model, catalogue, question, auth, budget, *, a
     except (TimeoutError, httpx.HTTPError, ValueError, TypeError, KeyError):
         pass
     return '', input_tokens, output_tokens
+
+
+_RULE = ('Choose own-records for an actual lookup or action, a guidance topic for instructions, '
+         'and menu for general capabilities.\n')
+_NEED = ('First write in need, in at most 15 words, what the customer wants to know or do. '
+         'Then choose the id that gives exactly that. ')
+_ALWAYS_SELECTABLE = ('own-records', 'menu', 'greeting', 'thanks', 'goodbye')
+
+
+async def select_guidance(client, model, stage, question, auth, budget):
+    """Return validated IDs and token counts. Free-form classifier output stays local."""
+    instruction, properties = stage
+    schema = {'type': 'object', 'properties': properties, 'required': list(properties),
+              'additionalProperties': False}
+    used_in = used_out = 0
+    try:
+        async with asyncio.timeout(budget):
+            response = await client.post(OLLAMA_URL + '/api/chat', **auth, json={
+                'model': model, 'stream': False, 'keep_alive': '15m', 'format': schema,
+                'messages': [{'role': 'system', 'content': instruction}, {'role': 'user', 'content': question}],
+                'options': {'temperature': 0, 'num_ctx': PLANNER_CTX, 'num_predict': 160}})
+            response.raise_for_status()
+            raw = response.json()
+            used_in = int(raw.get('prompt_eval_count') or 0)
+            used_out = int(raw.get('eval_count') or 0)
+            value = json.loads(raw['message']['content'])
+            if not isinstance(value, dict) or value.keys() != properties.keys():
+                return (), used_in, used_out
+            if 'ids' in properties:
+                ids = value['ids']
+                allowed = properties['ids']['items']['enum']
+                if not isinstance(ids, list) or len(ids) != 5 or not all(isinstance(i, str) and i in allowed for i in ids):
+                    return (), used_in, used_out
+            else:
+                if not isinstance(value.pop('need'), str) or value['id'] not in properties['id']['enum']:
+                    return (), used_in, used_out
+                ids = [value['id']]
+                if 'second' in properties:
+                    extra = value['second']
+                    if extra not in properties['second']['enum']:
+                        return (), used_in, used_out
+                    if extra != 'none':
+                        ids.append(extra)
+            return tuple(dict.fromkeys(ids)), used_in, used_out
+    except (TimeoutError, httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError):
+        return (), used_in, used_out
+
+
+async def read_five(client, model, labels, answers, question, auth, budget, *, two_tasks=False, safety_fallback=None):
+    start = time.perf_counter()
+    listing = '\n'.join(f'{key}: {value}' for key, value in labels.items())
+    first = ('List the five topic ids most likely to answer the customer question, best first. ' + _RULE + listing,
+             {'ids': {'type': 'array', 'items': {'type': 'string', 'enum': list(labels)}, 'minItems': 5, 'maxItems': 5}})
+    ids, used_in, used_out = await select_guidance(client, model, first, question, auth, budget)
+    shortlist = [ids] if isinstance(ids, str) else list(ids)
+    if not shortlist:
+        return (), [], used_in, used_out
+    choices = {key: answers[key] for key in dict.fromkeys((*shortlist, *_ALWAYS_SELECTABLE)) if key in answers and key in labels}
+    instruction = 'Each line is a topic id and the answer the customer will see. ' + _NEED
+    fields = {'need': {'type': 'string'}, 'id': {'type': 'string', 'enum': list(choices)}}
+    if two_tasks:
+        fields['second'] = {'type': 'string', 'enum': [*choices, 'none']}
+        instruction += 'Answer the tasks in the order asked. Use second only for the separate second task. '
+    second = (instruction + '\n'.join(f'{key}: {value}' for key, value in choices.items()), fields)
+    remaining = budget - (time.perf_counter() - start)
+    fallback = (safety_fallback or shortlist[0],)
+    if remaining <= 0:
+        return fallback, shortlist, used_in, used_out
+    picked, more_in, more_out = await select_guidance(client, model, second, question, auth, remaining)
+    if isinstance(picked, str):
+        picked = (picked,)
+    return picked or fallback, shortlist, used_in + more_in, used_out + more_out
 
 
 async def classify(client, model, auth, question, instruction, schema, budget, tokens):
@@ -424,89 +496,69 @@ async def run_events(authorization, context):
                         tick = time.perf_counter()
                         remaining = min(context['timeout_seconds'], 120) - (tick - started) - 1
                         available_topics = classification.get('topics', catalogue)
-                        choice, input_tokens, output_tokens = await select_guidance(
-                            client, context['model'], available_topics, question, model_auth, selector_budget(remaining))
-                        second, more_in, more_out = await select_guidance(
-                            client, context['model'], dict(reversed(list(available_topics.items()))), question, model_auth,
-                            max(0.05, selector_budget(remaining) - (time.perf_counter() - tick)))
-                        input_tokens += more_in
-                        output_tokens += more_out
-                        first_ids = (choice,) if isinstance(choice, str) else choice
-                        second_ids = (second,) if isinstance(second, str) else second
+                        budget = selector_budget(remaining)
                         safety_catalogue = classification.get('safety', {})
                         rule = hint.get('safety_guidance') or (topic if topic in safety_catalogue else None)
-                        selected_safety = [key for key in (*first_ids, *second_ids) if key in safety_catalogue]
-                        unverified_safety = (safety or next(iter(selected_safety), None)) if not rule else None
-                        if unverified_safety:
-                            safety = await verify_safety_report(
-                                client, context['model'], model_auth, question, unverified_safety, safety_catalogue)
-                            selected_safety = [key for key in selected_safety if key == safety]
+                        answers = classification['answer_texts']
+                        labels = dict(available_topics)
+                        labels[RECORD_ROUTE] = RECORD_DESCRIPTION
+                        readings = {**answers, RECORD_ROUTE: RECORD_DESCRIPTION}
                         if rule:
-                            corroborated = (key for key in first_ids if key in second_ids and key in safety_catalogue)
-                            advice = list(dict.fromkeys((rule, *(corroborated if safety == rule else ()))))[:2]
+                            labels = {key: value for key, value in labels.items() if key in safety_catalogue}
+                        # A bare assent following a previous turn has no substantive new
+                        # request. Preserve the confirmation protocol and its bank/tool boundary.
+                        confirmation = re.fullmatch(
+                            r'(?:yes|no|ok(?:ay)?|sure|confirm(?:ed)?|go ahead|có|không|đồng ý)[.! ]*',
+                            question.strip(), re.I)
+                        if confirmation:
+                            first, input_tokens, output_tokens = await select_confirmation_topic(
+                                client, context['model'], available_topics, question, model_auth, budget)
+                            second, more_in, more_out = await select_confirmation_topic(
+                                client, context['model'], dict(reversed(list(available_topics.items()))), question,
+                                model_auth, max(0.001, budget - (time.perf_counter() - tick)))
+                            input_tokens += more_in
+                            output_tokens += more_out
+                            picked = (first,) if first and first == second and isinstance(first, str) else ()
                         else:
-                            advice = [safety] if safety else []
-                        if advice:
-                            selector_finish['safety_topics'] = advice
-                        urgent = bool(rule or (safety and selected_safety))
-                        if urgent:
-                            topic = advice[0]
-                            selector_finish['selection'] = 'ANSWER:' + topic
-                        else:
-                            if advice:
-                                selector_finish['safety_advisory'] = True
-                            first_ids, second_ids = (
-                                tuple(key for key in ids if key and key not in safety_catalogue)
-                                for ids in (first_ids, second_ids)
-                            )
-                            combined = list(dict.fromkeys((*first_ids, *second_ids)))
-                            if (advice or unverified_safety) and not combined and not hint.get('read_route'):
-                                ordinary = {key: description for key, description in available_topics.items()
-                                            if key not in safety_catalogue}
-                                retry, retry_in, retry_out = await select_guidance(
-                                    client, context['model'], ordinary, question, model_auth,
-                                    max(0.05, selector_budget(remaining) - (time.perf_counter() - tick)))
-                                input_tokens += retry_in
-                                output_tokens += retry_out
-                                first_ids = (retry,) if isinstance(retry, str) and retry else retry
-                                combined = list(first_ids)
-                            if combined:
-                                selector_finish['selection'] = 'ANSWER:' + combined[0]
-                            if len(first_ids) == 1 and first_ids == second_ids and first_ids[0] != RECORD_ROUTE:
-                                agreed_guidance = first_ids[0]
-                            pair = next((ids for ids in (first_ids, second_ids) if len(ids) == 2), ())
-                            time_left = selector_budget(remaining) - (time.perf_counter() - tick)
-                            if ((pair or len(combined) > 1) and time_left > 1 and await asks_two_tasks(
-                                    client, context['model'], model_auth, question, time_left)):
-                                ordinary = {key: description for key, description in available_topics.items()
-                                            if key not in safety_catalogue}
-                                ordered, more_in, more_out = await select_guidance(
-                                    client, context['model'], ordinary, question, model_auth,
-                                    max(0.05, selector_budget(remaining) - (time.perf_counter() - tick)), ordered=True)
-                                input_tokens += more_in
-                                output_tokens += more_out
-                                if isinstance(ordered, tuple) and (not agreed_guidance or agreed_guidance in ordered):
-                                    pair = ordered
-                            if pair and RECORD_ROUTE in pair:
-                                topic = RECORD_ROUTE
-                                extra = next(key for key in pair if key != RECORD_ROUTE)
-                                selector_finish.update(selection='ANSWER:' + RECORD_ROUTE, second_topic=extra,
-                                                       guidance_before_record=pair[0] != RECORD_ROUTE)
-                            elif pair:
-                                topic, extra = pair
-                                selector_finish.update(selection='ANSWER:' + topic, second_topic=extra,
-                                                       instructions_only=True)
-                            elif agreed_guidance and not classification.get('explicit_record_requested'):
-                                topic = agreed_guidance
-                                selector_finish.update(selection='ANSWER:' + topic, instructions_only=True)
-                            elif RECORD_ROUTE in combined or route.get('read_only_hint'):
-                                topic = RECORD_ROUTE
-                            elif len(combined) == 2:
-                                selector_finish['alternatives'] = combined
-                                topic = 'menu'
-                            else:
-                                topic = combined[0] if combined else topic or (route.get('fallback') if route.get('fallback') != 'menu' else None)
+                            picked, shortlist, input_tokens, output_tokens = await read_five(
+                                client, context['model'], labels, readings, question, model_auth, budget,
+                                two_tasks=classification.get('two_tasks', False) and not rule, safety_fallback=rule)
+                            selector_finish['candidates'] = [key for key in shortlist if key in labels]
                         selector_finish['selector_ms'] = round((time.perf_counter() - tick) * 1000)
+                        selected = picked[0] if picked else None
+                        confirmed = None
+                        if not rule and (safety or selected in safety_catalogue):
+                            confirmed = await verify_safety_report(
+                                client, context['model'], model_auth, question, safety or selected, safety_catalogue)
+                        if rule:
+                            # Preserve the bank's safety precedence where independently
+                            # identified incidents require both approved protective texts.
+                            topic = selected if selected in safety_catalogue else rule
+                            selector_finish['safety_topics'] = [topic]
+                            selector_finish['selection'] = 'ANSWER:' + topic
+                        elif confirmed and selected in safety_catalogue:
+                            topic = confirmed
+                            selector_finish.update(selection='ANSWER:' + topic, safety_topics=[topic])
+                        else:
+                            if confirmed and (hint.get('read_route') or classification.get('explicit_record_requested')):
+                                selector_finish.update(safety_topics=[confirmed], safety_advisory=True)
+                            picked = tuple(key for key in picked if key not in safety_catalogue)
+                            topic = picked[0] if picked else topic or (route.get('fallback') if route.get('fallback') != 'menu' else None)
+                            if picked:
+                                selector_finish['selection'] = 'ANSWER:' + topic
+                            if len(picked) == 2 and RECORD_ROUTE in picked:
+                                topic = RECORD_ROUTE
+                                selector_finish.update(selection='ANSWER:' + topic,
+                                    second_topic=next(key for key in picked if key != RECORD_ROUTE),
+                                    guidance_before_record=picked[0] != RECORD_ROUTE)
+                            elif len(picked) == 2:
+                                selector_finish.update(second_topic=picked[1], instructions_only=True)
+                            elif picked and topic != RECORD_ROUTE and not (
+                                    classification.get('explicit_record_requested') or route.get('read_only_hint')):
+                                agreed_guidance = topic
+                                selector_finish['instructions_only'] = True
+                            elif route.get('read_only_hint'):
+                                topic = RECORD_ROUTE
                     identified = None
                     choices = selector_finish.get('alternatives')
                     guidance_pair = selector_finish.get('second_topic') and topic != RECORD_ROUTE
@@ -531,16 +583,10 @@ async def run_events(authorization, context):
                             topics = {key: description for key, description in classification['topics'].items()
                                       if key not in classification['safety']}
                             if selected not in topics:
-                                selected, more_in, more_out = await select_guidance(
-                                    client, context['model'], topics, question, model_auth, 4, allow_records=False)
-                                input_tokens += more_in
-                                output_tokens += more_out
-                            selector_finish.pop('guidance_before_record', None)
-                            if isinstance(selected, tuple):
-                                selected, extra = selected
-                                selector_finish['second_topic'] = extra
-                            elif selected == selector_finish.get('second_topic'):
-                                selector_finish.pop('second_topic')
+                                # The customer asked for instructions. Reuse the available
+                                # catalogue fallback without starting a fresh selector deadline.
+                                selected = route.get('fallback') if route.get('fallback') in topics else 'menu'
+                            selector_finish.pop('second_topic')
                             topic = selected if selected in topics else 'menu'
                             selector_finish.update(selection='ANSWER:' + topic, instructions_only=True)
                         elif identified == 'guidance' and topic and topic != RECORD_ROUTE:

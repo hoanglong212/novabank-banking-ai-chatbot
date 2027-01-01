@@ -35,6 +35,10 @@ def safe(value, field=''):
     if isinstance(value, (list, tuple)):
         return [safe(v, field) for v in value]
     if isinstance(value, str):
+        if field == 'candidates':
+            from .customer_answers import SELECTOR_TOPICS
+            if value in SELECTOR_TOPICS or value == 'own-records':
+                return value
         if re.fullmatch(r'(?:TRF|TX|APR|TKT|KB|SAV)-[0-9a-fA-F]{32}', value):
             return value
         if field in ('run_id', 'approval_id', 'transfer_id', 'transaction_id') and re.fullmatch(r'[0-9a-f]{32}', value):

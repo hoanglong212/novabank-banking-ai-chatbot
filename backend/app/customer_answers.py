@@ -205,19 +205,33 @@ REPLACED_TOPICS = {
     'qr-demo': 'pay-vietqr', 'qr-slip': 'pay-vietqr',
     'filter-activity': 'find-payment',
     'upload-file': 'documents',
+    'pin': 'pin-when',
+    'frozen-card-effects': 'freeze',
+    'change-limit': 'view-limit',
+    'daily-limit-setting': 'view-limit',
+    'savings-verification': 'withdraw-savings',
+    'replace-authenticator': 'authenticator-off',
+    'signin-backup': 'authenticator-off',
+    'signin-compare': 'authenticator-status',
+    'receive-qr': 'accounts',
 }
 _TASKS.update({
-    'view-limit': ('Understand or check the ceilings on transfers', 'A transfer must fit both your per-transfer cap and the remaining daily allowance. Ask Nova to check either limit. You can request a change to the per-transfer cap. The bank sets the daily limit.'),
+    'view-limit': ('Check transfer caps, change the per-transfer limit and understand daily resets', 'You can change your per-transfer limit, and the bank sets your daily allowance. A payment must fit both the per-transfer cap and the remaining daily allowance. The daily allowance resets at midnight Vietnam time. Ask Nova to check your limits or request a new per-transfer cap and complete the bank review.'),
     'review-payee': ('Find a saved payee and check the stored destination', 'Saved recipients are listed in Explore, Accounts & recipients under People you pay. Search by name, bank or account number. Check the destination account and bank before confirming a payment.'),
     'card-list': ('Find debit and credit cards, their status and purchase history', 'Explore, Cards lists the debit and credit cards on your profile. Select a card to check its status and Card history. Purchases and controls belong to the selected card.'),
     'create-ticket': ('Contact staff by opening a new support case', 'Contact the bank through Explore, Help & support. Choose New support request, describe what happened and include the transaction reference for a payment issue. Choose Create ticket and check the case for replies. Keep passwords and codes out of the request.'),
     'pay-bill': ('Inspect and pay an unpaid invoice', 'Open Explore, Pay bills to check the provider, due date, amount and payment status. Select Review payment on an unpaid bill and choose the funding account. Continue to verification and confirm on the bank screen. You can also ask Nova to prepare an unpaid bill for review.'),
-    'accounts': ('Find a payment account number and registered holder name', 'Your registered name and payment account number are in Profile. Open Profile and check Accounts for the number to give a payer. The dashboard shows the balance.'),
+    'accounts': ('Find your payment details or share your demo receive QR', 'Give the payer your registered account-holder name, NovaBank and your payment account number. Check the name and number in Profile or Explore, Accounts & recipients. To share the code within the demo, open QR and choose My QR code. This simulator cannot receive a real transfer from another bank.'),
     'savings-interest-detail': ('Review terms, principal and earnings on existing deposits', 'Explore, Savings lists your deposits. Select an existing deposit to see its term, annual rate, maturity and projected or paid interest. Ask Nova for active savings principal. Early withdrawal returns the principal without interest.'),
-    'pin-when': ('Which credentials confirm a new recipient or a repeat transfer', 'A transaction PIN can confirm transfers to verified recipients after setup. A new recipient requires authenticator and email verification. Manage the authenticator and PIN in Profile, Security Center. Enter credentials only in the bank verification form.'),
+    'pin-when': ('What the transaction PIN protects and where to set it', 'Your six-digit transaction PIN can verify transfers to verified recipients. Viewing your balance does not require it. A new recipient requires authenticator and email verification. Set the PIN during setup or go to Profile, Security Center and choose Create PIN or Change PIN. Enter it only in the bank verification form.'),
     'pay-vietqr': ('Scan or upload a payment QR and check the resulting transfer slip', 'Open QR to scan the recipient code or upload its image. Assistant also accepts PNG, JPEG or WebP images of simulator QR codes. Check the bank, account, amount and message on the slip. If a transfer slip is available, continue to review and verify only if the details match your intended payment. A details-only preview does not start a payment.'),
     'find-payment': ('Search and filter transaction history to locate a particular payment', 'Open Activity and choose Filter transactions. Search by reference, account or description, set the dates and status, then choose Apply filters. Open the matching transaction for its status and reference. Reset all restores the full list.'),
     'documents': ('Attach or upload a file and ask about its contents', 'Upload one file in Explore, Documents or use the paperclip in Assistant. Use a PDF with selectable text, TXT or Markdown, up to 5 MiB (shown as 5 MB) and at most 50 PDF pages. Wait for Ready, choose Ask about document and enter a specific question. Nova cites the selected file.'),
+    'freeze': ('Pause card purchases while keeping account services available', 'Freezing a card stops new purchases on that card once you confirm the freeze. In Explore, Cards, select the card, choose Freeze card and complete the review. Incoming money can still reach your payment account and your savings remain available.'),
+    'withdraw-savings': ('Withdraw a term deposit, including early withdrawal and verification', 'You can withdraw a term deposit to its original account. Early withdrawal returns the principal without interest. Open Explore, Savings, select the deposit and choose Review withdrawal. Check the amount, then complete the verification shown on the bank confirmation screen. Depending on your security settings, the bank can ask for your authenticator or transaction PIN.'),
+    'authenticator-off': ('Replace an authenticator or regain sign-in when the old app is lost', 'If your old authenticator is unavailable, choose Use an email code instead at sign-in and get the code from the demo inbox. In Profile, Security Center, select Disable authenticator. Enter your current password and confirm with the separate email code. Choose Set up authenticator, enroll the replacement app and verify its generated code.'),
+    'authenticator-status': ('Check authenticator status and choose between email and app codes', 'With an enrolled authenticator you can sign in using either its code or an email code. Choose Use an email code instead on the sign-in verification screen for email. Chat cannot verify whether your authenticator is enabled. Open Profile, Security Center to check its current status.'),
+    'bill-owner': ('Whether you can pay a bill registered to someone else', 'You can pay only a bill already listed for your customer profile. Open Explore, Pay bills to check the provider and customer code before reviewing payment. You cannot enter another person’s customer code to add their bill.'),
 })
 ANSWERS = {key: answer for key, _, answer, _ in faq.FAQ}
 ANSWERS.update({key: answer for key, answer, _ in _ENTRIES})
@@ -419,6 +433,11 @@ def display_topic(question):
             return 'not-recurring'
     if asks_for_payment_steps(question):
         words = faq.fold(question)
+        if re.search(r'\b(?:bills?|invoices?)\b', words):
+            if re.search(r'\b(?:remind\w*|alerts?|notifications?)\b', words):
+                return 'saved-bill'
+            if re.search(r"\b(?:registered to|under (?:someone|another|a different)|another person.s|someone else.s|different customer)\b", words):
+                return 'bill-owner'
         # Keep the general availability answer for a feature inquiry. Explicit
         # autopay and requests for steps have their own scheduling answer.
         if original == 'unavailable' and re.match(r'^(?:can|could) (?:i|we)\b', words):
@@ -426,7 +445,7 @@ def display_topic(question):
         if re.search(r'\b(?:recurring|automati\w*|standing order)\b', words):
             return 'not-recurring'
         if re.search(r'\b(?:bill|invoice)s?\b', words):
-            purpose = re.search(r'\b(?:check|view|find|review|inspect|pay(?:ing)?|settl(?:e|ing)|cover(?:ing)?)\b', words)
+            purpose = re.search(r'\b(?:check|view|find|review|inspect|pay(?:ing)?|settl(?:e|ing)|cover(?:ing)?|payment)\b', words)
             return 'pay-bill' if purpose and purpose[0].startswith(('pay', 'settl', 'cover')) else 'bills'
         if re.search(r'\b(?:another|different|external|outside|other)\b[^.!?]*\bbank\b', words):
             return 'transfer-other-bank'
@@ -498,7 +517,7 @@ def explicit_record_lookup(question):
 
 def asks_for_payment_steps(question):
     words = faq.fold(question)
-    procedure = (re.match(r'^(?:can i|do i need|what happens if)\b', words) and requests_instructions(question)) or _PAYMENT_STEPS.search(words) or (_PROCEDURE.search(words) and not explicit_record_lookup(question))
+    procedure = (requests_instructions(question) and re.search(r'\b(?:can i|do i need|what happens if|walk (?:me|us) through|what (?:are the )?steps)\b', words)) or _PAYMENT_STEPS.search(words) or (_PROCEDURE.search(words) and not explicit_record_lookup(question))
     return bool(procedure and re.search(
         r'\b(?:bill|bills|invoice|invoices|pay|payment|payments|send|transfer|transfers)\b', words))
 
@@ -530,6 +549,12 @@ _FEATURE_QUESTION = re.compile(
 def requests_instructions(question):
     """Presentation decision made after the bank has bound authority for this run."""
     words = faq.fold(question)
+    procedural = re.match(r'^(?:(?:can|could|would) you |please )?(?:walk (?:me|us) through|what (?:are the )?steps)\b', words)
+    general_rule = re.match(r'^(?:is it (?:normal|safe|permitted|allowed|legitimate) (?:for|to)|'
+                            r'(?:are|do) (?:domestic |internal |external |interbank )?(?:payments|transfers)\b'
+                            r'[^?!.]*(?:instant\w*|immediate\w*|settle|take|clear))\b', words)
+    if procedural or general_rule and not explicit_record_lookup(question):
+        return True
     if _FEATURE_QUESTION.search(words) and not explicit_record_lookup(question):
         return True
     if re.match(r'^(?:do i need|what happens if)\b', words):
@@ -625,13 +650,13 @@ def previous_topic(db, run, question):
 SELECTOR_TOPICS = {'payments': 'Prepare a transfer through Assistant and review it at the bank',
  'transaction': 'Check the result of a transfer prepared in chat',
  'documents': 'Attach or upload a file and ask about its contents',
- 'card': 'Unavailable card reactivation or disabled card controls',
+ 'card': 'Trouble restoring a blocked card when unfreeze is unavailable',
  'vietqr': 'What should I check before paying a QR code?',
  'lost-card': 'Lost or stolen card or wallet',
  'unknown-charge': 'Unrecognized purchase, unknown debit or charge dispute',
  'scam': 'Suspected fraud, unsolicited calls or requests for credentials',
  'signin': 'Logging in, access problems or a locked account',
- 'accounts': 'Find a payment account number and registered holder name',
+ 'accounts': 'Find your payment details or share your demo receive QR',
  'tickets': 'Locate previously filed cases and read their status',
  'policy': 'Find an approved NovaBank rule or policy article',
  'greeting': 'The customer says hello or greets the assistant',
@@ -647,17 +672,15 @@ SELECTOR_TOPICS = {'payments': 'Prepare a transfer through Assistant and review 
  'verify-message': 'Checking whether a message or email really came from the bank',
  'clicked-link': 'Already followed or opened a suspicious link',
  'menu': 'General capabilities and the services the assistant can help with',
- 'freeze': 'Temporarily pause purchases on an active card',
+ 'freeze': 'Pause card purchases while keeping account services available',
  'unfreeze': 'Unlock a frozen card to use it again',
  'find-payment': 'Search and filter transaction history to locate a particular payment',
  'receipt': 'Download the receipt for a completed payment',
  'statement': 'Download account activity for a period',
  'add-payee': 'Save a new recipient for future payments',
  'review-payee': 'Find a saved payee and check the stored destination',
- 'view-limit': 'Understand or check the ceilings on transfers',
- 'change-limit': 'Request a change to the per-transfer limit',
+ 'view-limit': 'Check transfer caps, change the per-transfer limit and understand daily resets',
  'rename-account': 'Change the nickname shown for a payment account',
- 'pin': 'Purpose and setup of the transaction PIN',
  'authenticator': 'Set up an authenticator app for verification',
  'unexpected-code': 'An unrequested verification or login code',
  'disclosed-secret': 'A password, transaction PIN or verification code has already been shared',
@@ -685,14 +708,13 @@ SELECTOR_TOPICS = {'payments': 'Prepare a transfer through Assistant and review 
  'calculator': 'Estimate savings interest or inspect a loan repayment schedule',
  'budget': 'Set or edit a monthly spending budget',
  'open-savings': 'Open a new fixed term savings deposit',
- 'withdraw-savings': 'Check an existing deposit and request a withdrawal',
+ 'withdraw-savings': 'Withdraw a term deposit, including early withdrawal and verification',
  'saved-bill': 'Save an existing bill to receive a reminder',
  'paid-bill': 'Inspect a paid bill and its linked payment',
  'card-repay': 'Review repayment of a credit card balance',
  'card-purchase': 'Simulate a purchase on a demo card',
  'delete-file': 'Delete a file you previously uploaded to NovaBank',
  'approval': 'Review or decline an assistant proposal',
- 'receive-qr': 'Show a QR code so someone can pay you',
  'about-nova': 'Name or identity of the automated bank assistant',
  'pay-bill': 'Inspect and pay an unpaid invoice',
  'transfer-internal': 'Send money between accounts at NovaBank',
@@ -700,20 +722,15 @@ SELECTOR_TOPICS = {'payments': 'Prepare a transfer through Assistant and review 
  'transfer-fees': 'Find the transfer fee or the full debit before confirming',
  'pay-vietqr': 'Scan or upload a payment QR and check the resulting transfer slip',
  'file-types': 'Accepted formats and size of uploaded documents',
- 'signin-compare': 'Compare an email verification code with an enrolled authenticator',
- 'authenticator-off': 'Turn off an authenticator already linked to your account',
+ 'authenticator-off': 'Replace an authenticator or regain sign-in when the old app is lost',
  'pin-forgot': 'Set a replacement when the transaction PIN is forgotten',
- 'pin-when': 'Which credentials confirm a new recipient or a repeat transfer',
- 'frozen-card-effects': 'What a frozen card changes for card purchases and account transfers',
+ 'pin-when': 'What the transaction PIN protects and where to set it',
  'card-recovered': 'A locked card has been found after a suspected loss',
  'suspicious-message': 'Suspicious message containing a link that the customer has not opened',
  'bill-providers': 'Which billers are supported, or can I add a provider?',
- 'daily-limit-setting': 'Can a customer change the daily sending limit?',
  'transfer-timing': 'External transfer settlement, processing time or instant delivery',
  'transfer-types': 'Compare transfers within NovaBank and transfers to another bank',
  'transfer-note': 'Add a memo, purpose or optional description to a transfer',
- 'savings-verification': 'PIN or verification when withdrawing savings',
- 'signin-backup': 'Lost access to the authenticator app, recovery or backup sign-in codes',
  'ticket-attachments': 'Add a screenshot, document or other file to a support ticket',
  'ticket-timing': 'Expected support response time or service-level guarantee',
  'ticket-close': 'Close or mark a support ticket resolved as a customer',
@@ -737,7 +754,7 @@ SELECTOR_TOPICS = {'payments': 'Prepare a transfer through Assistant and review 
  'register': 'Create a demo login and verify an email address',
  'change-password': 'Change a known login password while signed in',
  'case-closed-reply': 'Continue a support issue after the case has closed',
- 'authenticator-status': 'Check whether an authenticator is enrolled for this account',
+ 'authenticator-status': 'Check authenticator status and choose between email and app codes',
  'qr-camera-access': 'Camera permission denied, camera busy or no camera when scanning a QR',
  'choose-bank': 'Search the bank directory by name or code',
  'chat-security-log': 'See which actions Nova attempted in this conversation',
@@ -755,7 +772,6 @@ SELECTOR_TOPICS = {'payments': 'Prepare a transfer through Assistant and review 
  'confirmation-expired': 'Expired, exhausted or already used bank confirmation',
  'transfer-funding': 'Insufficient funds or inactive funding account',
  'pin-format': 'Choose a transaction PIN in the accepted format',
- 'replace-authenticator': 'Replace the authenticator currently linked to your account',
  'signin-resend-wait': 'Sign-in code resend cooldown and exhausted challenge',
  'invalid-auth-link': 'Expired or invalid recovery or verification link',
  'password-requirements': 'New or replacement sign-in password rejected',
@@ -782,4 +798,5 @@ SELECTOR_TOPICS = {'payments': 'Prepare a transfer through Assistant and review 
  'read-account-image': 'Read account details from an image without a payment QR',
  'document-summary': 'Ask Nova to summarize a file you uploaded',
  'demo-inbox': 'Browse messages in the local demo verification inbox',
- 'profile-display-name': 'Change the display name shown on a banking profile'}
+ 'profile-display-name': 'Change the display name shown on a banking profile',
+ 'bill-owner': 'Whether you can pay a bill registered to someone else'}

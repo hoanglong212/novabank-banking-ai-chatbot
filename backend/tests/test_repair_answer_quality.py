@@ -1,8 +1,11 @@
 import asyncio
 import json
 
-import pytest
 import sqlite3
+
+import pytest
+
+from tests.agent_acceptance_helpers import chooser_reply
 
 from app.agent.record_request import Transactions, query
 from app.documents import reader
@@ -76,7 +79,7 @@ def test_isolated_safety_precedes_record_routes_and_displays_both_safety_topics(
                 result = {'safety': 'unknown-charge'}
             else:
                 order.append('topic')
-                result = {'id': 'scam', 'second': 'none'}
+                result = chooser_reply(props, 'scam')
             return httpx.Response(200, json={'message': {'content': json.dumps(result)}})
         assert request.url.path == '/api/agent/finish'
         order.append('finish')
@@ -127,7 +130,7 @@ def test_single_safety_signal_keeps_an_authorized_record_answer(client, alice, m
             elif 'record' in properties:
                 result = {'record': 'transactions'}
             else:
-                result = {'id': 'own-records', 'second': 'none'}
+                result = chooser_reply(properties, 'own-records')
             return httpx.Response(200, json={'message': {'content': json.dumps(result)}})
         paths.append(request.url.path)
         response = client.post(request.url.path, headers=token, json=body)
@@ -297,10 +300,10 @@ def test_two_guidance_answers_follow_the_customers_order(client, alice, monkeypa
                 result = {'task_count': 2}
             elif 'in the order asked' in body['messages'][0]['content']:
                 model_calls.append('ordered')
-                result = {'id': 'statement', 'second': 'receipt'}
+                result = chooser_reply(properties, 'statement', 'receipt')
             else:
                 model_calls.append('general')
-                result = {'id': 'receipt', 'second': 'statement'}
+                result = chooser_reply(properties, 'receipt', 'statement')
             return httpx.Response(200, json={'message': {'content': json.dumps(result)}})
         bank_calls.append(request.url.path)
         response = client.post(request.url.path, headers=token, json=body)
@@ -314,7 +317,7 @@ def test_two_guidance_answers_follow_the_customers_order(client, alice, monkeypa
 
     result = json.loads(asyncio.run(consume())[-1].split('data: ', 1)[1])
     assert result['message']['content'] == ANSWERS['statement'] + '\n\n' + ANSWERS['receipt']
-    assert model_calls == ['general', 'general', 'two tasks', 'ordered']
+    assert model_calls == ['general', 'ordered']
     assert bank_calls == ['/api/agent/finish']
 
 

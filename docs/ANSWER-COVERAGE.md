@@ -37,7 +37,7 @@
 | profile/AuthenticatorSettings | Is my authenticator enabled on this account? | `authenticator-status` | [AuthenticatorSettings.tsx](../frontend/src/components/profile/AuthenticatorSettings.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | profile/AuthenticatorSettings | How do I enroll my authenticator? | `authenticator` | [AuthenticatorSettings.tsx](../frontend/src/components/profile/AuthenticatorSettings.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | profile/AuthenticatorSettings | How can I disable my enrolled authenticator? | `authenticator-off` | [AuthenticatorSettings.tsx](../frontend/src/components/profile/AuthenticatorSettings.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
-| profile/TransactionPin | Where can I set a PIN for transfers? | `pin` | [TransactionPin.tsx](../frontend/src/components/profile/TransactionPin.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
+| profile/TransactionPin | Where can I set a PIN for transfers? | `pin-when` | [TransactionPin.tsx](../frontend/src/components/profile/TransactionPin.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | profile/TransactionPin | Where can I find the date I last changed my PIN? | `pin-updated-date` | [TransactionPin.tsx](../frontend/src/components/profile/TransactionPin.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | profile/TransactionPin | I cannot remember the PIN for transfers. How can I replace it? | `pin-forgot` | [TransactionPin.tsx](../frontend/src/components/profile/TransactionPin.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | profile/TransactionPin | I shared my transfer PIN. What should I do? | `disclosed-secret` | [TransactionPin.tsx](../frontend/src/components/profile/TransactionPin.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
@@ -48,8 +48,8 @@
 | auth/AuthFlow | How can I set up and verify a demo login? | `register` | [AuthFlow.tsx](../frontend/src/components/auth/AuthFlow.tsx), [session_security.py](../backend/app/session_security.py) |
 | auth/AuthFlow | I forgot my login password. Where can I get a reset link? | `password-recovery` | [AuthFlow.tsx](../frontend/src/components/auth/AuthFlow.tsx), [session_security.py](../backend/app/session_security.py) |
 | auth/MfaSignIn | How do I go through sign-in verification? | `signin` | [MfaSignIn.tsx](../frontend/src/components/auth/MfaSignIn.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
-| auth/MfaSignIn | Can I get a batch of backup sign-in codes? | `signin-backup` | [MfaSignIn.tsx](../frontend/src/components/auth/MfaSignIn.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
-| auth/MfaSignIn | What is the difference between an emailed code and an authenticator code? | `signin-compare` | [MfaSignIn.tsx](../frontend/src/components/auth/MfaSignIn.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
+| auth/MfaSignIn | Can I get a batch of backup sign-in codes? | `authenticator-off` | [MfaSignIn.tsx](../frontend/src/components/auth/MfaSignIn.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
+| auth/MfaSignIn | What is the difference between an emailed code and an authenticator code? | `authenticator-status` | [MfaSignIn.tsx](../frontend/src/components/auth/MfaSignIn.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | dev/Outbox | Where do I read verification messages in the demo? | `demo-inbox` | [Outbox.tsx](../frontend/src/components/dev/Outbox.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | dev/Outbox | My expected email code has not arrived. Where should I look? | `missing-code` | [Outbox.tsx](../frontend/src/components/dev/Outbox.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | home/Home | Does the dashboard count a pending transfer as posted? | `balance-terms` | [Home.tsx](../frontend/src/components/home/Home.tsx), [posting.py](../backend/app/posting.py) |
@@ -74,7 +74,7 @@
 | explore/Cards | I still have my card but someone copied its details. What now? | `card-details-copied` | [Cards.tsx](../frontend/src/components/explore/Cards.tsx), [products.py](../backend/app/products.py) |
 | explore/Cards | My purchase keeps getting declined. What should I check? | `declined-card` | [Cards.tsx](../frontend/src/components/explore/Cards.tsx), [products.py](../backend/app/products.py) |
 | explore/Cards | How do I pause an active card? | `freeze` | [Cards.tsx](../frontend/src/components/explore/Cards.tsx), [products.py](../backend/app/products.py) |
-| explore/Cards | Can I still receive a bank transfer while my card is frozen? | `frozen-card-effects` | [Cards.tsx](../frontend/src/components/explore/Cards.tsx), [products.py](../backend/app/products.py) |
+| explore/Cards | Can I still receive a bank transfer while my card is frozen? | `freeze` | [Cards.tsx](../frontend/src/components/explore/Cards.tsx), [products.py](../backend/app/products.py) |
 | explore/Cards | My wallet and card disappeared. What should I do immediately? | `lost-card` | [Cards.tsx](../frontend/src/components/explore/Cards.tsx), [products.py](../backend/app/products.py) |
 | explore/Cards | How do I resume spending on a card I paused? | `unfreeze` | [Cards.tsx](../frontend/src/components/explore/Cards.tsx), [products.py](../backend/app/products.py) |
 | explore/Cards | How do I report an unexplained card debit? | `unknown-charge` | [Cards.tsx](../frontend/src/components/explore/Cards.tsx), [products.py](../backend/app/products.py) |
@@ -95,7 +95,7 @@
 | explore/Savings | Where do I see the terms and earnings for money already on deposit? | `savings-interest-detail` | [Savings.tsx](../frontend/src/components/explore/Savings.tsx), [products.py](../backend/app/products.py) |
 | explore/Savings | How much do I need to start a deposit and what terms are possible? | `savings-minimum` | [Savings.tsx](../frontend/src/components/explore/Savings.tsx), [products.py](../backend/app/products.py) |
 | explore/Savings | Where can I compare rates on a deposit I have not opened? | `savings-terms` | [Savings.tsx](../frontend/src/components/explore/Savings.tsx), [products.py](../backend/app/products.py) |
-| explore/Savings | Which screen handles verification when I withdraw savings? | `savings-verification` | [Savings.tsx](../frontend/src/components/explore/Savings.tsx), [products.py](../backend/app/products.py) |
+| explore/Savings | Which screen handles verification when I withdraw savings? | `withdraw-savings` | [Savings.tsx](../frontend/src/components/explore/Savings.tsx), [products.py](../backend/app/products.py) |
 | explore/Savings | How can I review taking money out of a deposit? | `withdraw-savings` | [Savings.tsx](../frontend/src/components/explore/Savings.tsx), [products.py](../backend/app/products.py) |
 | explore/Knowledge | Can I look up a bank rule and see where it comes from? | `policy` | [Knowledge.tsx](../frontend/src/components/explore/Knowledge.tsx), [knowledge.py](../backend/app/knowledge.py) |
 | explore/Knowledge | Where can I read help articles myself? | `help-topics` | [Knowledge.tsx](../frontend/src/components/explore/Knowledge.tsx), [knowledge.py](../backend/app/knowledge.py) |
@@ -128,12 +128,12 @@
 | transfer/TransferSheet | Does a pending external transfer mean the money has arrived? | `transfer-timing` | [TransferSheet.tsx](../frontend/src/components/transfer/TransferSheet.tsx), [transfers.py](../backend/app/transfers.py) |
 | transfer/TransferSheet | Is there a separate cap for transfers to a new recipient? | `new-recipient-cap` | [TransferSheet.tsx](../frontend/src/components/transfer/TransferSheet.tsx), [transfers.py](../backend/app/transfers.py) |
 | transfer/TransferStepUp | When does the bank use my PIN instead of new-recipient verification? | `pin-when` | [TransferStepUp.tsx](../frontend/src/components/transfer/TransferStepUp.tsx), [transfer_stepup.py](../backend/app/transfer_stepup.py) |
-| chat/Assistant | How can I request a different cap for a single transfer? | `change-limit` | [Assistant.tsx](../frontend/src/components/chat/Assistant.tsx), [customer_limits.py](../backend/app/customer_limits.py) |
-| chat/Assistant | Can I adjust my total allowance per day? | `daily-limit-setting` | [Assistant.tsx](../frontend/src/components/chat/Assistant.tsx), [customer_limits.py](../backend/app/customer_limits.py) |
-| chat/Assistant | Where should I check both transfer limits? | `view-limit` | [Assistant.tsx](../frontend/src/components/chat/Assistant.tsx), [customer_limits.py](../backend/app/customer_limits.py) |
+| chat/Assistant | How can I request a different cap for a single transfer? | `view-limit` | [Assistant.tsx](../frontend/src/components/chat/Assistant.tsx), [customer_limits.py](../backend/app/customer_limits.py), [transfers.py](../backend/app/transfers.py), [posting.py](../backend/app/posting.py) |
+| chat/Assistant | Can I adjust my total allowance per day? | `view-limit` | [Assistant.tsx](../frontend/src/components/chat/Assistant.tsx), [customer_limits.py](../backend/app/customer_limits.py), [transfers.py](../backend/app/transfers.py), [posting.py](../backend/app/posting.py) |
+| chat/Assistant | Where should I check both transfer limits? | `view-limit` | [Assistant.tsx](../frontend/src/components/chat/Assistant.tsx), [customer_limits.py](../backend/app/customer_limits.py), [transfers.py](../backend/app/transfers.py), [posting.py](../backend/app/posting.py) |
 | qr/QrStudio | What is a VietQR and what bank details should I check? | `vietqr` | [QrStudio.tsx](../frontend/src/components/qr/QrStudio.tsx), [routes_qr.py](../backend/app/routes_qr.py) |
 | qr/QrStudio | How do I scan or import a recipient code and review the transfer slip? | `pay-vietqr` | [QrStudio.tsx](../frontend/src/components/qr/QrStudio.tsx), [routes_qr.py](../backend/app/routes_qr.py) |
-| qr/ReceiveQr | Where is my own code for accepting incoming money? | `receive-qr` | [ReceiveQr.tsx](../frontend/src/components/qr/ReceiveQr.tsx), [local_qr.py](../backend/app/local_qr.py) |
+| qr/ReceiveQr | Where is my own code for accepting incoming money? | `accounts` | [ReceiveQr.tsx](../frontend/src/components/qr/ReceiveQr.tsx), [local_qr.py](../backend/app/local_qr.py) |
 | qr/ImageTransfer | Can I read transfer details from an ordinary image? | `read-account-image` | [ImageTransfer.tsx](../frontend/src/components/qr/ImageTransfer.tsx), [transfers.py](../backend/app/api/routes/transfers.py) |
 | explore/Documents | Why does the app say I have too many documents? | `document-count-limit` | [Documents.tsx](../frontend/src/components/explore/Documents.tsx), [repository.py](../backend/app/documents/repository.py) |
 | explore/Documents | What do Processing, Unavailable for chat and Check interrupted mean? | `document-status` | [Documents.tsx](../frontend/src/components/explore/Documents.tsx), [service.py](../backend/app/documents/service.py) |
@@ -146,7 +146,7 @@
 | transfer/TransferStepUp | What if a confirmation is expired or already used? | `confirmation-expired` | [TransferStepUp.tsx](../frontend/src/components/transfer/TransferStepUp.tsx), [action_security.py](../backend/app/action_security.py) |
 | transfer/TransferSheet | What if the account cannot cover the full transfer? | `transfer-funding` | [TransferSheet.tsx](../frontend/src/components/transfer/TransferSheet.tsx), [posting.py](../backend/app/posting.py) |
 | profile/TransactionPin | Why is the bank rejecting the new PIN I chose? | `pin-format` | [TransactionPin.tsx](../frontend/src/components/profile/TransactionPin.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
-| profile/AuthenticatorSettings | How do I replace an authenticator that is already enrolled? | `replace-authenticator` | [AuthenticatorSettings.tsx](../frontend/src/components/profile/AuthenticatorSettings.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
+| profile/AuthenticatorSettings | How do I replace an authenticator that is already enrolled? | `authenticator-off` | [AuthenticatorSettings.tsx](../frontend/src/components/profile/AuthenticatorSettings.tsx), [mfa_settings.py](../backend/app/mfa_settings.py) |
 | auth/MfaSignIn | Why can’t I resend the sign-in code again yet? | `signin-resend-wait` | [MfaSignIn.tsx](../frontend/src/components/auth/MfaSignIn.tsx), [mfa.py](../backend/app/mfa.py) |
 | auth/AuthFlow | What if my recovery link no longer works? | `invalid-auth-link` | [AuthFlow.tsx](../frontend/src/components/auth/AuthFlow.tsx), [identity.py](../backend/app/identity.py) |
 | auth/FirstPasswordChange | Why won’t the app accept my replacement password? | `password-requirements` | [FirstPasswordChange.tsx](../frontend/src/components/auth/FirstPasswordChange.tsx), [identity.py](../backend/app/identity.py) |
@@ -158,13 +158,14 @@
 | qr/QrStudio | My scan was rejected because the payload contained unsafe text. What do I do? | `unsafe-qr` | [QrStudio.tsx](../frontend/src/components/qr/QrStudio.tsx), [qr_security.py](../backend/app/qr_security.py) |
 | activity/TransactionFilters | Why did my transaction date filter return an error? | `activity-range` | [TransactionFilters.tsx](../frontend/src/components/activity/TransactionFilters.tsx), [banking_queries.py](../backend/app/banking_queries.py) |
 | explore/Cards | The card changed while I was reviewing an action. What now? | `card-state-changed` | [Cards.tsx](../frontend/src/components/explore/Cards.tsx), [products.py](../backend/app/products.py) |
-| chat/Assistant | Why was my proposed new per-transfer amount refused? | `per-transfer-bank-cap` | [Assistant.tsx](../frontend/src/components/chat/Assistant.tsx), [customer_limits.py](../backend/app/customer_limits.py) |
+| chat/Assistant | Why was my proposed new per-transfer amount refused? | `per-transfer-bank-cap` | [Assistant.tsx](../frontend/src/components/chat/Assistant.tsx), [customer_limits.py](../backend/app/customer_limits.py), [transfers.py](../backend/app/transfers.py), [posting.py](../backend/app/posting.py) |
 | qr/QrCamera | My browser won’t let me use the camera to scan a payment code. What can I do? | `qr-camera-access` | [QrCamera.tsx](../frontend/src/components/qr/QrCamera.tsx), [vietqr.py](../backend/app/vietqr.py) |
 | qr/BankPicker | Where do I look up the bank if I only have its short code? | `choose-bank` | [BankPicker.tsx](../frontend/src/components/qr/BankPicker.tsx), [vietqr.py](../backend/app/vietqr.py) |
 | insights/ToolActivity | Where can I see which actions Nova tried in this conversation? | `chat-security-log` | [ToolActivity.tsx](../frontend/src/components/insights/ToolActivity.tsx), [security_events.py](../backend/app/security_events.py) |
 | activity/Activity | How is the net cash flow on Activity calculated? | `activity-cash-flow` | [Activity.tsx](../frontend/src/components/activity/Activity.tsx), [banking_queries.py](../backend/app/banking_queries.py) |
-| profile/SecurityGate | I just signed in for the first time. Why is the app asking me to create a PIN? | `pin` | [SecurityGate.tsx](../frontend/src/components/profile/SecurityGate.tsx), [TransactionPin.tsx](../frontend/src/components/profile/TransactionPin.tsx) |
+| profile/SecurityGate | I just signed in for the first time. Why is the app asking me to create a PIN? | `pin-when` | [SecurityGate.tsx](../frontend/src/components/profile/SecurityGate.tsx), [TransactionPin.tsx](../frontend/src/components/profile/TransactionPin.tsx) |
 | chat/ApprovalEvidence | Where do I see the reason for the verification wait and when I can continue? | `approval` | [ApprovalEvidence.tsx](../frontend/src/components/chat/ApprovalEvidence.tsx), [approval_view.py](../backend/app/approval_view.py) |
+| Explore / Pay bills | Can I enter a bill from a different customer profile? | `bill-owner` | [Bills.tsx](../frontend/src/components/explore/Bills.tsx), [products.py](../backend/app/products.py) |
 
 ## Replaced topic IDs
 
@@ -184,3 +185,12 @@ Earlier conversations can still resolve these IDs to the current approved text.
 | `qr-slip` | `pay-vietqr` |
 | `filter-activity` | `find-payment` |
 | `upload-file` | `documents` |
+| `pin` | `pin-when` |
+| `frozen-card-effects` | `freeze` |
+| `change-limit` | `view-limit` |
+| `daily-limit-setting` | `view-limit` |
+| `savings-verification` | `withdraw-savings` |
+| `replace-authenticator` | `authenticator-off` |
+| `signin-backup` | `authenticator-off` |
+| `signin-compare` | `authenticator-status` |
+| `receive-qr` | `accounts` |

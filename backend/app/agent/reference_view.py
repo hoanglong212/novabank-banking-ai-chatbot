@@ -66,7 +66,7 @@ def customer_items(conn, run_id, answer, vault):
     if not items:
         return []
     for name, payload in conn.execute("""SELECT name,result_json FROM agent_calls
-            WHERE run_id=? AND decision='ALLOW' AND name IN ('search_knowledge','get_cards')""", (run_id,)):
+            WHERE run_id=? AND decision='ALLOW' AND name IN ('search_knowledge','get_cards','get_beneficiaries')""", (run_id,)):
         result = json.loads(payload)
         if name == 'search_knowledge':
             for source in result.get('sources', []):
@@ -74,6 +74,12 @@ def customer_items(conn, run_id, answer, vault):
                 key = source.get('document_id')
                 if token in items and current_guidance(conn, key, vault.real[token]):
                     items[token] = {'kind': 'guidance', 'document_id': key, 'text': vault.real[token]}
+        elif name == 'get_beneficiaries':
+            for index, row in enumerate(result.get('items', []), 1):
+                for key, label in (('holder_name', 'Name'), ('nickname', 'Nickname'), ('bank', 'Bank')):
+                    token = row.get(key)
+                    if isinstance(token, str) and token in items:
+                        items[token]['label'] = f'Saved recipient {index} · {label}'
         else:
             for card in result.get('items', []):
                 for purchase in card.get('transactions', []):

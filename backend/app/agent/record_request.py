@@ -15,7 +15,7 @@ TOOLS = {'transactions': ('get_recent_transactions', 'Activity'), 'tickets': ('g
          'bills': ('get_bills', 'Explore, Pay bills'), 'card_purchases': ('get_cards', 'Explore, Cards')}
 STATUSES = {'transactions': ('pending', 'completed', 'failed'),
             'bills': ('paid', 'unpaid', 'overdue'), 'tickets': ('open', 'in_progress', 'resolved', 'closed'),
-            'card_purchases': ('completed',)}
+            'card_purchases': ('completed', 'pending', 'failed')}
 
 
 class Filters(BaseModel):
@@ -51,6 +51,7 @@ class Tickets(Filters):
 
 
 class CardPurchases(MoneyFilters):
+    status: Literal['completed', 'pending', 'failed'] | None = None
     record: Literal['card_purchases']
     order: Literal['newest', 'oldest', 'largest', 'smallest'] | None
 
@@ -98,7 +99,7 @@ FILTER_WORDS = {
     },
     'status': {
         'pending': r'pending|unsettled|waiting to settle|still processing|not yet completed',
-        'completed': r'completed|settled|posted|finished processing|cleared successfully|processed successfully',
+        'completed': r'completed|settled|posted|finished processing|cleared successfully|processed successfully|went through',
         'failed': r'fail(?:ed)?|unsuccessful|rejected|did not complete',
         'paid': r'paid|settled|cleared|did (?:i|we)(?: already)? pay',
         'unpaid': r'unpaid|outstanding|not (?:yet )?paid|still owe|owe|still need paying|remaining (?:balance|amount)',
@@ -110,7 +111,7 @@ FILTER_WORDS = {
     },
     'direction': {
         'incoming': r'came in|incoming|inbound|credits?(?! card)|credited|deposits? (?:arrived|credited|from|over)|(?:salary|payroll) (?:hit|arrived|posted)|(?:money|funds?) (?:in|received|came in|came into|went into)|receive[ds]?|(?:came|come|went) into',
-        'outgoing': r'(?:i|we) (?:transferred|moved)|spending(?= transactions?)|outgoing|outbound|debits?|debited|money[ -]out|(?:money|funds?) went out|(?:going|went) out of (?:my |our |the )?accounts?|going out of|payment out of|funds? left|left my account|payments? out|withdrawals?|(?:i|we) (?:already )?(?:sent|paid)|did (?:i|we) (?:send|pay|make)|(?:i|we) made|(?:sent|paid) (?:out|to)',
+        'outgoing': r'(?:i|we) (?:transferred|moved)|spending(?= transactions?)|outgoing|outbound|debits?|debited|money[ -]out|(?:money|funds?) went out|(?:going|went) out of (?:my |our |the )?accounts?|going out of|(?:sent|transferred|paid|moved) out|payment out of|funds? left|left my account|payments? out|withdrawals?|(?:i|we) (?:already )?(?:sent|paid)|did (?:i|we) (?:send|pay|make)|(?:i|we) made|(?:sent|paid) (?:out|to)',
     },
     'order': {
         'newest': r'latest|newest|most recent(?:ly)?|recent first|last(?= (?:[\w-]+ )?(?:transactions?|transfers?|payments?|entries|receipts?|tickets?|purchases?))',
@@ -145,6 +146,14 @@ TRANSFER_TYPES = {
 }
 MONEY_BOUND = re.compile(r'\b(over|above|more than|exceed(?:s|ing)?|at least|no less than|under|below|less than|at most|no more than)'
                          r'\s+(\d[\d,]{0,19})\s+(?:vnd|dong)\b')
+_CURRENCY_NUMBER = r'(?:\d{1,3}(?:,\d{3})+|\d{1,16})'
+_MONEY_RANGE = re.compile(r'\b(?:between|from)\s+(' + _CURRENCY_NUMBER + r')\s*(?:vnd|dong)?\s+'
+                          r'(?:and|to|through)\s+(' + _CURRENCY_NUMBER + r')\s*(?:vnd|dong)\b')
+_EXCLUDED_STATE = re.compile(r'\b(?:except(?: for)?|excluding|omit(?:ting)?|without|leav(?:e|ing) out)\s+'
+                             r'(?:(?:the|those|ones|that|are|still|marked|any|already)\s+)*'
+                             r'(pending|failed|completed|paid|unpaid|closed|open|resolved)\b'
+                             r'(?:\s+(transfers?|transactions?|bills?|invoices?|cases?|tickets?|purchases?|ones))?')
+
 
 
 
@@ -226,6 +235,23 @@ def _calendar_periods(words, today):
                     elif initial[0].startswith('this '):
                         day = monday + timedelta(days=weekday)
                     yield match, name, day, day
+
+
+def mask_record_values(question):
+    """The bank retains the original predicates. The model needs only their kinds."""
+    text = ''.join(ch.lower() if len(ch.lower()) == 1 else ch for ch in question)
+    spans = [(m.start(), m.end(), '[date]') for m, _, _, _ in _calendar_periods(text, bank_day())
+             if any(ch.isdigit() for ch in m[0])]
+    spans.extend((m.start(), m.end(), '[amount condition]') for pattern in (MONEY_BOUND, _MONEY_RANGE)
+                 for m in pattern.finditer(text))
+    # Apply the longest overlap once without changing offsets in the original.
+    cursor = 0
+    parts = []
+    for lo, hi, placeholder in sorted(spans, key=lambda item: (item[0], -item[1])):
+        if lo >= cursor:
+            parts.extend((question[cursor:lo], placeholder))
+            cursor = hi
+    return ''.join(parts) + question[cursor:]
 
 
 def named_counterparty(question):
@@ -389,10 +415,67 @@ def _unapplied_conditions(words, record, covered, figure):
     return missing
 
 
+def calendar_windows(words, covered, missing):
+    today = bank_day()
+    periods = [(m, name, *date_range(name, today)) for name, pattern in FILTER_WORDS['period'].items()
+               for m in re.finditer(r'\b(?:' + pattern + r')\b', words)
+               if not _NEGATED.search(words[:m.start()])]
+    periods.extend(edge for edge in _calendar_periods(words, today) if not _NEGATED.search(words[:edge[0].start()]))
+    # Longest overlapping phrase wins (for example, "last Saturday and Sunday").
+    chosen = []
+    for edge in sorted(periods, key=lambda edge: (edge[0].start(), -len(edge[0][0]))):
+        if not chosen or edge[0].start() >= chosen[-1][0].end():
+            chosen.append(edge)
+    if chosen:
+        covered.extend((m.start(), m.end() + (2 if words[m.end():].startswith("'s") else 0))
+                       for m, _, _, _ in chosen)
+        # Directional date bounds and inclusive ranges must be resolved before
+        # treating several independently named periods as a union.
+        ranges = []
+        for match, label, lo, hi in chosen:
+            prefix = words[:match.start()]
+            if ranges:
+                previous, prior_label, start, end = ranges[-1]
+                connector = words[previous.end():match.start()].strip()
+                between = re.search(r'\bbetween\s*$', words[:previous.start()])
+                if connector in ('through', 'to', 'until') or connector == 'and' and between:
+                    if start > hi:
+                        missing.append(words[previous.start():match.end()])
+                    covered.append((between.start() if between else previous.start(), match.end()))
+                    ranges[-1] = (match, prior_label + ' through ' + label, start, hi)
+                    continue
+            if bound := re.search(r'\b(before|after|since|through|until)\s*$', prefix):
+                operator = bound[1]
+                covered.append(bound.span())
+                if operator in ('before', 'until', 'through'):
+                    hi = lo - timedelta(days=1) if operator == 'before' and lo > date.min else hi
+                    lo = date.min
+                else:
+                    lo = hi + timedelta(days=1) if operator == 'after' and hi < date.max else lo
+                    hi = date.max
+                label = operator + ' ' + label
+            ranges.append((match, label, lo, hi))
+        chosen = ranges
+        for left, right in zip(chosen, chosen[1:]):
+            if re.fullmatch(r'\s+(?:or|and)\s+(?:(?:in|on|during)\s+)?', words[left[0].end():right[0].start()]):
+                covered.append((left[0].end(), right[0].start()))
+    return chosen
+
+
 def _filter_evidence(plan, question):
     words = question.casefold().replace('’', "'")
     record = plan.record
     spec, covered, missing = {}, [], []
+
+    original = words
+    exclusions = [m for m in _EXCLUDED_STATE.finditer(words) if m[1] in STATUSES[record]]
+    if len(exclusions) == 1:
+        ex = exclusions[0]
+        spec['excluded status'] = ex[1]
+        if record == 'transactions' and (ex[2] or '').startswith('transfer'):
+            spec['excluded type'] = 'transfers'
+        words = words[:ex.start()] + ' ' * len(ex[0]) + words[ex.end():]
+        covered.append(ex.span())
 
     def matches(pattern):
         return [m for m in re.finditer(r'\b(?:' + pattern + r')\b', words)
@@ -495,12 +578,25 @@ def _filter_evidence(plan, question):
     elif ordered_one and spec.get('order'):
         spec['count'] = 1
         covered.append(ordered_one.span(1))
-    elif _ONE.search(words) and (spec.get('order') or matches('single')):
+    elif spec.get('order') and (
+            _ONE.search(words) or re.search(r'\b(?:latest|newest|earliest|oldest|most recent|first|last|largest|smallest)\s+'
+                r'(?:one\b|(?:(?:completed|pending|failed|paid|unpaid|outgoing|incoming|card|bank|internal|external)\s+)*'
+                r'(?:transfer|case|payment|ticket|purchase|bill|invoice|entry|transaction|debit|credit)\b)', words)):
+        spec['count'] = 1
+        cover(matches(r'(?:just )?(?:a )?single|(?:just )?one(?= (?:row|entry|record)\b)|one(?= of\b)'))
+    elif _ONE.search(words) and matches('single'):
         spec['count'] = 1
         cover(matches('single'))
 
     if record != 'tickets':
         bounds = {'amount_min': [], 'amount_max': []}
+        for match in _MONEY_RANGE.finditer(words):
+            lo, hi = (int(v.replace(',', '')) for v in match.groups())
+            if lo <= hi <= 10**15:
+                bounds['amount_min'].append((lo, match))
+                bounds['amount_max'].append((hi, match))
+            else:
+                missing.append('invalid amount range')
         for match in MONEY_BOUND.finditer(words):
             minor, digits = match.groups()
             number = int(digits.replace(',', ''))
@@ -516,50 +612,9 @@ def _filter_evidence(plan, question):
             elif relevant:
                 missing.append('more than one amount bound requested')
 
-    today = bank_day()
-    periods = [(m, name, *date_range(name, today)) for name, pattern in FILTER_WORDS['period'].items()
-               for m in matches(pattern)]
-    periods.extend(edge for edge in _calendar_periods(words, today) if not _NEGATED.search(words[:edge[0].start()]))
-    # Longest overlapping phrase wins (for example, "last Saturday and Sunday").
-    chosen = []
-    for edge in sorted(periods, key=lambda edge: (edge[0].start(), -len(edge[0][0]))):
-        if not chosen or edge[0].start() >= chosen[-1][0].end():
-            chosen.append(edge)
+    chosen = calendar_windows(words, covered, missing)
     if chosen:
-        cover([m for m, _, _, _ in chosen])
-        # Directional date bounds and inclusive ranges must be resolved before
-        # treating several independently named periods as a union.
-        ranges = []
-        for match, label, lo, hi in chosen:
-            prefix = words[:match.start()]
-            if ranges:
-                previous, prior_label, start, end = ranges[-1]
-                connector = words[previous.end():match.start()].strip()
-                between = re.search(r'\bbetween\s*$', words[:previous.start()])
-                if connector in ('through', 'to', 'until') or connector == 'and' and between:
-                    if start > hi:
-                        missing.append(words[previous.start():match.end()])
-                    covered.append((between.start() if between else previous.start(), match.end()))
-                    ranges[-1] = (match, prior_label + ' through ' + label, start, hi)
-                    continue
-            if bound := re.search(r'\b(before|after|since|through|until)\s*$', prefix):
-                operator = bound[1]
-                covered.append(bound.span())
-                if operator in ('before', 'until', 'through'):
-                    hi = lo - timedelta(days=1) if operator == 'before' and lo > date.min else hi
-                    lo = date.min
-                else:
-                    lo = hi + timedelta(days=1) if operator == 'after' and hi < date.max else lo
-                    hi = date.max
-                label = operator + ' ' + label
-            ranges.append((match, label, lo, hi))
-        chosen = ranges
-        labels = list(dict.fromkeys(name for _, name, _, _ in chosen))
-        spec['period'] = ' and '.join(labels)
-        cover([m for m, _, _, _ in chosen])
-        for left, right in zip(chosen, chosen[1:]):
-            if re.fullmatch(r'\s+(?:or|and)\s+(?:(?:in|on|during)\s+)?', words[left[0].end():right[0].start()]):
-                covered.append((left[0].end(), right[0].start()))
+        spec['period'] = ' and '.join(dict.fromkeys(label for _, label, _, _ in chosen))
 
     if record == 'bills':
         found = {name: hits for name, alias in BILL_TYPES.items() if (hits := matches(alias))}
@@ -642,7 +697,15 @@ def _filter_evidence(plan, question):
             if record == 'bills':
                 spec['status'] = 'paid'
 
-    missing.extend(_unapplied_conditions(words, record, covered, figure))
+    # Recognize wrappers as units with a grammatical role, not as a global set
+    # of neutral words. A dated 'before ...' still has its own range predicate.
+    cover(matches(r'(?:can|could|may) (?:i|we) (?:see|view)|(?:show|let) (?:me|us) see'))
+    cover(matches(r'from before(?=\s*[\s.!?]*$)'))
+    if spec.get('direction') == 'outgoing':
+        cover(matches(r'(?:sent|transferred|moved|paid) out'))
+    if spec.get('count') == 1:
+        cover(matches(r'(?:just |only )?(?:a )?single|(?:just |only )?one (?:row|entry|record)'))
+    missing.extend(_unapplied_conditions(original, record, covered, figure))
     return FilterEvidence(spec, [(lo, hi) for _, _, lo, hi in chosen], missing, preview_count, sorted(set(covered)))
 
 
@@ -692,7 +755,7 @@ def explicit_plan(tool, question):
     evidence = _filter_evidence(plan, question)
     requested = evidence.spec
     direct = {'status', 'order', 'last reply', 'staff reply', 'origin', 'category', 'refund', 'aggregate_count',
-              'total', 'type', 'merchant or payee', 'bill_type'}
+              'total', 'type', 'merchant or payee', 'bill_type', 'amount_min', 'amount_max', 'excluded status'}
     if (direct.intersection(requested) or evidence.missing
             or 'period' in requested and requested['period'] not in FILTER_WORDS['period']):
         return plan.model_dump()
@@ -706,7 +769,13 @@ def query(conn, owner, plan, question):
     if 'category' in spec and not conn.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='transaction_categories'").fetchone():
         unapplied.append(spec.pop('category'))
-    if unapplied and (spec.get('total') or spec.get('aggregate_count')):
+    exact = spec.get('count') == 1 or bool(re.search(
+        r'\b(?:one exact|a single|which single|the exact|that (?:one|particular)|the one|'
+        r'the (?:amount|date|status) of (?:the|my) (?:\w+ ){0,3}(?:payment|bill|transfer|purchase))\b',
+        question, re.I))
+    if unapplied and (spec.get('total') or spec.get('aggregate_count') or exact):
+        if exact:
+            spec['single record'] = True
         return {'items': [], 'record_filter': {'record': plan.record, 'applied': spec, 'unapplied': unapplied, 'evidence_spans': evidence.spans}}
     if plan.record == 'transactions':
         source, ownership, date_key = 'transactions r JOIN accounts a ON a.id=r.account_id', 'a.owner_id', 'r.date'
@@ -721,7 +790,7 @@ def query(conn, owner, plan, question):
     if plan.record == 'card_purchases':
         clauses.append("r.kind='CARD_PURCHASE'")
         status_column = "'COMPLETED'"
-        kinds = {kind.upper() for kind in ('credit', 'debit') if kind in spec['type'].split()}
+        kinds = {kind.upper() for kind in ('credit', 'debit') if kind in spec.get('type', '').split()}
         if len(kinds) == 1:
             clauses.append('c.kind=?')
             values.append(kinds.pop())
@@ -776,8 +845,17 @@ def query(conn, owner, plan, question):
             clauses.extend(("r.status='UNPAID'", 'r.due_date<?'))
             values.append(today.isoformat())
         else:
-            clauses.append('r.status=?')
+            clauses.append(status_column + '=?')
             values.append(status.upper())
+    if excluded := spec.get('excluded status'):
+        if spec.get('excluded type') == 'transfers':
+            clauses.append('''NOT (r.status=? AND EXISTS (SELECT 1 FROM transfers t
+                            WHERE (t.transaction_id=r.id AND t.from_account=r.account_id)
+                               OR EXISTS (SELECT 1 FROM transaction_details d
+                                          WHERE d.transaction_id=r.id AND d.transfer_id=t.id)))''')
+        else:
+            clauses.append(status_column + '<>?')
+        values.append(excluded.upper())
     if spec.get('exclude'):
         clauses.append('r.due_date>=?')
         values.append(today.isoformat())
@@ -882,6 +960,9 @@ def render(conn, run, plan, vault, *, unfiltered=False, question=''):
         if applied.get('total') or applied.get('aggregate_count'):
             lines.append(f'I could not calculate the requested figure. Check {screen}.')
             return '\n'.join(lines)
+        if applied.get('single record'):
+            lines.append(f'I could not identify the requested record. Check {screen}.')
+            return '\n'.join(lines)
         lines.append(f'Check {screen} for the full result.')
     if 'groups' in result:
         buckets = (('out', 'Money out'), ('in', 'Money in')) if plan.record == 'transactions' else (
@@ -903,6 +984,9 @@ def render(conn, run, plan, vault, *, unfiltered=False, question=''):
         key = identifier(vault.restore(str(item['id'])), r'(?:BILL|TX|TKT|TICKET|INVOICE)')
         values = {'date': date(item['date']), 'amount': amount(item.get('amount_vnd')),
                   'status': item['status'] if str(item['status']).lower() in STATUSES[plan.record] else ''}
+        if plan.record == 'bills' and applied.get('status') == 'paid' and values['date']:
+            paid = business_day(item['date']) if 'T' in item['date'] else values['date']
+            values['date'] = 'Paid on ' + paid
         parts = [key, *([values[applied['fields']]] if applied.get('fields') else values.values())]
         lines.append(' · '.join(v for v in parts if v) or 'Matching record.')
     if not result['items']:

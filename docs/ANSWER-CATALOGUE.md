@@ -12,7 +12,7 @@ Open Profile, Security Center to review your sessions. End any unfamiliar sessio
 
 ## accounts
 
-Your registered name and payment account number are in Profile. Open Profile and check Accounts for the number to give a payer. The dashboard shows the balance.
+Give the payer your registered account-holder name, NovaBank and your payment account number. Check the name and number in Profile or Explore, Accounts & recipients. To share the code within the demo, open QR and choose My QR code. This simulator cannot receive a real transfer from another bank.
 
 ## activity-cash-flow
 
@@ -48,11 +48,11 @@ Open Profile, Security Center and choose Set up authenticator. Follow the on-scr
 
 ## authenticator-off
 
-In Profile, Security Center, select Disable authenticator. Enter your current password, then enter the email confirmation code and choose Confirm disable. Email verification remains required.
+If your old authenticator is unavailable, choose Use an email code instead at sign-in and get the code from the demo inbox. In Profile, Security Center, select Disable authenticator. Enter your current password and confirm with the separate email code. Choose Set up authenticator, enroll the replacement app and verify its generated code.
 
 ## authenticator-status
 
-Chat cannot verify whether your authenticator is enabled. Open Profile, Security Center to check its current status.
+With an enrolled authenticator you can sign in using either its code or an email code. Choose Use an email code instead on the sign-in verification screen for email. Chat cannot verify whether your authenticator is enabled. Open Profile, Security Center to check its current status.
 
 ## balance-terms
 
@@ -61,6 +61,10 @@ The available posted balance reflects completed postings. A pending transfer has
 ## bill-already-paid
 
 An invoice that is already paid cannot be paid again. Open Paid bills and choose View payment to check the linked transaction.
+
+## bill-owner
+
+You can pay only a bill already listed for your customer profile. Open Explore, Pay bills to check the provider and customer code before reviewing payment. You cannot enter another person’s customer code to add their bill.
 
 ## bill-providers
 
@@ -114,10 +118,6 @@ A closed ticket cannot accept replies or attachments. Open a new support request
 
 Open the transaction in Activity. Under Spending category choose the category and select Save category.
 
-## change-limit
-
-In Assistant, request a change to your per-transfer limit and give the new amount. Review the proposed change and complete the bank verification.
-
 ## change-password
 
 You can change your password from Profile. Select Password, enter the new password and your current one, then continue to verification.
@@ -145,10 +145,6 @@ Contact the bank through Explore, Help & support. Choose New support request, de
 ## credit-repayment-amount
 
 A repayment must be positive and cannot exceed the outstanding credit balance. Select the credit card in Explore, Cards and review the repayment amount.
-
-## daily-limit-setting
-
-Customers cannot change the daily transfer limit. It is a bank setting. You can ask Nova to check your daily allowance or request a change to your separate per-transfer limit.
 
 ## declined-card
 
@@ -208,11 +204,7 @@ Leave the money in your account and do not forward or return it to the person co
 
 ## freeze
 
-Open Explore, Cards and select the active card. Choose Freeze card and complete the review. Purchases pause once the freeze takes effect.
-
-## frozen-card-effects
-
-A freeze pauses purchases made with that card. Incoming transfers go to your payment account. Check the account in Activity for an expected incoming payment.
+Freezing a card stops new purchases on that card once you confirm the freeze. In Explore, Cards, select the card, choose Freeze card and complete the review. Incoming money can still reach your payment account and your savings remain available.
 
 ## fx-account
 
@@ -342,10 +334,6 @@ Open Activity for transactions, Explore for bills and Help & support for your su
 
 Enter 9 to 15 digits, optionally preceded by a plus sign. Enter the replacement in Profile and complete verification there.
 
-## pin
-
-Set your six-digit transaction PIN on the setup screen after first sign-in. If you are already in the app, open Profile, Security Center and choose Create PIN or Change PIN. Enter the PIN only in the bank form.
-
 ## pin-forgot
 
 If you can sign in, open Profile, Security Center and choose Change PIN. Use your current password and set a new six-digit PIN. If you cannot sign in, recover access from the sign-in screen first.
@@ -360,7 +348,7 @@ The PIN change date is not available in chat. Profile, Security Center shows whe
 
 ## pin-when
 
-A transaction PIN can confirm transfers to verified recipients after setup. A new recipient requires authenticator and email verification. Manage the authenticator and PIN in Profile, Security Center. Enter credentials only in the bank verification form.
+Your six-digit transaction PIN can verify transfers to verified recipients. Viewing your balance does not require it. A new recipient requires authenticator and email verification. Set the PIN during setup or go to Profile, Security Center and choose Create PIN or Change PIN. Enter it only in the bank verification form.
 
 ## policy
 
@@ -398,10 +386,6 @@ In QR choose Read account details from an image and select the picture. Check th
 
 Open Activity and select the completed transaction. Choose Download PDF receipt to save its receipt.
 
-## receive-qr
-
-Open QR and choose My QR code. The receive-money code identifies your payment account. Open QR text to view the sharing text.
-
 ## recipient-entry
 
 Choose a supported bank, enter the account and give the recipient a nickname. For another bank the account number must contain 6 to 19 digits. For NovaBank, choose an active destination account.
@@ -434,10 +418,6 @@ Open Explore, Accounts & recipients. Find the account and choose Rename account.
 
 Under Explore, Accounts & recipients find the person under People you pay. Choose Edit nickname, enter the new name and select Save nickname.
 
-## replace-authenticator
-
-Disable the existing authenticator in Profile, Security Center before enrolling a replacement. Complete the disable verification, then set up and verify the new authenticator.
-
 ## reply-ticket
 
 Open Explore, Help & support. Select your ticket to read the conversation. To reply, enter your message and choose Send reply.
@@ -466,10 +446,6 @@ A new savings deposit requires at least 100,000 VND. Choose a term of 3, 6 or 12
 
 Open Explore, Savings. Review the available term and interest rate before entering your deposit amount.
 
-## savings-verification
-
-Open Explore, Savings and choose Review withdrawal. The bank confirmation shows which verification method applies, including the transaction PIN when required. Enter it only in that confirmation.
-
 ## scam
 
 Stop the conversation. Leave any code, QR or link they sent unused, and do not send money or share credentials. Open NovaBank yourself and report the request in Help and support.
@@ -485,14 +461,6 @@ Sign in again when a session has expired or been revoked. After signing in, use 
 ## signin
 
 Enter your username and password on the sign-in screen. Open the email code in the demo inbox and enter it on the verification screen. If your authenticator is enabled, you can use its code or choose Use an email code instead.
-
-## signin-backup
-
-NovaBank does not issue a set of backup sign-in codes. Select Use an email code instead on the sign-in verification screen and use the code from the local demo inbox.
-
-## signin-compare
-
-An email code comes from the bank and appears in the demo inbox. An enrolled authenticator generates a rotating code in your app. Enter the code on the sign-in verification screen. Email remains available as a fallback.
 
 ## signin-lockout
 
@@ -636,11 +604,11 @@ VietQR presents payment or transfer details in a QR code. Always verify the reci
 
 ## view-limit
 
-A transfer must fit both your per-transfer cap and the remaining daily allowance. Ask Nova to check either limit. You can request a change to the per-transfer cap. The bank sets the daily limit.
+You can change your per-transfer limit, and the bank sets your daily allowance. A payment must fit both the per-transfer cap and the remaining daily allowance. The daily allowance resets at midnight Vietnam time. Ask Nova to check your limits or request a new per-transfer cap and complete the bank review.
 
 ## withdraw-savings
 
-Open Explore, Savings. Check the deposit, its maturity and estimated interest. Choose Review withdrawal to review taking the money out.
+You can withdraw a term deposit to its original account. Early withdrawal returns the principal without interest. Open Explore, Savings, select the deposit and choose Review withdrawal. Check the amount, then complete the verification shown on the bank confirmation screen. Depending on your security settings, the bank can ask for your authenticator or transaction PIN.
 
 ## wrong-transfer
 
