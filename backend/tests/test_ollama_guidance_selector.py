@@ -1,6 +1,7 @@
 """Only the current question and bank-owned vocabulary reach the isolated selector."""
 import asyncio
 import json
+import logging
 
 import httpx
 import pytest
@@ -28,10 +29,14 @@ PRIVATE_NEED = 'synthetic-need-marker-47d193'
     (2, '{"need":"reason","id":"thanks","text":"untrusted"}', 'greeting'),
     (2, '{"need":"reason","id":["thanks"]}', 'greeting'),
     (2, '{"id":', 'greeting'),
+    (2, 'Unstructured final reply', 'greeting'),
+    (2, '{"id":"thanks"}', 'greeting'),
+    (2, '{"need":null,"id":"thanks"}', 'greeting'),
     (2, 'timeout', 'greeting'),
     (2, 'http error', 'greeting'),
 ])
 def test_isolated_selector_after_public_search(client, alice, monkeypatch, caplog, failure_stage, reply, expected):
+    caplog.set_level(logging.DEBUG)
     question = 'Where can I get assistance from an employee?'
     cid, run, token = grant_for(client, alice, question)
     context = client.get('/api/agent/context', headers=token).json()
@@ -154,10 +159,14 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, caplo
 
 @pytest.mark.parametrize('candidates', [['outside-the-catalogue'], ['thanks'] * 6, ['customer supplied free text']])
 def test_finish_rejects_untrusted_candidate_trace(client, alice, candidates):
-    _, run, token = grant_for(client, alice, 'Hello.')
+    cid, run, token = grant_for(client, alice, 'Hello.')
+    messages_before = client.get(f'/api/conversations/{cid}/messages', headers=alice).json()
     response = client.post('/api/agent/finish', headers=token, json={
         'answer':'', 'selection':'ANSWER:thanks', 'selector_ms':1, 'latency_ms':1, 'candidates':candidates})
     assert response.status_code == 422
+    trace = client.get('/api/agent/runs/' + run['run_id'], headers=alice).json()
+    assert 'answer_choice' not in trace
+    assert client.get(f'/api/conversations/{cid}/messages', headers=alice).json() == messages_before
     with get_db().connect() as conn:
         assert not conn.execute("SELECT 1 FROM security_events WHERE event='answer_chosen' AND run_id=?",
                                 (run['run_id'],)).fetchone()
