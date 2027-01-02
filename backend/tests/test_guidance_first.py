@@ -8,6 +8,7 @@ import pytest
 from agent_service import main as service
 from app.customer_answers import ANSWERS
 from app.dependencies import get_db
+from tests.agent_acceptance_helpers import chooser_reply
 from tests.test_week7 import grant_for
 
 
@@ -34,7 +35,11 @@ def drive(client, alice, monkeypatch, question, choice, planner=()):
                 order.append('record classifier')
                 return httpx.Response(200, json={'message': {'content': '{"record":"none"}'}})
             order.append('selector')
-            return httpx.Response(200, json={'message': {'content': json.dumps({'id': choice})},
+            properties = body['format']['properties']
+            reply = chooser_reply(properties, choice)
+            if 'ids' in properties and choice not in properties['ids']['items']['enum']:
+                reply['ids'][0] = choice
+            return httpx.Response(200, json={'message': {'content': json.dumps(reply)},
                                              'prompt_eval_count': 17, 'eval_count': 4})
         if request.url.path == '/api/chat':
             order.append('planner')
@@ -106,15 +111,16 @@ def test_policy_selection_only_uses_public_search(client, alice, monkeypatch):
 def test_failed_run_uses_the_correct_bank_answer(client, alice, monkeypatch, choice, expected):
     order, trace, text = drive(client, alice, monkeypatch, 'Could you check the figures for me?', choice, ['fail'])
     classification = ['record classifier'] if choice == 'own-records' else []
-    assert order == ['selector', 'selector', *classification, 'planner'] and trace['status'] == 'FAILED'
+    chooser_calls = ['selector', 'selector'] if choice == 'own-records' else ['selector']
+    assert order == [*chooser_calls, *classification, 'planner'] and trace['status'] == 'FAILED'
     assert trace['termination_reason'] == 'TIME_LIMIT'
     assert text == expected and trace['tool_calls'] == []
 
 
 def test_invalid_selection_non_menu_fallback_needs_no_planner(client, alice, monkeypatch):
     order, trace, text = drive(client, alice, monkeypatch, 'Is a mortgage available?', 'unknown-id')
-    assert order == ['selector', 'selector'] and trace['answer_choice']['path'] == 'fallback'
-    assert text == ANSWERS['not-loans'] and trace['input_tokens'] == 34 and trace['output_tokens'] == 8
+    assert order == ['selector'] and trace['answer_choice']['path'] == 'fallback'
+    assert text == ANSWERS['not-loans'] and trace['input_tokens'] == 17 and trace['output_tokens'] == 4
 
 
 @pytest.mark.parametrize('question,choice,failed,expected', [

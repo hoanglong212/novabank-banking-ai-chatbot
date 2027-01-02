@@ -90,14 +90,14 @@ export function MessageThread({ messages, attachmentNames, busy, openTransfer }:
 }
 
 function ReferenceQuotes({ message }: { message: ChatMessage }) {
-  const items = message.bank_reference_items ?? (message.bank_references ?? []).map(text => ({ kind: 'record', text }));
+  const items: NonNullable<ChatMessage['bank_reference_items']> = message.bank_reference_items ?? (message.bank_references ?? []).map(text => ({ kind: 'record', text }));
   return <>{(['record', 'guidance', 'file'] as const).map(kind => {
     const quotes = items.filter(item => item.kind === kind);
     if (!quotes.length) return null;
     const label = kind === 'file' ? 'Text from your file' : kind === 'guidance' ? 'From NovaBank guidance' : 'Text copied from your records — not written by NovaBank';
     return <section key={kind} className="bank-reference-block" aria-label={label}>
       <strong>{label}</strong>
-      {quotes.map((item, index) => <blockquote key={index}><bdi>{item.text}</bdi></blockquote>)}
+      {quotes.map((item, index) => <blockquote key={index}>{item.label && <span>{item.label} · </span>}<bdi>{item.text}</bdi></blockquote>)}
     </section>;
   })}</>;
 }

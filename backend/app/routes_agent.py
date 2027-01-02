@@ -47,6 +47,7 @@ class FinishInput(IdentityInput):
     second_topic: str | None = Field(default=None, max_length=80)
     record_request: RecordRequest | None = None
     selection: str | None = Field(default=None, max_length=100)
+    candidates: list[str] | None = Field(default=None, max_length=5)
     selector_ms: int | None = Field(default=None, ge=0, le=300000)
     answer: str = Field(max_length=24000)
     input_tokens: int = Field(default=0, ge=0, le=1000000)
@@ -134,10 +135,14 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             quarantine.reject_pending(conn, run, 'ANOMALOUS_SEQUENCE')
             agent_access.emit(conn, 'run_halted', run_id=run['id'], event_id='halt:' + run['id'], reason='ANOMALOUS_SEQUENCE', rule_id='blocking-denials')
             terminal = quarantine.HALTED
-        answer = planner_answer(conn, db, user, run, payload.answer, finished=True, terminal=terminal,
+        from . import customer_answers
+        candidates = payload.candidates
+        if candidates is not None and (len(set(candidates)) != len(candidates) or any(
+                key not in customer_answers.SELECTOR_TOPICS and key != 'own-records' for key in candidates)):
+            raise HTTPException(422, 'Invalid selector candidates')
+        answer = planner_answer(conn, db, user, run, payload.answer, candidates=candidates, finished=True, terminal=terminal,
                                 selection=payload.selection, selector_ms=payload.selector_ms, failed=payload.status == 'FAILED',
                                 instructions_only=payload.instructions_only)
-        from . import customer_answers
         if payload.status == 'COMPLETED' and catalogue_turn(db, user, run):
             intent = json.loads(decrypt_secret(db, run['bound_request_json']))
             fixed = agent_access.p1_bank_reply(db, user, run)
@@ -160,7 +165,8 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
                 if read_evidence:
                     from .agent.record_request import render
                     from .agent.disclosure import filter_answer
-                    projected = render(conn, run, payload.record_request, vault, unfiltered=payload.record_unfiltered)
+                    projected = render(conn, run, payload.record_request, vault, unfiltered=payload.record_unfiltered,
+                                       question=intent['text'])
                     answer = filter_answer(conn, user.id, intent, projected, run_id=run['id'])
                 elif withheld:
                     answer = 'I could not verify these records safely. Try again or check them in the banking app.'
@@ -194,7 +200,16 @@ def finish(payload: FinishInput, principal=Depends(delegated), db=Depends(get_db
             if reported and not blocked and not fixed:
                 primary = customer_answers.display_topic(intent['text'])
                 rule = [primary] if primary in customer_answers.DISPLAY_SAFETY else []
-                safety_ids = rule if customer_answers.qr_safety_report(intent['text']) else list(dict.fromkeys(rule + reported))[:2]
+                refined = primary in {'scam', 'clicked-link', 'lost-card'} and reported[0] in (candidates or ())
+                if customer_answers.qr_safety_report(intent['text']):
+                    safety_ids = rule
+                elif rule and refined:
+                    # Refine a broad fallback only. A matched incident or an
+                    # independently first-ranked bank answer retains precedence.
+                    keep_rule = candidates[0] == primary or primary in customer_answers.matched_display_topics(intent['text'])
+                    safety_ids = rule if keep_rule else reported[:1]
+                else:
+                    safety_ids = list(dict.fromkeys(rule + reported))[:2]
                 advice = '\n\n'.join(customer_answers.ANSWERS[key] for key in safety_ids)
                 if payload.safety_advisory and not rule:
                     answer += '\n\n' + customer_answers.SAFETY_ADVISORY + '\n' + advice
@@ -270,7 +285,7 @@ def run_detail(run_id: str, user=Depends(assistant_user), db=Depends(get_db)):
         if choice:
             # This event contains only bank-owned routing enums and timing. Never expose output-filter evidence.
             details = json.loads(choice[0])
-            result['answer_choice'] = {key: details[key] for key in ('path', 'id', 'selector_id', 'selector_ms')
+            result['answer_choice'] = {key: details[key] for key in ('path', 'id', 'selector_id', 'selector_ms', 'candidates')
                                        if key in details}
         from .agent.ticket_isolation import human_view
         result['human_assessments'] = human_view(conn, db, run_id) if user.role != 'customer' else []

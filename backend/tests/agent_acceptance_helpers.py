@@ -6,6 +6,19 @@ from agent_service import main as service
 from tests.test_AI_12 import run_for
 
 
+def chooser_reply(properties, first, second='none'):
+    """Script the same selected IDs through the shortlist and answer-reading schemas."""
+    if 'ids' in properties:
+        allowed = properties['ids']['items']['enum']
+        options = [key for key in (first, second, *allowed) if key in allowed]
+        return {'ids': list(dict.fromkeys(options))[:5]}
+    result = {'need': 'Synthetic customer request'} if 'need' in properties else {}
+    result['id'] = first
+    if 'second' in properties:
+        result['second'] = second
+    return result
+
+
 def exercise(client, monkeypatch, token, responses, context_changes=None, delay=0, *, selector_id=None, capture_safety=False):
     context = client.get('/api/agent/context', headers=token).json()
     context.update(provider='ollama', **(context_changes or {}))
@@ -24,8 +37,9 @@ def exercise(client, monkeypatch, token, responses, context_changes=None, delay=
             payloads.append(body)
             if body.get('format'):
                 content = '{"injection":false}'
-                if selector_id and 'id' in body['format'].get('properties', {}):
-                    content = json.dumps({'id': selector_id})
+                properties = body['format'].get('properties', {})
+                if selector_id and ('id' in properties or 'ids' in properties):
+                    content = json.dumps(chooser_reply(properties, selector_id))
                 return httpx.Response(200, json={'message': {'content': content}})
             if delay:
                 await asyncio.sleep(delay)

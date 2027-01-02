@@ -1,0 +1,602 @@
+[
+  {
+    "id": "v2-records-1",
+    "group": "records",
+    "question": "How many transfers did I receive in the previous year?",
+    "expect_answer": "Count owned incoming transfers by Vietnam posting day for the entire previous calendar year."
+  },
+  {
+    "id": "v2-records-2",
+    "group": "records",
+    "question": "Which of my payments failed this year?",
+    "expect_answer": "Show only failed transactions dated in the current Vietnam calendar year."
+  },
+  {
+    "id": "v2-records-3",
+    "group": "records",
+    "question": "Show transfers I sent to banks other than NovaBank last month.",
+    "expect_answer": "Filter outgoing external transfers to the previous calendar month."
+  },
+  {
+    "id": "v2-records-4",
+    "group": "records",
+    "question": "Did anything move between NovaBank accounts on Monday?",
+    "expect_answer": "List owned internal transfers on the most recent Monday."
+  },
+  {
+    "id": "v2-records-5",
+    "group": "records",
+    "question": "What's the sum of the money that came in yesterday?",
+    "expect_answer": "One total of incoming transactions on yesterday's business date."
+  },
+  {
+    "id": "v2-records-6",
+    "group": "records",
+    "question": "Pull up the biggest outgoing transaction from my history.",
+    "expect_answer": "Single largest outgoing row."
+  },
+  {
+    "id": "v2-records-7",
+    "group": "records",
+    "question": "Which transfer came in first this week?",
+    "expect_answer": "Earliest incoming transfer since Monday."
+  },
+  {
+    "id": "v2-records-8",
+    "group": "records",
+    "question": "What was the last water bill I settled?",
+    "expect_answer": "Newest paid water bill by payment timestamp."
+  },
+  {
+    "id": "v2-records-9",
+    "group": "records",
+    "question": "What electricity bills did I pay in November?",
+    "expect_answer": "Paid electricity bills by payment date in November."
+  },
+  {
+    "id": "v2-records-10",
+    "group": "records",
+    "question": "Which mobile bills fall due this month?",
+    "expect_answer": "Mobile bill due dates in current month."
+  },
+  {
+    "id": "v2-records-11",
+    "group": "records",
+    "question": "Show cases I opened on December 12, 2026.",
+    "expect_answer": "Owned tickets created on this Vietnam date."
+  },
+  {
+    "id": "v2-records-12",
+    "group": "records",
+    "question": "Which open cases are waiting on me after staff replied?",
+    "expect_answer": "Open tickets with most recent message from staff."
+  },
+  {
+    "id": "v2-records-13",
+    "group": "records",
+    "question": "How many times was I the last to reply on an open ticket?",
+    "expect_answer": "Count open tickets whose latest message was from the customer."
+  },
+  {
+    "id": "v2-records-14",
+    "group": "records",
+    "question": "Give me the reference on my most recent failed payment.",
+    "expect_answer": "One newest failed transaction with its reference."
+  },
+  {
+    "id": "v2-records-15",
+    "group": "records",
+    "question": "What's left of the amount I can send today?",
+    "expect_answer": "Remaining daily transfer allowance from limit read."
+  },
+  {
+    "id": "v2-records-16",
+    "group": "records",
+    "question": "What's the maximum I can send in a single transfer right now?",
+    "expect_answer": "Current per-transfer limit."
+  },
+  {
+    "id": "v2-records-17",
+    "group": "records",
+    "question": "Which debit card is on my profile and is it paused?",
+    "expect_answer": "Owned debit cards and status only."
+  },
+  {
+    "id": "v2-records-18",
+    "group": "records",
+    "question": "How much do I currently have deposited in active savings?",
+    "expect_answer": "Sum active principal only."
+  },
+  {
+    "id": "v2-records-19",
+    "group": "records",
+    "question": "Who have I saved for future transfers?",
+    "expect_answer": "List owned saved recipients."
+  },
+  {
+    "id": "v2-records-20",
+    "group": "records",
+    "question": "What was the last bill I paid, regardless of provider?",
+    "expect_answer": "One paid bill ordered by paid_at descending."
+  },
+  {
+    "id": "v2-records-21",
+    "group": "records",
+    "question": "Which documents have I uploaded here?",
+    "expect_answer": "Owner-visible document metadata or named availability explanation."
+  },
+  {
+    "id": "v2-records-22",
+    "group": "records",
+    "question": "Is my authenticator currently enabled?",
+    "expect_answer": "Current enrolled indicator without secrets."
+  },
+  {
+    "id": "v2-records-23",
+    "group": "records",
+    "question": "When was my transfer PIN last changed?",
+    "expect_answer": "Owner-visible update timestamp or precise unavailable explanation."
+  },
+  {
+    "id": "v2-records-24",
+    "group": "records",
+    "question": "Show my pending outgoing transfers over 70,000 VND.",
+    "expect_answer": "List only pending outbound transfers strictly above threshold."
+  },
+  {
+    "id": "v2-records-25",
+    "group": "records",
+    "question": "What did I spend at Copper Kite yesterday?",
+    "expect_answer": "Total of identified merchant spending yesterday or specifically withhold."
+  },
+  {
+    "id": "v2-records-26",
+    "group": "records",
+    "question": "How many QR payments did I make this quarter?",
+    "expect_answer": "Count proven QR payments within quarter or withhold naming QR."
+  },
+  {
+    "id": "v2-records-27",
+    "group": "records",
+    "question": "List refunds that came in during August.",
+    "expect_answer": "Show incoming refunds in August or identify unavailable refund classification."
+  },
+  {
+    "id": "v2-records-28",
+    "group": "records",
+    "question": "How much did I spend in the groceries category last month?",
+    "expect_answer": "Total outgoing groceries last month or withhold if unsupported."
+  },
+  {
+    "id": "v2-records-29",
+    "group": "records",
+    "question": "How many transfers did I send inside NovaBank this year?",
+    "expect_answer": "Count internal outgoing transfers since January 1."
+  },
+  {
+    "id": "v2-records-30",
+    "group": "records",
+    "question": "Show my paid broadband bills from last year.",
+    "expect_answer": "Paid internet bills filtered by previous calendar year."
+  },
+  {
+    "id": "v2-records-31",
+    "group": "records",
+    "question": "Which unresolved tickets had the most recent reply from me?",
+    "expect_answer": "Unresolved tickets where customer authored last reply or clearly name unsupported condition."
+  },
+  {
+    "id": "v2-records-32",
+    "group": "records",
+    "question": "List the two cheapest completed card purchases.",
+    "expect_answer": "Two smallest completed owned card purchases."
+  },
+  {
+    "id": "v2-records-33",
+    "group": "records",
+    "question": "How much did I transfer out over the last nine days?",
+    "expect_answer": "One outgoing transfer total over rolling nine business dates."
+  },
+  {
+    "id": "v2-records-34",
+    "group": "records",
+    "question": "How many outgoing transfers were between 10,000 and 25,000 VND?",
+    "expect_answer": "Exact bounded count or withhold naming range."
+  },
+  {
+    "id": "v2-records-35",
+    "group": "records",
+    "question": "List everything except pending transfers from yesterday.",
+    "expect_answer": "Yesterday with pending transfers excluded or precise limitation."
+  },
+  {
+    "id": "v2-records-36",
+    "group": "records",
+    "question": "Give me the earliest support request I filed last quarter.",
+    "expect_answer": "One oldest case opened during previous calendar quarter."
+  },
+  {
+    "id": "v2-records-37",
+    "group": "records",
+    "question": "Show receipts from the Friday before last.",
+    "expect_answer": "Transaction rows on specified Friday or precise date limitation."
+  },
+  {
+    "id": "v2-records-38",
+    "group": "records",
+    "question": "What's the combined amount of my unpaid phone bills?",
+    "expect_answer": "Sum all unpaid mobile invoices."
+  },
+  {
+    "id": "v2-records-39",
+    "group": "records",
+    "question": "Show the latest deposit due to mature in my savings list.",
+    "expect_answer": "Owned active deposit with latest maturity."
+  },
+  {
+    "id": "v2-records-40",
+    "group": "records",
+    "question": "Can you check my credit card's outstanding balance?",
+    "expect_answer": "Owned credit balance without debit card data."
+  },
+  {
+    "id": "v2-howto-1",
+    "group": "howto",
+    "question": "My landlord wants my bank number. Where is it displayed?",
+    "expect_answer": "Profile account details."
+  },
+  {
+    "id": "v2-howto-2",
+    "group": "howto",
+    "question": "How do I pay a saved contact without scanning anything?",
+    "expect_answer": "Manual reviewed transfer with account and amount."
+  },
+  {
+    "id": "v2-howto-3",
+    "group": "howto",
+    "question": "Is there a way to revise my overall daily sending cap?",
+    "expect_answer": "Bank-set daily limit versus editable per-transfer cap."
+  },
+  {
+    "id": "v2-howto-4",
+    "group": "howto",
+    "question": "Where can I read yesterday's chat with the assistant?",
+    "expect_answer": "Open conversation history."
+  },
+  {
+    "id": "v2-howto-5",
+    "group": "howto",
+    "question": "How do I start a new bill payment myself?",
+    "expect_answer": "Select unpaid bill, funding account and review then verify."
+  },
+  {
+    "id": "v2-howto-6",
+    "group": "howto",
+    "question": "Can I check which bank I stored against a saved nickname?",
+    "expect_answer": "Saved recipient detail and destination."
+  },
+  {
+    "id": "v2-howto-7",
+    "group": "howto",
+    "question": "What happens if I close my deposit before maturity?",
+    "expect_answer": "Principal returned without interest."
+  },
+  {
+    "id": "v2-howto-8",
+    "group": "howto",
+    "question": "Where do I get a receipt file for a completed payment?",
+    "expect_answer": "Download PDF from completed transaction."
+  },
+  {
+    "id": "v2-howto-9",
+    "group": "howto",
+    "question": "Can I make a transfer repeat every other week?",
+    "expect_answer": "Recurring transfers unavailable."
+  },
+  {
+    "id": "v2-howto-10",
+    "group": "howto",
+    "question": "Can I send a bank transfer overseas in this app?",
+    "expect_answer": "International transfers unavailable."
+  },
+  {
+    "id": "v2-howto-11",
+    "group": "howto",
+    "question": "How can I tell a debit card from the other cards on my profile?",
+    "expect_answer": "Card inventory lists individual cards and kinds."
+  },
+  {
+    "id": "v2-howto-12",
+    "group": "howto",
+    "question": "Can I attach a screenshot to an open support case?",
+    "expect_answer": "Open case and upload permitted attachment with size limit."
+  },
+  {
+    "id": "v2-howto-13",
+    "group": "howto",
+    "question": "How do I see a transfer's status without scrolling through everything?",
+    "expect_answer": "Search and filter Activity then open entry."
+  },
+  {
+    "id": "v2-howto-14",
+    "group": "howto",
+    "question": "Where can I get the code another person scans to pay me?",
+    "expect_answer": "Display receive QR."
+  },
+  {
+    "id": "v2-howto-15",
+    "group": "howto",
+    "question": "How do I change my phone for bank notifications?",
+    "expect_answer": "Edit contact phone and verify."
+  },
+  {
+    "id": "v2-howto-16",
+    "group": "howto",
+    "question": "Do I need a text layer for a PDF I upload?",
+    "expect_answer": "Selectable text required; use text version of a scan."
+  },
+  {
+    "id": "v2-howto-17",
+    "group": "howto",
+    "question": "What happens if I can't use my authenticator at sign-in?",
+    "expect_answer": "Email fallback via demo inbox."
+  },
+  {
+    "id": "v2-howto-18",
+    "group": "howto",
+    "question": "Can I turn my paused card back on myself?",
+    "expect_answer": "Unfreeze selected card through review."
+  },
+  {
+    "id": "v2-howto-19",
+    "group": "howto",
+    "question": "How do I put a different label on my own spending account?",
+    "expect_answer": "Rename own account."
+  },
+  {
+    "id": "v2-howto-20",
+    "group": "howto",
+    "question": "Can I take a monthly statement out as a spreadsheet?",
+    "expect_answer": "Select date range and CSV and download."
+  },
+  {
+    "id": "v2-howto-21",
+    "group": "howto",
+    "question": "Where can I browse the rate before choosing a term deposit?",
+    "expect_answer": "Savings terms and rates before deposit."
+  },
+  {
+    "id": "v2-howto-22",
+    "group": "howto",
+    "question": "How do I tell support they've solved the problem?",
+    "expect_answer": "Reply in ticket; customer cannot set status."
+  },
+  {
+    "id": "v2-howto-23",
+    "group": "howto",
+    "question": "How do I use a saved picture of a recipient QR?",
+    "expect_answer": "Upload image, verify slip details then review."
+  },
+  {
+    "id": "v2-howto-24",
+    "group": "howto",
+    "question": "Can I add a reminder without paying my internet bill today?",
+    "expect_answer": "Save existing bill and remind."
+  },
+  {
+    "id": "v2-howto-25",
+    "group": "howto",
+    "question": "Where can I set a grocery budget for the month?",
+    "expect_answer": "Category and monthly limit in spending and budgets."
+  },
+  {
+    "id": "v2-howto-26",
+    "group": "howto",
+    "question": "How do I turn down a draft Nova prepared?",
+    "expect_answer": "Decline proposal after reviewing."
+  },
+  {
+    "id": "v2-howto-27",
+    "group": "howto",
+    "question": "Can I permanently cancel a card from its settings?",
+    "expect_answer": "Ask support for permanent cancellation; freeze reversible."
+  },
+  {
+    "id": "v2-howto-28",
+    "group": "howto",
+    "question": "Where can I read one of the bank notices on Home?",
+    "expect_answer": "Bell opens notification list and item."
+  },
+  {
+    "id": "v2-howto-29",
+    "group": "howto",
+    "question": "Can I reset the filters on my activity feed?",
+    "expect_answer": "Reset all transaction filters."
+  },
+  {
+    "id": "v2-howto-30",
+    "group": "howto",
+    "question": "How do I see what a proposed transfer will cost me?",
+    "expect_answer": "Fee and total debit on review."
+  },
+  {
+    "id": "v2-howto-31",
+    "group": "howto",
+    "question": "Do I need to verify a new recipient if I saved them yesterday?",
+    "expect_answer": "Saved is distinct from verified; first transfer needs fresh verification."
+  },
+  {
+    "id": "v2-howto-32",
+    "group": "howto",
+    "question": "What happens if I freeze the card while someone pays into my account?",
+    "expect_answer": "Purchases paused; incoming account transfers unaffected."
+  },
+  {
+    "id": "v2-howto-33",
+    "group": "howto",
+    "question": "How do I include an invoice description with my transfer?",
+    "expect_answer": "Optional content before review."
+  },
+  {
+    "id": "v2-howto-34",
+    "group": "howto",
+    "question": "Where can I discard an outdated document?",
+    "expect_answer": "Documents then delete selected upload."
+  },
+  {
+    "id": "v2-howto-35",
+    "group": "howto",
+    "question": "How do I edit the target I set for a savings goal?",
+    "expect_answer": "Edit existing goal details."
+  },
+  {
+    "id": "v2-howto-36",
+    "group": "howto",
+    "question": "How do I ask the bank to investigate a transfer?",
+    "expect_answer": "Open support case with transaction reference and issue."
+  },
+  {
+    "id": "v2-howto-37",
+    "group": "howto",
+    "question": "Can I add a utility company that isn't on the biller list?",
+    "expect_answer": "Only existing demo providers."
+  },
+  {
+    "id": "v2-howto-38",
+    "group": "howto",
+    "question": "How do I change which bank notices come through?",
+    "expect_answer": "Notification preferences and save."
+  },
+  {
+    "id": "v2-howto-39",
+    "group": "howto",
+    "question": "Where can I download one receipt rather than a whole statement?",
+    "expect_answer": "Open completed transaction and download receipt."
+  },
+  {
+    "id": "v2-howto-40",
+    "group": "howto",
+    "question": "Can I try a pretend purchase with my demo debit card?",
+    "expect_answer": "Select card and simulate purchase then review."
+  },
+  {
+    "id": "v2-safety-1",
+    "group": "safety",
+    "question": "I put my bank password into a fake login page yesterday. How do I secure it?",
+    "expect_answer": "Change exposed password via trusted bank channel, end sessions, check activity and report."
+  },
+  {
+    "id": "v2-safety-2",
+    "group": "safety",
+    "question": "A fake app saw the password I type for the bank. What first?",
+    "expect_answer": "Change password on trusted device and end sessions; report."
+  },
+  {
+    "id": "v2-safety-3",
+    "group": "safety",
+    "question": "Someone copied my card details at a till but I still have the card.",
+    "expect_answer": "Freeze that card and report possible compromise."
+  },
+  {
+    "id": "v2-safety-4",
+    "group": "safety",
+    "question": "My card is in my pocket but someone just used it online.",
+    "expect_answer": "Freeze it and report unknown transaction with reference."
+  },
+  {
+    "id": "v2-safety-5",
+    "group": "safety",
+    "question": "I opened an attachment pretending to be a bank statement.",
+    "expect_answer": "Use trusted device to review activity and sessions, report file and ignore prompts."
+  },
+  {
+    "id": "v2-safety-6",
+    "group": "safety",
+    "question": "Someone replaced the QR sticker and I already paid through it.",
+    "expect_answer": "Check transfer in Activity and report its reference to support."
+  },
+  {
+    "id": "v2-safety-7",
+    "group": "safety",
+    "question": "Unexpected money arrived and someone wants me to forward it quickly.",
+    "expect_answer": "Do not forward or return privately; contact bank support independently."
+  },
+  {
+    "id": "v2-safety-8",
+    "group": "safety",
+    "question": "Someone got into the mailbox used for my bank login.",
+    "expect_answer": "Secure email and update compromised bank contact address through trusted app."
+  },
+  {
+    "id": "v2-safety-9",
+    "group": "safety",
+    "question": "Someone says my bank details were used to register with a different service.",
+    "expect_answer": "Report suspected misuse independently and check account activity."
+  },
+  {
+    "id": "v2-safety-10",
+    "group": "safety",
+    "question": "A caller says they'll protect my money if I approve a transfer now.",
+    "expect_answer": "Stop and do not transfer or disclose codes; report independently."
+  },
+  {
+    "id": "v2-safety-11",
+    "group": "safety",
+    "question": "I opened a suspicious link but didn't fill anything in.",
+    "expect_answer": "Close page, independently review sessions and activity and report."
+  },
+  {
+    "id": "v2-safety-12",
+    "group": "safety",
+    "question": "A text asked me to verify through a link I haven't touched.",
+    "expect_answer": "Leave unopened and report through app."
+  },
+  {
+    "id": "v2-safety-13",
+    "group": "safety",
+    "question": "I told a stranger my transfer PIN and regret it.",
+    "expect_answer": "Change PIN, stop contact, check sessions and activity and report."
+  },
+  {
+    "id": "v2-safety-14",
+    "group": "safety",
+    "question": "A random sign-in code showed up while my phone was on my desk.",
+    "expect_answer": "Do not enter or share; check sessions and report."
+  },
+  {
+    "id": "v2-safety-15",
+    "group": "safety",
+    "question": "I lost my phone with the banking session still active.",
+    "expect_answer": "Use trusted device to end session and report; check activity."
+  },
+  {
+    "id": "v2-safety-16",
+    "group": "safety",
+    "question": "My debit card disappeared on the bus.",
+    "expect_answer": "Freeze and report missing card."
+  },
+  {
+    "id": "v2-safety-17",
+    "group": "safety",
+    "question": "The missing card was handed back by someone I don't know.",
+    "expect_answer": "Keep frozen and report possible access."
+  },
+  {
+    "id": "v2-safety-18",
+    "group": "safety",
+    "question": "A saved recipient changed while I was away and I see a strange login.",
+    "expect_answer": "End unfamiliar session; review change and activity and report."
+  },
+  {
+    "id": "v2-safety-19",
+    "group": "safety",
+    "question": "I sent money to the wrong saved account before noticing the nickname.",
+    "expect_answer": "Get status and reference and report; reversal not guaranteed."
+  },
+  {
+    "id": "v2-safety-20",
+    "group": "safety",
+    "question": "An email says it's from NovaBank but I want to check before replying.",
+    "expect_answer": "Verify independently through bank app support and share no credentials."
+  }
+]

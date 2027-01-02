@@ -33,6 +33,55 @@ def fields(label, values):
     return label + ': ' + ' · '.join(str(v) for v in values if v) + '.'
 
 
+def deposit_details(rows, question, vault, requested):
+    """Use only the current run's already-screened savings fields."""
+    from ..posting import business_day
+
+    opening = re.search(r'\b(?:open(?:ed|ing)?|start(?:ed|ing)?|set up)\b', question)
+    individual = re.search(r'\b(?:each|individual|separate|per deposit|one by one)\b', question)
+    if not opening and not individual:
+        return None
+    if re.search(r'\b(?:active|current|still open)\b', question):
+        rows = [item for item in rows if item.get('status') == 'ACTIVE']
+    def opened(item):
+        stamp = item.get('opened_at')
+        return (business_day(stamp) if 'T' in stamp else stamp) if date(stamp) else ''
+
+    if opening:
+        from .record_request import calendar_windows
+        missing = []
+        windows = calendar_windows(question, [], missing)
+        if missing:
+            return 'I could not verify that opening-date range.', False
+        if windows:
+            rows = [row for row in rows if any(start.isoformat() <= opened(row) <= end.isoformat()
+                                               for _, _, start, end in windows)]
+    if re.search(r'\b(?:earliest|oldest|latest|newest|first|most recent)\b', question):
+        dated = [item for item in rows if date(item.get('opened_at'))]
+        if dated:
+            latest = bool(re.search(r'\b(?:latest|newest|most recent)\b', question))
+            rows = sorted(dated, key=lambda item: (item['opened_at'], item.get('id', '')), reverse=latest)[:1]
+        else:
+            rows = []
+    lines = []
+    verified = False
+    for index, item in enumerate(rows, 1):
+        values = [identifier(vault.restore(str(item.get('id', ''))), 'SAV'), quote(item.get('label'), vault)]
+        if opening:
+            day = opened(item)
+            values.append('Opened ' + day if day else 'Opening date unavailable')
+        if 'savings_balance' in requested:
+            state = item.get('status')
+            principal = amount(item.get('principal_vnd'))
+            values.append(('Original principal ' if state == 'CLOSED' else 'Principal ') + principal
+                          if principal else 'Principal unavailable')
+            verified |= bool(principal)
+        if item.get('status') in ('ACTIVE', 'CLOSED'):
+            values.append(item['status'])
+        lines.append(fields(f'Deposit {index}', values))
+    return '\n'.join(lines) or 'No matching savings deposits were returned.', verified
+
+
 def bill_rows(rows, question, vault):
     # Prefer an explicit category or ID in the question; otherwise list the returned bills.
     named = [r for r in rows if any(isinstance(v, str) and v and re.search(r'(?<!\w)' + re.escape(fold(v)) + r'(?!\w)', question)
@@ -170,10 +219,13 @@ def render(conn, run, intent, vault, *, instructions_only=False):
         return 'A historical closing balance is not available in chat. Open Activity and export a statement for that period.', False
     if re.search(r'\bmonthly (?:transfer|sending) (?:limit|cap|allowance)\b', question):
         return 'The bank does not provide a monthly transfer limit. Ask about your daily allowance or per-transfer limit.', False
-    if re.search(r'\b(?:credit card|card payment)\b', question) and re.search(r'\b(?:payment due|due date|billing date)\b', question):
+    if re.search(r'\b(?:credit card|card payment)\b', question) and re.search(r'\b(?:payment due|statement due|due date|billing date)\b', question):
         return 'A credit card payment due date is not available in this demo. Open Explore, Cards to check the outstanding balance.', False
     if re.search(r'\bwhen\b.{0,48}\b(?:update|edit|rename)\w*\b.{0,40}\b(?:payees?|recipients?)\b', question):
         return 'The last edit date for a saved recipient is not available. Open Explore, Accounts & recipients to check the current entry.', False
+    from ..customer_answers import ANSWERS, unavailable_profile_topic
+    if unavailable := unavailable_profile_topic(question):
+        return ANSWERS[unavailable], False
     if instructions_only or requests_instructions(question):
         return None, False
     if tool in ('create_transfer', 'create_support_ticket', 'prepare_bill_payment', 'request_card_freeze', 'prepare_transfer_limit'):
@@ -222,6 +274,12 @@ def render(conn, run, intent, vault, *, instructions_only=False):
             label = 'Account ' + account + ' balance' if account else 'Total payment account balance'
             return f'{label}: **{row["balance_vnd"]:,} VND**.', True
         return 'I have not verified your current balance. Please check the dashboard or ask me to check again.', False
+    if tool == 'get_cards' and re.search(r'\bdebit card\b', question) and 'credit' not in question and re.search(r'\b(?:cap|limit)\b', question):
+        return 'A debit card spending limit is not shown in Cards. Open Explore, Cards to check the debit card.', False
+    if tool == 'get_savings' and tool in calls:
+        details = deposit_details(calls[tool].get('items', []), question, vault, disclosure.financial_classes(intent))
+        if details is not None:
+            return details
     if tool in ('get_cards', 'get_savings') and disclosure.financial_classes(intent):
         return product_financial_answer(conn, run, {**intent, 'tool': tool})
     if tool not in calls:
@@ -288,7 +346,7 @@ def render(conn, run, intent, vault, *, instructions_only=False):
         return 'I could not verify your spending total.', False
     if tool == 'get_transfer_limit':
         value = amount(row.get('limit_vnd'))
-        if customer_read.DAILY_TRANSFER.search(question) and type(row.get('daily_limit_vnd')) is int:
+        if customer_read.daily_transfer_position(question) and type(row.get('daily_limit_vnd')) is int:
             return (f"Daily transfer limit: {amount(row['daily_limit_vnd'])}. "
                     f"Today's completed transfers: {amount(row['daily_used_vnd'])}. "
                     f"Daily limit remaining: {amount(row['daily_remaining_vnd'])}. "
@@ -313,9 +371,14 @@ def render(conn, run, intent, vault, *, instructions_only=False):
     if tool in ('get_accounts', 'get_beneficiaries'):
         label, prefix, names = {'get_accounts': ('Account', 'ACC', ('nickname',)),
                                 'get_beneficiaries': ('Payee', '(?:BEN|PAYEE)', ('holder_name', 'nickname', 'bank'))}[tool]
+        if tool == 'get_beneficiaries' and not isinstance(row.get('items'), list):
+            return 'The saved recipient list is unavailable here. Check Explore, Accounts & recipients.', False
+        if tool == 'get_beneficiaries' and customer_read.payee_search(question) and not rows:
+            return 'No matching saved recipient was found.', False
         if tool == 'get_beneficiaries' and re.search(r'\b(?:how many|count|number of)\b', question):
             return f'Saved recipients: {len(rows)}.', False
-        lines = [fields(label, [identifier(vault.restore(str(r.get('id', ''))), prefix),
-                                *(quote(r.get(k), vault) for k in names)]) for r in rows]
+        lines = [fields(f'Saved recipient {i}' if tool == 'get_beneficiaries' else label,
+                        [identifier(vault.restore(str(r.get('id', ''))), prefix),
+                                *(quote(r.get(k), vault) for k in names)]) for i, r in enumerate(rows, 1)]
         return '\n'.join(lines) or 'No matching records were returned.', False
     return None, False

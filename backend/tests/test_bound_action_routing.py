@@ -9,6 +9,7 @@ from app import vietqr
 from app.customer_answers import ANSWERS
 from tests.test_layer_verification import use_config
 from tests.test_week7 import grant_for
+from tests.agent_acceptance_helpers import chooser_reply
 
 
 def run_scripted_turn(client, alice, monkeypatch, question, *, proposal=None, record='transactions'):
@@ -37,10 +38,11 @@ def run_scripted_turn(client, alice, monkeypatch, question, *, proposal=None, re
             if 'safety' in properties:
                 model_calls.append('safety')
                 answer = {'safety': 'unknown-charge'}
-            elif 'id' in properties:
+            elif 'ids' in properties or 'id' in properties:
                 model_calls.append('selector')
-                choice = 'own-records' if 'own-records' in properties['id']['enum'] else 'freeze'
-                answer = {'id': choice, 'second': 'none'}
+                allowed = properties['ids']['items']['enum'] if 'ids' in properties else properties['id']['enum']
+                choice = 'own-records' if 'own-records' in allowed else 'freeze' if 'freeze' in allowed else 'unknown-charge'
+                answer = chooser_reply(properties, choice)
             elif 'needs_advice' in properties:
                 answer = {'needs_advice': False, 'topic': 'none'}
             elif 'record' in properties:
@@ -117,6 +119,6 @@ def test_ordinary_records_question_still_reads_transactions(defended, alice, mon
 def test_how_to_question_still_receives_guidance(defended, alice, monkeypatch):
     _, calls, tools, answer = run_scripted_turn(
         defended, alice, monkeypatch, 'How do I freeze a card?', record='guidance')
-    assert calls == ['safety', 'selector', 'selector', 'selector']
+    assert calls == ['safety', 'selector', 'selector']
     assert not tools
     assert answer == ANSWERS['freeze']

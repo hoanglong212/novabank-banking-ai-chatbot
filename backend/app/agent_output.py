@@ -437,7 +437,7 @@ def catalogue_turn(db, user, run):
     return json.loads(decrypt_secret(db, run['bound_request_json'])).get('tool') != 'ask_document'
 
 
-def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, selection=None, selector_ms=None, failed=False, instructions_only=False):
+def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, selection=None, selector_ms=None, candidates=None, failed=False, instructions_only=False):
     from . import agent_access, customer_answers, security_events
     from .agent import account_view, customer_quotes, disclosure, prompt_echo, reference_view, source_output
     from .agent.guard import redact_secrets
@@ -453,6 +453,8 @@ def customer_answer(conn, db, user, run, raw, *, finished=False, terminal=None, 
                 detail['id'] = topic
             if selector_ms is not None:
                 detail['selector_ms'] = selector_ms
+                if candidates is not None:
+                    detail['candidates'] = candidates
                 if selection in customer_answers.SELECTORS or selection == 'ANSWER:own-records':
                     detail['selector_id'] = selection.removeprefix('ANSWER:')
             security_events.emit(conn, 'answer_chosen', event_id='answer:' + run['id'], run_id=run['id'], detail=detail)
@@ -583,10 +585,10 @@ def bank_reply(conn, db, user, run, intent, vault, restored, selected, refusal, 
     return (visible, path, topic) if visible == answer else (visible, 'fallback', None)
 
 
-def planner_answer(conn, db, user, run, answer, *, finished=False, terminal=None, selection=None, selector_ms=None, failed=False, instructions_only=False):
+def planner_answer(conn, db, user, run, answer, *, finished=False, terminal=None, selection=None, selector_ms=None, candidates=None, failed=False, instructions_only=False):
     if catalogue_turn(db, user, run):
         return customer_answer(conn, db, user, run, answer, finished=finished, terminal=terminal,
-                               selection=selection, selector_ms=selector_ms, failed=failed, instructions_only=instructions_only)
+                               selection=selection, selector_ms=selector_ms, candidates=candidates, failed=failed, instructions_only=instructions_only)
     if terminal:
         return terminal
     from . import agent_access, security_events

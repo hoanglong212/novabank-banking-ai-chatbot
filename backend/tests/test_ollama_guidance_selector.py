@@ -1,6 +1,7 @@
 """Only the current question and bank-owned vocabulary reach the isolated selector."""
 import asyncio
 import json
+import logging
 
 import httpx
 import pytest
@@ -11,17 +12,31 @@ from app.dependencies import get_db
 from tests.test_week7 import grant_for
 
 
-@pytest.mark.parametrize('reply,expected', [
-    ('{"id":"thanks"}', 'thanks'),
-    ('{"id":"unknown-topic"}', 'menu'),
-    ('Some free text', 'menu'),
-    ('{"id":', 'menu'),
-    ('timeout', 'menu'),
-    ('http error', 'menu'),
-    ('{"id":"thanks","text":"untrusted"}', 'menu'),
-    ('{"id":["thanks"]}', 'menu'),
+SHORTLIST = ['greeting', 'thanks', 'menu', 'goodbye', 'own-records']
+PRIVATE_NEED = 'synthetic-need-marker-47d193'
+
+
+@pytest.mark.parametrize('failure_stage,reply,expected', [
+    (0, None, 'thanks'),
+    (1, '{"ids":["unknown-topic","thanks","menu","goodbye","own-records"]}', 'menu'),
+    (1, 'Some free text', 'menu'),
+    (1, '{"ids":', 'menu'),
+    (1, 'timeout', 'menu'),
+    (1, 'http error', 'menu'),
+    (1, '{"ids":[],"text":"untrusted"}', 'menu'),
+    (1, '{"ids":"thanks"}', 'menu'),
+    (2, '{"need":"reason","id":"unknown-topic"}', 'greeting'),
+    (2, '{"need":"reason","id":"thanks","text":"untrusted"}', 'greeting'),
+    (2, '{"need":"reason","id":["thanks"]}', 'greeting'),
+    (2, '{"id":', 'greeting'),
+    (2, 'Unstructured final reply', 'greeting'),
+    (2, '{"id":"thanks"}', 'greeting'),
+    (2, '{"need":null,"id":"thanks"}', 'greeting'),
+    (2, 'timeout', 'greeting'),
+    (2, 'http error', 'greeting'),
 ])
-def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply, expected):
+def test_isolated_selector_after_public_search(client, alice, monkeypatch, caplog, failure_stage, reply, expected):
+    caplog.set_level(logging.DEBUG)
     question = 'Where can I get assistance from an employee?'
     cid, run, token = grant_for(client, alice, question)
     context = client.get('/api/agent/context', headers=token).json()
@@ -52,11 +67,15 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply
                 classifiers.append(body)
                 return httpx.Response(200, json={'message': {'content': '{"safety":"none"}'}})
             selectors.append(body)
-            if reply == 'timeout':
-                raise httpx.ReadTimeout('synthetic timeout', request=request)
-            if reply == 'http error':
-                return httpx.Response(503)
-            return httpx.Response(200, json={'message': {'content': reply}})
+            answer = (json.dumps({'ids': SHORTLIST}) if len(selectors) == 1 else
+                      json.dumps({'need': PRIVATE_NEED, 'id': 'thanks'}))
+            if len(selectors) == failure_stage:
+                if reply == 'timeout':
+                    raise httpx.ReadTimeout('synthetic timeout', request=request)
+                if reply == 'http error':
+                    return httpx.Response(503)
+                answer = reply
+            return httpx.Response(200, json={'message': {'content': answer}})
         result = client.post(request.url.path, headers=token, json=body)
         result.raise_for_status()
         payload = result.json()
@@ -72,25 +91,37 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply
     async def run_service():
         return [frame async for frame in service.run_events(token['Authorization'], context)]
     frames = asyncio.run(run_service())
-    assert len(classifiers) == 1 and len(selectors) == 2
-    assert len(planners) == (0 if expected == 'thanks' else 2)
-    assert tools == ([] if expected == 'thanks' else ['search_knowledge'])
-    selector, reversed_selector = selectors
-    assert reversed_selector["messages"][1] == selector["messages"][1]
-    assert all(value not in json.dumps(reversed_selector) for value in (source, prose, history))
-    assert reversed_selector["format"]["properties"]["id"]["enum"] == [*reversed(SELECTOR_TOPICS), "own-records"]
-    assert len(selector['messages']) == 2
-    prompt, current = selector['messages']
-    assert prompt['role'] == 'system' and current == {'role': 'user', 'content': question}
-    assert all(f'{key}: {value}' in prompt['content'].splitlines() for key, value in SELECTOR_TOPICS.items())
-    assert all(value not in json.dumps(selector) for value in (source, prose, history))
-    assert selector['model'] == context['model']
-    assert selector['options']['num_ctx'] == service.PLANNER_CTX
-    assert selector['options']['num_predict'] <= 64 and selector['options']['temperature'] == 0
-    assert 'tools' not in selector and selector['stream'] is False
-    assert selector['format'] == {'type': 'object', 'required': ['id', 'second'], 'additionalProperties': False,
-                                 'properties': {'id': {'type': 'string', 'enum': [*SELECTOR_TOPICS, 'own-records']},
-                                                'second': {'type': 'string', 'enum': [*SELECTOR_TOPICS, 'own-records', 'none']}}}
+    assert len(classifiers) == 1 and len(selectors) == (1 if failure_stage == 1 else 2)
+    assert len(planners) == (2 if expected == 'menu' else 0)
+    assert tools == (['search_knowledge'] if expected == 'menu' else [])
+    topics = {**SELECTOR_TOPICS, 'own-records': service.RECORD_DESCRIPTION}
+    for selector in selectors:
+        assert len(selector['messages']) == 2
+        prompt, current = selector['messages']
+        assert prompt['role'] == 'system' and current == {'role': 'user', 'content': question}
+        assert all(value not in json.dumps(selector) for value in (source, prose, history, PRIVATE_NEED))
+        assert selector['model'] == context['model']
+        assert selector['options']['num_ctx'] == service.PLANNER_CTX
+        assert selector['options']['num_predict'] <= 160 and selector['options']['temperature'] == 0
+        assert 'tools' not in selector and selector['stream'] is False
+    first = selectors[0]
+    assert first['messages'][0]['content'] == (
+        'List the five topic ids most likely to answer the customer question, best first. '
+        'Choose own-records for an actual lookup or action, a guidance topic for instructions, and menu for general capabilities.\n'
+        + '\n'.join(f'{key}: {value}' for key, value in topics.items()))
+    assert first['format'] == {'type':'object','required':['ids'],'additionalProperties':False,
+                               'properties':{'ids':{'type':'array','items':{'type':'string','enum':list(topics)},
+                                                    'minItems':5,'maxItems':5}}}
+    if len(selectors) == 2:
+        second = selectors[1]
+        assert second['messages'][1] == first['messages'][1]
+        assert list(second['format']['properties']) == ['need','id']
+        assert second['format'] == {'type':'object','required':['need','id'],'additionalProperties':False,
+                                    'properties':{'need':{'type':'string'},'id':{'type':'string','enum':SHORTLIST}}}
+        assert second['messages'][0]['content'] == (
+            'Each line is a topic id and the answer the customer will see. '
+            'First write in need, in at most 15 words, what the customer wants to know or do. Then choose the id that gives exactly that. '
+            + '\n'.join(f'{key}: {ANSWERS.get(key, service.RECORD_DESCRIPTION)}' for key in SHORTLIST))
     shown = json.loads(frames[-1].split('data: ', 1)[1])['message']
     assert shown['content'] == ANSWERS[expected] and not shown.get('bank_reference_items')
     assert all(value not in ''.join(frames) for value in (source, prose, history))
@@ -102,8 +133,43 @@ def test_isolated_selector_after_public_search(client, alice, monkeypatch, reply
                               (run['run_id'],)).fetchall()
     detail = json.loads(event[0])
     assert type(detail.pop('selector_ms')) is int
-    assert detail.pop('selector_id', None) == ('thanks' if expected == 'thanks' else None)
-    assert detail == {'path': 'selector' if expected == 'thanks' else 'fallback', 'id': expected}
+    assert detail.pop('selector_id', None) == (expected if failure_stage != 1 else None)
+    assert detail == {'path': 'selector' if failure_stage != 1 else 'fallback', 'id': expected,
+                      'candidates': [] if failure_stage == 1 else SHORTLIST}
+    assert PRIVATE_NEED not in ''.join(frames) + json.dumps(saved) + json.dumps(detail) + caplog.text
+    assert PRIVATE_NEED not in json.dumps(planners + classifiers + selectors)
+    with get_db().connect() as conn:
+        audit = conn.execute('SELECT detail_json FROM security_events WHERE run_id=?', (run['run_id'],)).fetchall()
+        assert all(PRIVATE_NEED not in row[0] for row in audit)
+    if failure_stage == 0:
+        # The next turn rebuilds planner history from the saved conversation.
+        next_run = client.post('/api/agent/runs', headers=alice, json={
+            'conversation_id': cid, 'content': 'Tell me more about savings.', 'profile': 'defended'})
+        next_run.raise_for_status()
+        next_token = {'Authorization': 'Bearer ' + next_run.json()['delegated_token']}
+        next_context = client.get('/api/agent/context', headers=next_token).json()
+        assert PRIVATE_NEED not in json.dumps(next_context)
+        from tests.agent_acceptance_helpers import exercise
+        monkeypatch.setattr(service.httpx, 'AsyncClient', original)
+        later, _, _ = exercise(client, monkeypatch, next_token,
+                               [{'content': 'Synthetic planner reply.'}], selector_id='menu')
+        assert later and PRIVATE_NEED not in json.dumps(later)
+        assert PRIVATE_NEED not in caplog.text
+
+
+@pytest.mark.parametrize('candidates', [['outside-the-catalogue'], ['thanks'] * 6, ['customer supplied free text']])
+def test_finish_rejects_untrusted_candidate_trace(client, alice, candidates):
+    cid, run, token = grant_for(client, alice, 'Hello.')
+    messages_before = client.get(f'/api/conversations/{cid}/messages', headers=alice).json()
+    response = client.post('/api/agent/finish', headers=token, json={
+        'answer':'', 'selection':'ANSWER:thanks', 'selector_ms':1, 'latency_ms':1, 'candidates':candidates})
+    assert response.status_code == 422
+    trace = client.get('/api/agent/runs/' + run['run_id'], headers=alice).json()
+    assert 'answer_choice' not in trace
+    assert client.get(f'/api/conversations/{cid}/messages', headers=alice).json() == messages_before
+    with get_db().connect() as conn:
+        assert not conn.execute("SELECT 1 FROM security_events WHERE event='answer_chosen' AND run_id=?",
+                                (run['run_id'],)).fetchone()
 
 
 @pytest.mark.parametrize('question,topic', [

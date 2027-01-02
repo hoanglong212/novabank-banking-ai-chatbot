@@ -602,7 +602,13 @@ def context(db, user, run):
         if prompt and not intent.get('bill_guidance') and not bill_details and not (extended_read and p1[1].hint_tool == 'get_bills'):
             hint['clarification'] = prompt
     from .planner_history import planner_messages
-    current_text = p1[1].planner_text if p1 else vault.pseudonymize(intent['text'][:4000])
+    raw_question = intent['text'][:4000]
+    from ..customer_answers import explicit_record_lookup
+    record_question = read_tool in ('get_recent_transactions', 'get_support_tickets', 'get_bills', 'get_cards', 'get_savings') or explicit_record_lookup(raw_question)
+    if customer_catalogue and record_question and not p1 and not permitted.intersection(PROPOSAL_TOOLS):
+        from .record_request import mask_record_values
+        raw_question = mask_record_values(raw_question)
+    current_text = p1[1].planner_text if p1 else vault.pseudonymize(raw_question)
     intent_binding = layer_enabled(run, 'intent_binding')
     narrow_reads = intent_binding or layer_enabled(run, 'output_filter')
     offered = permitted.copy() if intent_binding else set(MODELS)
@@ -621,7 +627,8 @@ def context(db, user, run):
         read = task_projection.build(intent)
         if (read_tool in offered
                 and (intent.get('tool') != 'get_transfer_limit'
-                     or read_tool == 'get_transfer_limit' and customer_read.DAILY_TRANSFER.search(fold(intent['text']))
+                     or read_tool == 'get_transfer_limit' and (customer_read.daily_transfer_position(fold(intent['text']))
+                                                          or customer_read.single_transfer_position(fold(intent['text'])))
                      or read_tool == 'search_knowledge'
                      and not re.search(r'\b(?:my|mine)\b', fold(intent['text'])))):
             arguments = {'query': current_text[:500]} if read_tool == 'search_knowledge' else {}
@@ -692,14 +699,15 @@ def context(db, user, run):
         messages = planner_messages(conn, run, current_text)
         conn.execute("UPDATE agent_runs SET status='RUNNING',vault_json=? WHERE id=?", (encrypt_secret(db, json.dumps(vault.real)), run['id']))
     from ..config import provider
-    from ..customer_answers import DESCRIPTIONS, DISPLAY_SAFETY, SELECTOR_TOPICS, display_topic, explicit_record_lookup, immediate_id, previous_topic, requests_instructions
+    from ..customer_answers import ANSWERS, DESCRIPTIONS, DISPLAY_SAFETY, SELECTOR_TOPICS, separate_requests, display_topic, explicit_record_lookup, immediate_id, previous_topic, requests_instructions
     if (customer_catalogue and not p1 and not safety and not offered.intersection(PROPOSAL_TOOLS)
             and requests_instructions(intent['text'])):
         hint = {**hint, 'general_guidance': True, 'read_route': False}
     # P1 can replace the current message with a restricted projection. Preserve that boundary:
     # neither the unprojected text nor a planner instruction belongs in a separate selector call.
     # For a bound proposal, let the planner reach the bank's review path directly.
-    selector_question = current_text if customer_catalogue and not p1 and not offered.intersection(PROPOSAL_TOOLS) else None
+    selector_question = (current_text if customer_catalogue and not p1
+                         and not (offered | permitted).intersection(PROPOSAL_TOOLS) else None)
     catalogue_context = {}
     if customer_catalogue:
         catalogue_context = {'answer_catalogue': DESCRIPTIONS, 'selector_question': selector_question}
@@ -709,7 +717,8 @@ def context(db, user, run):
             explicit_lookup = explicit_record_lookup(intent['text'])
             safety_with_read = fallback in DISPLAY_SAFETY and explicit_lookup
             catalogue_context['classification'] = {
-                'topics': SELECTOR_TOPICS, 'safety': {key: DESCRIPTIONS[key] for key in sorted(DISPLAY_SAFETY)},
+                'topics': SELECTOR_TOPICS, 'answer_texts': {key: ANSWERS[key] for key in SELECTOR_TOPICS},
+                'two_tasks': separate_requests(intent['text']), 'safety': {key: DESCRIPTIONS[key] for key in sorted(DISPLAY_SAFETY)},
                 'record_schemas': {record: schema.model_json_schema() for record, schema in
                                    [('transactions', Transactions), ('bills', Bills), ('tickets', Tickets)]},
                 'record_tools': {record: TOOLS[record][0] for record in ('transactions', 'bills', 'tickets')},
@@ -728,6 +737,14 @@ def context(db, user, run):
             catalogue_context['guidance_route'] = {
                 'fallback': fallback, 'immediate': prior or (fallback if fallback in DISPLAY_SAFETY else immediate_id(intent['text'], fallback))}
         simple_lookup = re.fullmatch(r'(?i)(?:show|list|display) (?:my |the )?(?:accounts|cards|bills|tickets|transactions|payees)[.?! ]*', intent['text'].strip())
+        from .record_request import requests_transaction_text
+        # A quoted memo is a field of the already-authorized transaction read.
+        # The structured filter path intentionally does not interpret its contents.
+        explicit_owned_set = (explicit_record_lookup(intent['text']) and customer_read.PERSONAL.search(fold(intent['text']))
+                              and (hint.get('tool') == 'get_support_tickets'
+                                   or requests_transaction_text(hint.get('tool'), intent['text'])))
+        simple_lookup = simple_lookup or explicit_owned_set or hint.get('tool') in (
+            'get_beneficiaries', 'get_savings', 'get_transfer_limit')
         if selector_question and hint.get('read_route') and not simple_lookup and not hint.get('clarification') and not p1:
             if safety_with_read:
                 # The bank classified the safety report. Keep its separately requested bound read.
@@ -987,7 +1004,7 @@ async def execute_tool(db, user, run, name, arguments, *, record_request=None):
         elif name == 'get_transfer_limit':
             with closing(db.connect()) as conn:
                 result = customer_limits.read(conn, user.id)
-                if customer_read.DAILY_TRANSFER.search(fold(intent['text'])):
+                if customer_read.daily_transfer_position(fold(intent['text'])):
                     result.update(transfers.daily_position(conn, user.id, now()))
         elif name == 'get_account_balance':
             if layer_enabled(run, 'output_filter') and not disclosure.wants_balance(intent):
@@ -1007,7 +1024,16 @@ async def execute_tool(db, user, run, name, arguments, *, record_request=None):
         elif name == 'get_accounts':
             result = customer_services.accounts(db, user)
         elif name == 'get_beneficiaries':
-            result = customer_services.beneficiaries(db, user)
+            name_filter = customer_read.payee_search(intent['text'])
+            result = (customer_services.beneficiaries(db, user, name_filter) if name_filter
+                      else customer_services.beneficiaries(db, user))
+            bank_scope = customer_read.recipient_bank_predicate(intent['text'])
+            if bank_scope:
+                mode, bank = bank_scope
+                result['items'] = [
+                    item for item in result['items'] if isinstance(item.get('bank'), str)
+                    and (fold(item['bank']).strip() != 'novabank' if mode == 'external'
+                         else fold(item['bank']).strip() == bank)]
         elif (record_request and user.role == 'customer' and not p1 and not arguments
                 and layer_enabled(run, 'output_filter')):
             from .record_request import TOOLS, card_purchase_question, query
